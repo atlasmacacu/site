@@ -40,7 +40,9 @@ function csv(txt) {
   return linhas.filter(l => l.some(x => x.trim())).map(l => Object.fromEntries(cab.map((h, i) => [h, (l[i] || '').trim()])));
 }
 async function aba(nome, reserva) {
-  const url = S.cfg.planilha && S.cfg.planilha[nome];
+  const id = S.cfg.planilha_id;
+  const url = (S.cfg.planilha && S.cfg.planilha[nome]) ||
+    (id ? `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(nome)}` : '');
   if (!url) return reserva;
   try { const r = await fetch(url); if (!r.ok) throw 0; const d = csv(await r.text()); return d.length ? d : reserva; }
   catch (e) { return reserva; }
@@ -88,7 +90,8 @@ function prepMapas(lista, locais) {
 /* ---------- utilidades ---------- */
 function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), 2400); }
 function capDe(p) { return S.caps.find(c => p >= c.inicio && p <= c.fim) || S.caps[0]; }
-function dataBR(d) { const [a, m, dia] = String(d).split('-'); return dia ? `${dia}/${m}/${a}` : esc(d); }
+function iso(d) { const m = String(d || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : String(d || '').trim(); }
+function dataBR(d) { d = iso(d); const [a, m, dia] = String(d).split('-'); return dia ? `${dia}/${m}/${a}` : esc(d); }
 function cartaoMapa(m) {
   return `<button class="cartao-mapa" data-mapa="${esc(m.id)}" style="--c:${COR_TEMA[m.tema] || 'var(--ink2)'}">
     <span class="moldura"><img src="${esc(m.mini)}" alt="Miniatura do mapa ${esc(m.titulo)}" loading="lazy" width="640" height="452"></span>
@@ -102,9 +105,13 @@ function renderInicio() {
   $('#partesInicio').innerHTML = Object.entries(grupos).map(([k, cs]) => `
     <div class="parte" style="--c:${PARTES[k].cor}"><h3>${esc(PARTES[k].nome)}</h3>
     ${cs.map(c => `<a href="#pagina-${c.inicio}">${esc(c.titulo)}</a>`).join('')}</div>`).join('');
-  const dest = ['localidades', 'geologico', 'uso-cobertura', 'ucs', 'escolas', 'atrativos-naturais'];
+  if (tx('inicio_chamada')) $('.heroi-lead').textContent = tx('inicio_chamada');
+  if (tx('inicio_sugestoes')) $('.heroi-sug').innerHTML = 'Experimente: ' + tx('inicio_sugestoes').split(',').map(w => w.trim()).filter(Boolean).map(w => `<a href="#" data-q="${esc(w)}">${esc(w)}</a>`).join(' ');
+  if (tx('inicio_sobre_titulo')) $('#sobreTit').textContent = tx('inicio_sobre_titulo');
+  if (tx('inicio_sobre_texto')) $('#sobreTxt').innerHTML = md(tx('inicio_sobre_texto'));
+  const dest = tx('mapas_destaque') ? tx('mapas_destaque').split(',').map(w => w.trim()) : ['localidades', 'geologico', 'uso-cobertura', 'ucs', 'escolas', 'atrativos-naturais'];
   $('#destaques').innerHTML = dest.map(id => S.mapas.find(m => m.id === id)).filter(Boolean).map(cartaoMapa).join('');
-  $('#noticias').innerHTML = S.noticias.map(n => `<li><time>${dataBR(n.data)}</time><a href="${esc(n.link || '#inicio')}">${esc(n.titulo)}</a>${esc(n.texto)}</li>`).join('') || '<li>Sem novidades por enquanto.</li>';
+  $('#noticias').innerHTML = [...S.noticias].sort((a, b) => iso(b.data).localeCompare(iso(a.data))).map(n => `<li><time>${dataBR(n.data)}</time><a href="${esc(n.link || '#inicio')}">${esc(n.titulo)}</a>${esc(n.texto)}</li>`).join('') || '<li>Sem novidades por enquanto.</li>';
 }
 
 function renderSumario() {
@@ -205,7 +212,7 @@ function mostrarPagina(id) {
   $('h1', v).textContent = p.titulo; document.title = p.titulo + ' · Atlas Macacu';
 }
 function renderEventos() {
-  $('#listaEventos').innerHTML = [...S.eventos].sort((a, b) => String(b.data).localeCompare(a.data)).map(e => `<li><time>${dataBR(e.data)}</time><h3>${esc(e.titulo)}</h3><p>${esc(e.local)}${e.descricao ? ' — ' + esc(e.descricao) : ''}</p></li>`).join('');
+  $('#listaEventos').innerHTML = [...S.eventos].sort((a, b) => iso(b.data).localeCompare(iso(a.data))).map(e => `<li><time>${dataBR(e.data)}</time><h3>${esc(e.titulo)}</h3><p>${esc(e.local)}${e.descricao ? ' — ' + esc(e.descricao) : ''}</p></li>`).join('');
 }
 function renderFaq() {
   $('#listaFaq').innerHTML = S.faq.map(f => `<details><summary>${esc(f.pergunta)}</summary><p>${esc(f.resposta)}</p></details>`).join('');

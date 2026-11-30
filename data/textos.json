@@ -14,5 +14,25 @@
  {
   "chave": "equipe_atlas_intro",
   "texto": "Organizadores, autores, bolsistas e colaboradores da primeira edição (2022)."
+ },
+ {
+  "chave": "inicio_chamada",
+  "texto": "Cachoeiras de Macacu em 108 páginas de mapas, histórias, rochas, rios e gente. Leia online, pesquise qualquer lugar e baixe os mapas."
+ },
+ {
+  "chave": "inicio_sugestoes",
+  "texto": "Guapiaçu, ferrovia, goiaba, Três Picos"
+ },
+ {
+  "chave": "inicio_sobre_titulo",
+  "texto": "Um atlas feito no município"
+ },
+ {
+  "chave": "inicio_sobre_texto",
+  "texto": "O Atlas Macacu reúne os aspectos históricos, geográficos e socioeconômicos de Cachoeiras de Macacu para que moradores, estudantes e visitantes conheçam e valorizem o município. É uma parceria entre a Prefeitura e a Universidade Federal Fluminense, com o CIGEO e dezenas de autores e colaboradores.\n\nCada capítulo traz os códigos das habilidades da BNCC, para apoiar o planejamento de aulas de Geografia, História, Ciências, Matemática e Língua Portuguesa."
+ },
+ {
+  "chave": "mapas_destaque",
+  "texto": "localidades, geologico, uso-cobertura, ucs, escolas, atrativos-naturais"
  }
 ]
