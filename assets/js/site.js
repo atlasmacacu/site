@@ -19,7 +19,7 @@ const PARTES = {
 };
 const COR_TEMA = {'História': 'var(--azul)', 'Patrimônios': 'var(--verde)', 'Formação socioespacial': 'var(--ouro)', 'Apresentação': 'var(--laranja)'};
 
-const S = {cfg: {}, caps: [], mapas: [], jogos: [], eventos: [], faq: [], equipe: [], noticias: [], pibic: [], textos: {}, paginas: [], busca: null, pagina: 1, filtro: 'Todos', lista: [], idx: 0};
+const S = {cfg: {}, caps: [], mapas: [], jogos: [], eventos: [], faq: [], equipe: [], noticias: [], atalhos: [], pibic: [], textos: {}, paginas: [], busca: null, pagina: 1, filtro: 'Todos', lista: [], idx: 0};
 
 /* ---------- dados ---------- */
 async function json(nome) {
@@ -56,6 +56,9 @@ function md(t) {
     b = b.trim(); if (!b) return '';
     const hm = b.match(/^(#{2,3}) /); if (hm) { const [h, ...r] = b.split('\n'); const n = hm[1].length; return `<h${n}>${inl(h.slice(n + 1))}</h${n}>` + (r.length ? md(r.join('\n')) : ''); }
     const ls = b.split('\n');
+    if (ls.every(l => /^\[bot[aã]o:\s*.+?\]\(.+?\)$/i.test(l.trim()))) return '<p class="botoes">' + ls.map(l => { const m = l.trim().match(/^\[bot[aã]o:\s*(.+?)\]\((.+?)\)$/i); const u = m[2].trim(); const ok = /^(https?:|mailto:|#)/.test(u); return ok ? `<a class="bt" href="${esc(u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${esc(m[1])}</a>` : ''; }).join(' ') + '</p>';
+    const im = b.trim().match(/^!\[(.*?)\]\((\S+?)\)$/);
+    if (im) return `<figure class="fig-txt"><img src="${esc(img(im[2]))}" alt="${esc(im[1])}" loading="lazy">${im[1] ? `<figcaption>${esc(im[1])}</figcaption>` : ''}</figure>`;
     if (ls.every(l => /^- /.test(l))) return '<ul>' + ls.map(l => `<li>${inl(l.slice(2))}</li>`).join('') + '</ul>';
     return `<p>${ls.map(inl).join('<br>')}</p>`;
   }).join('');
@@ -106,7 +109,14 @@ function aplicarTextos() {
   $$('[data-timg]').forEach(e => { const v = tx(e.dataset.timg); if (v) e.src = img(v); });
   if (tx('instagram')) $('#insta').href = tx('instagram');
 }
+function renderAtalhos() {
+  const cor = {azul: 'var(--azul)', verde: 'var(--verde)', laranja: 'var(--laranja)', ouro: 'var(--ouro)', lima: 'var(--lima)'};
+  const l = (S.atalhos || []).filter(a => a.titulo);
+  if (!l.length) return;
+  $('.atalhos').innerHTML = l.map(a => { const u = String(a.link || '#inicio').trim(); return `<a class="atalho" href="${esc(/^(https?:|mailto:|#)/.test(u) ? u : '#' + u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''} style="--c:${cor[a.cor] || 'var(--verde)'}"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></a>`; }).join('');
+}
 function renderInicio() {
+  renderAtalhos();
   const grupos = {};
   S.caps.forEach(c => { if (c.parte !== 'abertura') (grupos[c.parte] = grupos[c.parte] || []).push(c); });
   $('#partesInicio').innerHTML = Object.entries(grupos).map(([k, cs]) => `
@@ -321,14 +331,14 @@ function ligar() {
 /* ---------- início ---------- */
 async function iniciar() {
   S.cfg = await json('config');
-  const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas] = await Promise.all(['capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas'].map(json));
+  const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas, atalhos] = await Promise.all(['capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas', 'atalhos'].map(json));
   S.caps = caps;
   const tt = await aba('textos', textos);
   S.textos = Object.fromEntries((tt || []).filter(t => t.chave && String(t.texto || '').trim()).map(t => [t.chave.trim(), t.texto]));
   ['email', 'instagram', 'versao', 'pdf_completo', 'pdf_completo_mb', 'pdf_leve', 'pdf_leve_mb', 'pasta_mapas'].forEach(k => { if (tx(k)) S.cfg[k] = tx(k); });
-  [S.mapas, S.jogos, S.eventos, S.faq, S.equipe, S.noticias, S.pibic, S.paginas] = await Promise.all([
+  [S.mapas, S.jogos, S.eventos, S.faq, S.equipe, S.noticias, S.pibic, S.paginas, S.atalhos] = await Promise.all([
     aba('mapas', mapas).then(l => prepMapas(l, mapas)), aba('jogos', jogos), aba('eventos', eventos), aba('faq', faq), aba('equipe', equipe), aba('noticias', noticias),
-    aba('pibic', pibic), aba('paginas', paginas)]);
+    aba('pibic', pibic), aba('paginas', paginas), aba('atalhos', atalhos)]);
   aplicarTextos();
   if (S.cfg.email) { $('#email').href = 'mailto:' + S.cfg.email; $('#email').textContent = S.cfg.email; }
   if (S.cfg.versao) $('#versao').textContent = S.cfg.versao;

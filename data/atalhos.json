@@ -1,0 +1,26 @@
+[
+ {
+  "titulo": "Ler o Atlas",
+  "texto": "Página a página, com sumário por capítulo",
+  "link": "#atlas",
+  "cor": "laranja"
+ },
+ {
+  "titulo": "22 mapas",
+  "texto": "Amplie e baixe em alta ou para redes",
+  "link": "#mapas",
+  "cor": "azul"
+ },
+ {
+  "titulo": "Baixar PDF",
+  "texto": "Completo, leve ou só um capítulo",
+  "link": "#baixar",
+  "cor": "verde"
+ },
+ {
+  "titulo": "Jogos",
+  "texto": "Onde fica?, Palavras e Travessia",
+  "link": "#jogos",
+  "cor": "ouro"
+ }
+]

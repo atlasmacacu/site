@@ -81,7 +81,7 @@ button{cursor:pointer}
 .credito{position:absolute;z-index:1;right:max(5vw,16px);top:16px;margin:0;font-size:13px;opacity:.8}
 
 /* atalhos */
-.atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:-1px}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:-1px}
 .atalho{display:block;padding:20px 18px;border-top:6px solid var(--c);background:var(--bg2);border-radius:0 0 var(--r) var(--r);text-decoration:none;color:var(--ink)}
 .atalho b{display:block;font:800 19px Montserrat,sans-serif}
 .atalho span{font-size:15px;color:var(--ink2)}
@@ -259,3 +259,5 @@ button{cursor:pointer}
 }
 @media (max-width:420px){.partes,.atalhos{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.botoes{display:flex;flex-wrap:wrap;gap:10px}.fig-txt{margin:18px 0}.fig-txt img{border-radius:var(--r)}.fig-txt figcaption{font-size:14px;color:var(--ink2);margin-top:6px}
