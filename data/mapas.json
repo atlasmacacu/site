@@ -1,0 +1,222 @@
+[
+ {
+  "id": "evolucao-territorial",
+  "titulo": "Evolução territorial",
+  "tema": "História",
+  "capitulo": "Por dentro da história",
+  "pagina": 21,
+  "descricao": "Perdas sucessivas de território do antigo município de Santo Antônio de Sá até restar Cachoeiras de Macacu.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "localidades",
+  "titulo": "Localidades",
+  "tema": "História",
+  "capitulo": "Bairros e localidades",
+  "pagina": 23,
+  "descricao": "Divisão do município em localidades, com núcleos urbanos, rodovias estaduais e rios principais.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "bairros-sede",
+  "titulo": "Bairros do Núcleo Urbano Sede",
+  "tema": "História",
+  "capitulo": "Bairros e localidades",
+  "pagina": 24,
+  "descricao": "Bairros que formam o núcleo urbano da Sede.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "bairros-japuiba",
+  "titulo": "Bairros do Núcleo Urbano Japuíba",
+  "tema": "História",
+  "capitulo": "Bairros e localidades",
+  "pagina": 26,
+  "descricao": "Bairros que formam o núcleo urbano de Japuíba.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "bairros-papucaia",
+  "titulo": "Bairros do Núcleo Urbano Papucaia",
+  "tema": "História",
+  "capitulo": "Bairros e localidades",
+  "pagina": 28,
+  "descricao": "Bairros que formam o núcleo urbano de Papucaia.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "assentamentos",
+  "titulo": "Assentamentos rurais",
+  "tema": "História",
+  "capitulo": "O rural e o urbano",
+  "pagina": 32,
+  "descricao": "Assentamentos rurais do município.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "atrativos-historicos",
+  "titulo": "Atrativos histórico-culturais",
+  "tema": "Patrimônios",
+  "capitulo": "Patrimônios municipais",
+  "pagina": 47,
+  "descricao": "Localização dos atrativos históricos e culturais.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "atrativos-naturais",
+  "titulo": "Atrativos naturais",
+  "tema": "Patrimônios",
+  "capitulo": "Patrimônios municipais",
+  "pagina": 49,
+  "descricao": "Localização dos atrativos naturais.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "geologico",
+  "titulo": "Mapa geológico",
+  "tema": "Patrimônios",
+  "capitulo": "Geodiversidade",
+  "pagina": 54,
+  "descricao": "Unidades geológicas, das rochas neoproterozoicas aos depósitos sedimentares do Cenozoico.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "relevo",
+  "titulo": "Padrão de relevo",
+  "tema": "Patrimônios",
+  "capitulo": "Geodiversidade",
+  "pagina": 64,
+  "descricao": "Padrões de relevo, da Serra do Mar às planícies.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "solos",
+  "titulo": "Solos",
+  "tema": "Patrimônios",
+  "capitulo": "Geodiversidade",
+  "pagina": 71,
+  "descricao": "Classes de solo do município.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "bacia",
+  "titulo": "Bacia hidrográfica Guapi-Macacu",
+  "tema": "Patrimônios",
+  "capitulo": "Geodiversidade",
+  "pagina": 76,
+  "descricao": "A bacia hidrográfica dos rios Guapiaçu e Macacu.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "hidrografia",
+  "titulo": "Hidrografia e nascentes",
+  "tema": "Patrimônios",
+  "capitulo": "Geodiversidade",
+  "pagina": 77,
+  "descricao": "Rede de drenagem e nascentes.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "uso-cobertura",
+  "titulo": "Uso e cobertura do solo",
+  "tema": "Patrimônios",
+  "capitulo": "Geodiversidade",
+  "pagina": 81,
+  "descricao": "Como o território é ocupado: florestas, pastagens, lavouras e áreas urbanas.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "suscetibilidade",
+  "titulo": "Suscetibilidade",
+  "tema": "Patrimônios",
+  "capitulo": "Geodiversidade",
+  "pagina": 83,
+  "descricao": "Áreas suscetíveis a riscos ambientais.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "vegetacao",
+  "titulo": "Vegetação",
+  "tema": "Patrimônios",
+  "capitulo": "Mata Atlântica",
+  "pagina": 88,
+  "descricao": "Cobertura vegetal e remanescentes de Mata Atlântica.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "ucs",
+  "titulo": "Unidades de conservação",
+  "tema": "Patrimônios",
+  "capitulo": "Unidades de conservação",
+  "pagina": 90,
+  "descricao": "Unidades de conservação no território municipal.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "setores-economicos",
+  "titulo": "Setores econômicos",
+  "tema": "Formação socioespacial",
+  "capitulo": "Atividades econômicas",
+  "pagina": 96,
+  "descricao": "Distribuição dos setores econômicos.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "saude",
+  "titulo": "Unidades de saúde",
+  "tema": "Formação socioespacial",
+  "capitulo": "Saúde pública",
+  "pagina": 99,
+  "descricao": "Unidades da rede pública de saúde.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "escolas",
+  "titulo": "Unidades escolares públicas",
+  "tema": "Formação socioespacial",
+  "capitulo": "Educação pública",
+  "pagina": 101,
+  "descricao": "Escolas públicas do município.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "transporte-escolar",
+  "titulo": "Transporte escolar",
+  "tema": "Formação socioespacial",
+  "capitulo": "Educação pública",
+  "pagina": 103,
+  "descricao": "Rotas do transporte escolar.",
+  "drive_alta": "",
+  "drive_redes": ""
+ },
+ {
+  "id": "coleta-lixo",
+  "titulo": "Coleta de lixo",
+  "tema": "Formação socioespacial",
+  "capitulo": "Coleta de resíduos sólidos",
+  "pagina": 106,
+  "descricao": "Atendimento da coleta de lixo.",
+  "drive_alta": "",
+  "drive_redes": ""
+ }
+]

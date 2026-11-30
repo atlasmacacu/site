@@ -1,0 +1,14 @@
+[
+ {
+  "id": "curso-de-formacao",
+  "titulo": "Curso de formação",
+  "menu": "nao",
+  "ordem": "1",
+  "cor": "ouro",
+  "imagem": "",
+  "legenda": "",
+  "texto": "Oficinas e encontros para professores das redes municipal, estadual e particular usarem o Atlas Macacu em sala de aula.\n\n## Para quem\n- Professores de Geografia, História, Ciências, Matemática e Língua Portuguesa\n- Coordenadores pedagógicos\n\n## Próximas turmas\nAs datas serão divulgadas aqui e no Instagram **@atlasmacacu**.",
+  "botao_texto": "Falar com a equipe",
+  "botao_link": "mailto:atlasmacacu@gmail.com"
+ }
+]

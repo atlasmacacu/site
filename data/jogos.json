@@ -1,0 +1,26 @@
+[
+ {
+  "titulo": "Onde fica?",
+  "url": "https://atlasmacacu.github.io/ondefica/",
+  "descricao": "Receba o nome de um lugar e uma dica e clique nele no mapa. São 10 rodadas, com cronômetro e ranking, em quatro escalas: localidades de Cachoeiras de Macacu, municípios do RJ, estados do Brasil e países do mundo.",
+  "tags": "Mapa · 4 escalas · ranking",
+  "cor": "azul",
+  "imagem": "assets/jogos/onde-fica.webp"
+ },
+ {
+  "titulo": "Palavras do Atlas",
+  "url": "https://atlasmacacu.github.io/palavras/",
+  "descricao": "Descubra a palavra secreta do dia. As palavras vêm do Atlas (localidades, rios, rochas, patrimônios) e cada resposta traz um cartão para saber mais na leitura.",
+  "tags": "Palavra do dia · vocabulário",
+  "cor": "verde",
+  "imagem": "assets/jogos/palavras.webp"
+ },
+ {
+  "titulo": "Travessia de Macacu",
+  "url": "https://atlasmacacu.github.io/travessia/",
+  "descricao": "Atravesse o município fase a fase, da baixada à serra, e responda às perguntas dos postos com o que está no Atlas.",
+  "tags": "Corrida por fases · perguntas",
+  "cor": "laranja",
+  "imagem": "assets/jogos/travessia.webp"
+ }
+]

@@ -1,0 +1,23 @@
+[
+ {
+  "nome": "Nome do(a) orientador(a)",
+  "funcao": "Orientação",
+  "bio": "Espaço para uma biografia curta, de duas ou três linhas: formação, instituição e relação com o Atlas.",
+  "foto": "",
+  "lattes": ""
+ },
+ {
+  "nome": "Nome do(a) bolsista",
+  "funcao": "Bolsista PIBIC",
+  "bio": "Espaço para uma biografia curta: curso, período e o que faz no projeto.",
+  "foto": "",
+  "lattes": ""
+ },
+ {
+  "nome": "Nome do(a) bolsista",
+  "funcao": "Bolsista PIBIC",
+  "bio": "Espaço para uma biografia curta: curso, período e o que faz no projeto.",
+  "foto": "",
+  "lattes": ""
+ }
+]

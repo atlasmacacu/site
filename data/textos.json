@@ -1,0 +1,18 @@
+[
+ {
+  "chave": "pibic_titulo",
+  "texto": "Projeto PIBIC em andamento"
+ },
+ {
+  "chave": "pibic_intro",
+  "texto": "Espaço para o texto de apresentação do projeto de Iniciação Científica (PIBIC) que envolve o Atlas Macacu: objetivo, instituição, período e como o trabalho amplia o Atlas."
+ },
+ {
+  "chave": "equipe_atlas_titulo",
+  "texto": "Quem elaborou o Atlas"
+ },
+ {
+  "chave": "equipe_atlas_intro",
+  "texto": "Organizadores, autores, bolsistas e colaboradores da primeira edição (2022)."
+ }
+]

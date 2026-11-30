@@ -1,0 +1,222 @@
+[
+ {
+  "id": "abertura",
+  "titulo": "Abertura",
+  "rotulo": "Capa, ficha catalográfica, mensagens, sumário e equipe",
+  "inicio": 1,
+  "fim": 6,
+  "parte": "abertura",
+  "pdf": "pdf/capitulos/00-abertura.pdf",
+  "mb": 1.9,
+  "extra": "https://drive.google.com/drive/folders/1mfK5K8iBQUrhSy5eUMV2Gu-tX7sAKZg2"
+ },
+ {
+  "id": "prefacio",
+  "titulo": "Prefácio",
+  "rotulo": "",
+  "inicio": 7,
+  "fim": 8,
+  "parte": "apresentacao",
+  "pdf": "pdf/capitulos/01-prefacio.pdf",
+  "mb": 0.1,
+  "extra": "https://drive.google.com/drive/folders/1SUIPFMstBB0GmsELtUsRcAI3ZJNZxdCl"
+ },
+ {
+  "id": "projeto",
+  "titulo": "Apresentação do projeto",
+  "rotulo": "Sugestão de leitura do Atlas Macacu",
+  "inicio": 9,
+  "fim": 9,
+  "parte": "apresentacao",
+  "pdf": "pdf/capitulos/02-projeto.pdf",
+  "mb": 0.2,
+  "extra": ""
+ },
+ {
+  "id": "eras",
+  "titulo": "Cachoeiras de Macacu ao longo das eras geológicas",
+  "rotulo": "Capítulo 1",
+  "inicio": 10,
+  "fim": 13,
+  "parte": "apresentacao",
+  "pdf": "pdf/capitulos/03-eras.pdf",
+  "mb": 0.5,
+  "extra": ""
+ },
+ {
+  "id": "localizando",
+  "titulo": "Localizando nosso município",
+  "rotulo": "Capítulo 2",
+  "inicio": 14,
+  "fim": 15,
+  "parte": "apresentacao",
+  "pdf": "pdf/capitulos/04-localizando.pdf",
+  "mb": 0.5,
+  "extra": ""
+ },
+ {
+  "id": "nome",
+  "titulo": "Por que o nome Cachoeiras de Macacu?",
+  "rotulo": "Capítulo 3",
+  "inicio": 16,
+  "fim": 16,
+  "parte": "historia",
+  "pdf": "pdf/capitulos/05-nome.pdf",
+  "mb": 0.2,
+  "extra": "https://drive.google.com/drive/folders/1aSflEt8gQsU6za12xWNq8XcplAklWNJK"
+ },
+ {
+  "id": "historia",
+  "titulo": "Por dentro da história de Cachoeiras de Macacu",
+  "rotulo": "Capítulo 4",
+  "inicio": 17,
+  "fim": 21,
+  "parte": "historia",
+  "pdf": "pdf/capitulos/06-historia.pdf",
+  "mb": 0.9,
+  "extra": ""
+ },
+ {
+  "id": "bairros",
+  "titulo": "Bairros e localidades",
+  "rotulo": "Capítulo 5",
+  "inicio": 22,
+  "fim": 29,
+  "parte": "historia",
+  "pdf": "pdf/capitulos/07-bairros.pdf",
+  "mb": 1.5,
+  "extra": ""
+ },
+ {
+  "id": "rural-urbano",
+  "titulo": "A relação entre o rural e o urbano",
+  "rotulo": "Capítulo 6",
+  "inicio": 30,
+  "fim": 38,
+  "parte": "historia",
+  "pdf": "pdf/capitulos/08-rural-urbano.pdf",
+  "mb": 1.2,
+  "extra": ""
+ },
+ {
+  "id": "caminhos",
+  "titulo": "Os caminhos de Macacu",
+  "rotulo": "Capítulo 7",
+  "inicio": 39,
+  "fim": 45,
+  "parte": "historia",
+  "pdf": "pdf/capitulos/09-caminhos.pdf",
+  "mb": 1.0,
+  "extra": ""
+ },
+ {
+  "id": "patrimonios",
+  "titulo": "Patrimônios municipais",
+  "rotulo": "Capítulo 8",
+  "inicio": 46,
+  "fim": 50,
+  "parte": "patrimonios",
+  "pdf": "pdf/capitulos/10-patrimonios.pdf",
+  "mb": 1.8,
+  "extra": "https://drive.google.com/drive/folders/1i0UtjmyZfLZlpjENfgZ2YO6HEXOSS-j4"
+ },
+ {
+  "id": "geodiversidade",
+  "titulo": "Geodiversidade: o que é e qual sua importância?",
+  "rotulo": "Capítulo 9",
+  "inicio": 51,
+  "fim": 86,
+  "parte": "patrimonios",
+  "pdf": "pdf/capitulos/11-geodiversidade.pdf",
+  "mb": 7.4,
+  "extra": ""
+ },
+ {
+  "id": "mata-atlantica",
+  "titulo": "Mata Atlântica",
+  "rotulo": "Capítulo 10",
+  "inicio": 87,
+  "fim": 88,
+  "parte": "patrimonios",
+  "pdf": "pdf/capitulos/12-mata-atlantica.pdf",
+  "mb": 0.5,
+  "extra": ""
+ },
+ {
+  "id": "ucs",
+  "titulo": "Unidades de conservação",
+  "rotulo": "Capítulo 11",
+  "inicio": 89,
+  "fim": 91,
+  "parte": "patrimonios",
+  "pdf": "pdf/capitulos/13-ucs.pdf",
+  "mb": 0.5,
+  "extra": ""
+ },
+ {
+  "id": "populacao",
+  "titulo": "População",
+  "rotulo": "Capítulo 12",
+  "inicio": 92,
+  "fim": 93,
+  "parte": "formacao",
+  "pdf": "pdf/capitulos/14-populacao.pdf",
+  "mb": 0.4,
+  "extra": "https://drive.google.com/drive/folders/1CtF9Zpo9sO05H2jRKjMr1HRjH6HBj2F5"
+ },
+ {
+  "id": "economia",
+  "titulo": "Atividades econômicas",
+  "rotulo": "Capítulo 13",
+  "inicio": 94,
+  "fim": 96,
+  "parte": "formacao",
+  "pdf": "pdf/capitulos/15-economia.pdf",
+  "mb": 0.6,
+  "extra": ""
+ },
+ {
+  "id": "saude",
+  "titulo": "Saúde pública",
+  "rotulo": "Capítulo 14",
+  "inicio": 97,
+  "fim": 99,
+  "parte": "formacao",
+  "pdf": "pdf/capitulos/16-saude.pdf",
+  "mb": 0.9,
+  "extra": ""
+ },
+ {
+  "id": "educacao",
+  "titulo": "Educação pública",
+  "rotulo": "Capítulo 15",
+  "inicio": 100,
+  "fim": 103,
+  "parte": "formacao",
+  "pdf": "pdf/capitulos/17-educacao.pdf",
+  "mb": 1.3,
+  "extra": ""
+ },
+ {
+  "id": "residuos",
+  "titulo": "Coleta de resíduos sólidos",
+  "rotulo": "Capítulo 16",
+  "inicio": 104,
+  "fim": 106,
+  "parte": "formacao",
+  "pdf": "pdf/capitulos/18-residuos.pdf",
+  "mb": 0.6,
+  "extra": ""
+ },
+ {
+  "id": "consideracoes",
+  "titulo": "Considerações finais e bibliografia",
+  "rotulo": "",
+  "inicio": 107,
+  "fim": 108,
+  "parte": "consideracoes",
+  "pdf": "pdf/capitulos/19-consideracoes.pdf",
+  "mb": 0.1,
+  "extra": "https://drive.google.com/drive/folders/1PlSjCODPq-oD9EC-LWf0bwdZp4Vrjvsg"
+ }
+]

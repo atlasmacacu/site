@@ -1,0 +1,58 @@
+# Atlas Macacu — site (versão GitHub Pages)
+
+Site estático, sem banco de dados e sem programação para atualizar o conteúdo do dia a dia.
+
+## O que tem no site
+
+| Página | O que faz |
+|---|---|
+| Início | Busca em todo o Atlas, atalhos, as cinco partes, mapas em destaque, novidades |
+| O Atlas | Leitor página a página (108 págs.), sumário por capítulo, busca no texto, downloads: PDF leve, completo e por capítulo |
+| Mapas | 22 mapas em miniatura, filtro por parte e por palavra; ao clicar: ampliação com zoom, download em alta (Drive) e versão para redes/e-mail (JPG 1920 px) e link direto do mapa |
+| Jogos | Onde fica?, Palavras do Atlas e Travessia de Macacu |
+| Equipe | Projeto PIBIC em andamento (texto + integrantes com foto, bio e Lattes) e quem elaborou o Atlas (foto e Lattes de cada pessoa) |
+| Projeto · Eventos · Dúvidas | Conteúdo institucional |
+| Páginas extras | Criadas pela aba `paginas` da planilha (ex.: `#p-curso-de-formacao`) |
+| Área da equipe | Instruções de atualização |
+
+Links diretos funcionam: `#pagina-54` abre a página 54 no leitor; `#mapa-geologico` abre o mapa geológico ampliado.
+
+## Pastas
+
+```
+index.html              textos fixos e estrutura
+assets/css/site.css     visual (cores das partes do Atlas, Montserrat + Nunito Sans)
+assets/js/site.js       funcionamento
+assets/atlas/paginas/   108 páginas do Atlas (WebP 1400 px) para o leitor
+assets/atlas/mini/      miniaturas das páginas
+assets/mapas/mini/      miniaturas dos mapas (640 px)
+assets/mapas/social/    versão para redes e e-mail (JPG 1920 px)
+data/*.json             conteúdo: mapas, capítulos, jogos, eventos, notícias, dúvidas, equipe, config
+data/busca.json         texto das 108 páginas (índice da busca)
+pdf/                    PDF leve (21 MB) e um PDF por capítulo
+```
+
+## Publicar
+
+1. Na conta GitHub do projeto (atlasmacacu@gmail.com), crie o repositório **atlas** e envie todo o conteúdo desta pasta (Add file › Upload files; arraste as pastas).
+2. Settings › Pages › Branch `main` / root › Save. O site fica em `https://atlasmacacu.github.io/atlas/`.
+3. Para usar **atlasmacacu.com.br**: em Settings › Pages › Custom domain, digite `www.atlasmacacu.com.br`; no painel do domínio, troque o registro CNAME de `www` (hoje apontado para o Google Sites) para `atlasmacacu.github.io`. Marque “Enforce HTTPS” quando liberar.
+
+O PDF completo (60 MB) continua no Google Drive; o link está em `data/config.json`.
+
+## Atualizar sem programar (planilha)
+
+1. Suba `Planilha_conteudo_site_Atlas_Macacu.xlsx` no Drive e abra como Planilhas Google.
+2. Arquivo › Compartilhar › Publicar na Web › escolha a aba (ex.: `mapas`) › formato CSV › Publicar. Repita para cada aba.
+3. Cole cada link em `data/config.json`, no campo correspondente de `"planilha"` (dá para editar direto no site do GitHub, ícone de lápis).
+
+A partir daí a equipe só mexe na planilha: o site lê as abas publicadas a cada visita (o Google leva alguns minutos para atualizar o CSV). Se a planilha falhar, o site usa os arquivos `data/*.json`.
+
+### Abas da planilha
+`mapas`, `noticias`, `eventos`, `jogos`, `faq`, `equipe`, `pibic`, `textos` (textos fixos, como a apresentação do PIBIC) e `paginas` (cada linha vira uma página; `menu` = sim/nao). O passo a passo completo está no guia da equipe (Google Docs).
+
+### Mapa novo
+Suba o arquivo original na pasta de mapas do Drive (compartilhar: qualquer pessoa com o link pode ver), cole o link em `drive_alta`. Opcional: suba também a versão leve e cole em `drive_redes`. Miniatura e ampliação são geradas pelo Drive.
+
+### Links em alta resolução dos 22 mapas atuais
+Preencha `drive_alta` de cada mapa com o link do arquivo original no Drive. Enquanto estiver vazio, o botão abre a pasta de mapas.
