@@ -66,7 +66,7 @@
  },
  {
   "chave": "atalho2_titulo",
-  "texto": "22 mapas",
+  "texto": "25 mapas",
   "onde": "Início: botão de atalho 2 (título)"
  },
  {
@@ -256,7 +256,7 @@
  },
  {
   "chave": "pasta_mapas",
-  "texto": "https://drive.google.com/drive/folders/1NIJ4GwaJuhInFjxwfEyhYuZCTSGy4Cqh",
+  "texto": "https://drive.google.com/drive/folders/10rjpUzAVkhmuVGaa87_ZzIU8V1YYL2s7",
   "onde": "Link da pasta de mapas no Drive"
  },
  {
