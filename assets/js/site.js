@@ -54,7 +54,7 @@ function md(t) {
   const inl = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[(.+?)\]\((https?:[^)\s]+|mailto:[^)\s]+|#[\w-]+)\)/g, (m, a, u) => `<a href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${a}</a>`);
   return String(t || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => {
     b = b.trim(); if (!b) return '';
-    if (b.startsWith('## ')) { const [h, ...r] = b.split('\n'); return `<h2>${inl(h.slice(3))}</h2>` + (r.length ? md(r.join('\n')) : ''); }
+    const hm = b.match(/^(#{2,3}) /); if (hm) { const [h, ...r] = b.split('\n'); const n = hm[1].length; return `<h${n}>${inl(h.slice(n + 1))}</h${n}>` + (r.length ? md(r.join('\n')) : ''); }
     const ls = b.split('\n');
     if (ls.every(l => /^- /.test(l))) return '<ul>' + ls.map(l => `<li>${inl(l.slice(2))}</li>`).join('') + '</ul>';
     return `<p>${ls.map(inl).join('<br>')}</p>`;
@@ -99,16 +99,20 @@ function cartaoMapa(m) {
 }
 
 /* ---------- render ---------- */
+function aplicarTextos() {
+  $$('[data-t]').forEach(e => { const v = tx(e.dataset.t); if (v) e.textContent = v; });
+  $$('[data-tmd]').forEach(e => { const v = tx(e.dataset.tmd); if (v) e.innerHTML = md(v); });
+  $$('[data-tph]').forEach(e => { const v = tx(e.dataset.tph); if (v) e.placeholder = v; });
+  $$('[data-timg]').forEach(e => { const v = tx(e.dataset.timg); if (v) e.src = img(v); });
+  if (tx('instagram')) $('#insta').href = tx('instagram');
+}
 function renderInicio() {
   const grupos = {};
   S.caps.forEach(c => { if (c.parte !== 'abertura') (grupos[c.parte] = grupos[c.parte] || []).push(c); });
   $('#partesInicio').innerHTML = Object.entries(grupos).map(([k, cs]) => `
     <div class="parte" style="--c:${PARTES[k].cor}"><h3>${esc(PARTES[k].nome)}</h3>
     ${cs.map(c => `<a href="#pagina-${c.inicio}">${esc(c.titulo)}</a>`).join('')}</div>`).join('');
-  if (tx('inicio_chamada')) $('.heroi-lead').textContent = tx('inicio_chamada');
   if (tx('inicio_sugestoes')) $('.heroi-sug').innerHTML = 'Experimente: ' + tx('inicio_sugestoes').split(',').map(w => w.trim()).filter(Boolean).map(w => `<a href="#" data-q="${esc(w)}">${esc(w)}</a>`).join(' ');
-  if (tx('inicio_sobre_titulo')) $('#sobreTit').textContent = tx('inicio_sobre_titulo');
-  if (tx('inicio_sobre_texto')) $('#sobreTxt').innerHTML = md(tx('inicio_sobre_texto'));
   const dest = tx('mapas_destaque') ? tx('mapas_destaque').split(',').map(w => w.trim()) : ['localidades', 'geologico', 'uso-cobertura', 'ucs', 'escolas', 'atrativos-naturais'];
   $('#destaques').innerHTML = dest.map(id => S.mapas.find(m => m.id === id)).filter(Boolean).map(cartaoMapa).join('');
   $('#noticias').innerHTML = [...S.noticias].sort((a, b) => iso(b.data).localeCompare(iso(a.data))).map(n => `<li><time>${dataBR(n.data)}</time><a href="${esc(n.link || '#inicio')}">${esc(n.titulo)}</a>${esc(n.texto)}</li>`).join('') || '<li>Sem novidades por enquanto.</li>';
@@ -284,7 +288,7 @@ function rota() {
 function ligar() {
   $('#menuBt').onclick = () => { const m = $('#menu'); m.classList.toggle('aberto'); $('#menuBt').setAttribute('aria-expanded', m.classList.contains('aberto')); };
   $('#buscaHeroi').onsubmit = e => { e.preventDefault(); const q = $('#qHeroi').value; $('#qAtlas').value = q; location.hash = 'atlas'; buscar(q); };
-  $$('[data-q]').forEach(a => a.onclick = e => { e.preventDefault(); $('#qHeroi').value = a.dataset.q; $('#buscaHeroi').requestSubmit(); });
+  document.addEventListener('click', e => { const a = e.target.closest('[data-q]'); if (!a) return; e.preventDefault(); $('#qHeroi').value = a.dataset.q; $('#buscaHeroi').requestSubmit(); });
   $('#buscaAtlas').onsubmit = e => { e.preventDefault(); buscar($('#qAtlas').value); };
   $('#pgAnt').onclick = () => irPagina(S.pagina - 1);
   $('#pgProx').onclick = () => irPagina(S.pagina + 1);
@@ -319,11 +323,13 @@ async function iniciar() {
   S.cfg = await json('config');
   const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas] = await Promise.all(['capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas'].map(json));
   S.caps = caps;
-  let tt;
-  [S.mapas, S.jogos, S.eventos, S.faq, S.equipe, S.noticias, S.pibic, tt, S.paginas] = await Promise.all([
+  const tt = await aba('textos', textos);
+  S.textos = Object.fromEntries((tt || []).filter(t => t.chave && String(t.texto || '').trim()).map(t => [t.chave.trim(), t.texto]));
+  ['email', 'instagram', 'versao', 'pdf_completo', 'pdf_completo_mb', 'pdf_leve', 'pdf_leve_mb', 'pasta_mapas'].forEach(k => { if (tx(k)) S.cfg[k] = tx(k); });
+  [S.mapas, S.jogos, S.eventos, S.faq, S.equipe, S.noticias, S.pibic, S.paginas] = await Promise.all([
     aba('mapas', mapas).then(l => prepMapas(l, mapas)), aba('jogos', jogos), aba('eventos', eventos), aba('faq', faq), aba('equipe', equipe), aba('noticias', noticias),
-    aba('pibic', pibic), aba('textos', textos), aba('paginas', paginas)]);
-  S.textos = Object.fromEntries((tt || []).map(t => [t.chave, t.texto]));
+    aba('pibic', pibic), aba('paginas', paginas)]);
+  aplicarTextos();
   if (S.cfg.email) { $('#email').href = 'mailto:' + S.cfg.email; $('#email').textContent = S.cfg.email; }
   if (S.cfg.versao) $('#versao').textContent = S.cfg.versao;
   renderInicio(); renderSumario(); renderGaleria(); renderJogos(); renderEquipe(); renderEventos(); renderFaq(); renderPaginas();

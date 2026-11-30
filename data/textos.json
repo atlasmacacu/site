@@ -1,38 +1,282 @@
 [
  {
-  "chave": "pibic_titulo",
-  "texto": "Projeto PIBIC em andamento"
+  "chave": "menu_atlas",
+  "texto": "O Atlas",
+  "onde": "Menu do topo"
  },
  {
-  "chave": "pibic_intro",
-  "texto": "Espaço para o texto de apresentação do projeto de Iniciação Científica (PIBIC) que envolve o Atlas Macacu: objetivo, instituição, período e como o trabalho amplia o Atlas."
+  "chave": "menu_mapas",
+  "texto": "Mapas",
+  "onde": "Menu do topo"
  },
  {
-  "chave": "equipe_atlas_titulo",
-  "texto": "Quem elaborou o Atlas"
+  "chave": "menu_jogos",
+  "texto": "Jogos",
+  "onde": "Menu do topo"
  },
  {
-  "chave": "equipe_atlas_intro",
-  "texto": "Organizadores, autores, bolsistas e colaboradores da primeira edição (2022)."
+  "chave": "menu_projeto",
+  "texto": "Projeto",
+  "onde": "Menu do topo"
+ },
+ {
+  "chave": "menu_equipe",
+  "texto": "Equipe",
+  "onde": "Menu do topo"
+ },
+ {
+  "chave": "menu_eventos",
+  "texto": "Eventos",
+  "onde": "Menu do topo"
+ },
+ {
+  "chave": "menu_duvidas",
+  "texto": "Dúvidas",
+  "onde": "Menu do topo"
+ },
+ {
+  "chave": "inicio_foto",
+  "texto": "",
+  "onde": "Início: foto grande do topo (link de imagem no Drive; vazio = foto atual)"
+ },
+ {
+  "chave": "inicio_foto_credito",
+  "texto": "Pedra do Focinho de Porco · foto: Jefferson Pereira",
+  "onde": "Início: crédito da foto"
  },
  {
   "chave": "inicio_chamada",
-  "texto": "Cachoeiras de Macacu em 108 páginas de mapas, histórias, rochas, rios e gente. Leia online, pesquise qualquer lugar e baixe os mapas."
+  "texto": "Cachoeiras de Macacu em 108 páginas de mapas, histórias, rochas, rios e gente. Leia online, pesquise qualquer lugar e baixe os mapas.",
+  "onde": "Início: texto sobre a foto"
+ },
+ {
+  "chave": "inicio_busca_dica",
+  "texto": "Procure um bairro, rio, tema… ex.: Papucaia",
+  "onde": "Início: texto de exemplo dentro da caixa de busca"
+ },
+ {
+  "chave": "atalho1_titulo",
+  "texto": "Ler o Atlas",
+  "onde": "Início: botão de atalho 1 (título)"
+ },
+ {
+  "chave": "atalho1_texto",
+  "texto": "Página a página, com sumário por capítulo",
+  "onde": "Início: botão de atalho 1 (texto)"
+ },
+ {
+  "chave": "atalho2_titulo",
+  "texto": "22 mapas",
+  "onde": "Início: botão de atalho 2 (título)"
+ },
+ {
+  "chave": "atalho2_texto",
+  "texto": "Amplie e baixe em alta ou para redes",
+  "onde": "Início: botão de atalho 2 (texto)"
+ },
+ {
+  "chave": "atalho3_titulo",
+  "texto": "Baixar PDF",
+  "onde": "Início: botão de atalho 3 (título)"
+ },
+ {
+  "chave": "atalho3_texto",
+  "texto": "Completo, leve ou só um capítulo",
+  "onde": "Início: botão de atalho 3 (texto)"
+ },
+ {
+  "chave": "atalho4_titulo",
+  "texto": "Jogos",
+  "onde": "Início: botão de atalho 4 (título)"
+ },
+ {
+  "chave": "atalho4_texto",
+  "texto": "Onde fica?, Palavras e Travessia",
+  "onde": "Início: botão de atalho 4 (texto)"
+ },
+ {
+  "chave": "inicio_partes_titulo",
+  "texto": "Cinco partes, dezesseis capítulos",
+  "onde": "Início: título das cinco partes"
+ },
+ {
+  "chave": "inicio_destaques_titulo",
+  "texto": "Mapas em destaque",
+  "onde": "Início: título dos mapas em destaque"
+ },
+ {
+  "chave": "inicio_novidades_titulo",
+  "texto": "Novidades",
+  "onde": "Início: título das novidades"
  },
  {
   "chave": "inicio_sugestoes",
-  "texto": "Guapiaçu, ferrovia, goiaba, Três Picos"
+  "texto": "Guapiaçu, ferrovia, goiaba, Três Picos",
+  "onde": "Início: palavras de “Experimente”, separadas por vírgula"
  },
  {
   "chave": "inicio_sobre_titulo",
-  "texto": "Um atlas feito no município"
+  "texto": "Um atlas feito no município",
+  "onde": "Início: título do texto de apresentação"
  },
  {
   "chave": "inicio_sobre_texto",
-  "texto": "O Atlas Macacu reúne os aspectos históricos, geográficos e socioeconômicos de Cachoeiras de Macacu para que moradores, estudantes e visitantes conheçam e valorizem o município. É uma parceria entre a Prefeitura e a Universidade Federal Fluminense, com o CIGEO e dezenas de autores e colaboradores.\n\nCada capítulo traz os códigos das habilidades da BNCC, para apoiar o planejamento de aulas de Geografia, História, Ciências, Matemática e Língua Portuguesa."
+  "texto": "O Atlas Macacu reúne os aspectos históricos, geográficos e socioeconômicos de Cachoeiras de Macacu para que moradores, estudantes e visitantes conheçam e valorizem o município. É uma parceria entre a Prefeitura e a Universidade Federal Fluminense, com o CIGEO e dezenas de autores e colaboradores.\n\nCada capítulo traz os códigos das habilidades da BNCC, para apoiar o planejamento de aulas de Geografia, História, Ciências, Matemática e Língua Portuguesa.",
+  "onde": "Início: texto de apresentação"
+ },
+ {
+  "chave": "inicio_sobre_botao",
+  "texto": "Conheça o projeto",
+  "onde": "Início: botão do texto de apresentação"
  },
  {
   "chave": "mapas_destaque",
-  "texto": "localidades, geologico, uso-cobertura, ucs, escolas, atrativos-naturais"
+  "texto": "localidades, geologico, uso-cobertura, ucs, escolas, atrativos-naturais",
+  "onde": "Início: ids dos mapas em destaque, separados por vírgula"
+ },
+ {
+  "chave": "atlas_titulo",
+  "texto": "Ler o Atlas",
+  "onde": "Página O Atlas: título"
+ },
+ {
+  "chave": "mapas_titulo",
+  "texto": "Mapas",
+  "onde": "Página Mapas: título"
+ },
+ {
+  "chave": "mapas_intro",
+  "texto": "Clique num mapa para ampliar. Cada um pode ser baixado em alta resolução, para impressão e trabalhos, ou numa versão leve para redes sociais e e-mail.",
+  "onde": "Página Mapas: texto abaixo do título"
+ },
+ {
+  "chave": "jogos_titulo",
+  "texto": "Jogos",
+  "onde": "Página Jogos: título"
+ },
+ {
+  "chave": "jogos_intro",
+  "texto": "Para aprender o município jogando, em casa ou em sala de aula. Os jogos usam os mapas e as palavras do Atlas.",
+  "onde": "Página Jogos: texto abaixo do título"
+ },
+ {
+  "chave": "projeto_titulo",
+  "texto": "O projeto",
+  "onde": "Página Projeto: título"
+ },
+ {
+  "chave": "projeto_intro",
+  "texto": "Um atlas escolar municipal, gratuito e alinhado à BNCC, feito por quem vive e estuda Cachoeiras de Macacu.",
+  "onde": "Página Projeto: texto abaixo do título"
+ },
+ {
+  "chave": "equipe_titulo",
+  "texto": "Equipe",
+  "onde": "Página Equipe: título"
+ },
+ {
+  "chave": "equipe_intro",
+  "texto": "Quem faz o Atlas Macacu: o projeto de iniciação científica em andamento e a equipe que elaborou a primeira edição.",
+  "onde": "Página Equipe: texto abaixo do título"
+ },
+ {
+  "chave": "eventos_titulo",
+  "texto": "Eventos",
+  "onde": "Página Eventos: título"
+ },
+ {
+  "chave": "eventos_intro",
+  "texto": "Divulgação científica com a participação da equipe do Atlas Macacu.",
+  "onde": "Página Eventos: texto abaixo do título"
+ },
+ {
+  "chave": "duvidas_titulo",
+  "texto": "Dúvidas frequentes",
+  "onde": "Página Dúvidas: título"
+ },
+ {
+  "chave": "atlas_busca_dica",
+  "texto": "Procurar em todas as 108 páginas",
+  "onde": "Página O Atlas: texto de exemplo da busca"
+ },
+ {
+  "chave": "atlas_baixar_titulo",
+  "texto": "Baixar o Atlas",
+  "onde": "Página O Atlas: título dos downloads"
+ },
+ {
+  "chave": "atlas_capitulos_titulo",
+  "texto": "Por capítulo",
+  "onde": "Página O Atlas: título da lista de capítulos"
+ },
+ {
+  "chave": "mapas_filtro_dica",
+  "texto": "Filtrar: solos, escolas, bairros…",
+  "onde": "Página Mapas: texto de exemplo do filtro"
+ },
+ {
+  "chave": "projeto_texto",
+  "texto": "## De 2013 a 2022\nA ideia nasceu na Secretaria Municipal de Educação e foi assumida em 2013 pelo Centro de Informações Geográficas e Geoprocessamento (CIGEO), da Secretaria Municipal de Planejamento. O protótipo cresceu com a parceria da Universidade Federal Fluminense, por meio da Pró-Reitoria de Extensão (PROEX) e do Instituto de Educação de Angra dos Reis (IEAR).\n\nForam oito meses de reuniões, ciclos de encontros, capacitações e rodas de escuta com professores das redes municipal e particular. O Atlas foi lançado em 31 de maio de 2022.\n\n## Como o Atlas se organiza\nSão 20 unidades em cinco eixos: Apresentação, História, Patrimônios Municipais, Formação Socioespacial e Considerações Finais. O leitor pode seguir a ordem do livro ou escolher o próprio itinerário, como num livro didático.\n\nNa Geodiversidade, os mascotes Lontrilha, Litosfera, Atmosfera e Hidrosfera conduzem os leitores mais jovens pelas rochas, pelo relevo, pelos solos e pelas águas do município.\n\n## Formação de professores\nO projeto oferece oficinas e encontros para que professores usem o Atlas em sala e criem estratégias que valorizem o território local.",
+  "onde": "Página Projeto: texto principal (use ## para subtítulos)"
+ },
+ {
+  "chave": "projeto_ficha",
+  "texto": "### Ficha\n**Organização:** Daniel Luiz Poio Roberti e Luiz Fernando Leite Zavoli\n**Edição:** Prefeitura de Cachoeiras de Macacu; Universidade Federal Fluminense, 2022\n**Páginas:** 108, ilustradas, em cores\n**ISBN:** 978-65-00-52251-8\n**Mapas:** CIGEO, Secretaria Municipal de Planejamento\n\n### Instituições\nPrefeitura de Cachoeiras de Macacu · UFF (PROEX, IEAR) · CIGEO · DRM-RJ · UERJ · Fundação Macatur · Embrapa Agrobiologia · Projeto Caminhos Geológicos",
+  "onde": "Página Projeto: quadro lateral (use ### para subtítulos)"
+ },
+ {
+  "chave": "rodape_realizacao",
+  "texto": "**Realização**\nPrefeitura de Cachoeiras de Macacu\nUniversidade Federal Fluminense",
+  "onde": "Rodapé: realização"
+ },
+ {
+  "chave": "email",
+  "texto": "atlasmacacu@gmail.com",
+  "onde": "Contato: e-mail (rodapé)"
+ },
+ {
+  "chave": "instagram",
+  "texto": "https://www.instagram.com/atlasmacacu/",
+  "onde": "Contato: link do Instagram"
+ },
+ {
+  "chave": "versao",
+  "texto": "Versão 2026",
+  "onde": "Rodapé: versão do site"
+ },
+ {
+  "chave": "pdf_completo",
+  "texto": "https://drive.google.com/drive/folders/1NIJ4GwaJuhInFjxwfEyhYuZCTSGy4Cqh",
+  "onde": "Link do PDF completo no Drive"
+ },
+ {
+  "chave": "pdf_completo_mb",
+  "texto": "60",
+  "onde": "Tamanho do PDF completo (MB)"
+ },
+ {
+  "chave": "pasta_mapas",
+  "texto": "https://drive.google.com/drive/folders/1NIJ4GwaJuhInFjxwfEyhYuZCTSGy4Cqh",
+  "onde": "Link da pasta de mapas no Drive"
+ },
+ {
+  "chave": "pibic_titulo",
+  "texto": "Projeto PIBIC em andamento",
+  "onde": "Página Equipe: título do bloco do PIBIC"
+ },
+ {
+  "chave": "pibic_intro",
+  "texto": "Espaço para o texto de apresentação do projeto de Iniciação Científica (PIBIC) que envolve o Atlas Macacu: objetivo, instituição, período e como o trabalho amplia o Atlas.",
+  "onde": "Página Equipe: texto de apresentação do PIBIC"
+ },
+ {
+  "chave": "equipe_atlas_titulo",
+  "texto": "Quem elaborou o Atlas",
+  "onde": "Página Equipe: título da equipe do Atlas"
+ },
+ {
+  "chave": "equipe_atlas_intro",
+  "texto": "Organizadores, autores, bolsistas e colaboradores da primeira edição (2022).",
+  "onde": "Página Equipe: texto da equipe do Atlas"
  }
 ]
