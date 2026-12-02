@@ -19,7 +19,11 @@ const PARTES = {
 };
 const COR_TEMA = {'História': 'var(--azul)', 'Patrimônios': 'var(--verde)', 'Formação socioespacial': 'var(--ouro)', 'Apresentação': 'var(--laranja)'};
 
-const S = {cfg: {}, caps: [], mapas: [], jogos: [], eventos: [], faq: [], equipe: [], noticias: [], atalhos: [], pibic: [], textos: {}, paginas: [], busca: null, pagina: 1, filtro: 'Todos', lista: [], idx: 0};
+const S = {
+  cfg: {}, caps: [], mapas: [], jogos: [], eventos: [], faq: [], equipe: [], noticias: [], 
+  atalhos: [], pibic: [], textos: {}, paginas: [], atividades: [], historicos: [], 
+  busca: null, pagina: 1, filtro: 'Todos', lista: [], idx: 0
+};
 
 /* ---------- dados ---------- */
 async function json(nome) {
@@ -99,6 +103,22 @@ function cartaoMapa(m) {
   return `<button class="cartao-mapa" data-mapa="${esc(m.id)}" style="--c:${COR_TEMA[m.tema] || 'var(--ink2)'}">
     <span class="moldura"><img src="${esc(m.mini)}" alt="Miniatura do mapa ${esc(m.titulo)}" loading="lazy" width="640" height="452"></span>
     <b>${esc(m.titulo)}</b><small>${esc(m.tema)}${m.pagina ? ' · pág. ' + m.pagina : ''}</small></button>`;
+}
+
+function cartaoMaterial(item, corFallback = 'var(--ouro)') {
+  const f = img(item.imagem);
+  const dl = item.arquivo_download || item.download || item.arquivo || item.link || '';
+  const did = driveId(dl);
+  const linkBaixar = did ? `https://drive.google.com/uc?export=download&id=${did}` : dl;
+  return `
+    <article class="cartao-mapa" style="--c:${corFallback}; cursor:default;">
+      <span class="moldura">
+        ${f ? `<img src="${esc(f)}" alt="${esc(item.titulo)}" loading="lazy" width="640" height="452">` : '<span style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ink3);">Sem imagem</span>'}
+      </span>
+      <b style="font-size:1.05rem; margin-top:.4rem;">${esc(item.titulo)}</b>
+      ${item.descricao ? `<p style="margin:.3rem 0 .8rem; font-size:.9rem; color:var(--ink2); line-height:1.4;">${esc(item.descricao)}</p>` : ''}
+      ${linkBaixar ? `<a class="bt" href="${esc(linkBaixar)}" target="_blank" rel="noopener" style="display:inline-block; margin-top:auto; text-align:center;">Baixar arquivo</a>` : ''}
+    </article>`;
 }
 
 /* ---------- render ---------- */
@@ -197,6 +217,19 @@ function renderJogos() {
     <img src="${esc(img(j.imagem))}" alt="Tela do jogo ${esc(j.titulo)}" loading="lazy" width="1200" height="800">
     <div><small>${esc(j.tags)}</small><h2>${esc(j.titulo)}</h2><p>${esc(j.descricao)}</p><span class="bt">Jogar</span></div></a>`).join('');
 }
+
+function renderAtividades() {
+  const el = $('#listaAtividades');
+  if (!el) return;
+  el.innerHTML = S.atividades.length ? S.atividades.map(item => cartaoMaterial(item, 'var(--ouro)')).join('') : '<p class="vazio">Nenhuma atividade cadastrada no momento.</p>';
+}
+
+function renderHistoricos() {
+  const el = $('#listaHistoricos');
+  if (!el) return;
+  el.innerHTML = S.historicos.length ? S.historicos.map(item => cartaoMaterial(item, 'var(--azul)')).join('') : '<p class="vazio">Nenhum material histórico cadastrado no momento.</p>';
+}
+
 function renderEquipe() {
   const ordem = ['Organização', 'Autoria', 'Bolsistas', 'Colaboração', 'Revisão'];
   const g = {}; S.equipe.forEach(p => (g[p.grupo] = g[p.grupo] || []).push(p));
@@ -331,19 +364,47 @@ function ligar() {
 /* ---------- início ---------- */
 async function iniciar() {
   S.cfg = await json('config');
-  const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas, atalhos] = await Promise.all(['capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas', 'atalhos'].map(json));
+  const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas, atalhos, atividades, historicos] = await Promise.all([
+    'capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas', 'atalhos', 'atividades', 'materiais_historicos'
+  ].map(json));
+  
   S.caps = caps;
   const tt = await aba('textos', textos);
   S.textos = Object.fromEntries((tt || []).filter(t => t.chave && String(t.texto || '').trim()).map(t => [t.chave.trim(), t.texto]));
   ['email', 'instagram', 'versao', 'pdf_completo', 'pdf_completo_mb', 'pdf_leve', 'pdf_leve_mb', 'pasta_mapas'].forEach(k => { if (tx(k)) S.cfg[k] = tx(k); });
-  [S.mapas, S.jogos, S.eventos, S.faq, S.equipe, S.noticias, S.pibic, S.paginas, S.atalhos] = await Promise.all([
-    aba('mapas', mapas).then(l => prepMapas(l, mapas)), aba('jogos', jogos), aba('eventos', eventos), aba('faq', faq), aba('equipe', equipe), aba('noticias', noticias),
-    aba('pibic', pibic), aba('paginas', paginas), aba('atalhos', atalhos)]);
+  
+  [S.mapas, S.jogos, S.eventos, S.faq, S.equipe, S.noticias, S.pibic, S.paginas, S.atalhos, S.atividades, S.historicos] = await Promise.all([
+    aba('mapas', mapas).then(l => prepMapas(l, mapas)), 
+    aba('jogos', jogos), 
+    aba('eventos', eventos), 
+    aba('faq', faq), 
+    aba('equipe', equipe), 
+    aba('noticias', noticias),
+    aba('pibic', pibic), 
+    aba('paginas', paginas), 
+    aba('atalhos', atalhos),
+    aba('atividades', atividades),
+    aba('materiais_historicos', historicos)
+  ]);
+  
   aplicarTextos();
   if (S.cfg.email) { $('#email').href = 'mailto:' + S.cfg.email; $('#email').textContent = S.cfg.email; }
   if (S.cfg.versao) $('#versao').textContent = S.cfg.versao;
-  renderInicio(); renderSumario(); renderGaleria(); renderJogos(); renderEquipe(); renderEventos(); renderFaq(); renderPaginas();
-  irPagina(1); ligar(); rota();
+  
+  renderInicio(); 
+  renderSumario(); 
+  renderGaleria(); 
+  renderJogos(); 
+  renderAtividades();
+  renderHistoricos();
+  renderEquipe(); 
+  renderEventos(); 
+  renderFaq(); 
+  renderPaginas();
+  
+  irPagina(1); 
+  ligar(); 
+  rota();
 }
 iniciar();
 }
