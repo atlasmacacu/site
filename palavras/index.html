@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palavra do Atlas | Atlas Macacu</title>
+<meta name="description" content="Jogo do Atlas Macacu: descubra a palavra do dia sobre Cachoeiras de Macacu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<div class="faixa"></div>
+<div class="pagina">
+  <header class="topo">
+    <div class="aba">Jogo · Palavra do dia</div>
+    <div class="marca"><a href="https://www.atlasmacacu.com.br/">Atlas Macacu</a></div>
+  </header>
+  <main class="conteudo">
+    <h1 class="titulo" id="titulo">Palavra do <b>Atlas</b></h1>
+    <p class="subtitulo">Uma palavra nova por dia sobre Cachoeiras de Macacu. <span id="dia-txt"></span></p>
+
+    <div class="grade">
+      <section class="area-jogo">
+        <div class="tabuleiro" id="tabuleiro" aria-label="Tabuleiro"></div>
+        <div class="aviso-linha" id="msg" aria-live="polite"></div>
+        <div class="teclado" id="teclado"></div>
+      </section>
+
+      <aside class="lateral">
+        <div class="caixa" id="caixa-jogador">
+          <h2>Quem está jogando?</h2>
+          <div class="corpo">
+            <label for="nome">Seu nome</label>
+            <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Ex.: Ana Clara">
+            <label for="turma">Turma ou escola (opcional)</label>
+            <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: 7º ano – E.M. Elias Faraht">
+            <p class="aviso">O nome aparece no ranking do dia.</p>
+          </div>
+        </div>
+        <div class="caixa">
+          <h2>Como jogar</h2>
+          <div class="corpo">
+            <ol class="regras">
+              <li>Descubra a <b>palavra do dia</b> em até <b id="n-tent">6</b> tentativas. Ela sempre tem a ver com o Atlas Macacu.</li>
+              <li>Os quadrinhos mostram quantas letras ela tem. Pode ser mais de uma palavra.</li>
+              <li>Não precisa digitar acento nem Ç.</li>
+            </ol>
+            <div class="exemplo">
+              <span class="t certo">S</span><span class="t">E</span><span class="t meio">R</span><span class="t">R</span><span class="t">A</span>
+            </div>
+            <ul class="legenda">
+              <li><i class="t certo"></i>Letra certa no lugar certo</li>
+              <li><i class="t meio"></i>A letra existe, mas em outro lugar</li>
+              <li><i class="t errado"></i>A letra não está na palavra</li>
+            </ul>
+            <div class="acoes">
+              <button class="botao secundario" id="btn-ranking">Ranking do dia</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- CARTÃO DO ATLAS (aparece no fim) -->
+    <section class="cartao oculto" id="cartao">
+      <div class="cartao-cab">
+        <div class="cartao-tag" id="c-tema">Tema</div>
+        <div class="resultado-txt" id="c-res"></div>
+      </div>
+      <div class="cartao-corpo">
+        <figure class="cartao-fig" id="c-fig"></figure>
+        <div class="cartao-texto">
+          <div class="k">A palavra do dia era</div>
+          <h2 class="cartao-palavra" id="c-palavra">—</h2>
+          <p id="c-texto"></p>
+          <p class="pag">Leia mais no <b>Atlas Macacu</b>, página <b id="c-pag"></b>.</p>
+          <div class="acoes">
+            <a class="botao laranja" id="c-link" target="_blank" rel="noopener">Saber mais no Atlas</a>
+            <a class="botao secundario" id="c-pdf" target="_blank" rel="noopener">Baixar o Atlas (PDF)</a>
+            <button class="botao secundario" id="btn-copiar">Copiar resultado</button>
+          </div>
+          <p class="aviso" id="c-salvo"></p>
+          <p class="proxima">Nova palavra em <b id="contagem">--:--:--</b></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANKING -->
+    <section class="caixa ranking-caixa oculto" id="ranking">
+      <h2 id="rank-tit">Ranking do dia</h2>
+      <div class="corpo" id="ranking-lista"><p class="vazio">Carregando…</p></div>
+    </section>
+  </main>
+  <footer class="rodape"><span class="tit">ATLAS MACACU</span><span class="num">JOGO</span></footer>
+</div>
+<script src="js/config.js"></script>
+<script src="js/palavras.js?v=1"></script>
+<script src="js/mapa-loc.js"></script>
+<script src="js/jogo.js?v=1" type="module"></script>
+</body>
+</html>
