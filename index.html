@@ -41,4 +41,230 @@
 <a data-cor="azul" data-t="menu_historicos" href="#historicos">Materiais Históricos</a>
 <a data-cor="ouro" data-t="menu_projeto" href="#projeto">Projeto</a>
 <a data-cor="lima" data-t="menu_equipe" href="#equipe">Equipe</a>
-<a data
+<a data-t="menu_eventos" href="#eventos">Eventos</a>
+<a data-t="menu_duvidas" href="#duvidas">Dúvidas</a>
+</nav>
+</header>
+<div aria-hidden="true" class="abas">
+<span style="--c:var(--laranja)"></span><span style="--c:var(--azul)"></span><span style="--c:var(--verde)"></span><span style="--c:var(--ouro)"></span><span style="--c:var(--azul)"></span><span style="--c:var(--ouro)"></span><span style="--c:var(--lima)"></span>
+</div>
+<main id="conteudo">
+<!-- INÍCIO -->
+<section class="vista" data-vista="inicio">
+<div class="heroi">
+<img alt="Serra do Mar em Cachoeiras de Macacu, com a Pedra do Focinho de Porco ao fundo" class="heroi-foto" data-timg="inicio_foto" src="assets/img/serra.jpg"/>
+<div class="heroi-txt">
+<img alt="Atlas Macacu" class="heroi-logo" height="183" src="assets/img/logo-branco.png" width="420"/>
+<p class="heroi-lead" data-t="inicio_chamada">Cachoeiras de Macacu em mapas, histórias, rochas, rios e gente. Leia online, pesquise qualquer lugar e baixe os mapas.</p>
+<form class="busca-heroi" id="buscaHeroi" role="search">
+<label class="sr" for="qHeroi">Procurar no Atlas</label>
+<input autocomplete="off" data-tph="inicio_busca_dica" id="qHeroi" placeholder="Procure um bairro, rio, tema… ex.: Papucaia" type="search"/>
+<button type="submit">Procurar</button>
+</form>
+<p class="heroi-sug">Experimente: <a data-q="Guapiaçu" href="#">Guapiaçu</a> <a data-q="ferrovia" href="#">ferrovia</a> <a data-q="goiaba" href="#">goiaba</a> <a data-q="Três Picos" href="#">Três Picos</a></p>
+</div>
+<p class="credito" data-t="inicio_foto_credito">Pedra do Focinho de Porco · foto: Jefferson Pereira</p>
+</div>
+<div class="faixa atalhos">
+<a class="atalho" href="#atlas" style="--c:var(--laranja)"><b data-t="atalho1_titulo">Ler o Atlas</b><span data-t="atalho1_texto">Página a página, com sumário por capítulo</span></a>
+<a class="atalho" href="#mapas" style="--c:var(--azul)"><b data-t="atalho2_titulo">25 mapas</b><span data-t="atalho2_texto">Amplie e baixe em alta ou para redes</span></a>
+<a class="atalho" href="#baixar" style="--c:var(--verde)"><b data-t="atalho3_titulo">Baixar PDF</b><span data-t="atalho3_texto">Completo, leve ou só um capítulo</span></a>
+<a class="atalho" href="#jogos" style="--c:var(--ouro)"><b data-t="atalho4_titulo">Jogos</b><span data-t="atalho4_texto">Onde fica?, Palavras e Travessia</span></a>
+</div>
+<div class="faixa">
+<div class="cab"><h2 data-t="inicio_partes_titulo">Cinco partes, dezesseis capítulos</h2><a href="#atlas">Abrir o sumário</a></div>
+<div class="partes" id="partesInicio"></div>
+</div>
+<div class="faixa escura">
+<div class="cab"><h2 data-t="inicio_destaques_titulo">Mapas em destaque</h2><a href="#mapas">Ver todos os mapas</a></div>
+<div class="trilho" id="destaques"></div>
+</div>
+<div class="faixa duas">
+<div>
+<h2 data-t="inicio_novidades_titulo">Novidades</h2>
+<ul class="noticias" id="noticias"></ul>
+</div>
+<div class="sobre-curto">
+<h2 data-t="inicio_sobre_titulo" id="sobreTit">Um atlas feito no município</h2>
+<div data-tmd="inicio_sobre_texto" id="sobreTxt"><p>O Atlas Macacu reúne os aspectos históricos, geográficos e socioeconômicos de Cachoeiras de Macacu para que moradores, estudantes e visitantes conheçam e valorizem o município. É uma parceria entre a Prefeitura e a Universidade Federal Fluminense, com o CIGEO e dezenas de autores e colaboradores.</p>
+<p>Cada capítulo traz os códigos das habilidades da BNCC, para apoiar o planejamento de aulas de Geografia, História, Ciências, Matemática e Língua Portuguesa.</p></div>
+<a class="bt" data-t="inicio_sobre_botao" href="#projeto">Conheça o projeto</a>
+</div>
+</div>
+</section>
+<!-- O ATLAS: leitor + busca + downloads -->
+<section class="vista" data-vista="atlas">
+<div class="faixa cab-pagina" style="--c:var(--laranja)">
+<h1 data-t="atlas_titulo">Ler o Atlas</h1>
+<form class="busca" id="buscaAtlas" role="search">
+<label class="sr" for="qAtlas">Procurar em todas as páginas</label>
+<input autocomplete="off" data-tph="atlas_busca_dica" id="qAtlas" placeholder="Procurar em todas as 108 páginas" type="search"/>
+<button type="submit">Procurar</button>
+</form>
+</div>
+<div class="resultados" hidden="" id="resultados"></div>
+<div class="leitor">
+<aside aria-label="Sumário" class="sumario" id="sumario"></aside>
+<div class="folha">
+<div class="folha-barra">
+<button aria-label="Página anterior" class="bt-ic" id="pgAnt">‹</button>
+<label class="pg-num">Página <input id="pgIn" inputmode="numeric" max="108" min="1" type="number" value="1"/> de 108</label>
+<button aria-label="Próxima página" class="bt-ic" id="pgProx">›</button>
+<span class="folha-cap" id="folhaCap"></span>
+<button class="bt-sec" id="pgAmpliar">Ampliar</button>
+<a class="bt-sec" href="#" id="pgPdfCap">PDF do capítulo</a>
+</div>
+<figure class="folha-img"><img alt="Página 1 do Atlas Macacu" height="967" id="pgImg" src="assets/atlas/paginas/p001.webp" width="1400"/></figure>
+<div aria-label="Páginas do capítulo" class="tiras" id="tiras"></div>
+</div>
+</div>
+<div class="faixa" id="baixar">
+<h2 data-t="atlas_baixar_titulo">Baixar o Atlas</h2>
+<div class="downloads">
+<a class="dl" href="#" id="dlLeve"><b>PDF leve</b><span id="dlLeveMb">21 MB · bom para celular e e-mail</span></a>
+<a class="dl" href="#" id="dlCompleto" rel="noopener" target="_blank"><b>PDF completo</b><span id="dlCompletoMb">60 MB · qualidade de impressão (Google Drive)</span></a>
+</div>
+<h3 data-t="atlas_capitulos_titulo">Por capítulo</h3>
+<ol class="lista-caps" id="listaCaps"></ol>
+</div>
+</section>
+<!-- MAPAS -->
+<section class="vista" data-vista="mapas">
+<div class="faixa cab-pagina" style="--c:var(--azul)">
+<h1 data-t="mapas_titulo">Mapas</h1>
+<p data-t="mapas_intro">Clique num mapa para ampliar. Cada um pode ser baixado em alta resolução, para impressão e trabalhos, ou numa versão leve para redes sociais e e-mail.</p>
+</div>
+<div class="faixa filtros">
+<div aria-label="Filtrar por parte do Atlas" class="chips" id="chips" role="group"></div>
+<label class="sr" for="qMapas">Filtrar mapas</label>
+<input data-tph="mapas_filtro_dica" id="qMapas" placeholder="Filtrar: solos, escolas, bairros…" type="search"/>
+</div>
+<div class="faixa"><div class="galeria" id="galeria"></div></div>
+</section>
+<!-- JOGOS -->
+<section class="vista" data-vista="jogos">
+<div class="faixa cab-pagina" style="--c:var(--verde)">
+<h1 data-t="jogos_titulo">Jogos</h1>
+<p data-t="jogos_intro">Para aprender o município jogando, em casa ou em sala de aula. Os jogos usam os mapas e as palavras do Atlas.</p>
+</div>
+<div class="faixa"><div class="jogos" id="listaJogos"></div></div>
+</section>
+<!-- ATIVIDADES -->
+<section class="vista" data-vista="atividades">
+<div class="faixa cab-pagina" style="--c:var(--ouro)">
+<h1 data-t="atividades_titulo">Atividades</h1>
+<p data-t="atividades_intro">Materiais didáticos, propostas práticas e exercícios para uso escolar e comunitário.</p>
+</div>
+<div class="faixa"><div class="galeria" id="listaAtividades"></div></div>
+</section>
+<!-- MATERIAIS HISTÓRICOS -->
+<section class="vista" data-vista="historicos">
+<div class="faixa cab-pagina" style="--c:var(--azul)">
+<h1 data-t="historicos_titulo">Materiais Históricos</h1>
+<p data-t="historicos_intro">Acervo digital de fotografias, mapas antigos e documentos históricos sobre Cachoeiras de Macacu.</p>
+</div>
+<div class="faixa"><div class="galeria" id="listaHistoricos"></div></div>
+</section>
+<!-- PROJETO -->
+<section class="vista" data-vista="projeto">
+<div class="faixa cab-pagina" style="--c:var(--ouro)">
+<h1 data-t="projeto_titulo">O projeto</h1>
+<p data-t="projeto_intro">Um atlas escolar municipal, gratuito e alinhado à BNCC, feito por quem vive e estuda Cachoeiras de Macacu.</p>
+</div>
+<div class="faixa duas">
+<div class="texto" data-tmd="projeto_texto">
+<h2>De 2013 a 2022</h2>
+<p>A ideia nasceu na Secretaria Municipal de Educação e foi assumida em 2013 pelo Centro de Informações Geográficas e Geoprocessamento (CIGEO), da Secretaria Municipal de Planejamento. O protótipo cresceu com a parceria da Universidade Federal Fluminense, por meio da Pró-Reitoria de Extensão (PROEX) e do Instituto de Educação de Angra dos Reis (IEAR).</p>
+<p>Foram oito meses de reuniões, ciclos de encontros, capacitações e rodas de escuta com professores das redes municipal e particular. O Atlas foi lançado em 31 de maio de 2022.</p>
+<h2>Como o Atlas se organiza</h2>
+<p>São 20 unidades em cinco eixos: Apresentação, História, Patrimônios Municipais, Formação Socioespacial e Considerações Finais. O leitor pode seguir a ordem do livro ou escolher o próprio itinerário, como num livro didático.</p>
+<p>Na Geodiversidade, os mascotes Lontrilha, Litosfera, Atmosfera e Hidrosfera conduzem os leitores mais jovens pelas rochas, pelo relevo, pelos solos e pelas águas do município.</p>
+<h2>Formação de professores</h2>
+<p>O projeto oferece oficinas e encontros para que professores usem o Atlas em sala e criem estratégias que valorizem o território local.</p>
+</div>
+<aside class="ficha" data-tmd="projeto_ficha">
+<h3>Ficha</h3>
+<dl>
+<dt>Organização</dt><dd>Daniel Luiz Poio Roberti e Luiz Fernando Leite Zavoli</dd>
+<dt>Edição</dt><dd>Prefeitura de Cachoeiras de Macacu; Universidade Federal Fluminense, 2022</dd>
+<dt>Páginas</dt><dd>108, ilustradas, em cores</dd>
+<dt>ISBN</dt><dd>978-65-00-52251-8</dd>
+<dt>Mapas</dt><dd>CIGEO, Secretaria Municipal de Planejamento</dd>
+</dl>
+<h3>Instituições</h3>
+<p class="inst">Prefeitura de Cachoeiras de Macacu · UFF (PROEX, IEAR) · CIGEO · DRM-RJ · UERJ · Fundação Macatur · Embrapa Agrobiologia · Projeto Caminhos Geológicos</p>
+</aside>
+</div>
+</section>
+<!-- EQUIPE -->
+<section class="vista" data-vista="equipe">
+<div class="faixa cab-pagina" style="--c:var(--lima)">
+<h1 data-t="equipe_titulo">Equipe</h1>
+<p data-t="equipe_intro">Quem faz o Atlas Macacu: o projeto de iniciação científica em andamento e a equipe que elaborou a primeira edição.</p>
+</div>
+<div class="faixa" id="listaEquipe"></div>
+</section>
+<!-- EVENTOS -->
+<section class="vista" data-vista="eventos">
+<div class="faixa cab-pagina">
+<h1 data-t="eventos_titulo">Eventos</h1>
+<p data-t="eventos_intro">Divulgação científica com a participação da equipe do Atlas Macacu.</p>
+</div>
+<div class="faixa"><ol class="linha-tempo" id="listaEventos"></ol></div>
+</section>
+<!-- DÚVIDAS -->
+<section class="vista" data-vista="duvidas">
+<div class="faixa cab-pagina">
+<h1 data-t="duvidas_titulo">Dúvidas frequentes</h1>
+</div>
+<div class="faixa"><div class="faq" id="listaFaq"></div></div>
+</section>
+<!-- PÁGINAS CRIADAS PELA PLANILHA -->
+<section class="vista" data-vista="pagina"></section>
+<!-- ATUALIZAR -->
+<section class="vista" data-vista="atualizar">
+<div class="faixa cab-pagina">
+<h1>Como atualizar o site</h1>
+<p>Para a equipe do Atlas. Nada aqui exige programação.</p>
+</div>
+<div class="faixa texto passos">
+<ol>
+<li><b>Abra a planilha “Site Atlas Macacu”</b> no Google Drive da conta do projeto. Cada aba é uma parte do site: mapas, eventos, notícias, jogos, dúvidas, equipe, PIBIC, textos e páginas.</li>
+<li><b>Edite como numa planilha comum.</b> Uma linha é um item. Para um mapa novo, suba o arquivo em alta resolução na pasta “Mapas Atlas”, compartilhe como “Qualquer pessoa com o link” e cole o link na coluna <i>drive</i>.</li>
+<li><b>Pronto.</b> O site lê a planilha publicada sempre que alguém o abre. A mudança aparece em poucos minutos.</li>
+</ol>
+<p>Mudanças de visual ou de estrutura continuam no GitHub (conta atlasmacacu@gmail.com). Quase todos os textos e títulos do site (menu, página inicial, cabeçalhos das páginas, projeto, rodapé) ficam na aba <b>textos</b> da planilha: cada linha tem uma chave e o texto. A coluna “onde” diz em que lugar do site ele aparece.</p>
+</div>
+</section>
+</main>
+<footer class="rodape">
+<div class="rodape-in">
+<img alt="Atlas Macacu" height="70" src="assets/img/logo-branco.png" width="160"/>
+<div>
+<p><b>Contato</b><br/><a href="mailto:atlasmacacu@gmail.com" id="email">atlasmacacu@gmail.com</a><br/><a href="https://www.instagram.com/atlasmacacu/" id="insta" rel="noopener" target="_blank">Instagram @atlasmacacu</a></p>
+</div>
+<div>
+<p data-tmd="rodape_realizacao"><b>Realização</b><br/>Prefeitura de Cachoeiras de Macacu<br/>Universidade Federal Fluminense</p>
+</div>
+<div>
+<p><span id="maisPaginas"></span><a href="#duvidas">Dúvidas frequentes</a><br/><a href="#atualizar">Área da equipe</a><br/><span id="versao">Versão 2026</span></p>
+</div>
+</div>
+</footer>
+<!-- Visualizador (mapas e páginas) -->
+<div aria-labelledby="visTit" aria-modal="true" class="vis" hidden="" id="vis" role="dialog">
+<div class="vis-palco" id="visPalco"><img alt="" id="visImg"/></div>
+<div class="vis-info">
+<button aria-label="Fechar" class="vis-fechar" id="visFechar">×</button>
+<p class="vis-tema" id="visTema"></p>
+<h2 id="visTit"></h2>
+<p id="visDesc"></p>
+<div class="vis-acoes" id="visAcoes"></div>
+<p class="vis-dica">Clique na imagem para aproximar. Use ← e → para trocar de mapa.</p>
+<div class="vis-nav"><button class="bt-sec" id="visAnt">‹ Anterior</button><button class="bt-sec" id="visProx">Próximo ›</button></div>
+</div>
+</div>
+<div aria-live="polite" class="aviso" id="aviso" role="status"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
