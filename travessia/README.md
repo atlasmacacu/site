@@ -19,3 +19,9 @@ Jogo de corrida pelo município de Cachoeiras de Macacu, em 7 fases (mais uma fa
 ## Dicas para o professor
 - `.../index.html?fase=3` abre direto na fase 3 (útil para mostrar uma fase em aula). Essas partidas não vão para o ranking.
 - Pontos: itens (+10), cartas do Atlas (+150), fase concluída (+500), pergunta certa (+300 e +1 vida), vidas que sobrarem no fim (+200 cada). No nível difícil os pontos valem ×1,5; no normal, ×1,2.
+
+
+## Personagens animados (dezembro de 2026)
+Os personagens agora usam as animações recortadas dos vídeos dos novos personagens do Atlas Macacu:
+- `img/p_<personagem>.webp` e `img/p_<personagem>.json`: folha de quadros com as animações `corre`, `pulo`, `parado` e, na Lontrilha, `abaixado`.
+- `js/personagens.js` desenha essas animações. Se alguma imagem não carregar, o jogo volta a usar o desenho em vetor.

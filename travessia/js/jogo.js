@@ -1,5 +1,5 @@
 import { salvar, listar, online } from "./ranking.js";
-import { desenharPersonagem, RASTRO } from "./personagens.js?v=1";
+import { desenharPersonagem, RASTRO, temAnim } from "./personagens.js?v=6";
 
 /* =====================================================================
    TRAVESSIA DE MACACU – jogo de corrida pelo município (Atlas Macacu)
@@ -1254,7 +1254,7 @@ function jogador(F) {
   ctx.translate(PX, p.y + bob + (F.rio ? Math.sin(G.t * 3) * 2 - 6 : 0));
   ctx.rotate(p.ang);
   let sx = 1, sy = 1;
-  if (baixo) { sx = 1.25; sy = 0.55; }
+  if (baixo && !temAnim(personagem.id, "abaixado")) { sx = 1.25; sy = 0.55; }
   else if (!p.chao) { sx = 0.92; sy = 1.08; }
   ctx.scale(sx, sy);
   const estado = F.voo && !p.chao ? "voo" : !p.chao ? "pulo" : baixo ? "abaixado" : G.concluida && G.fimT > 0.5 ? "parado" : "corre";

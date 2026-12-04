@@ -236,8 +236,35 @@ function atmosfera(ctx, t, estado) {
 }
 
 const DESENHOS = { lontrilha, litosfera, hidrosfera, pirosfera, atmosfera };
+
+/* ---------- personagens novos do Atlas: animações recortadas dos vídeos ----------
+   Cada folha (img/p_<id>.webp + .json) tem as animações "corre", "pulo" e "parado".
+   Enquanto a imagem não carrega, o desenho em vetor acima é usado. */
+const FOLHAS = {};
+const VEL = {   // quadros por segundo de cada animação (a corrida é a caminhada acelerada)
+  lontrilha: { corre: 26, pulo: 22, parado: 14, abaixado: 10 },
+  hidrosfera: { corre: 28, pulo: 24, parado: 1, abaixado: 10 },
+  litosfera: { corre: 26, pulo: 24, parado: 1, abaixado: 10 },
+  pirosfera: { corre: 26, pulo: 24, parado: 1, abaixado: 10 },
+  atmosfera: { corre: 22, pulo: 22, parado: 1, abaixado: 10 }
+};
+const ALTURA = { lontrilha: 104, hidrosfera: 100, litosfera: 100, pirosfera: 104, atmosfera: 96 };
+for (const id of Object.keys(VEL)) {
+  fetch(`img/p_${id}.json?v=6`).then(r => r.json()).then(meta => {
+    const img = new Image(); img.onload = () => { FOLHAS[id] = { meta, img }; }; img.src = `img/p_${id}.webp?v=6`;
+  }).catch(() => {});
+}
+// a folha tem uma animação própria? (ex.: "abaixado" desenhado, em vez de achatar o personagem)
+export function temAnim(id, an) { return !!(FOLHAS[id] && FOLHAS[id].meta.anims[an]); }
 export function desenharPersonagem(ctx, id, t, estado = "corre") {
-  (DESENHOS[id] || lontrilha)(ctx, t, estado);
+  const f = FOLHAS[id];
+  if (!f) return (DESENHOS[id] || lontrilha)(ctx, t, estado);
+  const an = estado === "parado" ? "parado" : estado === "abaixado" && f.meta.anims.abaixado ? "abaixado" : estado === "pulo" || (estado === "voo" && id !== "atmosfera") ? "pulo" : "corre";
+  const a = f.meta.anims[an] || f.meta.anims.corre, v = VEL[id][an] || 24;
+  const n = a.q.length, i = Math.floor(t * v) % n;
+  const [qx, qy, qw, qh] = a.q[i], k = ALTURA[id] / f.meta.altura;
+  const bob = an === "parado" && n === 1 ? Math.sin(t * 2.2) * 2 : 0;   // imagem parada: respira de leve
+  ctx.drawImage(f.img, qx, qy, qw, qh, -a.ax * k, -a.ay * k + bob, qw * k, qh * k);
 }
 // rastro de partículas de cada personagem enquanto corre
 export const RASTRO = {
