@@ -1,5 +1,5 @@
 import { salvar, listar, online } from "./ranking.js";
-import { desenharPersonagem, RASTRO, temAnim } from "./personagens.js?v=6";
+import { desenharPersonagem, RASTRO, temAnim, carregarPersonagem, personagemPronto } from "./personagens.js?v=7";
 
 /* =====================================================================
    TRAVESSIA DE MACACU – jogo de corrida pelo município (Atlas Macacu)
@@ -1331,6 +1331,7 @@ function escolherPersonagem(id) {
   const X = EXTRAS[personagem.id];
   $("pers-texto").innerHTML = `<b>${esc(personagem.nome)}:</b> ${esc(personagem.texto)}` + (X ? ` <b>Fase extra: ${esc(X.nome)}.</b>` : "") + ` <i>Personagens inspirados nas mascotes do Atlas Macacu (p. 52).</i>`;
   try { localStorage.setItem("travessia_pers", personagem.id); } catch {}
+  carregarPersonagem(personagem.id);
 }
 $("dificuldades").addEventListener("click", e => {
   const b = e.target.closest("button[data-dif]"); if (!b) return;
@@ -1362,7 +1363,11 @@ function jogar(fase = 0) {
   try { localStorage.setItem("atlasmacacu_jogador", JSON.stringify({ nome, turma: $("turma").value.trim() })); } catch {}
   mostrarTela("tela-jogo");
   try { if (window.matchMedia("(pointer:coarse)").matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch {}
-  novaPartida(fase);
+  if (personagemPronto(personagem.id)) { novaPartida(fase); return; }
+  // tela de carregando até o personagem novo estar pronto (no máximo 20 s; depois segue com o desenho simples)
+  const ov = $("ov-carrega"); $("carrega-nome").textContent = personagem.nome; ov.classList.remove("oculto"); modo = "carregando";
+  let foi = false; const seguir = () => { if (foi) return; foi = true; ov.classList.add("oculto"); modo = "menu"; novaPartida(fase); };
+  carregarPersonagem(personagem.id).then(seguir); setTimeout(seguir, 20000);
 }
 $("btn-jogar").onclick = () => jogar(0);
 $("btn-denovo").onclick = () => jogar(0);

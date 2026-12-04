@@ -242,18 +242,27 @@ const DESENHOS = { lontrilha, litosfera, hidrosfera, pirosfera, atmosfera };
    Enquanto a imagem não carrega, o desenho em vetor acima é usado. */
 const FOLHAS = {};
 const VEL = {   // quadros por segundo de cada animação (a corrida é a caminhada acelerada)
-  lontrilha: { corre: 26, pulo: 22, parado: 14, abaixado: 10 },
+  lontrilha: { corre: 26, pulo: 22, parado: 1, abaixado: 10 },
   hidrosfera: { corre: 28, pulo: 24, parado: 1, abaixado: 10 },
   litosfera: { corre: 26, pulo: 24, parado: 1, abaixado: 10 },
   pirosfera: { corre: 26, pulo: 24, parado: 1, abaixado: 10 },
   atmosfera: { corre: 22, pulo: 22, parado: 1, abaixado: 10 }
 };
 const ALTURA = { lontrilha: 104, hidrosfera: 100, litosfera: 100, pirosfera: 104, atmosfera: 96 };
-for (const id of Object.keys(VEL)) {
-  fetch(`img/p_${id}.json?v=6`).then(r => r.json()).then(meta => {
-    const img = new Image(); img.onload = () => { FOLHAS[id] = { meta, img }; }; img.src = `img/p_${id}.webp?v=6`;
-  }).catch(() => {});
+const PROM = {};
+// carrega a folha de um personagem (uma vez só); resolve quando a imagem está pronta
+export function carregarPersonagem(id) {
+  if (!VEL[id]) return Promise.resolve();
+  return PROM[id] || (PROM[id] = fetch(`img/p_${id}.json?v=7`).then(r => r.json()).then(meta => new Promise(ok => {
+    const img = new Image(); img.onload = () => { FOLHAS[id] = { meta, img }; ok(); }; img.onerror = () => ok(); img.src = `img/p_${id}.webp?v=7`;
+  })).catch(() => {}));
 }
+export function personagemPronto(id) { return !!FOLHAS[id]; }
+// primeiro o personagem escolhido da última vez, depois os outros, um de cada vez
+(async () => {
+  let pref = "lontrilha"; try { pref = localStorage.getItem("travessia_pers") || pref; } catch {}
+  for (const id of [pref, ...Object.keys(VEL).filter(i => i !== pref)]) await carregarPersonagem(id);
+})();
 // a folha tem uma animação própria? (ex.: "abaixado" desenhado, em vez de achatar o personagem)
 export function temAnim(id, an) { return !!(FOLHAS[id] && FOLHAS[id].meta.anims[an]); }
 export function desenharPersonagem(ctx, id, t, estado = "corre") {

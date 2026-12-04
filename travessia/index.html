@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -101,6 +101,11 @@
       <button id="t-cima" aria-label="Pular">▲</button>
     </div>
     <div class="cartaov oculto" id="toast"><div class="toast"><div class="toast-tag">Carta do Atlas</div><b id="toast-tit"></b><span id="toast-txt"></span><small id="toast-pag"></small><div class="toast-cont">Toque, clique ou aperte uma tecla para continuar</div></div></div>
+
+    <!-- carregando o personagem -->
+    <div class="sobre oculto" id="ov-carrega">
+      <div class="janela carrega"><div class="jan-corpo"><div class="carrega-roda"></div><p>Preparando <b id="carrega-nome"></b> para a travessia…</p></div></div>
+    </div>
 
     <!-- apresentação da fase -->
     <div class="sobre oculto" id="ov-intro">
@@ -206,6 +211,6 @@
 
 <script src="js/config.js"></script>
 <script src="js/fases.js?v=4"></script>
-<script src="js/jogo.js?v=11" type="module"></script>
+<script src="js/jogo.js?v=12" type="module"></script>
 </body>
 </html>

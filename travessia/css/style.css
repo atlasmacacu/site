@@ -149,3 +149,7 @@ table.ranking{width:100%;border-collapse:collapse;font-size:13px}
 
 input[type=text]::placeholder{color:#8a8a86}
 .caixa,.cartaov,.sobre{color:var(--tinta)}
+.janela.carrega{max-width:340px;text-align:center}
+.janela.carrega p{margin:12px 0 0;font-weight:600}
+.carrega-roda{width:46px;height:46px;margin:6px auto 0;border:5px solid #dfe6ea;border-top-color:#f08a24;border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
