@@ -1,0 +1,2855 @@
+import * as THREE from "../mapa/three.module.min.js";
+import { salvar, listar, online } from "./ranking.js?v=2";
+
+/* =====================================================================
+   EXPEDIÇÃO MACACU 3D – exploração livre pelo relevo de Cachoeiras de Macacu
+   Capítulo 1: O giro das águas (Lontrilha + Hidrosfera)
+   ===================================================================== */
+const CFG = window.JOGO_CONFIG || {};
+// capítulo escolhido no menu (?cap=2 ou o último escolhido)
+const CAP = (() => { let c = 1; try { c = +(new URLSearchParams(location.search).get("cap") || localStorage.getItem("expedicao_cap") || 1); } catch {} return c === 4 && window.FASE4 ? 4 : c === 3 && window.FASE3 ? 3 : c === 2 && window.FASE2 ? 2 : 1; })();
+const F = CAP === 4 ? window.FASE4 : CAP === 3 ? window.FASE3 : CAP === 2 ? window.FASE2 : window.FASE;
+// perfil do aparelho: "celular" (leve) ou "pc" (mais detalhe). Só muda gráficos; regras e colisões são iguais.
+function recomendarPerfil() { const toque = matchMedia("(pointer:coarse)").matches, pequeno = Math.min(screen.width, screen.height) < 820, mem = navigator.deviceMemory || 8; return toque || pequeno || mem <= 4 ? "celular" : "pc"; }
+const PERFIL = (() => { let p = null; try { p = new URLSearchParams(location.search).get("modo") || localStorage.getItem("expedicao_perfil"); } catch {} return p === "celular" || p === "pc" ? p : recomendarPerfil(); })();
+const CEL = PERFIL === "celular";
+// campos que só existem num dos capítulos
+F.esgoto ??= []; F.lixo ??= []; F.nucleos ??= []; F.fogo ??= []; F.divisor ??= []; F.estacoes ??= []; F.escolas ??= []; F.sirenes ??= [];
+F.agro ??= { rio: [], mudas: F.mudas || [], nuvens: [], dir: [] };
+F.item ??= { um: "gota", varias: "gotas", Um: "Gota", Varias: "Gotas", dono: "da Hidrosfera" };
+F.desafioHeroi ??= "limpo"; F.mudasId = F.mudasId || (F.numero === 2 ? "encostas" : "agro");
+F.amostras ??= []; F.trincheiras ??= []; F.geossitios ??= []; F.degraus ??= []; F.escarpa ??= []; F.tempo ??= []; F.sinais ??= []; F.eras ??= [];
+const NOMES = { lontrilha: "Lontrilha", hidrosfera: "Hidrosfera", atmosfera: "Atmosfera", litosfera: "Litosfera", pirosfera: "Pirosfera" };
+const DES = id => (G && G.desafios[id]) || { feito: true, n: 0, falta: true };   // desafio que não existe neste capítulo
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const fmtTempo = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const fmtKm = u => (u * M_POR_UN / 1000).toFixed(1).replace(".", ",") + " km";
+const params = new URLSearchParams(location.search);
+const TESTE = params.has("teste");
+let M_POR_UN = 1000 / 24.67;   // 1 unidade do mapa ≈ 40,5 m (escala real, ajustada pelo limite do IBGE)
+
+/* ---------- música de fundo (gerada no próprio navegador, bem baixinha; muda a cada capítulo) ---------- */
+const MUS = { on: true, g: null, f: null, tmr: null, prox: 0, passo: 0, cap: 1, vol: 0.05 };
+try { MUS.on = localStorage.getItem("expedicao_musica") !== "0"; } catch {}
+const NOTA = n => 440 * Math.pow(2, (n - 69) / 12);
+const TRILHAS = {
+  // capítulo 1 · águas: marimba em ré maior pentatônico, como água correndo, com "gotinhas" agudas
+  1: { bpm: 84, acordes: [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]], escala: [74, 76, 78, 81, 83, 86, 88], filtro: 2600 },
+  // capítulo 2 · atmosfera: colchão de ar em lá menor com sinos de vento; a tempestade escurece a música
+  2: { bpm: 68, acordes: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 55]], escala: [69, 71, 72, 74, 76, 79, 81, 84], filtro: 2000 },
+  // capítulo 3 · litosfera: pedra e terra, mi menor grave e lento
+  3: { bpm: 62, acordes: [[40, 47, 52, 55], [36, 43, 48, 52], [38, 45, 50, 54], [35, 42, 47, 50]], escala: [64, 67, 69, 71, 74, 76, 79], filtro: 1700 },
+  // capítulo 4 · pirosfera: calor e brasa, ré menor com pulsação mais viva
+  4: { bpm: 76, acordes: [[38, 45, 50, 53], [34, 41, 46, 50], [36, 43, 48, 52], [33, 40, 45, 49]], escala: [62, 65, 67, 69, 72, 74, 77], filtro: 2200 }
+};
+function musicaLigar() {
+  if (mudo || !MUS.on || MUS.tmr) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch { return; }
+  MUS.cap = Math.min(4, F.numero); const t = AC.currentTime;
+  MUS.f = AC.createBiquadFilter(); MUS.f.type = "lowpass"; MUS.f.frequency.value = TRILHAS[MUS.cap].filtro;
+  MUS.g = AC.createGain(); MUS.g.gain.setValueAtTime(0.0001, t); MUS.g.gain.linearRampToValueAtTime(MUS.vol, t + 4);
+  MUS.f.connect(MUS.g); mixer(); MUS.g.connect(AMB.mus || AC.destination); MUS.prox = t + 0.3; MUS.passo = 0; MUS.tmr = setInterval(agendarMusica, 120);
+}
+function musicaDesligar() {
+  if (!MUS.tmr) return; clearInterval(MUS.tmr); MUS.tmr = null;
+  const g = MUS.g, t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.8);
+  setTimeout(() => { try { g.disconnect(); } catch {} }, 1500);
+}
+function musicaVolume(v) { if (!MUS.tmr) return; const t = AC.currentTime; MUS.g.gain.cancelScheduledValues(t); MUS.g.gain.setValueAtTime(MUS.g.gain.value, t); MUS.g.gain.linearRampToValueAtTime(v, t + 0.6); }
+function voz(freq, t, dur, tipo, vol, ataque = 0.01) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = tipo; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(MUS.f); o.start(t); o.stop(t + dur + 0.05);
+}
+function agendarMusica() {
+  const T = TRILHAS[MUS.cap], col = 60 / T.bpm / 2, sorteio = a => a[Math.floor(Math.random() * a.length)];
+  const tempo = MUS.cap === 2 && G && G.clima ? TEMPOS[G.clima.i % TEMPOS.length].e : "sol";
+  if (MUS.cap === 2) { const alvo = { sol: 2400, nuvens: 1600, chuva: 1100, tempestade: 700 }[tempo]; MUS.f.frequency.setTargetAtTime(alvo, AC.currentTime, 2); }
+  while (MUS.prox < AC.currentTime + 0.5) {
+    const t = MUS.prox, s = MUS.passo, k = s % 16, ac = T.acordes[Math.floor(s / 16) % 4];
+    if (k === 0 || k === 8) voz(NOTA(ac[0] - 12), t, col * 7, "sine", 0.45, 0.06);                 // baixo
+    if (MUS.cap === 1) {
+      if (k % 2 === 0) voz(NOTA(ac[[0, 2, 1, 3, 2, 1, 3, 2][(k / 2) % 8]] + 12), t, 0.7, "triangle", 0.16);   // marimba ondulando
+      if (k % 4 === 3 && Math.random() < 0.35) voz(NOTA(sorteio(T.escala)), t, 0.35, "sine", 0.07);           // gotinhas
+    } else {
+      if (k === 0) for (const n of ac.slice(1)) voz(NOTA(n), t, col * 16, "sine", 0.09, col * 5);            // colchão de ar
+      const chance = { sol: 0.4, nuvens: 0.25, chuva: 0.15, tempestade: 0.06 }[tempo];
+      if (k % 2 === 1 && Math.random() < chance) voz(NOTA(sorteio(T.escala) + 12), t, 2.4, "sine", 0.06);    // sinos de vento
+      if (tempo === "tempestade" && (k === 0 || k === 6 || k === 10)) voz(55, t, 0.7, "sine", 0.5, 0.005);  // tambor grave da tempestade
+    }
+    MUS.prox += col; MUS.passo++;
+  }
+}
+/* ---------- ambientação sonora: mata, rios, cidade, chuva, vento e passos (tudo gerado no navegador) ---------- */
+const AMB = { ok: false, comp: null, sfx: null, amb: null, mus: null, ruido: null, cam: {}, prox: { ave: 0, carro: 0, grilo: 0, passo: 0 }, ult: {}, nivel: {} };
+function mixer() {
+  if (AMB.comp || !AC) return;
+  AMB.comp = AC.createDynamicsCompressor(); AMB.comp.threshold.value = -18; AMB.comp.ratio.value = 4; AMB.comp.connect(AC.destination);
+  for (const k of ["sfx", "amb", "mus"]) { AMB[k] = AC.createGain(); AMB[k].connect(AMB.comp); }
+  AMB.sfx.gain.value = 1; AMB.amb.gain.value = 0.7; AMB.mus.gain.value = 1;
+  const n = AC.sampleRate * 2, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; AMB.ruido = b;
+}
+function saidaSfx() { mixer(); return AMB.sfx || AC.destination; }
+function camada(nome, tipo, freq, q = 0.7) {   // ruído contínuo filtrado, com volume controlado
+  const s = AC.createBufferSource(); s.buffer = AMB.ruido; s.loop = true; s.playbackRate.value = 0.8 + Math.random() * 0.4;
+  const f = AC.createBiquadFilter(); f.type = tipo; f.frequency.value = freq; f.Q.value = q; const g = AC.createGain(); g.gain.value = 0;
+  s.connect(f); f.connect(g); g.connect(AMB.amb); s.start(); AMB.cam[nome] = { s, f, g };
+}
+function ambienteLigar() {
+  if (mudo || !AC) return; mixer(); if (AMB.ok) { AMB.amb.gain.setTargetAtTime(0.7, AC.currentTime, 0.8); return; }
+  AMB.ok = true; camada("vento", "lowpass", 380); camada("rio", "bandpass", 950, 0.5); camada("chuva", "highpass", 2600); camada("cidade", "lowpass", 160); camada("lama", "lowpass", 110);
+}
+function ambienteDesligar() { if (AMB.ok && AC) AMB.amb.gain.setTargetAtTime(0, AC.currentTime, 0.4); }
+function nivelCamada(nome, v) { const c = AMB.cam[nome]; if (c) c.g.gain.setTargetAtTime(v, AC.currentTime, 0.6); }
+// sons curtos de ruído (passos, respingos, carros)
+function estalo(freq, dur, vol, tipo = "bandpass", q = 1.2, varre = 0) {
+  if (mudo || !AC || !AMB.ruido) return;
+  const t = AC.currentTime, s = AC.createBufferSource(); s.buffer = AMB.ruido; const f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = tipo; f.frequency.setValueAtTime(freq, t); if (varre) f.frequency.exponentialRampToValueAtTime(Math.max(40, freq * varre), t + dur); f.Q.value = q;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(AMB.sfx); s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.05);
+}
+function piado(dest = AMB.amb) {   // passarinho: dois ou três assobios rápidos
+  const t0 = AC.currentTime, base = 2400 + Math.random() * 2200, n = 2 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < n; i++) { const t = t0 + i * 0.13, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(base, t); o.frequency.exponentialRampToValueAtTime(base * (1.2 + Math.random() * 0.4), t + 0.08);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); o.connect(g); g.connect(dest); o.start(t); o.stop(t + 0.12); }
+}
+function grilo() {
+  const t0 = AC.currentTime; for (let i = 0; i < 6; i++) { const t = t0 + i * 0.05, o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 4300; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.012, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035); o.connect(g); g.connect(AMB.amb); o.start(t); o.stop(t + 0.04); }
+}
+function sirene() {
+  if (mudo || !AC) return; mixer(); const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle";
+  for (let k = 0; k < 3; k++) { o.frequency.setValueAtTime(600, t + k * 0.9); o.frequency.linearRampToValueAtTime(1150, t + k * 0.9 + 0.45); o.frequency.linearRampToValueAtTime(600, t + k * 0.9 + 0.9); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.1); g.gain.setValueAtTime(0.07, t + 2.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+  o.connect(g); g.connect(AMB.sfx); o.start(t); o.stop(t + 2.9);
+}
+// a cada quadro: escolhe os níveis pelo lugar onde o personagem está
+function atualizarAmbiente(dt) {
+  if (!AMB.ok || mudo || !G) return;
+  AMB.t = (AMB.t || 0) + dt; const p = G.p, a = altEm(p.x, p.z);
+  if (AMB.t - (AMB.tl || 0) > 0.3) {
+    AMB.tl = AMB.t; let fl = 0, ci = 0, ag = 9;
+    for (let k = 0; k < 8; k++) { const x = p.x + Math.cos(k * 0.785) * 7, z = p.z + Math.sin(k * 0.785) * 7, [gx, gz] = celula(x, z); const u = USO(gx, gz); if (u === 1) fl++; if (u === 3) ci++; }
+    for (const r of [0, 2, 4, 7, 11]) for (let k = 0; k < 8; k++) if (aguaEm(p.x + Math.cos(k * 0.785) * r, p.z + Math.sin(k * 0.785) * r)) { ag = Math.min(ag, r); break; }
+    const chuva = F.numero === 2 && typeof CL !== "undefined" ? CL.int : 0, cachoeira = a > 150 ? 1.6 : 1;
+    AMB.nivel = { mata: fl / 8, cidade: ci / 8, rio: ag > 10 ? 0 : (1 - ag / 11) * cachoeira, chuva };
+    nivelCamada("rio", 0.16 * AMB.nivel.rio); nivelCamada("cidade", 0.22 * AMB.nivel.cidade); nivelCamada("chuva", 0.28 * chuva);
+    nivelCamada("vento", G.voo ? 0.28 : 0.03 + Math.min(0.1, a / 12000) + 0.05 * chuva);
+    const lama = AGUAS && AGUAS.ativa ? Math.max(0, 1 - Math.min(...AGUAS.ativa.c.cam.slice(0, Math.max(1, Math.floor(AGUAS.ativa.s))).map(([x, z]) => Math.hypot(x - p.x, z - p.z))) / 40) : 0;
+    nivelCamada("lama", 0.5 * lama);
+  }
+  const N = AMB.nivel, ensolarado = !(F.numero === 2 && G.clima) || ["sol", "nuvens"].includes(TEMPOS[G.clima.i % TEMPOS.length].e);
+  if (AMB.t > AMB.prox.ave) { AMB.prox.ave = AMB.t + 1.5 + Math.random() * 5 / Math.max(0.2, N.mata + 0.15); if (ensolarado && N.mata + Math.random() * 0.3 > 0.45) piado(); }
+  if (AMB.t > AMB.prox.carro) { AMB.prox.carro = AMB.t + 3 + Math.random() * 7; if (N.cidade > 0.2 && Math.random() < N.cidade + 0.2) estalo(500, 1.6, 0.05 * N.cidade + 0.01, "bandpass", 0.8, 2.2); }
+  if (AMB.t > AMB.prox.grilo) { AMB.prox.grilo = AMB.t + 0.9 + Math.random() * 2; if (N.mata > 0.5 && (a > 500 || !ensolarado) && Math.random() < 0.5) grilo(); }
+  // passos conforme o chão
+  if (p.anda && !G.voo && p.pulo <= 0 && AMB.t > AMB.prox.passo) {
+    const corre = tecla["shift"] || (joy.on && Math.hypot(joy.x, joy.y) > 0.96); AMB.prox.passo = AMB.t + (corre ? 0.22 : 0.34);
+    const ag = aguaEm(p.x, p.z), [gx, gz] = celula(p.x, p.z), u = USO(gx, gz);
+    if (p.id === "atmosfera") return;
+    if (ag) estalo(1300 + Math.random() * 500, 0.16, 0.05, "bandpass", 0.7, 0.6);
+    else if (u === 3) estalo(2600 + Math.random() * 600, 0.05, 0.035, "highpass", 0.8);
+    else if (u === 1) estalo(3200 + Math.random() * 1500, 0.09, 0.03, "bandpass", 1.5);
+    else estalo(500 + Math.random() * 200, 0.08, 0.04, "lowpass", 0.8);
+  }
+}
+// clique nos botões dos menus e do jogo
+document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("button") && AC && !mudo) { mixer(); estalo(1800, 0.04, 0.03, "highpass", 0.7); } }, true);
+
+/* ---------- som ---------- */
+let AC = null, mudo = false;
+try { mudo = localStorage.getItem("expedicao_mudo") === "1"; } catch {}
+function som(tipo) {
+  if (mudo) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.connect(g); g.connect(saidaSfx());
+    const S = {
+      pulo: ["square", 300, 620, 0.12, 0.05], carta: ["sine", 660, 1320, 0.35, 0.12], item: ["triangle", 880, 1320, 0.09, 0.06],
+      dano: ["sawtooth", 220, 70, 0.35, 0.1], certo: ["triangle", 520, 1040, 0.4, 0.1], errado: ["sawtooth", 200, 120, 0.4, 0.08],
+      agua: ["sine", 300, 180, 0.25, 0.06], fala: ["triangle", 520, 600, 0.06, 0.04], jato: ["sawtooth", 900, 500, 0.15, 0.02],
+      desafio: ["triangle", 440, 1760, 0.6, 0.12], trovao: ["sawtooth", 90, 28, 1.3, 0.14]
+    }[tipo];
+    if (!S) return;
+    o.type = S[0]; o.frequency.setValueAtTime(S[1], t); o.frequency.exponentialRampToValueAtTime(S[2], t + S[3]);
+    g.gain.setValueAtTime(S[4], t); g.gain.exponentialRampToValueAtTime(0.0001, t + S[3]);
+    o.start(t); o.stop(t + S[3] + 0.02);
+  } catch {}
+}
+
+/* =====================================================================
+   SPRITES 2D (menu e retratos)
+   ===================================================================== */
+const FOLHA = {};
+// carregamento com barra de progresso (bytes baixados + etapas de montagem do mapa)
+const TAM = { "mapa/dados.json": 1511753, "mapa/textura.jpg": 2121734, "img/lontrilha.webp": 1.2e6, "img/hidrosfera.webp": 0.78e6, "img/atmosfera.webp": CAP >= 2 ? 0.53e6 : 0, "img/litosfera.webp": CAP >= 3 ? 0.6e6 : 0, "img/pirosfera.webp": CAP >= 4 ? 0.79e6 : 0, "mapa/lito.png": 0.03e6, "mapa/altitude.png": 231010, "mapa/clima.png": 0.07e6, "mapa/grade.png": 0.04e6, "mapa/agua.png": 21134, "mapa/afl.png": 0.012e6, "mapa/viz.png": 0.004e6, "mapa/detalhe.png": 0.045e6 };
+const CARGA = { lido: {}, feitos: 0, etapas: 10, etapa: "baixando o mapa", pct: 0 };
+function progressoCarga() {
+  let tot = 0, lido = 0; for (const k in TAM) { tot += TAM[k]; lido += Math.min(TAM[k], CARGA.lido[k] || 0); }
+  const pct = Math.min(100, Math.round((0.75 * lido / tot + 0.25 * Math.min(1, CARGA.feitos / CARGA.etapas)) * 100));
+  if (pct < CARGA.pct) return; CARGA.pct = pct;
+  const b1 = $("barra-carga"), b2 = $("barra-carga2"); if (b1) b1.style.width = pct + "%"; if (b2) b2.style.width = pct + "%";
+  const t = $("carga-pct"); if (t) t.textContent = `${pct}% · ${CARGA.etapa}`;
+  if (pct < 100) $("carga").textContent = `Preparando o mapa 3D do município… ${pct}%`;
+}
+async function baixar(url) {
+  const chave = url.split("?")[0], r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+  if (!r.body || !r.body.getReader) { const b = await r.blob(); CARGA.lido[chave] = TAM[chave] || b.size; progressoCarga(); return b; }
+  const rd = r.body.getReader(), partes = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; partes.push(value); n += value.length; CARGA.lido[chave] = n; progressoCarga(); }
+  CARGA.lido[chave] = TAM[chave] || n; progressoCarga();
+  return new Blob(partes, { type: r.headers.get("content-type") || "" });
+}
+async function etapa(nome) { CARGA.feitos++; CARGA.etapa = nome; progressoCarga(); await new Promise(r => setTimeout(r, 16)); }
+async function carregarFolha(id) {
+  const meta = JSON.parse(await (await baixar(`img/${id}.json?v=3`)).text());
+  const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=3`)); await img.decode().catch(() => {});
+  FOLHA[id] = { meta, img };
+}
+const FPS = { nada: 16, lado: 11, frente: 10, costas: 10, comemora: 12, acena: 12, pulo: 18, poder: 13, dano: 16 };
+function desenharSprite(c, id, anim, t, x, y, h) {
+  const s = FOLHA[id]; if (!s) return; const a = s.meta.anims[anim]; if (!a) return;
+  const [qx, qy, qw, qh] = a.q[Math.floor(t * (a.fps || FPS[anim] || 12)) % a.q.length], k = h / s.meta.altura;
+  c.drawImage(s.img, qx, qy, qw, qh, x - a.ax * k, y - a.ay * k, qw * k, qh * k);
+}
+
+/* =====================================================================
+   MAPA 3D
+   ===================================================================== */
+let D, GW, GH, P, DW, DH, altBuf, grade, aflGrade, vizGrade, climaGrade;
+const eAgua = u => u >= 4 && u <= 7;
+let AGF = null, AGW = 0, AGH = 0;   // água em 1 unidade: 4 rio principal ou lago, 5-7 afluente com nome
+const aguaEm = (x, z) => { if (!AGF) return 0; const i = Math.round(x), j = Math.round(z); return i < 0 || j < 0 || i >= AGW || j >= AGH ? 0 : AGF[j * AGW + i]; };
+const ALT = i => altBuf[i] / 10;
+let EXAG = 1.8; const vy = m => m / M_POR_UN * EXAG;
+const BAC = (gx, gy) => grade[gy * GW + gx];
+const REL = (gx, gy) => grade[GW * GH + gy * GW + gx];
+const USO = (gx, gy) => grade[2 * GW * GH + gy * GW + gx];
+const CLIMA = (gx, gy) => climaGrade[gy * GW + gx];                       // 1 Tropical semisseco … 5 Subtropical Frio (Atlas, p. 69)
+const INUND = (gx, gy) => climaGrade[GW * GH + gy * GW + gx] >> 4;        // suscetibilidade a inundação 0–3 (Atlas, p. 83)
+const MASSA = (gx, gy) => climaGrade[GW * GH + gy * GW + gx] & 15;        // movimento de massa 0–3
+const HACH = (gx, gy) => climaGrade[2 * GW * GH + gy * GW + gx];          // 1 enxurrada · 2 corrida de massa
+const celula = (x, z) => [Math.max(0, Math.min(GW - 1, Math.round(x / P))), Math.max(0, Math.min(GH - 1, Math.round(z / P)))];
+function altEm(x, z) {
+  const fx = Math.max(0, Math.min(GW - 1.001, x / P)), fz = Math.max(0, Math.min(GH - 1.001, z / P));
+  const x0 = Math.floor(fx), z0 = Math.floor(fz), tx = fx - x0, tz = fz - z0, i = z0 * GW + x0;
+  const a = ALT(i), b = ALT(i + 1), c = ALT(i + GW), d = ALT(i + GW + 1);
+  return tx + tz <= 1 ? a + (b - a) * tx + (c - a) * tz : d + (c - d) * (1 - tx) + (b - d) * (1 - tz);
+}
+const chao = (x, z) => vy(altEm(x, z));
+async function pixels(url) {
+  const bmp = await createImageBitmap(await baixar(url), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+  const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(bmp, 0, 0); return cx.getImageData(0, 0, bmp.width, bmp.height).data;
+}
+function canvasTex(w, h, desenho) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; desenho(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+let renderer, cena, cam, geo, pos, terreno, arvores, casas, telhas;
+const fixos = [];   // objetos parados no chão: reposicionados quando o exagero do relevo muda
+function fixar(obj, x, z, dy = 0) { fixos.push({ obj, x, z, dy }); obj.position.set(x, chao(x, z) + dy, z); return obj; }
+const mtx = new THREE.Matrix4(), qt = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), EIXO_Y = new THREE.Vector3(0, 1, 0);
+const corArv = [0x2f6a2e, 0x3d7c34, 0x285c2a, 0x4a8a3a, 0x5b9440].map(c => new THREE.Color(c));
+const corLaje = new THREE.Color(0xb9b5ab);
+const corCasa = [0xf3efe2, 0xf2d7a8, 0xe9c2b0, 0xdfe8f0, 0xf6e7b0].map(c => new THREE.Color(c)), corTelha = [0xb4553a, 0x9a4b2f, 0xc4683f].map(c => new THREE.Color(c));
+const MAX_ARV = CEL ? 7000 : 14000, MAX_C = CEL ? 4000 : 7000, RAIO_POV = CEL ? 150 : 210;
+let MAC = [];
+// névoa: células de 4 unidades; 0 = não visto, 255 = visto
+const NV = { c: 4, W: 0, H: 0, a: null, tex: null, sujo: false, mini: null, miniCx: null };
+const visto = (x, z) => { if (!NV.a) return true; const cx = Math.floor(x / NV.c), cz = Math.floor(z / NV.c); if (cx < 0 || cz < 0 || cx >= NV.W || cz >= NV.H) return false; return NV.a[(NV.H - 1 - cz) * NV.W + cx] > 90; };
+function revelar(x, z, r) {
+  const c = NV.c, r2 = r + c * 2;
+  for (let cz = Math.max(0, Math.floor((z - r2) / c)); cz <= Math.min(NV.H - 1, Math.floor((z + r2) / c)); cz++)
+    for (let cx = Math.max(0, Math.floor((x - r2) / c)); cx <= Math.min(NV.W - 1, Math.floor((x + r2) / c)); cx++) {
+      const d = Math.hypot(cx * c + c / 2 - x, cz * c + c / 2 - z), v = d < r ? 255 : d < r2 ? Math.round(255 * (1 - (d - r) / (r2 - r))) : 0;
+      const k = (NV.H - 1 - cz) * NV.W + cx; if (v > NV.a[k]) { NV.a[k] = v; NV.sujo = true; }
+    }
+}
+function desenharMiniNevoa() {
+  if (!NV.miniCx) return; const img = NV.miniCx.createImageData(NV.W, NV.H);
+  for (let cz = 0; cz < NV.H; cz++) for (let cx = 0; cx < NV.W; cx++) { const v = NV.a[(NV.H - 1 - cz) * NV.W + cx], k = (cz * NV.W + cx) * 4; img.data[k] = 238; img.data[k + 1] = 228; img.data[k + 2] = 200; img.data[k + 3] = 255 - v; }
+  NV.miniCx.putImageData(img, 0, 0);
+}   // rio Macacu densificado (da nascente para a foz), igual ao usado para posicionar os objetos
+
+let pronto = null;
+async function carregarMapa(folhas) {
+  D = JSON.parse(await (await baixar("mapa/dados.json?v=13")).text());
+  ({ GW, GH, P, DW, DH } = D); if (D.unkm) M_POR_UN = 1000 / D.unkm;
+  const [pa, pg, pf, pv, pc, pw] = await Promise.all([pixels("mapa/altitude.png?v=7"), pixels("mapa/grade.png?v=7"), pixels("mapa/afl.png?v=6"), pixels("mapa/viz.png?v=6"), pixels("mapa/clima.png?v=1"), pixels("mapa/agua.png?v=3")]);
+  AGW = Math.floor(DW) + 1; AGH = Math.floor(DH) + 1; AGF = new Uint8Array(AGW * AGH); for (let i = 0; i < AGW * AGH; i++) AGF[i] = pw[i * 4];
+  climaGrade = new Uint8Array(GW * GH * 3); for (let i = 0; i < GW * GH; i++) { climaGrade[i] = pc[i * 4]; climaGrade[GW * GH + i] = pc[i * 4 + 1]; climaGrade[2 * GW * GH + i] = pc[i * 4 + 2]; }
+  if (CAP >= 3) texturasLito(await pixels("mapa/lito.png?v=1"));
+  vizGrade = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) vizGrade[i] = pv[i * 4];
+  aflGrade = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) aflGrade[i] = pf[i * 4];
+  altBuf = new Uint16Array(GW * GH); grade = new Uint8Array(GW * GH * 3);
+  for (let i = 0; i < GW * GH; i++) { altBuf[i] = pa[i * 4] * 256 + pa[i * 4 + 1]; grade[i] = pg[i * 4]; grade[GW * GH + i] = pg[i * 4 + 1]; grade[2 * GW * GH + i] = pg[i * 4 + 2]; }
+  const m = D.rios.find(r => r.n === "Rio Macacu").p;
+  for (let s = 0; s < m.length - 1; s++) { const [ax, ay] = m[s], [bx, by] = m[s + 1], n = Math.max(1, Math.floor(Math.hypot(bx - ax, by - ay) / 0.5)); for (let t = 0; t < n; t++) MAC.push([ax + (bx - ax) * t / n, ay + (by - ay) * t / n]); }
+
+  await etapa("montando o relevo");
+  renderer = new THREE.WebGLRenderer({ canvas: $("c3d"), antialias: !CEL, preserveDrawingBuffer: TESTE, powerPreference: "high-performance" });
+  QUAL.prMax = CEL ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 2); QUAL.pr = QUAL.prMax; renderer.setPixelRatio(QUAL.pr); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  cena = new THREE.Scene(); cena.background = new THREE.Color(0xcfe6f2); cena.fog = new THREE.Fog(0xcfe6f2, 160, 420);
+  cam = new THREE.PerspectiveCamera(38, 1, 0.5, 2000);
+  cena.add(new THREE.HemisphereLight(0xffffff, 0x6b7a4a, 1.25));
+  const sol = new THREE.DirectionalLight(0xfff2dd, 2.1); sol.position.set(-1, 1.4, -0.6); cena.add(sol);
+  // terreno
+  geo = new THREE.BufferGeometry(); pos = new Float32Array(GW * GH * 3); const uv = new Float32Array(GW * GH * 2);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const k = j * GW + i; pos[k * 3] = i * P; pos[k * 3 + 2] = j * P; uv[k * 2] = i * P / DW; uv[k * 2 + 1] = 1 - j * P / DH; }
+  alturasTerreno();
+  const idx = new Uint32Array((GW - 1) * (GH - 1) * 6); let q = 0;
+  for (let j = 0; j < GH - 1; j++) for (let i = 0; i < GW - 1; i++) { const a = j * GW + i, b = a + 1, c = a + GW, d = c + 1; idx.set([a, c, b, b, c, d], q); q += 6; }
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeVertexNormals();
+  CARGA.etapa = "carregando a textura"; progressoCarga();
+  const [tex, det] = await Promise.all([baixar("mapa/textura.jpg?v=6").then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b))), baixar("mapa/detalhe.png").then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b)))]);
+  await etapa("pintando o mapa");
+  DET = det; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); det.wrapS = det.wrapT = THREE.RepeatWrapping;
+  const matT = new THREE.MeshLambertMaterial({ map: tex });
+  NV.W = Math.ceil(DW / NV.c); NV.H = Math.ceil(DH / NV.c); NV.a = new Uint8Array(NV.W * NV.H);
+  NV.tex = new THREE.DataTexture(NV.a, NV.W, NV.H, THREE.RedFormat); NV.tex.magFilter = NV.tex.minFilter = THREE.LinearFilter; NV.tex.needsUpdate = true;
+  const cvn = document.createElement("canvas"); cvn.width = NV.W; cvn.height = NV.H; cvn.id = "mini-nevoa"; $("mini").appendChild(cvn); NV.miniCx = cvn.getContext("2d");
+  matT.onBeforeCompile = sh => { sh.uniforms.det = { value: det }; sh.uniforms.nevoa = { value: NV.tex };
+    sh.fragmentShader = "uniform sampler2D det;\nuniform sampler2D nevoa;\n" + (L3.lito ? "uniform sampler2D lito;\nuniform sampler2D paleta;\nuniform float litoModo;\nuniform vec4 eraA;\nuniform vec4 eraB;\nuniform float eraRel;\nuniform float eraT;\n" : "") + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n float d1 = texture2D(det, vMapUv * 300.0).r, d2 = texture2D(det, vMapUv * 41.0).r;\n diffuseColor.rgb *= 0.78 + 0.3 * d1 + 0.14 * d2;" + shaderLito(sh) + "\n float nv = smoothstep(0.05, 0.9, texture2D(nevoa, vMapUv).r);\n diffuseColor.rgb = mix(vec3(0.92, 0.88, 0.76) * (0.9 + 0.1 * d2), diffuseColor.rgb, nv);"); };
+  terreno = new THREE.Mesh(geo, matT); cena.add(terreno);
+  // árvores e casas
+  const tGeo = (() => {
+    const copa = new THREE.IcosahedronGeometry(0.75, 0); copa.translate(0, 1.45, 0); copa.scale(1, 1.15, 1);
+    const tronco = new THREE.CylinderGeometry(0.1, 0.14, 0.8, 5); tronco.translate(0, 0.4, 0);
+    const p1 = copa.toNonIndexed(), p2 = tronco.toNonIndexed(), g = new THREE.BufferGeometry();
+    const pa2 = new Float32Array((p1.attributes.position.count + p2.attributes.position.count) * 3); pa2.set(p1.attributes.position.array); pa2.set(p2.attributes.position.array, p1.attributes.position.array.length);
+    const ca = new Float32Array(pa2.length); for (let i = 0; i < pa2.length / 3; i++) ca.set(i >= p1.attributes.position.count ? [0.42, 0.3, 0.18] : [1, 1, 1], i * 3);
+    g.setAttribute("position", new THREE.BufferAttribute(pa2, 3)); g.setAttribute("color", new THREE.BufferAttribute(ca, 3)); g.computeVertexNormals(); return g;
+  })();
+  tGeoArv = tGeo;
+  arvores = new THREE.InstancedMesh(tGeo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), MAX_ARV); arvores.frustumCulled = false; cena.add(arvores);
+  const casaGeo = new THREE.BoxGeometry(1.1, 0.7, 0.9); casaGeo.translate(0, 0.35, 0);
+  const telhaGeo = new THREE.ConeGeometry(0.85, 0.5, 4); telhaGeo.rotateY(Math.PI / 4); telhaGeo.scale(1.05, 1, 0.85); telhaGeo.translate(0, 0.95, 0);
+  casas = new THREE.InstancedMesh(casaGeo, new THREE.MeshLambertMaterial(), MAX_C); telhas = new THREE.InstancedMesh(telhaGeo, new THREE.MeshLambertMaterial({ flatShading: true }), MAX_C);
+  casas.frustumCulled = telhas.frustumCulled = false; cena.add(casas, telhas);
+  // rótulos das localidades
+  ROT.push(...D.locs.map(l => {
+    const nome = l.n.toUpperCase(), fs = 30, pad = 14;
+    const cv = document.createElement("canvas"), cx = cv.getContext("2d"); cx.font = `800 ${fs}px Montserrat, sans-serif`;
+    const tw = Math.ceil(cx.measureText(nome).width) + pad * 2, th = fs + 16, H = th + 46;
+    cv.width = tw + 8; cv.height = H; const c = cv.getContext("2d");
+    c.fillStyle = "#6b4a2b"; c.fillRect(cv.width / 2 - 4, th, 8, H - th);                       // poste
+    c.fillStyle = "#f6efdc"; c.fillRect(4, 2, tw, th); c.strokeStyle = "#1d1d1b"; c.lineWidth = 4; c.strokeRect(4, 2, tw, th);
+    c.fillStyle = "#e0782f"; c.fillRect(4, 2, 8, th);
+    c.fillStyle = "#1d1d1b"; c.font = `800 ${fs}px Montserrat, sans-serif`; c.textBaseline = "middle"; c.fillText(nome, 4 + pad, 2 + th / 2 + 1);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.1 })); const k = 0.032;
+    s.scale.set(cv.width * k, cv.height * k, 1); s.center.set(0.5, 0); s.visible = false; s.renderOrder = 5; cena.add(s); fixar(s, l.x + 3, l.y - 2.5, 0.6);
+    return { ...l, s };
+  }));
+  await etapa("ruas e estradas"); criarRuas();
+  await etapa("rios"); criarAgua(); criarCheia(); criarCorridas();
+  await etapa("lavouras e pastos"); criarCampo(); criarParapente();
+  await etapa("personagens"); await folhas; await criarPersonagens();
+  await etapa("cartas e missões"); criarObjetos();
+  await etapa("pronto"); CARGA.feitos = CARGA.etapas; CARGA.etapa = "pronto"; progressoCarga();
+  setTimeout(preCarregarFotos, 2500);
+  addEventListener("resize", ajustar); ajustar();
+  $("carga").textContent = "Mapa 3D pronto.";
+}
+// ruas das cidades (arruamento do IBGE) como faixas sobre o relevo, escondidas pela névoa como o terreno
+let ruasMesh = null;
+function criarRuas() {
+  if (!D.ruas || !D.ruas.length) return;
+  const P3 = [], C3 = [], UV = [], I = []; let n = 0;
+  const asf = [0.055, 0.055, 0.06], terra = [0.24, 0.16, 0.09];
+  for (const r of D.ruas) {
+    const w = r.pav ? 0.17 : 0.13, cor = r.pav ? asf : terra, q = [];
+    for (let k = 0; k < r.p.length - 1; k++) { const [ax, az] = r.p[k], [bx, bz] = r.p[k + 1], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 0.6)); for (let t = 0; t < m; t++) q.push([ax + (bx - ax) * t / m, az + (bz - az) * t / m]); }
+    q.push(r.p[r.p.length - 1]);
+    for (let k = 0; k < q.length; k++) {
+      const a = q[Math.max(0, k - 1)], b = q[Math.min(q.length - 1, k + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
+      const [x, z] = q[k], y = chao(x, z) + 0.07;
+      P3.push(x - tz * w, y, z + tx * w, x + tz * w, y, z - tx * w); C3.push(...cor, ...cor);
+      UV.push((x - tz * w) / DW, 1 - (z + tx * w) / DH, (x + tz * w) / DW, 1 - (z - tx * w) / DH);
+      if (k) { const a0 = n - 2, a1 = n - 1, b0 = n, b1 = n + 1; I.push(a0, b0, a1, a1, b0, b1); }
+      n += 2;
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C3, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true;
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: branco, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
+  mat.onBeforeCompile = sh => { sh.uniforms.nevoa = { value: NV.tex };
+    sh.fragmentShader = "uniform sampler2D nevoa;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n float nv = smoothstep(0.05, 0.9, texture2D(nevoa, vMapUv).r);\n if (nv < 0.02) discard;\n diffuseColor.rgb = mix(vec3(0.92, 0.88, 0.76), diffuseColor.rgb, nv);"); };
+  ruasMesh = new THREE.Mesh(g, mat); ruasMesh.renderOrder = 1; cena.add(ruasMesh);
+}
+function refazerRuas() { if (ruasMesh) { cena.remove(ruasMesh); ruasMesh.geometry.dispose(); ruasMesh = null; } criarRuas(); }
+// pontes: tabuleiro por cima do rio, onde a estrada cruza a água (o personagem atravessa sem nadar)
+const PONTE = new Map(); let pontesMesh = null;
+const ponteEm = (x, z) => { const v = PONTE.get(Math.round(z * 2) * 4000 + Math.round(x * 2)); return v === undefined ? NaN : v; };
+const altP = (x, z) => { const p = ponteEm(x, z); return isNaN(p) ? altEm(x, z) : Math.max(p, altEm(x, z)); };
+const chaoP = (x, z) => vy(altP(x, z));
+const aguaP = (x, z) => isNaN(ponteEm(x, z)) ? aguaEm(x, z) : 0;
+function criarPontes() {
+  PONTE.clear();
+  const P3 = [], C3 = [], UV = [], I = []; let n = 0;
+  const quad = (a, b, c, d, cor) => { for (const v of [a, b, c, d]) { P3.push(...v); C3.push(...cor); UV.push(v[0] / DW, 1 - v[2] / DH); } I.push(n, n + 2, n + 1, n + 1, n + 2, n + 3); n += 4; };
+  for (const pt of D.pontes || []) {
+    const q = pt.p, a = q[0], b = q[q.length - 1], h = Math.max(altEm(a[0], a[1]), altEm(b[0], b[1])) + 0.6;
+    pt.h = h; const w = pt.w / 2 + 0.12, y = vy(h) + 0.06, cor = pt.pav ? [0.09, 0.09, 0.1] : [0.36, 0.26, 0.16], lado = [0.62, 0.6, 0.56];
+    for (let k = 0; k < q.length - 1; k++) {
+      const [x0, z0] = q[k], [x1, z1] = q[k + 1], L = Math.hypot(x1 - x0, z1 - z0) || 1, tx = (x1 - x0) / L, tz = (z1 - z0) / L, nx = -tz * w, nz = tx * w;
+      quad([x0 + nx, y, z0 + nz], [x0 - nx, y, z0 - nz], [x1 + nx, y, z1 + nz], [x1 - nx, y, z1 - nz], cor);                       // pista
+      for (const s of [1, -1]) {                                                                                                  // muretas
+        const ex = nx * s, ez = nz * s, ix = ex * 0.86, iz = ez * 0.86;
+        quad([x0 + ex, y + 0.32, z0 + ez], [x0 + ex, y - 0.35, z0 + ez], [x1 + ex, y + 0.32, z1 + ez], [x1 + ex, y - 0.35, z1 + ez], lado);
+        quad([x0 + ix, y + 0.32, z0 + iz], [x0 + ex, y + 0.32, z0 + ez], [x1 + ix, y + 0.32, z1 + iz], [x1 + ex, y + 0.32, z1 + ez], [0.82, 0.8, 0.76]);
+      }
+      const passos = Math.max(1, Math.ceil(L / 0.25));
+      for (let t = 0; t <= passos; t++) { const cx = x0 + (x1 - x0) * t / passos, cz = z0 + (z1 - z0) * t / passos;
+        for (let o = -pt.w / 2; o <= pt.w / 2 + 1e-6; o += 0.25) PONTE.set(Math.round((cz + tx * o) * 2) * 4000 + Math.round((cx - tz * o) * 2), h); }
+    }
+  }
+  if (!n) return;
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C3, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true;
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: branco, side: THREE.DoubleSide });
+  mat.onBeforeCompile = sh => { sh.uniforms.nevoa = { value: NV.tex };
+    sh.fragmentShader = "uniform sampler2D nevoa;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n float nv = smoothstep(0.05, 0.9, texture2D(nevoa, vMapUv).r);\n if (nv < 0.02) discard;\n diffuseColor.rgb = mix(vec3(0.92, 0.88, 0.76), diffuseColor.rgb, nv);"); };
+  pontesMesh = new THREE.Mesh(g, mat); pontesMesh.renderOrder = 3; cena.add(pontesMesh);
+}
+function refazerPontes() { if (pontesMesh) { cena.remove(pontesMesh); pontesMesh.geometry.dispose(); pontesMesh = null; } criarPontes(); }
+// placas na divisa com os municípios vizinhos (no lugar dos nomes pintados no chão)
+const PLV = [];
+function criarPlacasVizinhos() {
+  for (const v of D.placasViz || []) {
+    const s = placaTexto(`LIMITE · ${v.n.toUpperCase()}`, "#8a8a84", 0.03); s.renderOrder = 5; s.visible = false; fixar(s, v.x, v.y, 0.4); cena.add(s); PLV.push({ ...v, s });
+  }
+}
+function preCarregarFotos() {
+  const fotos = new Set([...(F.cartas || []).map(c => c.foto)].filter(Boolean));
+  let atraso = 0; for (const f of fotos) { setTimeout(() => { const i = new Image(); i.decoding = "async"; i.src = f; }, atraso); atraso += 150; }
+}
+function alturasTerreno() { for (let k = 0; k < GW * GH; k++) pos[k * 3 + 1] = vy(ALT(k)); }
+function ajustar() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+function povoar(px, pz) {
+  const R2 = RAIO_POV * RAIO_POV; let n = 0;
+  for (const [x, z, s] of D.arv) {
+    const dx = x - px, dz = z - pz; if (dx * dx + dz * dz > R2 || !visto(x, z)) continue; if (n >= MAX_ARV) break;
+    qt.setFromAxisAngle(EIXO_Y, (x * 13.7 + z) % 6.28); sc.set(s, s, s); ps.set(x, chao(x, z) - 0.05, z);
+    arvores.setMatrixAt(n, mtx.compose(ps, qt, sc)); arvores.setColorAt(n, corArv[Math.floor((x * 7 + z * 3) % 5)]); n++;
+  }
+  arvores.count = n; arvores.instanceMatrix.needsUpdate = true; if (arvores.instanceColor) arvores.instanceColor.needsUpdate = true;
+  let m = 0;
+  for (const c of D.casas) {
+    const [x, z, t, rot = ((c[0] + c[1]) % 2) * 0.4, tipo = 0, sx = 0.8, sy = 0.8, sz = 0.8] = c;
+    const dx = x - px, dz = z - pz; if (dx * dx + dz * dz > R2 || !visto(x, z)) continue; if (m >= MAX_C) break;
+    qt.setFromAxisAngle(EIXO_Y, rot); sc.set(sx, sy, sz); ps.set(x, chao(x, z) - 0.06, z);
+    mtx.compose(ps, qt, sc); casas.setMatrixAt(m, mtx);
+    if (tipo === 2) { sc.set(sx * 1.02, sy * 0.12, sz * 1.02); ps.y += 0.7 * sy - 0.95 * sy * 0.12; mtx.compose(ps, qt, sc); }   // comércio: laje
+    else if (tipo === 1) { ps.y += 0.7 * sy * 0.45; mtx.compose(ps, qt, sc.set(sx, sy * 0.7, sz)); }
+    telhas.setMatrixAt(m, mtx); casas.setColorAt(m, corCasa[t % 5]); telhas.setColorAt(m, tipo === 2 ? corLaje : corTelha[t % 3]); m++;
+  }
+  casas.count = telhas.count = m; for (const o of [casas, telhas]) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
+  povoarNascentes(px, pz); povoarCampo(px, pz);
+}
+function mudarExagero() {
+  EXAG = EXAG > 2 ? 1 : EXAG > 1.2 ? 3 : 1.8;
+  alturasTerreno(); geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+  for (const f of fixos) f.obj.position.y = chao(f.x, f.z) + f.dy;
+  for (const f of FAIXAS) f.refazer();
+  refazerRuas(); refazerAguas(); refazerCampo();
+  povoar(G.p.x, G.p.z); aviso(`Exagero vertical do relevo: ${EXAG}×`);
+}
+
+/* =====================================================================
+   PERSONAGENS 3D (recortados dos vídeos, sempre de frente para a câmera)
+   ===================================================================== */
+const PERS = {};
+const ALTURA = 2.6;
+async function criarPersonagens() {
+  for (const id of ["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera"]) {
+    if (!FOLHA[id]) continue; const meta = FOLHA[id].meta;
+    const tex = new THREE.Texture(FOLHA[id].img); tex.needsUpdate = true; tex.colorSpace = THREE.SRGBColorSpace;
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.08, fog: false, depthTest: false, depthWrite: false }));
+    spr.renderOrder = 20; spr.visible = false; cena.add(spr);
+    const sombra = new THREE.Mesh(new THREE.CircleGeometry(0.9, 24), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25, depthWrite: false, depthTest: false }));
+    sombra.renderOrder = 19; sombra.visible = false; cena.add(sombra);
+    PERS[id] = { meta, tex, spr, sombra, W: tex.image.width, H: tex.image.height };
+  }
+}
+// corte: fração de cima do quadro que fica visível (nadando, o corpo fica meio dentro d'água)
+function quadro(id, anim, t, flip, umaVez, corte = 1) {
+  const p = PERS[id], a = p.meta.anims[anim] || p.meta.anims.frente; let i = Math.floor(t * (a.fps || FPS[anim] || 12));
+  i = umaVez ? Math.min(i, a.q.length - 1) : i % a.q.length;
+  const [x, y, w, h0] = a.q[i], k = ALTURA / p.meta.altura, h = corte < 1 ? Math.max(4, (a.ay * corte)) : h0;
+  p.tex.repeat.set((flip ? -w : w) / p.W, h / p.H); p.tex.offset.set((flip ? x + w : x) / p.W, 1 - (y + h) / p.H);
+  p.spr.center.set(flip ? 1 - a.ax / w : a.ax / w, corte < 1 ? 0 : 1 - a.ay / h); p.spr.scale.set(w * k, h * k, 1);
+}
+const ONDAS = [];
+function ondas(e, y) {
+  e.ondaT = (e.ondaT || 0) - 0.016;
+  if (e.ondaT <= 0) {
+    e.ondaT = e.anda ? 0.35 : 0.9;
+    let o = ONDAS.find(o => o.v <= 0);
+    if (!o && ONDAS.length < 10) { const m = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 18; cena.add(m); o = { m, v: 0 }; ONDAS.push(o); }
+    if (o) { o.v = 1; o.m.position.set(e.x, y + 0.05, e.z); }
+  }
+}
+function atualizarOndas(dt) { for (const o of ONDAS) { if (o.v <= 0) { o.m.visible = false; continue; } o.v -= dt * 0.9; o.m.visible = true; o.m.scale.setScalar(1 + (1 - o.v) * 2.2); o.m.material.opacity = 0.55 * o.v; } }
+function posicionarPersonagem(e) {
+  const p = PERS[e.id], voa = (G.voo || G.para) && e === G.p, hy = voa ? (G.voo ? G.voo.y : G.para.y) : chaoP(e.x, e.z), atmo = e.id === "atmosfera";
+  let anim = e.face, t = e.t, umaVez = false;
+  if (e.pulo > 0) { anim = "pulo"; t = (0.75 - e.pulo); umaVez = true; }
+  else if (e.dano > 0) { anim = "dano"; t = 0.8 - e.dano; umaVez = true; }
+  else if (e.jato) { anim = "poder"; t = e.tj; }
+  else if (e.festa) { anim = "comemora"; t = e.tj; }
+  else if (!e.anda) t = 0;
+  const nada = !atmo && !voa && aguaP(e.x, e.z) === 4 && e.pulo <= 0;
+  if (voa) { anim = "lado"; t = G.t; }
+  let corte = nada ? 0.6 : 1;
+  if (nada && !e.jato && !e.festa && e.dano <= 0) {
+    // nadando de lado: animação de nado própria (cortada na linha d'água); de frente e de costas, meio corpo
+    if (e.face === "lado" && PERS[e.id].meta.anims.nada) { anim = "nada"; t = G.t; corte = 0.999; } else { anim = e.face; t = e.t * 0.7; }
+  }
+  quadro(e.id, anim, t, e.flip, umaVez, corte);
+  const salto = e.pulo > 0 ? Math.sin((0.75 - e.pulo) / 0.75 * Math.PI) * 1.5 : 0;
+  const boia = nada ? (anim === "nada" ? 0.1 : 0.25) + Math.sin(G.t * 3 + e.x) * 0.12 : atmo && !voa ? 0.5 + Math.sin(G.t * 2.4 + e.x) * 0.25 : 0;
+  p.spr.position.set(e.x, hy + salto + boia, e.z); p.spr.visible = e.inv <= 0 || Math.floor(e.inv * 12) % 2 === 0;
+  const hc = chaoP(e.x, e.z); p.sombra.position.set(e.x, hc + 0.05, e.z); p.sombra.visible = !nada; p.sombra.scale.setScalar(Math.max(0.3, 1 - salto * 0.2 - (hy - hc) * 0.05));
+  if (nada) ondas(e, hy + boia);
+  const hx = chao(e.x + 0.6, e.z) - chao(e.x - 0.6, e.z), hz = chao(e.x, e.z + 0.6) - chao(e.x, e.z - 0.6);
+  p.sombra.rotation.set(-Math.PI / 2 + Math.atan2(hz, 1.2), 0, -Math.atan2(hx, 1.2));
+}
+
+/* =====================================================================
+   OBJETOS DA FASE
+   ===================================================================== */
+const ROT = [];
+const FAIXAS = [];   // fitas que acompanham o terreno (esgoto, mancha do rio)
+let texFumaca, texCartaA, texCartaB, texCartaP, texGota, texGotaBloq, texGotaFinal, texHeroiMarca, framesFogo = [], texEsgoto, texPluma, texPlumaAlfa, texPlaca;
+let setaChao, nascMesh, farol, texGotaChave, texVida, texMuda, texNuvem, tGeoArv;
+function iconeCarta(cor, rotulo) {
+  return canvasTex(128, 160, (c, w, h) => {
+    c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(14, 14, 108, 140);
+    c.fillStyle = "#fff"; c.strokeStyle = "#1d1d1b"; c.lineWidth = 6; c.fillRect(8, 8, 108, 140); c.strokeRect(8, 8, 108, 140);
+    c.fillStyle = cor; c.fillRect(11, 11, 102, 34);
+    c.fillStyle = "#fff"; c.font = `900 ${rotulo.length > 8 ? 13 : 17}px Montserrat, sans-serif`; c.textAlign = "center"; c.fillText(rotulo, 62, 34);
+    c.fillStyle = "#1d1d1b"; c.font = "900 64px Montserrat, sans-serif"; c.fillText(rotulo === "ATLAS" ? "A" : rotulo === "PATRIMÔNIO" ? "P" : "?", 62, 118);
+  });
+}
+function iconeGota(cor, sinal) {
+  return canvasTex(128, 160, (c) => {
+    c.translate(64, 0);
+    c.beginPath(); c.moveTo(0, 8); c.bezierCurveTo(30, 52, 52, 78, 52, 104); c.arc(0, 104, 52, 0, Math.PI); c.bezierCurveTo(-52, 78, -30, 52, 0, 8); c.closePath();
+    c.fillStyle = cor; c.fill(); c.lineWidth = 6; c.strokeStyle = "#1d1d1b"; c.stroke();
+    c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.ellipse(-22, 92, 8, 16, 0.4, 0, 7); c.fill();
+    c.fillStyle = "#fff"; c.font = "900 58px Montserrat, sans-serif"; c.textAlign = "center"; c.fillText(sinal, 4, 126);
+  });
+}
+function iconeNuvem(cor, sinal) {
+  return canvasTex(160, 128, (c) => {
+    c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.ellipse(84, 112, 54, 9, 0, 0, 7); c.fill();
+    c.fillStyle = cor; c.strokeStyle = "#1d1d1b"; c.lineWidth = 6; c.beginPath();
+    c.arc(48, 72, 30, Math.PI * 0.5, Math.PI * 1.5); c.arc(80, 46, 34, Math.PI * 1.05, Math.PI * 1.95); c.arc(116, 70, 28, Math.PI * 1.4, Math.PI * 0.5); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = "rgba(255,255,255,.6)"; c.beginPath(); c.ellipse(62, 44, 12, 7, -0.4, 0, 7); c.fill();
+    if (sinal === "cadeado") { c.fillStyle = "#fff"; c.fillRect(66, 66, 30, 24); c.lineWidth = 6; c.strokeStyle = "#fff"; c.beginPath(); c.arc(81, 66, 10, Math.PI, 0); c.stroke(); c.fillStyle = "#1d1d1b"; c.fillRect(79, 73, 5, 10); return; }
+    c.fillStyle = "#1d1d1b"; c.font = "900 46px Montserrat, sans-serif"; c.textAlign = "center"; c.fillText(sinal, 82, 92);
+  });
+}
+// placa com texto (escolas, estações e sirenes)
+function placaTexto(txt, cor, k = 0.026) {
+  const fs = 28, pad = 12, cv = document.createElement("canvas"), cx = cv.getContext("2d"); cx.font = `800 ${fs}px Montserrat, sans-serif`;
+  const tw = Math.ceil(cx.measureText(txt).width) + pad * 2 + 8, th = fs + 14; cv.width = tw + 8; cv.height = th + 6; const c = cv.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(4, 2, tw, th); c.strokeStyle = "#1d1d1b"; c.lineWidth = 4; c.strokeRect(4, 2, tw, th); c.fillStyle = cor; c.fillRect(4, 2, 8, th);
+  c.fillStyle = "#1d1d1b"; c.font = `800 ${fs}px Montserrat, sans-serif`; c.textBaseline = "middle"; c.fillText(txt, 4 + pad + 6, 2 + th / 2 + 1);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.1 })); s.scale.set(cv.width * k, cv.height * k, 1); s.center.set(0.5, 0); return s;
+}
+function sprite(tex, alt) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.05 })); s.scale.set(alt * 0.8, alt, 1); s.center.set(0.5, 0); return s; }
+// fita: geometria em faixa que segue o terreno ao longo de uma polilinha
+function fita(pts, larg, mat, dy = 0.25) {
+  const n = pts.length, g = new THREE.BufferGeometry(), p = new Float32Array(n * 2 * 3), u = new Float32Array(n * 2 * 2), ix = [];
+  let L = 0; const comp = [0]; for (let i = 1; i < n; i++) { L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); comp.push(L); }
+  const f = { mesh: null, refazer() {
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const m = Math.hypot(tx, tz) || 1; tx /= m; tz /= m;
+      const w = (typeof larg === "function" ? larg(i / (n - 1)) : larg) / 2;
+      for (const [k, s] of [[0, -1], [1, 1]]) {
+        const x = pts[i][0] - tz * w * s, z = pts[i][1] + tx * w * s;
+        const y = typeof dy === "function" ? dy(i / (n - 1)) : Math.max(chao(x, z), chao(pts[i][0], pts[i][1])) + dy;
+        p.set([x, y, z], (i * 2 + k) * 3);
+      }
+    }
+    g.attributes.position.needsUpdate = true;
+  } };
+  for (let i = 0; i < n; i++) { u.set([comp[i] / Math.max(1, L), 0, comp[i] / Math.max(1, L), 1], i * 4); if (i < n - 1) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+  g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("uv", new THREE.BufferAttribute(u, 2)); g.setIndex(ix);
+  f.mesh = new THREE.Mesh(g, mat); f.mesh.frustumCulled = false; f.mesh.renderOrder = 2; f.refazer(); cena.add(f.mesh); FAIXAS.push(f); f.comp = L; return f;
+}
+const kMac = (x, z) => { let b = 0, d = 1e9; for (let i = 0; i < MAC.length; i++) { const e = (MAC[i][0] - x) ** 2 + (MAC[i][1] - z) ** 2; if (e < d) { d = e; b = i; } } return b; };
+
+function criarObjetos() {
+  texCartaA = iconeCarta("#e0782f", "ATLAS"); texCartaB = iconeCarta("#6da7d3", "CONCEITO"); texCartaP = iconeCarta("#5a8f3a", "PATRIMÔNIO");
+  texGota = iconeGota("#3fa9e0", "?"); texGotaBloq = iconeGota("#9aa3a8", "…"); texGotaFinal = iconeGota("#1f6fb2", "!");
+  texHeroiMarca = iconeGota("#4fd1ff", "★");
+  if (F.numero === 2) { texGota = iconeNuvem("#d9d2f2", "?"); texGotaBloq = iconeNuvem("#a7a7b4", "…"); texGotaFinal = iconeNuvem("#b9a6f0", "!"); texHeroiMarca = iconeNuvem("#c9b8ff", "★"); }
+  texGotaChave = canvasTex(128, 160, (c) => {
+    c.translate(64, 0); c.beginPath(); c.moveTo(0, 8); c.bezierCurveTo(30, 52, 52, 78, 52, 104); c.arc(0, 104, 52, 0, Math.PI); c.bezierCurveTo(-52, 78, -30, 52, 0, 8); c.closePath();
+    c.fillStyle = "#8fb6cf"; c.fill(); c.lineWidth = 6; c.strokeStyle = "#1d1d1b"; c.stroke();
+    c.fillStyle = "#fff"; c.fillRect(-20, 96, 40, 32); c.lineWidth = 7; c.strokeStyle = "#fff"; c.beginPath(); c.arc(0, 96, 13, Math.PI, 0); c.stroke();
+    c.fillStyle = "#1d1d1b"; c.fillRect(-3, 106, 6, 12);
+  });
+  if (F.numero === 2) texGotaChave = iconeNuvem("#9aa8bf", "cadeado");
+  if (F.numero === 3) { texGota = iconePedra("#c9b79c", "?"); texGotaBloq = iconePedra("#9a948b", "…"); texGotaFinal = iconePedra("#e0a45a", "!"); texHeroiMarca = iconePedra("#b98b5e", "★"); texGotaChave = iconePedra("#8f8a82", "cadeado"); }
+  if (F.numero === 4) { texGota = iconePedra("#f08a3a", "?"); texGotaBloq = iconePedra("#a0846c", "…"); texGotaFinal = iconePedra("#ffb02e", "!"); texHeroiMarca = iconePedra("#e2552b", "★"); texGotaChave = iconePedra("#8f7a6a", "cadeado"); }
+  texVida = canvasTex(96, 96, (c) => { c.fillStyle = "#e0483f"; c.strokeStyle = "#1d1d1b"; c.lineWidth = 5; c.beginPath(); c.moveTo(48, 84); c.bezierCurveTo(4, 52, 10, 10, 48, 30); c.bezierCurveTo(86, 10, 92, 52, 48, 84); c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.ellipse(32, 38, 7, 11, -0.5, 0, 7); c.fill(); });
+  texMuda = canvasTex(96, 128, (c) => { c.fillStyle = "#7a5634"; c.beginPath(); c.ellipse(48, 112, 34, 12, 0, 0, 7); c.fill(); c.strokeStyle = "#3d7a2c"; c.lineWidth = 7; c.beginPath(); c.moveTo(48, 110); c.lineTo(48, 52); c.stroke(); c.fillStyle = "#5caa3c"; c.beginPath(); c.ellipse(30, 56, 18, 9, -0.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(66, 46, 18, 9, 0.5, 0, 7); c.fill(); c.fillStyle = "#fff"; c.strokeStyle = "#1d1d1b"; c.lineWidth = 4; c.beginPath(); c.arc(48, 18, 15, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#1d1d1b"; c.font = "900 22px Montserrat, sans-serif"; c.textAlign = "center"; c.fillText("+", 48, 26); });
+  texNuvem = canvasTex(128, 96, (c) => { for (let i = 0; i < 16; i++) { const x = 20 + Math.random() * 88, y = 26 + Math.random() * 44, r = 18 + Math.random() * 16, g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, "rgba(206,214,60,.85)"); g.addColorStop(0.6, "rgba(150,170,40,.55)"); g.addColorStop(1, "rgba(120,140,30,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } });
+  for (let f = 0; f < 6; f++) framesFogo.push(canvasTex(96, 128, (c) => {
+    for (let i = 0; i < 26; i++) {
+      const x = 48 + Math.sin(i * 7.3 + f * 1.1) * 22, y = 120 - (i * 4.2 + f * 3) % 100, r = 22 * (1 - (120 - y) / 120) + 6;
+      const g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, "rgba(255,236,140,.95)"); g.addColorStop(0.45, "rgba(255,140,40,.8)"); g.addColorStop(1, "rgba(220,40,20,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    }
+  }));
+  texEsgoto = canvasTex(64, 64, (c) => { c.fillStyle = "#4a3a22"; c.fillRect(0, 0, 64, 64); for (let i = 0; i < 50; i++) { c.fillStyle = `rgba(${95 + Math.random() * 50},${75 + Math.random() * 35},40,.75)`; c.fillRect(Math.random() * 64, Math.random() * 64, 14, 2); } });
+  texEsgoto.wrapS = texEsgoto.wrapT = THREE.RepeatWrapping;
+  texPluma = canvasTex(128, 64, (c) => { c.fillStyle = "#6e5a35"; c.fillRect(0, 0, 128, 64); for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(${90 + Math.random() * 70},${80 + Math.random() * 40},40,${0.3 + Math.random() * 0.5})`; c.beginPath(); c.ellipse(Math.random() * 128, Math.random() * 64, 8 + Math.random() * 10, 3 + Math.random() * 4, 0, 0, 7); c.fill(); } });
+  texPluma.wrapS = texPluma.wrapT = THREE.RepeatWrapping;
+  texPlumaAlfa = canvasTex(128, 16, (c) => { const g = c.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, "#ddd"); g.addColorStop(0.5, "#888"); g.addColorStop(1, "#000"); c.fillStyle = g; c.fillRect(0, 0, 128, 16); });
+  texPlaca = canvasTex(160, 80, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 160, 80); c.strokeStyle = "#1d1d1b"; c.lineWidth = 8; c.strokeRect(4, 4, 152, 72); c.fillStyle = "#1d1d1b"; c.font = "900 22px Montserrat, sans-serif"; c.textAlign = "center"; c.fillText("MARGEM", 80, 36); c.fillStyle = "#e0782f"; c.fillText("DIREITA", 80, 64); });
+
+  // cartas
+  for (const c of F.cartas) { c.spr = fixar(sprite(c.tipo === "atlas" ? texCartaA : c.tipo === "patrimonio" ? texCartaP : texCartaB, 2.6), c.x, c.y, 0.6); cena.add(c.spr); }
+  // gotas de água pura (recuperam uma vida)
+  F.vidaObj = F.vidas.map(([x, z]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texVida, transparent: true, alphaTest: 0.05 })); s.scale.set(1.6, 1.6, 1); s.center.set(0.5, 0); fixar(s, x, z, 0.8); cena.add(s); return { x, z, s, pego: false }; });
+  // agrotóxico no Guapiaçu: mudas de mata ciliar e nuvens de veneno
+  F.matAgro = new THREE.MeshBasicMaterial({ color: 0xb9c23a, transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+  fita(F.agro.rio, 6.5, F.matAgro, 0.22);
+  F.mudaObj = F.agro.mudas.map(([x, z]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texMuda, transparent: true, alphaTest: 0.05 })); s.scale.set(1.8, 2.4, 1); s.center.set(0.5, 0); fixar(s, x, z, 0); cena.add(s); return { x, z, s, plantada: false, arv: null }; });
+  F.nuvemObj = F.agro.nuvens.map(([x, z], i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texNuvem, transparent: true, depthWrite: false, opacity: 0.9 })); s.scale.set(10, 7, 1); cena.add(s); return { x0: x, z0: z, dx: F.agro.dir[i][0], dz: F.agro.dir[i][1], x, z, s, fase: i * 2.1 }; });
+  // gotas
+  for (const g of F.gotas) { g.spr = fixar(sprite(g.final ? texGotaFinal : texGota, 2.6), g.x, g.y, 0.8); if (F.numero === 2) g.spr.scale.set(3.6, 2.9, 1); cena.add(g.spr); }
+  // marca da Hidrosfera
+  F.marcaHeroi = fixar(sprite(texHeroiMarca, 2.2), F.heroiPos[0], F.heroiPos[1], 4.2); F.marcaHeroi.visible = false; cena.add(F.marcaHeroi);
+  if (F.numero === 2) { F.marcaHeroi.scale.set(3, 2.4, 1); criarObjetosClima(); }
+  if (F.numero === 3) { F.marcaHeroi.scale.set(3, 2.4, 1); for (const g of F.gotas) g.spr.scale.set(3.4, 2.7, 1); criarObjetos3(); }
+  if (F.numero === 4) { F.marcaHeroi.scale.set(3, 2.4, 1); for (const g of F.gotas) g.spr.scale.set(3.4, 2.7, 1); criarObjetos4(); }
+  criarTemas(); criarSurpresa(); criarEscolas();
+  // nascentes do Atlas (p. 77)
+  nascMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.55, 0.3, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }), 400);
+  nascMesh.frustumCulled = false; nascMesh.count = 0; cena.add(nascMesh); nascMesh.userData.ids = [];
+  criarEsgotos(); criarETEs();
+  // trechos sujos dos rios nos três núcleos urbanos (mudam de cor quando ficam limpos)
+  for (const n of F.nucleos) { n.mat = new THREE.MeshBasicMaterial({ color: 0x7c6b3e, transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }); for (const parte of (n.partes || [n.trecho])) fita(parte, n.larg + 2, n.mat, 0.22); }
+  // lixo
+  const geoLixo = [new THREE.CylinderGeometry(0.18, 0.22, 0.75, 8), new THREE.SphereGeometry(0.42, 8, 6), new THREE.CylinderGeometry(0.22, 0.22, 0.5, 10), new THREE.BoxGeometry(0.7, 0.35, 0.5)];
+  const corLixo = [0x7fd06a, 0x3c4a3a, 0xd8433b, 0xd9c7a3];
+  F.lixoObj = F.lixo.map(([x, z, t, nuc]) => {
+    const o = new THREE.Mesh(geoLixo[t], new THREE.MeshLambertMaterial({ color: corLixo[t], emissive: corLixo[t], emissiveIntensity: 0.25 })); o.scale.set(2.3, t === 1 ? 1.4 : 2.3, 2.3); o.rotation.set(t === 0 ? 1.3 : 0, x, t === 1 ? 0.3 : 0);
+    fixar(o, x, z, 0.6); cena.add(o);
+    const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); brilho.scale.set(0.5, 0.5, 1); fixar(brilho, x, z, 2.2); cena.add(brilho);
+    return { x, z, o, brilho, pego: false, n: nuc };
+  });
+  // queimadas
+  texFumaca = canvasTex(128, 128, (c) => { for (let i = 0; i < 14; i++) { const x = 40 + Math.random() * 48, y = 30 + Math.random() * 70, r = 18 + Math.random() * 20, g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, "rgba(110,110,110,.55)"); g.addColorStop(1, "rgba(110,110,110,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } });
+  F.fogoObj = F.fogo.map(([x, z]) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: framesFogo[0], transparent: true, depthWrite: false })); s.center.set(0.5, 0.05); s.scale.set(4.2, 5.6, 1);
+    fixar(s, x, z, 0); cena.add(s);
+    const fum = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFumaca, transparent: true, opacity: 0.55, depthWrite: false })); fum.scale.set(5, 7, 1); fixar(fum, x, z, 8); cena.add(fum);
+    return { x, z, s, fum, vida: 1 };
+  });
+  // placa da margem certa (aparece quando o desafio é cumprido)
+  const placa = new THREE.Group();
+  const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.4, 6), new THREE.MeshLambertMaterial({ color: 0x6b4a2b })); poste.position.y = 1.2; placa.add(poste);
+  const tabua = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), new THREE.MeshBasicMaterial({ map: texPlaca, side: THREE.DoubleSide })); tabua.position.y = 2.3; placa.add(tabua);
+  placa.visible = false; cena.add(placa); F.placa = placa;
+  // farol do alvo (coluna de luz)
+  farol = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 70, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xe0782f, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+  farol.geometry.translate(0, 35, 0); cena.add(farol);
+  // seta-guia desenhada no chão, perto do personagem, apontando para o objetivo
+  const forma = new THREE.Shape(); forma.moveTo(-0.45, -1.4); forma.lineTo(0.45, -1.4); forma.lineTo(0.45, 0.2); forma.lineTo(1.15, 0.2); forma.lineTo(0, 1.6); forma.lineTo(-1.15, 0.2); forma.lineTo(-0.45, 0.2); forma.closePath();
+  const gS = new THREE.ShapeGeometry(forma); gS.rotateX(Math.PI / 2);   // deitada no chão, ponta para +z
+  setaChao = new THREE.Group();
+  const borda = new THREE.Mesh(gS, new THREE.MeshBasicMaterial({ color: 0x1d1d1b, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide })); borda.scale.setScalar(1.18); borda.renderOrder = 16;
+  const miolo = new THREE.Mesh(gS, new THREE.MeshBasicMaterial({ color: 0xe0782f, transparent: true, opacity: 1, depthTest: false, side: THREE.DoubleSide })); miolo.renderOrder = 17; miolo.position.y = 0.01;
+  setaChao.add(borda, miolo); setaChao.scale.setScalar(0.62); cena.add(setaChao);
+  // jato da Hidrosfera (partículas)
+  JATO.geo = new THREE.BufferGeometry(); JATO.pos = new Float32Array(JATO.N * 3); JATO.geo.setAttribute("position", new THREE.BufferAttribute(JATO.pos, 3));
+  JATO.pts = new THREE.Points(JATO.geo, new THREE.PointsMaterial({ color: 0xbfe9ff, size: 0.55, transparent: true, opacity: 0.9, depthWrite: false }));
+  JATO.pts.frustumCulled = false; JATO.pts.renderOrder = 21; cena.add(JATO.pts);
+  for (let i = 0; i < JATO.N; i++) JATO.p.push({ v: 0, x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0 });
+}
+const JATO = { N: 160, p: [], geo: null, pos: null, pts: null };
+function povoarNascentes(px, pz) {
+  if (!G) return; let n = 0; const ids = [];
+  const c1 = new THREE.Color(0x3fb6ff), c2 = new THREE.Color(0xffffff);
+  D.nascentes.forEach(([x, z], i) => {
+    if (n >= 400) return; const d = (x - px) ** 2 + (z - pz) ** 2; if (d > 130 * 130 || !visto(x, z)) return;
+    ps.set(x, chao(x, z) + 0.1, z); qt.identity(); sc.set(1, 1, 1);
+    nascMesh.setMatrixAt(n, mtx.compose(ps, qt, sc)); nascMesh.setColorAt(n, G.nasc.has(i) ? c2 : c1); ids.push(i); n++;
+  });
+  nascMesh.count = n; nascMesh.userData.ids = ids; nascMesh.instanceMatrix.needsUpdate = true; if (nascMesh.instanceColor) nascMesh.instanceColor.needsUpdate = true;
+}
+
+/* =====================================================================
+   CAPÍTULO 2 · OS HUMORES DA ATMOSFERA
+   tempo que muda (sol, nuvens, chuva, tempestade), estações meteorológicas,
+   calor extremo nas escolas, sirenes da Defesa Civil, mudas nas encostas e voo livre.
+   Mapas de clima (p. 69) e de suscetibilidade (p. 83) do Atlas, redesenhados no mapa 3D.
+   ===================================================================== */
+const TEMPOS = [
+  { e: "sol", d: 55, n: "Sol", ic: "☀" }, { e: "nuvens", d: 25, n: "Nublado", ic: "☁" }, { e: "chuva", d: 30, n: "Chuva", ic: "☂" },
+  { e: "tempestade", d: 28, n: "Tempestade", ic: "⚡" }, { e: "chuva", d: 14, n: "Chuva", ic: "☂" }, { e: "nuvens", d: 18, n: "Nublado", ic: "☁" }
+];
+const CL = { chuva: null, cpos: null, cvel: null, N: 3200, nuvens: [], flash: null, cor: null, hemi: null, sol: null, tUlt: 0, int: 0, texT: null, texF: null };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const estadoTempo = () => TEMPOS[G.clima.i % TEMPOS.length];
+function tempLocal(alt) { const e = estadoTempo().e; return 31 - alt * 0.006 + { sol: 2, nuvens: 0, chuva: -3, tempestade: -4 }[e] + (e === "sol" && alt < 250 ? 4 : 0); }
+function umidLocal(alt) { return Math.min(100, Math.round({ sol: 55, nuvens: 72, chuva: 92, tempestade: 97 }[estadoTempo().e] + alt / 120)); }
+function chuvaLocal(alt) { const f = clamp((alt - 80) / 900, 0, 1), e = estadoTempo().e; return e === "tempestade" ? 0.65 + 0.35 * f : e === "chuva" ? 0.3 + 0.5 * f : e === "nuvens" && f > 0.55 ? 0.15 + 0.3 * (f - 0.55) / 0.45 : 0; }
+function riscoTxt(gx, gz) {
+  const NIV = ["", "baixo", "médio", "alto"], i = INUND(gx, gz), m = MASSA(gx, gz), h = HACH(gx, gz), l = [];
+  if (h & 2) l.push("corrida de massa"); if (h & 1) l.push("enxurrada");
+  if (i) l.push(`inundação (${NIV[i]})`); else if (m) l.push(`deslizamento (${NIV[m]})`);
+  return l.join(" · ") || "–";
+}
+function criarObjetosClima() {
+  if (CEL) CL.N = 1200;
+  const icone = (cor, desenho) => canvasTex(96, 128, (c) => { c.fillStyle = "#fff"; c.strokeStyle = "#1d1d1b"; c.lineWidth = 5; c.beginPath(); c.arc(48, 48, 40, 0, 7); c.fill(); c.stroke(); c.lineTo(48, 120); c.stroke(); desenho(c, cor); });
+  CL.texT = icone("#d8433b", (c, cor) => { c.fillStyle = cor; c.strokeStyle = "#1d1d1b"; c.lineWidth = 4; c.beginPath(); c.roundRect(41, 16, 14, 40, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(48, 62, 13, 0, 7); c.fill(); c.stroke(); });
+  CL.texF = icone("#3f8fd6", (c, cor) => { c.strokeStyle = cor; c.lineWidth = 6; c.lineCap = "round"; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; c.beginPath(); c.moveTo(48 - Math.cos(a) * 26, 48 - Math.sin(a) * 26); c.lineTo(48 + Math.cos(a) * 26, 48 + Math.sin(a) * 26); c.stroke(); } });
+  const texEst = icone("#6da7d3", (c) => { c.fillStyle = "#1d1d1b"; c.font = "900 44px Montserrat, sans-serif"; c.textAlign = "center"; c.fillText("°C", 50, 64); });
+  const branco = new THREE.MeshLambertMaterial({ color: 0xf6f6f2 }), cinza = new THREE.MeshLambertMaterial({ color: 0x8b8f93 });
+  // estações meteorológicas
+  for (const e of F.estacoes) {
+    const g = new THREE.Group();
+    const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 6), cinza); poste.position.y = 1.3; g.add(poste);
+    const abrigo = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 0.8), branco); abrigo.position.y = 1.8; g.add(abrigo);
+    const pluv = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.5, 10), branco); pluv.position.set(0.9, 0.9, 0); g.add(pluv);
+    const ane = new THREE.Group(); ane.position.y = 2.75; g.add(ane);
+    for (let k = 0; k < 3; k++) { const a = k * 2.094, braco = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 4), cinza); braco.rotation.z = Math.PI / 2; braco.rotation.y = a; braco.position.set(Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35); ane.add(braco);
+      const copo = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshLambertMaterial({ color: 0xe0782f })); copo.position.set(Math.cos(a) * 0.7, 0, -Math.sin(a) * 0.7); ane.add(copo); }
+    g.scale.setScalar(1.3); fixar(g, e.x, e.y, 0); cena.add(g);
+    const rot = placaTexto(`ESTAÇÃO ${e.n}`, "#6da7d3"); fixar(rot, e.x + 1.8, e.y, 2.2); cena.add(rot);
+    const marca = sprite(texEst, 2.2); fixar(marca, e.x, e.y, 5); cena.add(marca);
+    Object.assign(e, { g, ane, rot, marca });
+  }
+  // escolas
+  for (const s of F.escolas) {
+    const g = new THREE.Group();
+    const corpo = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.4, 2.2), new THREE.MeshLambertMaterial({ color: 0xf3e6c4 })); corpo.position.y = 0.7; g.add(corpo);
+    const tel = new THREE.Mesh(new THREE.ConeGeometry(2.4, 0.9, 4), new THREE.MeshLambertMaterial({ color: 0xb4553a, flatShading: true })); tel.rotation.y = Math.PI / 4; tel.scale.set(1, 1, 0.66); tel.position.y = 1.85; g.add(tel);
+    const porta = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.05), new THREE.MeshLambertMaterial({ color: 0x3d5a80 })); porta.position.set(0, 0.45, 1.11); g.add(porta);
+    const ar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.35, 0.25), branco); ar.position.set(1.1, 1.05, 1.15); ar.visible = false; g.add(ar);
+    g.scale.setScalar(0.62); fixar(g, s.x, s.y, 0); if (!(D.escolas || []).some(e => e.m === s.nome)) cena.add(g); else { ar.position.set(0, 1.3, 0); fixar(ar, s.x + 0.8, s.y + 0.8, 1.0); cena.add(ar); }
+    const rot = placaTexto(s.nome.toUpperCase(), "#e0782f", 0.016); fixar(rot, s.x, s.y, 2.0); cena.add(rot);
+    const ic = sprite(CL.texT, 1.6); fixar(ic, s.x, s.y, 3.2); cena.add(ic);
+    Object.assign(s, { g, ar, rot, ic });
+  }
+  // sirenes da Defesa Civil
+  for (const s of F.sirenes) {
+    const g = new THREE.Group();
+    const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.2, 6), cinza); poste.position.y = 2.1; g.add(poste);
+    const corneta = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0xd9d9d4, side: THREE.DoubleSide })); corneta.rotation.z = Math.PI / 2; corneta.position.set(0.45, 3.9, 0); g.add(corneta);
+    const luz = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), new THREE.MeshLambertMaterial({ color: 0xc8413b, emissive: 0xc8413b, emissiveIntensity: 0.3 })); luz.position.y = 4.45; g.add(luz);
+    fixar(g, s.x, s.y, 0); cena.add(g);
+    const rot = placaTexto(`SIRENE · ${s.local.toUpperCase()}`, "#c8413b", 0.02); fixar(rot, s.x, s.y, 4.9); cena.add(rot);
+    Object.assign(s, { g, luz, rot });
+  }
+  // chuva (riscos que caem em volta do personagem)
+  const gq = new THREE.BufferGeometry(); CL.cpos = new Float32Array(CL.N * 6); CL.cvel = new Float32Array(CL.N);
+  for (let i = 0; i < CL.N; i++) { CL.cvel[i] = 30 + Math.random() * 18; CL.cpos[i * 6 + 1] = -999; CL.cpos[i * 6 + 4] = -999; }
+  gq.setAttribute("position", new THREE.BufferAttribute(CL.cpos, 3));
+  CL.chuva = new THREE.LineSegments(gq, new THREE.LineBasicMaterial({ color: 0xcfdbe6, transparent: true, opacity: 0.6, depthWrite: false })); CL.chuva.frustumCulled = false; CL.chuva.renderOrder = 22; cena.add(CL.chuva);
+  // nuvens no céu
+  const texNv = canvasTex(256, 128, (c) => { for (let i = 0; i < 26; i++) { const x = 40 + Math.random() * 176, y = 50 + Math.random() * 44, r = 20 + Math.random() * 26, g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } });
+  for (let i = 0; i < (CEL ? 10 : 22); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texNv, transparent: true, depthWrite: false, opacity: 0.5, fog: false })); s.scale.set(46, 22, 1); s.renderOrder = 3; cena.add(s); CL.nuvens.push({ s, a: Math.random() * 6.28, r: 40 + Math.random() * 150, h: 26 + Math.random() * 18, v: 0.02 + Math.random() * 0.03 }); }
+  CL.hemi = cena.children.find(o => o.isHemisphereLight); CL.sol = cena.children.find(o => o.isDirectionalLight); CL.cor = new THREE.Color(0xcfe6f2);
+  CL.flash = document.createElement("div"); CL.flash.style.cssText = "position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2"; $("tela-jogo").appendChild(CL.flash);
+}
+function iniciarFase2() {
+  document.body.classList.add("cap2");
+  G.clima = { i: 0, t: 0, ev: null, evT: 8, raioT: 6, alerta: false };
+  const h = { id: "hidrosfera", x: F.inicio[0] + 2, z: F.inicio[1] + 1.5, face: "frente", flip: false, anda: false, t: 0, pulo: 0, dano: 0, inv: 0, jato: false, tj: 0 };
+  PERS.hidrosfera.spr.visible = false; $("t-trocar").classList.add("oculto");
+  for (const e of F.estacoes) { e.ok = false; e.prog = 0; e.marca.visible = true; }
+  for (const s of F.escolas) { s.ok = false; s.ar.visible = false; s.ic.material.map = CL.texT; }
+  for (const s of F.sirenes) { s.ok = false; }
+  CL.int = 0; CL.cor.set(0xcfe6f2);
+}
+// mapa descoberto no capítulo 1 continua no capítulo 2
+function salvarNevoa() { if (!NV.a) return; try { let s = ""; for (let i = 0; i < NV.a.length; i += 8192) s += String.fromCharCode.apply(null, NV.a.subarray(i, i + 8192)); localStorage.setItem("expedicao_mapa1", btoa(s)); } catch {} }
+function lerNevoa() { try { const s = atob(localStorage.getItem("expedicao_mapa1") || ""); if (s.length !== NV.a.length) return false; for (let i = 0; i < s.length; i++) NV.a[i] = s.charCodeAt(i); return true; } catch { return false; } }
+
+function podePlanar(p) {
+  const a = altEm(p.x, p.z); if (a < 180) return false;
+  let mn = a; for (const r of [14, 26]) for (let k = 0; k < 12; k++) mn = Math.min(mn, altEm(p.x + Math.cos(k * 0.5236) * r, p.z + Math.sin(k * 0.5236) * r));
+  return a - mn > 70;
+}
+function contexto2(p) {
+  if (G.voo) return { tipo: "voo", txt: "Parar de planar", rotulo: "Pousar" };
+  const perto = (l) => l.filter(s => !s.ok && Math.hypot(s.x - p.x, s.y - p.z) < 6).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
+  const esc = perto(F.escolas);
+  if (esc) return exigeHeroi({ tipo: "escola", alvo: esc, txt: `Instalar ar-condicionado: ${esc.nome}`, rotulo: "Instalar", dica: true }, "Instalar o ar-condicionado");
+  const sir = perto(F.sirenes);
+  if (sir) return exigeHeroi({ tipo: "sirene", alvo: sir, txt: `Acionar a sirene: ${sir.local}`, rotulo: "Sirene", dica: true }, "Acionar a sirene");
+  if (p.id === "atmosfera") return podePlanar(p) ? { tipo: "planar", txt: "Planar do alto do relevo", rotulo: "Planar", dica: true } : { tipo: "sopro", txt: "Sopro: abre a névoa à frente", rotulo: "Sopro" };
+  return null;
+}
+function acao2(c) {
+  const p = G.p;
+  if (c.tipo === "voo") { if (G.voo && !G.voo.descendo) { G.voo.descendo = true; aviso("Fim do voo: a Atmosfera desce para pousar.", 2); } return true; }
+  if (c.tipo === "escola") {
+    const s = c.alvo; s.ok = true; s.ar.visible = true; s.ic.material.map = CL.texF; G.pontos += 80; som("item");
+    const n = F.escolas.filter(e => e.ok).length; G.desafios.escolas.n = n;
+    if (n < F.escolas.length) aviso(`Ar-condicionado instalado: ${s.nome} (${n}/${F.escolas.length}). Perto de uma escola refrescada, o calor diminui.`, 4);
+    else concluirDesafio("escolas", "As 11 escolas estão mais frescas! Em ondas de calor extremo, alunos chegaram a ser liberados mais cedo no município. O ar-condicionado ajuda, mas gasta energia: árvores no pátio, telhados claros e boa ventilação também refrescam a escola.");
+    return true;
+  }
+  if (c.tipo === "sirene") {
+    const s = c.alvo; s.ok = true; G.pontos += 100; sirene();
+    const n = F.sirenes.filter(e => e.ok).length; G.desafios.sirenes.n = n;
+    const k = F.cartas.find(x => x.titulo === s.carta) || {};
+    mostrarCarta({ tipo: "atlas", tag: "Defesa Civil", titulo: `Sirene acionada: ${s.local}`, texto: `Área com risco de ${s.risco}. ${k.texto || ""} Ao ouvir a sirene, a população sai das áreas de risco e vai para os pontos de apoio.`, pagina: k.pagina, foto: k.foto, legenda: k.legenda });
+    if (n === F.sirenes.length) concluirDesafio("sirenes", "As 4 sirenes estão prontas! Conhecer as áreas de risco do Atlas (p. 82 e 83) e lembrar os desastres que já aconteceram ajuda a população a se proteger: inundações na baixada, deslizamentos e corridas de detritos nas encostas.");
+    return true;
+  }
+  if (c.tipo === "planar") {
+    G.voo = { y: chao(p.x, p.z) + 3, dist: 0, dx: 0, dz: 0 };
+    const c0 = Math.cos(G.yaw), s0 = Math.sin(G.yaw); G.voo.dx = -s0; G.voo.dz = -c0;   // para a frente da câmera
+    estalo(700, 1.2, 0.08, "bandpass", 0.6, 2.5); aviso("Planando! Use as direções para guiar o voo. A Atmosfera desce devagar até pousar.", 3); return true;
+  }
+  if (c.tipo === "sopro") {
+    if (G.t - (G.soproT || -9) < 1.2) return true; G.soproT = G.t; som("jato"); p.jato = false;
+    let [wx, wz] = dirMundo(p); if (!wx && !wz) { wx = -Math.sin(G.yaw); wz = -Math.cos(G.yaw); }
+    for (let k = 1; k <= 4; k++) revelar(p.x + wx * k * 16, p.z + wz * k * 16, 26);
+    if (!G.soproAviso) { G.soproAviso = true; aviso("Sopro da Atmosfera: o vento leva a névoa embora e revela o mapa à frente.", 3); }
+    return true;
+  }
+  return false;
+}
+function atualizarVoo(dt, ix, iz, m) {
+  const v = G.voo, p = G.p;
+  if (m > 0.15) { const c = Math.cos(G.yaw), s = Math.sin(G.yaw), wx = ix * c + iz * s, wz = -ix * s + iz * c, k = Math.hypot(wx, wz) || 1; v.dx += (wx / k - v.dx) * Math.min(1, dt * 3); v.dz += (wz / k - v.dz) * Math.min(1, dt * 3); }
+  const n = Math.hypot(v.dx, v.dz) || 1, vel = 22, nx = p.x + v.dx / n * vel * dt, nz = p.z + v.dz / n * vel * dt, [gx, gz] = celula(nx, nz);
+  if (!BAC(gx, gz)) { aviso(`Limite de Cachoeiras de Macacu com ${vizinho(gx, gz) || "outro município"}. A Atmosfera faz a curva!`, 1.5); v.dx = -v.dx; v.dz = -v.dz; }
+  else { v.dist += Math.hypot(nx - p.x, nz - p.z); p.x = nx; p.z = nz; }
+  p.face = "lado"; p.flip = (v.dx * Math.cos(G.yaw) - v.dz * Math.sin(G.yaw)) < 0; p.t += dt; p.anda = true;
+  v.y -= dt * (v.descendo ? 9 : 1.5); const gy = chao(p.x, p.z);
+  if (v.y < gy + 0.4) {
+    const km = v.dist * M_POR_UN / 1000; G.voo = null; som("item");
+    aviso(`Pouso! Você planou ${km.toFixed(1).replace(".", ",")} km.`, 3);
+    if (km >= 2) concluirDesafio("voo", `Voo livre de ${km.toFixed(1).replace(".", ",")} km! O ar que sobe as encostas aquecidas pelo Sol (as térmicas) e o vento que bate na serra sustentam asas-deltas e parapentes. Na Serra do Soarinho, perto de Papucaia, e na Cavada há rampas de voo livre (Atlas, p. 85).`);
+  }
+}
+function atualizarFase2(dt, p, gx, gz) {
+  const C = G.clima, a = G.voo ? altEm(p.x, p.z) : altEm(p.x, p.z), est = estadoTempo();
+  // o tempo muda: sol, nuvens, chuva e tempestade (mais fortes perto das serras)
+  C.t += dt; if (C.t > est.d) { C.t = 0; C.i = (C.i + 1) % TEMPOS.length; const e2 = estadoTempo().e;
+    if (e2 === "tempestade") { aviso("Alerta de tempestade! Nas serras, a chuva é mais forte. Saia das encostas de risco alto e das várzeas que alagam.", 5); for (const s of F.sirenes) s.piscaT = 30; }
+    else if (e2 === "sol") aviso("O sol voltou e a temperatura sobe na baixada. Atenção à onda de calor!", 4);
+    else if (e2 === "nuvens") aviso("O céu fechou. Nas serras pode chuviscar: é o ar úmido subindo o relevo.", 4); }
+  // estações meteorológicas: medir o tempo
+  for (const e of F.estacoes) {
+    e.ane.rotation.y += dt * (2 + chuvaLocal(e.alt) * 6); e.marca.position.y = chao(e.x, e.y) + 5 + Math.sin(G.t * 3 + e.x) * 0.3; e.marca.visible = !e.ok && visto(e.x, e.y);
+    if (e.ok || Math.hypot(e.x - p.x, e.y - p.z) > 5.5) continue;
+    e.prog += dt / 5;
+    if (e.prog >= 1) {
+      e.ok = true; som("certo"); G.pontos += 150; const n = F.estacoes.filter(x => x.ok).length; G.desafios.estacoes.n = n;
+      const T = Math.round(tempLocal(e.alt)), U = umidLocal(e.alt), cl = F.climas[e.clima];
+      const fala = [["hidrosfera", `Estação ${e.n} (${e.alt.toLocaleString("pt-BR")} m): ${T} °C, umidade ${U}%, ${est.n.toLowerCase()}. Pelo mapa do Atlas (p. 69), aqui o clima é ${cl}.`],
+        ["lontrilha", n === 1 ? "Mas essa é só a medição de hoje: é o TEMPO atmosférico. Para saber o CLIMA, são precisos pelo menos 30 anos de medições. O Atlas usa os dados de 1979 a 2013." : n === 2 ? `Subimos e a temperatura caiu! Quanto mais alto, mais frio: cerca de 6 °C a menos a cada 1.000 m.` : "Três climas num só município: do Tropical na baixada ao Subtropical no alto da serra. Quem manda é o relevo!"]];
+      if (n < F.estacoes.length) falar(fala);
+      else falar(fala, () => { concluirDesafio("estacoes", "Você mediu o tempo em três climas! Uma medição mostra o TEMPO de hoje; o CLIMA é a média de pelo menos 30 anos. Do Tropical semisseco da baixada ao Subtropical do alto: o relevo da Serra dos Órgãos muda o clima do município (Atlas, p. 68 e 69)."); aoFim = verificarHeroi; });
+      return;
+    }
+  }
+  // escolas: ícone de calor ou de frio
+  for (const s of F.escolas) { const v = visto(s.x, s.y); s.g.visible = s.rot.visible = s.ic.visible = v; s.ic.position.y = chao(s.x, s.y) + 4.4 + Math.sin(G.t * 3 + s.x) * 0.2; }
+  // sirenes piscam no alerta de tempestade
+  for (const s of F.sirenes) { s.g.visible = s.rot.visible = visto(s.x, s.y); const pisca = (est.e === "tempestade" || s.ok) ? (Math.sin(G.t * 10) > 0 ? 1.4 : 0.1) : 0.3; s.luz.material.emissiveIntensity = pisca; }
+  // calor extremo na baixada
+  const T = tempLocal(a), u = USO(gx, gz), sombra = u === 1 || aguaEm(p.x, p.z) > 0 || voando(), escFria = F.escolas.some(s => s.ok && Math.hypot(s.x - p.x, s.y - p.z) < 14);
+  if (est.e === "sol" && T >= 34 && !sombra && !escFria) {
+    G.calor += dt / 24 * (p.id === "lontrilha" ? 1 : 0.5);
+    if (G.calor > 0.5 && !G.avisoCalor) { G.avisoCalor = true; aviso(`Calor extremo: ${Math.round(T)} °C! Procure a sombra da floresta, a água dos rios, uma escola com ar-condicionado ou água fresca.`, 5); }
+    if (G.calor >= 1) { G.calor = 0.45; machucar("Calor extremo faz mal à saúde (−1 vida). Beba água e procure sombra."); }
+  } else { G.calor = Math.max(0, G.calor - dt / (escFria ? 2 : 6)); if (G.calor === 0) G.avisoCalor = false; }
+  // chuva na serra (desafio)
+  const ch = chuvaLocal(a);
+  if (!DES("orografica").feito && a > 700 && ch > 0.3) concluirDesafio("orografica", `Chuva na serra a ${Math.round(a).toLocaleString("pt-BR")} m! O ar úmido que vem do mar sobe a Serra dos Órgãos, esfria e o vapor vira nuvem e chuva: é a chuva orográfica. Por isso os acumulados de chuva passam de 1.750 mm em algumas áreas do município (Atlas, p. 68).`);
+  // riscos nas tempestades (Atlas, p. 82 e 83): primeiro o aviso, depois o perigo
+  if (est.e === "tempestade" || (est.e === "chuva" && ch > 0.55)) {
+    C.evT -= dt;
+    if (!C.ev && C.evT <= 0 && !voando()) {
+      C.evT = 7;
+      const i = INUND(gx, gz), m = MASSA(gx, gz), h = HACH(gx, gz);
+      if (h & 1 && p.id !== "hidrosfera") C.ev = { t: 2.6, tipo: "enxurrada", txt: "Enxurrada! A água desce forte pela encosta. Vá para um lugar mais alto.", dano: "Enxurrada (−1 vida). A água das chuvas fortes desce com muita força." };
+      else if (est.e === "tempestade" && m >= 3 && a > 150) C.ev = { t: 3, tipo: "deslizamento", txt: "A encosta está encharcada: risco alto de deslizamento! Saia desta encosta.", dano: "Deslizamento (−1 vida). Em temporais, as encostas com risco alto podem deslizar (Atlas, p. 82)." };
+      else if (i >= 3 && p.id !== "hidrosfera" && G.cheia > 0.45) C.ev = { t: 3.2, tipo: "inundação", txt: "O rio está transbordando na várzea! Saia da planície baixa.", dano: "Inundação (−1 vida). A água dos rios invade as planícies nas chuvas fortes." };
+      else if (est.e === "tempestade" && a > 1300) C.ev = { t: 2.4, tipo: "raio", txt: "Raios no topo da serra! Desça para um lugar mais baixo.", dano: "Um raio caiu perto (−1 vida). Em tempestades, os topos são perigosos." };
+      if (C.ev) { aviso(C.ev.txt, C.ev.t + 0.5); som("errado"); C.ev.x = p.x; C.ev.z = p.z; C.ev.cel = [gx, gz]; }
+    }
+  } else C.ev = null;
+  if (C.ev) {
+    C.ev.t -= dt;
+    if (C.ev.t <= 0) {
+      const ev = C.ev; C.ev = null; const i = INUND(gx, gz), m = MASSA(gx, gz), h = HACH(gx, gz);
+      const ainda = ev.tipo === "corrida" ? (h & 2) : ev.tipo === "enxurrada" ? (h & 1) : ev.tipo === "deslizamento" ? m >= 3 && Math.hypot(p.x - ev.x, p.z - ev.z) < 10 : ev.tipo === "inundação" ? i >= 3 && G.cheia > 0.45 : altEm(p.x, p.z) > 1300;
+      if (ainda && !voando() && p.id !== (ev.tipo === "inundação" || ev.tipo === "enxurrada" ? "hidrosfera" : "")) machucar(ev.dano);
+      else aviso("Ufa! Você saiu a tempo da área de risco.", 2.5);
+    }
+  }
+  // raios e trovões
+  if (est.e === "tempestade") { C.raioT -= dt; if (C.raioT <= 0) { C.raioT = 3 + Math.random() * 5; CL.flash.style.transition = "none"; CL.flash.style.opacity = 0.55; som("trovao"); setTimeout(() => { CL.flash.style.transition = "opacity .5s"; CL.flash.style.opacity = 0; }, 70); } }
+}
+function desenharClima() {
+  if (!G.clima) return;
+  const p = G.p, a = altEm(p.x, p.z), dt = Math.min(0.1, Math.max(0, G.t - CL.tUlt)); CL.tUlt = G.t;
+  CL.int += (chuvaLocal(a) - CL.int) * Math.min(1, dt * 0.8);
+  const e = estadoTempo().e, escuro = { sol: 0, nuvens: 0.35, chuva: 0.6, tempestade: 0.95 }[e] * (0.6 + 0.4 * clamp(a / 900, 0, 1));
+  const alvo = new THREE.Color(0xcfe6f2).lerp(new THREE.Color(0x5f6a73), escuro);
+  CL.cor.lerp(alvo, Math.min(1, dt * 0.6)); cena.background.copy(CL.cor); cena.fog.color.copy(CL.cor);
+  if (CL.hemi) CL.hemi.intensity = 1.25 * (1 - 0.35 * escuro); if (CL.sol) CL.sol.intensity = 2.1 * (1 - 0.65 * escuro);
+  cena.fog.far = cena.fog.near + 320 * (1 - 0.55 * CL.int);
+  // chuva
+  const n = Math.floor(CL.N * clamp(CL.int, 0, 1)), y0 = (G.voo ? G.voo.y : chao(p.x, p.z));
+  for (let i = 0; i < CL.N; i++) {
+    const k = i * 6;
+    if (i >= n) { CL.cpos[k + 1] = CL.cpos[k + 4] = -999; continue; }
+    if (CL.cpos[k + 1] < y0 - 6 || CL.cpos[k + 1] < -900 || Math.abs(CL.cpos[k] - p.x) > 38 || Math.abs(CL.cpos[k + 2] - p.z) > 38) { CL.cpos[k] = p.x + rnd(-37, 37); CL.cpos[k + 2] = p.z + rnd(-37, 37); CL.cpos[k + 1] = y0 + rnd(0, 34); }
+    CL.cpos[k + 1] -= CL.cvel[i] * dt; CL.cpos[k + 3] = CL.cpos[k] + 0.25; CL.cpos[k + 5] = CL.cpos[k + 2] + 0.1; CL.cpos[k + 4] = CL.cpos[k + 1] + 1.3;
+  }
+  CL.chuva.geometry.attributes.position.needsUpdate = true; CL.chuva.material.opacity = 0.5 + 0.4 * CL.int;
+  // nuvens
+  const op = { sol: 0.35, nuvens: 0.75, chuva: 0.85, tempestade: 0.95 }[e], cn = new THREE.Color(0xffffff).lerp(new THREE.Color(0x4d555c), escuro);
+  for (const c of CL.nuvens) {
+    c.a += c.v * dt * (e === "tempestade" ? 3 : 1); const x = p.x + Math.cos(c.a) * c.r, z = p.z + Math.sin(c.a) * c.r;
+    c.s.position.set(x, y0 + c.h + (a > 600 ? -6 : 0), z); c.s.material.opacity += (op - c.s.material.opacity) * Math.min(1, dt); c.s.material.color.copy(cn);
+  }
+}
+function hud2(gx, gz, h) {
+  const est = estadoTempo(), T = tempLocal(h), ch = chuvaLocal(h);
+  const desc = est.e === "sol" && T >= 34 ? "Onda de calor" : est.e === "nuvens" && ch > 0 ? "Chuvisco na serra" : est.n;
+  $("t-icone").textContent = est.ic; $("t-desc").textContent = desc; $("t-temp").textContent = `${Math.round(T)} °C`;
+  $("t-calor").style.width = `${Math.round(G.calor * 100)}%`; $("tempo-hud").classList.toggle("quente", G.calor > 0.05);
+  $("h-clima").textContent = F.climas[CLIMA(gx, gz)] || "–"; $("h-risco").textContent = riscoTxt(gx, gz);
+  const e = F.estacoes.find(e => !e.ok && Math.hypot(e.x - G.p.x, e.y - G.p.z) < 5.5), dica = $("dica");
+  if (e) { dica.style.display = "block"; dica.textContent = `Medindo o tempo na estação ${e.n}… ${Math.round(e.prog * 100)}%`; }
+}
+function alvoDesafio2(d, p) {
+  const maisPerto = (l) => l.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
+  if (d.id === "estacoes") { const e = maisPerto(F.estacoes.filter(e => !e.ok)); return e ? [e.x, e.y] : null; }
+  if (d.id === "escolas") { const e = maisPerto(F.escolas.filter(e => !e.ok)); return e ? [e.x, e.y] : null; }
+  if (d.id === "sirenes") { const e = maisPerto(F.sirenes.filter(e => !e.ok)); return e ? [e.x, e.y] : null; }
+  if (d.id === "encostas") { const m = F.mudaObj.filter(m => !m.plantada).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return m ? [m.x, m.z] : null; }
+  if (d.id === "voo") return F.heroiPos;
+  if (d.id === "orografica") return [F.estacoes[1].x, F.estacoes[1].y];
+  return undefined;
+}
+function progresso2(d) {
+  if (d.id === "estacoes") return ` (${F.estacoes.filter(e => e.ok).length}/${F.estacoes.length})`;
+  if (d.id === "escolas") return ` (${F.escolas.filter(e => e.ok).length}/${F.escolas.length})`;
+  if (d.id === "sirenes") return ` (${F.sirenes.filter(e => e.ok).length}/${F.sirenes.length})`;
+  if (d.id === "encostas") return ` (${F.mudaObj.filter(m => m.plantada).length}/${F.mudaObj.length} mudas)`;
+  return "";
+}
+/* =====================================================================
+   CAPÍTULO 3 · A PELE DA TERRA (Litosfera)
+   Amostras de rocha (mapa geológico, p. 54), linha do tempo, degraus do relevo (p. 64–66),
+   trincheiras de solo (p. 70–73), geopatrimônio (p. 84–85) e a escarpa que recua (p. 60–63).
+   ===================================================================== */
+const L3 = { lito: null, uni: { modo: { value: 0 }, eraA: { value: new THREE.Vector4(-1, -1, -1, -1) }, eraB: { value: new THREE.Vector4(-1, -1, -1, -1) }, eraRel: { value: 0 }, eraT: { value: 0 } }, modo: 0, marcas: [], tex: {} };
+const PALETA3 = [
+  [[251, 251, 215], [173, 227, 231], [106, 196, 50], [226, 78, 29], [213, 54, 71], [103, 184, 61], [178, 44, 155], [120, 38, 147], [238, 181, 217], [118, 92, 92], [242, 240, 50], [164, 197, 80], [205, 200, 228], [128, 208, 167]],
+  [[115, 205, 176], [144, 101, 184], [164, 161, 203], [90, 170, 114], [158, 86, 84], [241, 93, 173], [192, 225, 90], [143, 211, 89], [230, 161, 101], [219, 227, 186], [159, 156, 158]],
+  [[64, 64, 65], [176, 124, 52], [120, 203, 207], [248, 179, 81], [248, 167, 180], [141, 143, 142], [252, 220, 179], [194, 228, 124]]];
+const CAMADAS3 = ["", "Mapa geológico (Atlas, p. 54)", "Padrões de relevo (Atlas, p. 64)", "Solos (Atlas, p. 71)"], CURTO3 = ["", "Geologia", "Relevo", "Solos"];
+function texturasLito(px) {
+  const d = new Uint8Array(GW * GH * 4);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const s = (j * GW + i) * 4, t = ((GH - 1 - j) * GW + i) * 4; d[t] = px[s]; d[t + 1] = px[s + 1]; d[t + 2] = px[s + 2]; d[t + 3] = 255; }
+  L3.lito = { px, tex: new THREE.DataTexture(d, GW, GH, THREE.RGBAFormat) }; L3.lito.tex.magFilter = L3.lito.tex.minFilter = THREE.NearestFilter; L3.lito.tex.needsUpdate = true;
+  const pal = new Uint8Array(16 * 3 * 4);
+  PALETA3.forEach((cores, k) => cores.forEach((c, i) => { const o = (k * 16 + i + 1) * 4; pal[o] = c[0]; pal[o + 1] = c[1]; pal[o + 2] = c[2]; pal[o + 3] = 255; }));
+  L3.pal = new THREE.DataTexture(pal, 16, 3, THREE.RGBAFormat); L3.pal.magFilter = L3.pal.minFilter = THREE.NearestFilter; L3.pal.needsUpdate = true;
+}
+// o terreno ganha a "tatuagem" da Litosfera (mapa geológico, de relevo ou de solos) por cima da textura
+function shaderLito(sh) {
+  if (!L3.lito) return "";
+  sh.uniforms.lito = { value: L3.lito.tex }; sh.uniforms.paleta = { value: L3.pal }; sh.uniforms.litoModo = L3.uni.modo; sh.uniforms.eraA = L3.uni.eraA; sh.uniforms.eraB = L3.uni.eraB; sh.uniforms.eraRel = L3.uni.eraRel; sh.uniforms.eraT = L3.uni.eraT;
+  return `\n if (litoModo > 0.5) { vec4 lc = texture2D(lito, vMapUv); float cod = (litoModo < 1.5 ? lc.r : litoModo < 2.5 ? lc.g : lc.b) * 255.0;
+   if (cod > 0.5) { vec3 pc = texture2D(paleta, vec2((cod + 0.5) / 16.0, (litoModo - 0.5) / 3.0)).rgb; diffuseColor.rgb = mix(diffuseColor.rgb, pc * (0.8 + 0.25 * d2), 0.66); } }
+ if (eraT > 0.01) { vec4 le = texture2D(lito, vMapUv); float ce = floor((eraRel > 0.5 ? le.g : le.r) * 255.0 + 0.5);
+   if (any(equal(vec4(ce), eraA)) || any(equal(vec4(ce), eraB))) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.42, 0.08), 0.6 * eraT); }`;
+}
+const LITO = (gx, gy, k) => L3.lito ? L3.lito.px[(gy * GW + gx) * 4 + k] : 0;
+function nomeLito(gx, gz, k) { const c = LITO(gx, gz, k); const nomes = F.litoNomes ? F.litoNomes[["geo", "rel", "solo"][k]] : null; return c && nomes ? nomes[c - 1] : "–"; }
+function trocarTatuagem() {
+  L3.modo = (L3.modo + 1) % 4; L3.uni.modo.value = L3.modo; som("item");
+  aviso(L3.modo ? `Camada: ${CAMADAS3[L3.modo]}. Toque em “Onde estou?” para ver a legenda.` : "Camadas desligadas: o mapa volta ao normal.", 3);
+  $("btn-mapa3").classList.toggle("ativo", L3.modo > 0); legenda3();
+}
+function iconeMarca(cor, sinal) {
+  return canvasTex(128, 150, (c) => {
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(64, 142, 30, 6, 0, 0, 7); c.fill();
+    c.fillStyle = "#1d1d1b"; c.fillRect(60, 96, 8, 46);
+    c.fillStyle = cor; c.strokeStyle = "#1d1d1b"; c.lineWidth = 6; c.beginPath(); c.arc(64, 54, 44, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = "#fff"; c.font = "900 48px Montserrat, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(sinal, 64, 57);
+  });
+}
+function iconePedra(cor, sinal) {
+  return canvasTex(160, 128, (c) => {
+    c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.ellipse(82, 114, 52, 9, 0, 0, 7); c.fill();
+    c.fillStyle = cor; c.strokeStyle = "#1d1d1b"; c.lineWidth = 6; c.beginPath();
+    c.moveTo(30, 96); c.lineTo(22, 62); c.lineTo(48, 28); c.lineTo(96, 18); c.lineTo(132, 44); c.lineTo(140, 86); c.lineTo(112, 108); c.lineTo(54, 110); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = "rgba(255,255,255,.45)"; c.beginPath(); c.moveTo(52, 36); c.lineTo(92, 26); c.lineTo(76, 46); c.closePath(); c.fill();
+    if (sinal === "cadeado") { c.fillStyle = "#fff"; c.fillRect(66, 60, 30, 24); c.lineWidth = 6; c.strokeStyle = "#fff"; c.beginPath(); c.arc(81, 60, 10, Math.PI, 0); c.stroke(); c.fillStyle = "#1d1d1b"; c.fillRect(79, 67, 5, 10); return; }
+    c.fillStyle = "#1d1d1b"; c.font = "900 46px Montserrat, sans-serif"; c.textAlign = "center"; c.fillText(sinal, 82, 88);
+  });
+}
+function criarObjetos3() {
+  L3.tex = { amostra: iconeMarca("#8a6d4f", "⚒"), solo: iconeMarca("#b07a3a", "▼"), geo: iconeMarca("#e0782f", "★"), deg: iconeMarca("#5b8f4a", "▲"), esc: iconeMarca("#7a7f86", "!") , ok: iconeMarca("#3f8f5a", "✓") };
+  const geoRocha = new THREE.DodecahedronGeometry(0.9, 0);
+  const marca = (lista, tipo, cor) => lista.forEach(o => {
+    o.spr = fixar(sprite(L3.tex[tipo], 3.0), o.x, o.y, 0.2); o.spr.renderOrder = 4; cena.add(o.spr);
+    if (tipo === "amostra") { o.rocha = new THREE.Mesh(geoRocha, new THREE.MeshLambertMaterial({ color: cor || 0x8d8a84, flatShading: true })); o.rocha.scale.set(1.3, 0.8, 1.1); fixar(o.rocha, o.x + 1.2, o.y + 0.6, 0.3); cena.add(o.rocha); }
+    L3.marcas.push(o);
+  });
+  const corUn = u => { const i = F.litoNomes.geo.indexOf(u); const c = PALETA3[0][i] || [140, 140, 140]; return new THREE.Color(`rgb(${c[0]},${c[1]},${c[2]})`); };
+  F.amostras.forEach(a => marca([a], "amostra", corUn(a.unid)));
+  marca(F.trincheiras, "solo"); marca(F.geossitios, "geo"); marca(F.degraus, "deg"); marca(F.escarpa, "esc");
+}
+function iniciarFase3() {
+  document.body.classList.add("cap3");
+  const mk = (id, dx, dz) => ({ id, x: F.inicio[0] + dx, z: F.inicio[1] + dz, face: "frente", flip: false, anda: false, t: 0, pulo: 0, dano: 0, inv: 0, jato: false, tj: 0 });
+  PERS.hidrosfera.spr.visible = PERS.atmosfera.spr.visible = false; $("t-trocar").classList.add("oculto");
+  for (const l of [F.amostras, F.trincheiras, F.geossitios, F.degraus, F.escarpa]) for (const o of l) { o.ok = false; o.spr.material.map = L3.tex[l === F.amostras ? "amostra" : l === F.trincheiras ? "solo" : l === F.geossitios ? "geo" : l === F.degraus ? "deg" : "esc"]; }
+  G.tempoOrdem = 0; L3.modo = 0; L3.uni.modo.value = 0; legenda3(); $("btn-mapa3").classList.add("oculto"); $("btn-mapa3").classList.remove("ativo");
+}
+function contexto3(p) {
+  const perto = (l, r) => l.filter(o => !o.ok && Math.hypot(o.x - p.x, o.y - p.z) < r).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
+  const a = perto(F.amostras, 4.5); if (a) return exigeHeroi({ tipo: "amostra", alvo: a, txt: `Martelar: amostra de ${a.nome}`, rotulo: "Martelar", dica: true }, "Martelar a rocha");
+  const t = perto(F.trincheiras, 4.5); if (t) return exigeHeroi({ tipo: "trincheira", alvo: t, txt: `Cavar a trincheira: ${t.nome}`, rotulo: "Cavar", dica: true }, "Cavar a trincheira");
+  const g = perto(F.geossitios, 9); if (g) return { tipo: "geossitio", alvo: g, txt: `Observar: ${g.nome}`, rotulo: "Observar", dica: true };
+  const e = perto(F.escarpa, 5); if (e) return { tipo: "escarpa", alvo: e, txt: `Observar: ${e.nome}`, rotulo: "Observar", dica: true };
+  const tm = temaPerto(p); if (tm) return tm;
+  if (p.id === "litosfera") return { tipo: "tatuagem", txt: "Escolher a camada do mapa: geologia, relevo, solos", rotulo: "Camadas", dica: true };
+  return null;
+}
+function marcaFeita(o) { o.ok = true; o.spr.material.map = L3.tex.ok; }
+function acao3(c) {
+  const contar = (lista, id) => { const n = lista.filter(o => o.ok).length; G.desafios[id].n = n; return n; };
+  if (acaoTema(c)) return true;
+  if (c.tipo === "tatuagem") { abrirCamadas(); return true; }
+  if (c.tipo === "amostra") {
+    const a = c.alvo; marcaFeita(a); G.pontos += 120; som("jato"); G.p.pulo = 0.5;
+    const n = contar(F.amostras, "amostras");
+    mostrarCarta({ tipo: "atlas", tag: `Amostra de rocha ${n}/${F.amostras.length}`, titulo: a.nome, texto: `Idade: ${a.idade}. ${a.txt}` });
+    G.depois.push(verificarHeroi);
+    if (n === F.amostras.length) { concluirDesafio("amostras", "Sete rochas do mapa geológico! Agora monte a linha do tempo, da rocha mais antiga para a mais nova."); G.depois.push(() => abrirTempo()); }
+    else if (n === (F.heroiN || 4) - 1 && !G.heroiVisivel) aviso("Mais uma amostra e a Litosfera acorda!", 3);
+    return true;
+  }
+  if (c.tipo === "trincheira") {
+    const t = c.alvo; marcaFeita(t); G.pontos += 100; som("item");
+    const n = contar(F.trincheiras, "solos"), k = F.cartas.find(x => x.titulo === t.carta) || {};
+    mostrarCarta({ tipo: "atlas", tag: `Trincheira ${n}/${F.trincheiras.length}`, titulo: t.nome, texto: k.texto || "", pagina: k.pagina, foto: k.foto, legenda: k.legenda });
+    if (n === F.trincheiras.length) concluirDesafio("solos", "Seis solos, seis histórias! O tipo de solo muda com o relevo, o clima e a rocha. Nas áreas baixas, os solos servem à agricultura; nas escarpas, à conservação e ao geoturismo (Atlas, p. 70 a 73).");
+    return true;
+  }
+  if (c.tipo === "geossitio") {
+    const g = c.alvo; marcaFeita(g); G.pontos += 120; som("item");
+    const n = contar(F.geossitios, "geopatrimonio");
+    mostrarCarta({ tipo: "atlas", tag: `Geopatrimônio ${n}/${F.geossitios.length}`, titulo: g.nome, texto: g.txt, pagina: g.pagina, foto: g.foto, legenda: g.legenda });
+    if (n === F.geossitios.length) concluirDesafio("geopatrimonio", "Você conheceu o geopatrimônio de Cachoeiras de Macacu! Picos, paredões e cachoeiras contam a história das rochas e merecem ser conservados (Atlas, p. 84 e 85).");
+    return true;
+  }
+  if (c.tipo === "escarpa") {
+    const e = c.alvo; marcaFeita(e); G.pontos += 100; som("item");
+    const n = contar(F.escarpa, "escarpa"), k = F.cartas.find(x => x.titulo === e.carta) || {};
+    mostrarCarta({ tipo: "atlas", tag: `A escarpa que recua ${n}/${F.escarpa.length}`, titulo: e.nome, texto: e.txt, pagina: k.pagina, foto: k.foto, legenda: k.legenda });
+    if (n === F.escarpa.length) concluirDesafio("escarpa", "A Hidrosfera e a Atmosfera gastam a serra todos os dias: blocos caem, os sedimentos descem as encostas e os rios levam tudo para a baixada. Enquanto a serra recua, a baixada cresce (Atlas, p. 60 e 63).");
+    return true;
+  }
+  return false;
+}
+function atualizarFase3(dt, p, gx, gz) {
+  for (const o of L3.marcas) { const v = visto(o.x, o.y); o.spr.visible = v; if (o.rocha) o.rocha.visible = v; if (!o.ok) o.spr.position.y = chao(o.x, o.y) + 0.2 + Math.sin(G.t * 2.5 + o.x) * 0.25; }
+  // degraus do relevo: basta chegar
+  for (const d of F.degraus) {
+    if (d.ok || Math.hypot(d.x - p.x, d.y - p.z) > 6) continue;
+    marcaFeita(d); G.pontos += 120; som("certo"); const n = F.degraus.filter(x => x.ok).length; G.desafios.degraus.n = n;
+    mostrarCarta({ tipo: "atlas", tag: `Degrau do relevo ${n}/3`, titulo: `${d.nome} (${d.faixa})`, texto: `Aqui: ${Math.round(altEm(p.x, p.z)).toLocaleString("pt-BR")} m. ${d.txt}`, pagina: "66" });
+    if (n === 3) concluirDesafio("degraus", "Os três degraus do relevo: altos platôs no topo da serra, domínio serrano no meio e colinas e morros baixos na baixada. Entre eles, as rampas de sedimentos descem para os vales (Atlas, p. 66).");
+    return;
+  }
+  if (G.heroiNoTime) $("btn-mapa3").classList.remove("oculto");
+}
+// legenda da camada ativa, no painel "Onde estou?"
+function legenda3() {
+  const m = L3.modo, box = $("camada3"), c = $("c-camada");
+  box.classList.toggle("oculto", !m); c.classList.toggle("oculto", !m); $("painel").classList.toggle("com-camada", !!m); if (!m) return;
+  $("camada3-nome").textContent = CAMADAS3[m]; c.textContent = CURTO3[m];
+  const nomes = F.litoNomes[["geo", "rel", "solo"][m - 1]];
+  $("leg3").innerHTML = nomes.map((n, i) => { const k = PALETA3[m - 1][i]; return `<li data-i="${i + 1}"><i style="background:rgb(${k[0]},${k[1]},${k[2]})"></i>${esc(n)}</li>`; }).join("");
+  L3.legAtual = -1;
+}
+function hud3(gx, gz) {
+  $("h-rocha").textContent = nomeLito(gx, gz, 0); $("h-relevo3").textContent = nomeLito(gx, gz, 1); $("h-solo").textContent = nomeLito(gx, gz, 2);
+  if (L3.modo) { const c = LITO(gx, gz, L3.modo - 1); if (c !== L3.legAtual) { L3.legAtual = c; $("leg3").querySelectorAll("li").forEach(li => li.classList.toggle("aqui", +li.dataset.i === c)); } }
+}
+function alvoDesafio3(d, p) {
+  const maisPerto = (l) => l.filter(o => !o.ok).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
+  const o = d.id === "amostras" ? maisPerto(F.amostras) : d.id === "solos" ? maisPerto(F.trincheiras) : d.id === "geopatrimonio" ? maisPerto(F.geossitios) : d.id === "degraus" ? maisPerto(F.degraus) : d.id === "escarpa" ? maisPerto(F.escarpa) : undefined;
+  if (d.id === "tempo") return DES("amostras").feito ? [p.x, p.z] : (maisPerto(F.amostras) ? [maisPerto(F.amostras).x, maisPerto(F.amostras).y] : null);
+  return o === undefined ? undefined : o ? [o.x, o.y] : null;
+}
+function progresso3(d) {
+  const c = l => ` (${l.filter(o => o.ok).length}/${l.length})`;
+  return d.id === "amostras" ? c(F.amostras) : d.id === "solos" ? c(F.trincheiras) : d.id === "geopatrimonio" ? c(F.geossitios) : d.id === "degraus" ? c(F.degraus) : d.id === "escarpa" ? c(F.escarpa) : d.id === "tempo" ? (DES("tempo").feito ? "" : DES("amostras").feito ? " (pronta para montar)" : " (colete as 7 amostras)") : "";
+}
+// linha do tempo: tocar nas rochas da mais antiga para a mais nova
+function abrirTempo() {
+  if (!G || DES("tempo").feito) return;
+  modo = "tempo"; const ov = $("ov-tempo"); ov.classList.remove("oculto"); G.tempoOrdem = 0;
+  const ord = F.tempo.map((t, i) => ({ ...t, i })).sort(() => Math.random() - 0.5);
+  $("tempo-lista").innerHTML = ord.map(t => `<button type="button" data-i="${t.i}"><b>${esc(t.nome)}</b></button>`).join("");
+  $("tempo-linha").innerHTML = F.tempo.map((t, i) => `<li data-i="${i}"><span>${i + 1}</span><em>?</em></li>`).join("");
+  $("tempo-msg").textContent = "Toque na rocha MAIS ANTIGA primeiro.";
+  $("tempo-lista").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (i === G.tempoOrdem) {
+      som("certo"); b.disabled = true; b.classList.add("ok");
+      const li = $("tempo-linha").children[i]; li.classList.add("ok"); li.innerHTML = `<span>${i + 1}</span><em><b>${esc(F.tempo[i].idade)}</b> ${esc(F.tempo[i].nome)}</em>`;
+      G.tempoOrdem++;
+      $("tempo-msg").textContent = G.tempoOrdem < F.tempo.length ? "Certo! Agora a próxima, da mais antiga para a mais nova." : "Linha do tempo completa!";
+      if (G.tempoOrdem === F.tempo.length) setTimeout(() => { ov.classList.add("oculto"); modo = "jogo"; concluirDesafio("tempo", "Do Gondwana ao Quaternário: mais de 600 milhões de anos guardados nas rochas de Cachoeiras de Macacu. As rochas metamórficas são as mais antigas; os sedimentos dos rios, os mais novos (Atlas, p. 55 a 60)."); }, 900);
+    } else { som("errado"); b.classList.remove("erro"); void b.offsetWidth; b.classList.add("erro"); $("tempo-msg").textContent = "Ainda não! Procure uma rocha mais antiga. Dica: as rochas metamórficas são as mais antigas; os sedimentos, os mais novos."; }
+  });
+}
+
+/* =====================================================================
+   CAPÍTULO 4 · O CALOR QUE VEM DE DENTRO (Pirosfera)
+   Sinais do ponto quente, viagem no tempo geológico (só a Pirosfera desperta o magma),
+   fogo sem querer (cada incêndio pede um herói: trocar de personagem) e mudas de Mata Atlântica.
+   ===================================================================== */
+const P4 = { fogos: [], nuvem: null, chuva: null };
+const FOGO_TIPOS = {
+  foco: { nome: "foco de queimada", heroi: "hidrosfera", verbo: "Jato d'água (segure)", rot: "Jato", esc: 3.6, dica: "Foco pequeno: a Hidrosfera apaga com o jato d'água." },
+  grande: { nome: "incêndio grande na mata", heroi: "atmosfera", verbo: "Chamar a chuva", rot: "Chuva", esc: 6.4, dica: "Incêndio grande na mata: a Atmosfera chama a chuva." },
+  encosta: { nome: "fogo subindo a encosta", heroi: "litosfera", verbo: "Fazer um aceiro de pedra", rot: "Aceiro", esc: 4.8, dica: "Fogo subindo a encosta: a Litosfera faz um aceiro de pedra e o fogo não passa." }
+};
+function trocarPara(id) {
+  const m = [G.p, G.seg, G.seg2, G.seg3, G.seg4].filter(Boolean);
+  if (!m.some(e => e.id === id)) return false;
+  const x = G.p.x, z = G.p.z; let n = 0; while (G.p.id !== id && n++ < 6) trocar();
+  G.p.x = x; G.p.z = z; G.rastro = [];      // o herói chamado chega no lugar de quem estava no comando
+  return true;
+}
+function criarObjetos4() {
+  L3.tex = { amostra: iconeMarca("#8a6d4f", "⚒"), solo: iconeMarca("#b07a3a", "▼"), geo: iconeMarca("#e0782f", "★"), deg: iconeMarca("#5b8f4a", "▲"), esc: iconeMarca("#7a7f86", "!"), ok: iconeMarca("#3f8f5a", "✓"),
+    sinal: iconeMarca("#d9502e", "✹"), era: iconeMarca("#b3261e", "⌛") };
+  const marca = (lista, tipo) => lista.forEach(o => { o.tipoMarca = tipo; o.spr = fixar(sprite(L3.tex[tipo], 3.0), o.x, o.y, 0.2); o.spr.renderOrder = 4; cena.add(o.spr); L3.marcas.push(o); });
+  marca(F.sinais, "sinal"); marca(F.eras, "era");
+  P4.texNuvem = iconeNuvem("#8fa3b8", "");
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(160 * 6), 3));
+  P4.chuva = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.75 })); P4.chuva.visible = false; P4.chuva.frustumCulled = false; cena.add(P4.chuva);
+  P4.nuvem = new THREE.Sprite(new THREE.SpriteMaterial({ map: P4.texNuvem, transparent: true, depthWrite: false })); P4.nuvem.scale.set(9, 7, 1); P4.nuvem.visible = false; cena.add(P4.nuvem);
+  P4.geoPedra = new THREE.DodecahedronGeometry(0.55, 0); P4.matPedra = new THREE.MeshLambertMaterial({ color: 0x8e877c, flatShading: true });
+}
+function iniciarFase4() {
+  document.body.classList.add("cap3", "cap4");
+  const mk = (id, dx, dz) => ({ id, x: F.inicio[0] + dx, z: F.inicio[1] + dz, face: "frente", flip: false, anda: false, t: 0, pulo: 0, dano: 0, inv: 0, jato: false, tj: 0 });
+  for (const id of ["hidrosfera", "atmosfera", "litosfera"]) PERS[id].spr.visible = false;
+  $("t-trocar").classList.add("oculto");
+  for (const o of [...F.sinais, ...F.eras]) { o.ok = false; o.spr.material.map = L3.tex[o.tipoMarca]; }
+  for (const f of P4.fogos) removerFogo(f); P4.fogos = [];
+  G.fogoApagado = { foco: 0, grande: 0, encosta: 0, total: 0 }; G.faisca = 45; G.faiscaAviso = false; G.eraT = 0;
+  L3.modo = 0; L3.uni.modo.value = 0; legenda3(); $("btn-mapa3").classList.remove("oculto", "ativo");
+}
+// ---------- fogo ----------
+function declEm(x, z) { return Math.hypot(altEm(x + 1, z) - altEm(x - 1, z), altEm(x, z + 1) - altEm(x, z - 1)) / (2 * M_POR_UN); }
+function tipoLugar(x, z) {
+  const [gx, gz] = celula(x, z); if (!BAC(gx, gz) || aguaEm(x, z)) return null;
+  const u = USO(gx, gz); if (u !== 1 && u !== 2) return null;
+  if (declEm(x, z) > 0.3) return "encosta"; return u === 1 ? "grande" : "foco";
+}
+function novoFogo(x, z, tipo) {
+  const T = FOGO_TIPOS[tipo], s = new THREE.Sprite(new THREE.SpriteMaterial({ map: framesFogo[0], transparent: true, depthWrite: false })); s.center.set(0.5, 0.05); s.scale.set(T.esc * 0.75, T.esc, 1); fixar(s, x, z, 0); cena.add(s);
+  const extra = [];
+  if (tipo !== "foco") for (let k = 0; k < (tipo === "grande" ? 4 : 2); k++) { const e = new THREE.Sprite(s.material); e.center.set(0.5, 0.05); const a = k * 2.1 + Math.random(), r = 1.6 + Math.random() * 1.4; e.scale.set(T.esc * 0.5, T.esc * 0.66, 1); fixar(e, x + Math.cos(a) * r, z + Math.sin(a) * r, 0); cena.add(e); extra.push(e); }
+  const fum = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFumaca, transparent: true, opacity: 0.55, depthWrite: false })); fum.scale.set(T.esc * 1.2, T.esc * 1.6, 1); fixar(fum, x, z, T.esc * 1.5); cena.add(fum);
+  const f = { x, z, tipo, s, extra, fum, vida: 1, t: 0, apagando: 0, pedras: [] }; P4.fogos.push(f); return f;
+}
+function removerFogo(f) { for (const o of [f.s, f.fum, ...f.extra, ...f.pedras]) cena.remove(o); }
+function faisca(p) {
+  let melhor = null;
+  for (let tent = 0; tent < 60 && !melhor; tent++) { const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 10, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, t = tipoLugar(x, z); if (t) melhor = [x, z, t]; }
+  if (!melhor) return false;
+  const f = novoFogo(...melhor); som("dano"); G.depois.push(() => perguntarFogo(f)); return true;
+}
+// o jogador escolhe quem apaga (ou deixa para depois: o fogo se espalha e tira pontos)
+function perguntarFogo(f) {
+  if (!P4.fogos.includes(f) || f.apagando > 0) return;
+  const T = FOGO_TIPOS[f.tipo], prim = !G.faiscaAviso; G.faiscaAviso = true;
+  escolher({ tag: "Fogo na vegetação!", titulo: prim ? "Ops! A Pirosfera soltou uma faísca" : T.nome[0].toUpperCase() + T.nome.slice(1),
+    texto: (prim ? `Sem querer, a Pirosfera pôs fogo na vegetação: ${T.nome}. ` : "") + "Quem vai apagar? A Hidrosfera é melhor nos focos pequenos, a Atmosfera nos incêndios grandes na mata e a Litosfera no fogo que sobe a encosta. Se deixar para depois, o fogo se espalha e você perde pontos.",
+    livre: true, op: [{ t: "Hidrosfera: jato d'água", h: "hidrosfera" }, { t: "Atmosfera: chuva", h: "atmosfera" }, { t: "Litosfera: aceiro de pedras", h: "litosfera" }, { t: "Deixar para depois", h: null }] },
+    (o) => { if (o.h) apagarCom(f, o.h); else { f.depois = true; aviso("O fogo continua aceso e vai se espalhar. Volte e escolha quem apaga!", 3.5); } });
+}
+function apagarCom(f, h) {
+  if (G.p.id !== h) aparecerAjudante(h, f.x + 2.6, f.z + 1.6); if (AJUDA.e) AJUDA.e.vida = 5.5;
+  const p = AJUDA.e && AJUDA.e.id === h ? AJUDA.e : G.p, dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz) || 1;
+  const certo = FOGO_TIPOS[f.tipo].heroi === h; f.heroi = h; f.certo = certo; f.apagando = f.apagando0 = certo ? 2.2 : 4.5; som("jato");
+  if (h === "atmosfera") { P4.nuvem.visible = P4.chuva.visible = true; P4.alvoChuva = f; }
+  if (h === "hidrosfera") { P4.nuvem.visible = false; P4.chuva.visible = true; P4.alvoChuva = f; P4.jatoDe = p; }
+  if (h === "litosfera") { const nx = -(f.z - p.z) / d, nz = (f.x - p.x) / d, cx = (f.x + p.x) / 2, cz = (f.z + p.z) / 2;
+    for (let k = -3; k <= 3; k++) { const m = new THREE.Mesh(P4.geoPedra, P4.matPedra); m.scale.set(1 + Math.random() * 0.4, 0.8, 1); fixar(m, cx + nx * k * 0.9, cz + nz * k * 0.9, 0.2); m.rotation.y = Math.random() * 3; cena.add(m); f.pedras.push(m); } }
+}
+function apagado(f) {
+  removerFogo(f); P4.fogos.splice(P4.fogos.indexOf(f), 1); if (P4.alvoChuva === f) { P4.alvoChuva = null; P4.jatoDe = null; P4.nuvem.visible = P4.chuva.visible = false; }
+  const pts = f.certo === false ? 80 : 150; G.pontos += pts; som("certo");
+  G.fogoApagado.total++; const d = G.desafios.incendios, n = G.fogoApagado.total, meta = F.fogoMeta.total || 4; d.n = Math.min(meta, n);
+  const T = FOGO_TIPOS[f.tipo], dica = f.certo === false ? ` Apagou, mas demorou: para ${T.nome}, a ${NOMES[T.heroi]} é a melhor escolha.` : f.certo ? " Escolha certa: apagou rápido!" : "";
+  if (!d.feito && n >= meta) concluirDesafio("incendios", "Trabalho em equipe! A água apaga os focos, a chuva segura os incêndios grandes e o aceiro impede o fogo de subir a encosta. Na vida real, ao ver fogo na mata, afaste-se e chame os Bombeiros (193).");
+  else aviso(`Fogo apagado (+${pts}).${dica}${!d.feito ? ` Incêndios apagados: ${n}/${meta}.` : ""}`, 4);
+}
+function fogoPerto(p, r) { return P4.fogos.filter(f => f.apagando <= 0 && Math.hypot(f.x - p.x, f.z - p.z) < r).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; }
+// ---------- contexto e ação ----------
+function contexto4(p) {
+  const f = fogoPerto(p, 11);
+  if (f) return { tipo: "fogoEscolher", alvo: f, txt: "Apagar o fogo: escolher quem apaga", rotulo: "Apagar", dica: true };
+  const era = F.eras.find(e => !e.ok && Math.hypot(e.x - p.x, e.y - p.z) < 5);
+  if (era) return p.id === "pirosfera" ? { tipo: "era", alvo: era, txt: `Despertar o magma: ${era.nome} (${era.idade})`, rotulo: "Magma", dica: true }
+    : { tipo: "eraErrada", alvo: era, txt: "Só a Pirosfera desperta o magma: chame a Pirosfera", rotulo: "Pirosfera", dica: true };
+  const t = temaPerto(p); if (t) return t;
+  if (p.id === "pirosfera" && G.heroiNoTime) return { tipo: "raiox", txt: "Raio-X das rochas (mapa geológico)", rotulo: "Raio-X", dica: true };
+  if (p.id === "litosfera") return { tipo: "tatuagem", txt: "Escolher a camada do mapa: geologia, relevo, solos", rotulo: "Camadas", dica: true };
+  return null;
+}
+function acao4(c) {
+  if (c.tipo === "fogoEscolher") { perguntarFogo(c.alvo); return true; }
+  if (acaoTema(c)) return true;
+  if (c.tipo === "fogoErrado") { const T = FOGO_TIPOS[c.alvo.tipo]; if (!trocarPara(T.heroi)) aviso(`A ${NOMES[T.heroi]} ainda não está no time.`, 3); else aviso(`${NOMES[T.heroi]} no comando! ${T.dica}`, 3); return true; }
+  if (c.tipo === "eraErrada") { if (G.heroiNoTime) { trocarPara("pirosfera"); aviso("Pirosfera no comando: só ela desperta o magma!", 3); } else aviso("A Pirosfera ainda está adormecida no Soarinho. Primeiro encontre os sinais do ponto quente.", 3.5); return true; }
+  if (c.tipo === "raiox") { L3.modo = L3.modo === 1 ? 0 : 1; L3.uni.modo.value = L3.modo; legenda3(); $("btn-mapa3").classList.toggle("ativo", L3.modo > 0); som("item"); aviso(L3.modo ? "Raio-X da Pirosfera: o mapa geológico aparece no chão. Toque em “Onde estou?” para ver a legenda." : "Raio-X desligado.", 3); return true; }
+  if (c.tipo === "tatuagem") { abrirCamadas(); return true; }
+  if (c.tipo === "fogo4") {
+    const f = c.alvo; f.apagando = f.tipo === "grande" ? 3 : 2; som("jato");
+    if (f.tipo === "grande") { P4.nuvem.visible = P4.chuva.visible = true; P4.alvoChuva = f; }
+    else { const p = G.p, dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz) || 1, nx = -dz / d, nz = dx / d, cx = (f.x + p.x) / 2 + dx / d * 1.5, cz = (f.z + p.z) / 2 + dz / d * 1.5;
+      for (let k = -3; k <= 3; k++) { const m = new THREE.Mesh(P4.geoPedra, P4.matPedra); m.scale.set(1 + Math.random() * 0.4, 0.8, 1); fixar(m, cx + nx * k * 0.9, cz + nz * k * 0.9, 0.2); m.rotation.y = Math.random() * 3; cena.add(m); f.pedras.push(m); } }
+    return true;
+  }
+  if (c.tipo === "era") {
+    const e = c.alvo; e.ok = true; e.spr.material.map = L3.tex.ok; G.pontos += 150; som("certo");
+    const n = F.eras.filter(x => x.ok).length; G.desafios.eras.n = n;
+    // o magma acende, no chão, as rochas (ou os degraus do relevo) daquela era
+    const cods = (e.geo.length ? e.geo : e.rel).concat([0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 8);
+    L3.uni.eraA.value.set(cods[0] || -1, cods[1] || -1, cods[2] || -1, cods[3] || -1); L3.uni.eraB.value.set(cods[4] || -1, cods[5] || -1, cods[6] || -1, cods[7] || -1);
+    L3.uni.eraRel.value = e.rel.length ? 1 : 0; G.eraT = (e.geo.length || e.rel.length) ? 12 : 0;
+    const k = F.cartas.find(x => x.titulo === e.carta) || {};
+    mostrarCarta({ tipo: "atlas", tag: `Viagem no tempo ${n}/${F.eras.length} · ${e.idade}`, titulo: e.nome, texto: e.txt + ((e.geo.length || e.rel.length) ? " As áreas que acenderam no chão são dessa época." : ""), pagina: k.pagina, foto: k.foto, legenda: k.legenda });
+    if (n === F.eras.length) concluirDesafio("eras", "Você viajou mais de 600 milhões de anos com a Pirosfera: oceanos que fecharam, continentes que colidiram, o Atlântico que se abriu, o ponto quente e a serra que subiu. Hoje, as outras esferas desgastam o que ela construiu (Atlas, p. 56 a 63).");
+    return true;
+  }
+  return false;
+}
+function atualizarFase4(dt, p, gx, gz) {
+  for (const o of L3.marcas) { const v = visto(o.x, o.y); o.spr.visible = v; if (!o.ok) o.spr.position.y = chao(o.x, o.y) + 0.2 + Math.sin(G.t * 2.5 + o.x) * 0.25; }
+  if (G.eraT > 0) { G.eraT -= dt; L3.uni.eraT.value = Math.min(1, G.eraT / 2) * (0.75 + 0.25 * Math.sin(G.t * 6)); } else L3.uni.eraT.value = 0;
+  // sinais do ponto quente: basta chegar perto
+  for (const s of F.sinais) {
+    if (s.ok || Math.hypot(s.x - p.x, s.y - p.z) > 4.5) continue;
+    s.ok = true; s.spr.material.map = L3.tex.ok; G.pontos += 100; som("certo"); const n = F.sinais.filter(x => x.ok).length; G.desafios.sinais.n = n;
+    mostrarCarta({ tipo: "atlas", tag: `Sinal do ponto quente ${n}/${F.sinais.length}`, titulo: s.nome, texto: s.txt, pagina: "59 e 62" });
+    if (n === F.sinais.length) concluirDesafio("sinais", "O maciço alcalino do Soarinho guarda o calor de um ponto quente de 85 a 50 milhões de anos. A Pirosfera está acordando!");
+    G.depois.push(verificarHeroi); return;
+  }
+  // faíscas: a Pirosfera andando pela vegetação
+  if (G.heroiNoTime && p.id === "pirosfera" && p.anda && !voando() && P4.fogos.length < 3) { G.faisca -= dt; if (G.faisca <= 0) G.faisca = faisca(p) ? 120 + Math.random() * 60 : 4; }
+  const fr = Math.floor(G.t * 10) % framesFogo.length;
+  for (const f of [...P4.fogos]) {
+    const v = visto(f.x, f.z); f.s.visible = f.fum.visible = v; f.s.material.map = framesFogo[fr]; for (const e of f.extra) e.visible = v;
+    f.fum.position.y = chao(f.x, f.z) + FOGO_TIPOS[f.tipo].esc * 1.5 + Math.sin(G.t + f.x) * 0.6; f.t += dt;
+    const d = Math.hypot(f.x - p.x, f.z - p.z);
+    if (p.id === "lontrilha" && d < 2.4) machucar("Fogo! A Lontrilha não pode apagar incêndios (−1 vida). Chegue perto com outro herói e escolha quem apaga.");
+    if (f.tipo === "foco" && p.id === "hidrosfera" && p.jato && d < 14) { const [wx, wz] = dirMundo(p); if (((f.x - p.x) * wx + (f.z - p.z) * wz) / d > 0.6 || d < 4) { f.vida -= dt * 0.9; const k = Math.max(0.1, f.vida); f.s.scale.set(FOGO_TIPOS.foco.esc * 0.75 * k, FOGO_TIPOS.foco.esc * k, 1); if (f.vida <= 0) { apagado(f); continue; } } }
+    if (f.apagando > 0) {
+      f.apagando -= dt; const k = Math.max(0.05, f.apagando / (f.apagando0 || 2)); f.s.scale.set(FOGO_TIPOS[f.tipo].esc * 0.75 * k, FOGO_TIPOS[f.tipo].esc * k, 1); f.fum.material.opacity = 0.55 * k;
+      if (f.apagando <= 0) { if (P4.alvoChuva === f) { P4.alvoChuva = null; P4.jatoDe = null; P4.nuvem.visible = P4.chuva.visible = false; } const ped = f.pedras; f.pedras = []; apagado(f); for (const m of ped) cena.add(m); continue; }
+    } else if (f.t > 30 && P4.fogos.length < 6) {     // deixado para depois: o fogo se espalha
+      f.t = 0; const a = Math.random() * 6.28, x = f.x + Math.cos(a) * 5, z = f.z + Math.sin(a) * 5, t = tipoLugar(x, z);
+      if (t) { const nf = novoFogo(x, z, t); nf.depois = true; G.pontos = Math.max(0, G.pontos - 50); aviso("O fogo se espalhou! Quanto mais demora, mais a mata queima (−50 pontos). Chegue perto e escolha quem apaga.", 4); }
+    }
+  }
+  // chuva da Atmosfera sobre o incêndio grande
+  if (P4.alvoChuva && P4.jatoDe) {      // jato d'água da Hidrosfera: arco de gotas até o fogo
+    const f = P4.alvoChuva, a = P4.jatoDe, pos = P4.chuva.geometry.attributes.position.array, ya = chao(a.x, a.z) + 1.2, yf = chao(f.x, f.z);
+    for (let i = 0; i < 160; i++) { const t = ((G.t * 1.6 + i / 160) % 1), x = a.x + (f.x - a.x) * t, z = a.z + (f.z - a.z) * t, y = ya + (yf - ya) * t + Math.sin(t * Math.PI) * 2.2 + Math.sin(i) * 0.15;
+      pos.set([x, y, z, x + (f.x - a.x) * 0.02, y - 0.25, z + (f.z - a.z) * 0.02], i * 6); }
+    P4.chuva.geometry.attributes.position.needsUpdate = true;
+  } else if (P4.alvoChuva) {
+    const f = P4.alvoChuva, y0 = chao(f.x, f.z); P4.nuvem.position.set(f.x, y0 + 12, f.z);
+    const pos = P4.chuva.geometry.attributes.position.array;
+    for (let i = 0; i < 160; i++) { const a = (i * 2.399) % 6.283, r = 4.5 * Math.sqrt(((i * 0.618) % 1)), x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r, y = y0 + 11 - ((G.t * 14 + i * 0.37) % 11);
+      pos.set([x, y, z, x - 0.05, y - 0.9, z], i * 6); }
+    P4.chuva.geometry.attributes.position.needsUpdate = true;
+  }
+}
+function alvoDesafio4(d, p) {
+  const perto = l => l.filter(o => !o.ok).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
+  if (d.id === "sinais") { const o = perto(F.sinais); return o ? [o.x, o.y] : null; }
+  if (d.id === "eras") { const o = perto(F.eras); return o ? [o.x, o.y] : null; }
+  if (d.id === "incendios") { const f = P4.fogos.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return f ? [f.x, f.z] : null; }
+  if (d.id === "recuperar") { const m = F.mudaObj.filter(m => !m.plantada).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return m ? [m.x, m.z] : null; }
+  return undefined;
+}
+function progresso4(d) {
+  if (d.id === "sinais") return ` (${F.sinais.filter(o => o.ok).length}/${F.sinais.length})`;
+  if (d.id === "eras") return ` (${F.eras.filter(o => o.ok).length}/${F.eras.length})`;
+  if (d.id === "incendios") { const n = (G.fogoApagado || {}).total || 0, m = F.fogoMeta.total || 4; return ` (${Math.min(m, n)}/${m}${P4.fogos.length ? ` · ${P4.fogos.length} aceso${P4.fogos.length > 1 ? "s" : ""}` : " · ande com a Pirosfera pela mata"})`; }
+  if (d.id === "recuperar") return ` (${F.mudaObj.filter(m => m.plantada).length}/${F.mudaObj.length} mudas)`;
+  return "";
+}
+function objetivo4() {
+  const p = G.p, f = P4.fogos.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+  if (f && f.apagando <= 0) { const T = FOGO_TIPOS[f.tipo]; return { tit: "Fogo na vegetação!", txt: `${T.nome[0].toUpperCase() + T.nome.slice(1)}. Chegue perto com um herói e escolha quem apaga (Hidrosfera, Atmosfera ou Litosfera). Se demorar, o fogo se espalha.`, alvo: [f.x, f.z] }; }
+  if (!G.heroiVisivel) { const o = F.sinais.filter(s => !s.ok).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
+    return { tit: "Missão: sinais do ponto quente", txt: `Procure os sinais do calor de dentro da Terra no maciço alcalino da Serra do Soarinho (${F.sinais.filter(s => s.ok).length}/3).`, alvo: o ? [o.x, o.y] : null }; }
+  if (!G.heroiNoTime) return { tit: "Pirosfera", txt: "Encontre a Pirosfera no alto da Serra do Soarinho, um maciço que nasceu de um ponto quente.", alvo: F.heroiPos };
+  return null;
+}
+
+/* =====================================================================
+   DESAFIOS TEMÁTICOS (cap. 3 e 4) e SURPRESAS DE CADA CAPÍTULO
+   ===================================================================== */
+const TEMA = { itens: [], tex: {} };
+const TEMA_FIM = {
+  areia: "A areia das construções sai dos sedimentos do vale do Guapiaçu. Com licença e recuperação da área, a extração não precisa destruir o rio (Atlas, p. 60).",
+  encosta: "Morar em encosta íngreme exige cuidado: vegetação e drenagem seguram o solo, e os sinais de movimento do terreno devem ser avisados à Defesa Civil (199). Quando a sirene toca, o lugar seguro é o ponto de apoio.",
+  feira: "Cada solo pede um cuidado diferente. Com o manejo certo, os assentamentos produzem alimentos que podem chegar às feiras da cidade (Atlas, p. 71 a 73).",
+  trilha: "Trilha limpa e geopatrimônio protegido! A Pedra do Colégio é Monumento Natural Municipal (Atlas, p. 84 e 85).",
+  boato: "Boato derrubado! O Soarinho não é um vulcão: é magma que esfriou embaixo da terra há dezenas de milhões de anos. Antes de compartilhar, cheque.",
+  quintal: "Os vizinhos pararam de queimar lixo! Menos fumaça para quem tem asma e menos risco de incêndio na época seca.",
+  capoeira: "O produtor vai cuidar melhor do pasto e deixar a capoeira virar mata. É assim que a floresta volta (Atlas, p. 74)."
+};
+function criarTemas() {
+  TEMA.tex = { dec: iconeMarca("#3f8fd6", "?"), casa: iconeMarca("#e0782f", "!"), feira: iconeMarca("#5a8f3a", "$"), lixo: iconeMarca("#6b6b6b", "×"), fumo: iconeMarca("#8a8a8a", "~"), ok: iconeMarca("#3f8f5a", "✓") };
+  const add = (id, o, tipo, passos, extra = {}) => { const it = { id, x: o.x ?? o[0], y: o.y ?? o[1], tipo, passos, ok: false, ...extra }; it.tex = extra.tex || (tipo === "lixo" ? "lixo" : "dec"); it.spr = fixar(sprite(TEMA.tex[it.tex], tipo === "lixo" ? 2 : 3), it.x, it.y, 0.2); it.spr.renderOrder = 4; cena.add(it.spr); TEMA.itens.push(it); return it; };
+  if (F.areia) add("areia", F.areia, "decisao", F.areia.passos, { txt: "Entender a extração de areia" });
+  for (const e of F.encosta || []) add("encosta", e, "decisao", [{ tag: "Casa na encosta", ...e }], { txt: `Conversar com a família: ${e.titulo}`, tex: "casa" });
+  if (F.feira) {
+    for (const l of F.feira.lavouras) add("feira", l, "decisao", [{ tag: `Solo que alimenta a feira · ${l.loc}`, ...l }], { txt: `Plantar no ${l.solo}`, tex: "feira" });
+    add("feiraFim", F.feira.feira, "entrega", [], { txt: "Levar a colheita para a feira", tex: "feira", req: "feira" });
+  }
+  if (F.trilha) { for (const l of F.trilha.lixo) add("trilha", l, "lixo", []); }
+  if (F.boato) add("boato", F.boato.x, "decisao", F.boato.passos, { txt: "Checar o boato do vulcão" });
+  for (const q of F.quintal || []) {
+    const it = add("quintal", q, "decisao", [{ tag: "Queimar lixo, não!", ...q }], { txt: `Conversar com o vizinho: ${q.titulo}`, tex: "casa" });
+    it.fum = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFumaca, transparent: true, opacity: 0.5, depthWrite: false })); it.fum.scale.set(3.5, 5, 1); fixar(it.fum, it.x + 1.5, it.y, 4); cena.add(it.fum);
+  }
+  if (F.capoeira) add("capoeira", F.capoeira, "decisao", F.capoeira.passos, { txt: "Conversar com o produtor" });
+  for (const pj of F.projetos || []) { const s = placaTexto(`${pj.nome.toUpperCase()} · ${pj.desc.split("·")[0].trim()}`, "#5a8f3a", 0.022); s.renderOrder = 5; fixar(s, pj.x, pj.y, 0.6); cena.add(s); TEMA.itens.push({ id: "placa", x: pj.x, y: pj.y, tipo: "placa", spr: s, ok: true }); }
+}
+function iniciarTemas() { for (const it of TEMA.itens) if (it.tipo !== "placa") { it.ok = false; it.spr.material.map = TEMA.tex[it.tex]; if (it.fum) it.fum.visible = true; } }
+function itensDe(id) { return TEMA.itens.filter(i => i.id === id && i.tipo !== "entrega"); }
+function temaPerto(p) {
+  const it = TEMA.itens.filter(i => !i.ok && (i.tipo === "decisao" || (i.tipo === "entrega" && itensDe(i.req).every(x => x.ok))) && Math.hypot(i.x - p.x, i.y - p.z) < 5)
+    .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
+  return it ? { tipo: "tema", alvo: it, txt: it.txt, rotulo: "Ver", dica: true } : null;
+}
+function feitoTema(it) {
+  it.ok = true; it.spr.material.map = TEMA.tex.ok; if (it.fum) it.fum.visible = false; G.pontos += 100;
+  const id = it.tipo === "entrega" ? it.req : it.id, l = itensDe(id), n = l.filter(x => x.ok).length;
+  if (G.desafios[id]) G.desafios[id].n = n;
+  if (id === "feira" && it.tipo !== "entrega") return n < l.length ? aviso(`Bom manejo! Faltam ${l.length - n} lavoura(s). Depois, leve a colheita à feira em Papucaia.`, 4) : aviso("Colheita pronta! Leve-a para a feira em Papucaia (siga a seta).", 4);
+  if (n < l.length) return aviso(`Muito bem! Faltam ${l.length - n}.`, 3);
+  concluirDesafio(id, TEMA_FIM[id] || "");
+}
+function acaoTema(c) {
+  if (c.tipo !== "tema") return false;
+  const it = c.alvo;
+  if (it.tipo === "entrega") { feitoTema(it); mostrarCarta({ tipo: "atlas", tag: "Solo que alimenta a feira", titulo: "Da roça para a feira", texto: "Aipim, banana, goiaba, inhame e milho dos assentamentos chegam à feira. Comprar de quem planta perto ajuda o agricultor do município e diminui o transporte dos alimentos.", pagina: "31 e 35" }); return true; }
+  escolherSeq(it.passos, () => feitoTema(it)); return true;
+}
+function atualizarTemas(dt, p) {
+  for (const it of TEMA.itens) {
+    const v = visto(it.x, it.y) && (it.tipo !== "entrega" || itensDe(it.req).every(x => x.ok)); it.spr.visible = v; if (it.fum) it.fum.visible = v && !it.ok;
+    if (!it.ok && it.tipo !== "placa") it.spr.position.y = chao(it.x, it.y) + 0.2 + Math.sin(G.t * 2.5 + it.x) * 0.2;
+    if (it.tipo === "lixo" && !it.ok && Math.hypot(it.x - p.x, it.y - p.z) < 2.6) {
+      it.ok = true; it.spr.visible = false; G.pontos += 40; som("item"); const l = itensDe("trilha"), n = l.filter(x => x.ok).length; G.desafios.trilha.n = n;
+      if (n < l.length) aviso(`Lixo recolhido na trilha (${n}/${l.length}).`, 2);
+      else G.depois.push(() => escolher(F.trilha.conduta, () => concluirDesafio("trilha", TEMA_FIM.trilha)));
+    }
+  }
+}
+function alvoTema(d, p) {
+  const ids = d.id === "feira" ? ["feira"] : [d.id]; if (!TEMA.itens.some(i => ids.includes(i.id))) return undefined;
+  let l = TEMA.itens.filter(i => ids.includes(i.id) && !i.ok);
+  if (d.id === "feira" && !l.length) l = TEMA.itens.filter(i => i.tipo === "entrega" && !i.ok);
+  const o = l.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0]; return o ? [o.x, o.y] : null;
+}
+function progressoTema(d) { const l = itensDe(d.id); if (!l.length) return null; return ` (${l.filter(x => x.ok).length}/${l.length})`; }
+
+// ---------- surpresas: boia (cap. 1), parapente (cap. 2), escalada (cap. 3), balão (cap. 4) ----------
+const SURP = { placa: null, boia: null, corda: null, balao: null, feita: false };
+function criarSurpresa() {
+  const S = F.surpresa; if (!S) return;
+  const rot = { boia: "BOIA · CORREDEIRAS", escalada: "ESCALADA · PEDRA DO COLÉGIO", balao: "BALÃO DE AR QUENTE" }[S.tipo];
+  SURP.placa = placaTexto(rot, "#e0782f", 0.024); SURP.placa.renderOrder = 5; fixar(SURP.placa, S.x + 1.5, S.y, 0.6); cena.add(SURP.placa);
+  if (S.tipo === "boia") { SURP.boia = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.28, 8, 16), new THREE.MeshLambertMaterial({ color: 0xf06a2a })); SURP.boia.rotation.x = Math.PI / 2; SURP.boia.visible = false; cena.add(SURP.boia); }
+  if (S.tipo === "escalada") { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(6), 3)); SURP.corda = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xf2c230 })); SURP.corda.visible = false; SURP.corda.frustumCulled = false; cena.add(SURP.corda); }
+  if (S.tipo === "balao") {
+    const b = new THREE.Group(), env = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12), new THREE.MeshLambertMaterial({ color: 0xe0782f })); env.scale.set(1, 1.2, 1); env.position.y = 5.2; b.add(env);
+    for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(2.22, 16, 12, i * Math.PI / 3, Math.PI / 12), new THREE.MeshLambertMaterial({ color: 0xf6efdc })); f.scale.set(1, 1.2, 1); f.position.y = 5.2; b.add(f); }
+    const cesto = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 1.1), new THREE.MeshLambertMaterial({ color: 0x8a5a2b })); cesto.position.y = 0.4; b.add(cesto);
+    const lin = []; for (const [x, z] of [[0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]]) lin.push(x, 0.8, z, x * 2.2, 3.4, z * 2.2);
+    const gl = new THREE.BufferGeometry(); gl.setAttribute("position", new THREE.Float32BufferAttribute(lin, 3)); b.add(new THREE.LineSegments(gl, new THREE.LineBasicMaterial({ color: 0x333333 })));
+    const chama = new THREE.Sprite(new THREE.SpriteMaterial({ map: framesFogo[0], transparent: true, depthWrite: false })); chama.scale.set(0.6, 0.9, 1); chama.position.y = 1.6; b.add(chama); SURP.chama = chama;
+    b.visible = false; cena.add(b); SURP.balao = b;
+    SURP.parado = b.clone(); SURP.parado.visible = true; fixar(SURP.parado, S.x - 2, S.y + 1, 0); cena.add(SURP.parado);
+  }
+}
+const emSurpresa = () => !!(G && (G.boia || G.esc));
+function contextoSurpresa(p) {
+  const S = F.surpresa; if (!S) return null;
+  if (G.para && G.para.balao) return { tipo: "balao", txt: "Queimador: segure para subir, solte para descer e pousar", rotulo: "Subir" };
+  if (emSurpresa() || voando()) return null;
+  if (Math.hypot(S.x - p.x, S.y - p.z) > 5) return null;
+  const txt = { boia: "Descer as corredeiras de boia", escalada: "Escalar a Pedra do Colégio", balao: "Voar de balão de ar quente" }[S.tipo];
+  return { tipo: "surpresa", txt, rotulo: { boia: "Boia", escalada: "Escalar", balao: "Voar" }[S.tipo], dica: true };
+}
+function acaoSurpresa(c) {
+  if (c.tipo === "balao") return true;
+  if (c.tipo !== "surpresa") return false;
+  const S = F.surpresa, p = G.p; G.distAntes = G.dist;
+  if (S.tipo === "boia") { G.boia = { d: 0 }; G.dist = Math.max(G.dist, 38); SURP.boia.visible = true; som("jato");
+    const q = S.traj; let L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); G.boia.L = L; }
+  if (S.tipo === "escalada") { G.esc = { t: 0, dur: 9, x0: p.x, z0: p.z }; G.dist = Math.max(G.dist, 30); SURP.corda.visible = true; som("item"); }
+  if (S.tipo === "balao") { G.dist = Math.max(G.dist, 60); G.para = { balao: true, y: chao(p.x, p.z) + 0.6, dist: 0, dx: -0.7, dz: 0.7, maxH: 0 }; SURP.parado.visible = false; estalo(300, 1.2, 0.08, "lowpass", 0.6, 2); }
+  return true;
+}
+function atualizarBoia(dt) {
+  const b = G.boia, S = F.surpresa, q = S.traj, L = b.L, p = G.p; b.d += dt * 9;
+  if (b.d >= L[L.length - 1]) { G.boia = null; SURP.boia.visible = false; G.dist = G.distAntes || G.dist; G.pontos += 200; som("desafio");
+    return mostrarCarta({ tipo: "atlas", tag: "Surpresa · capítulo 1", titulo: "Descida de boia no rio Macacu", texto: "Na serra, o rio Macacu desce rápido, entre pedras, corredeiras e cachoeiras; na baixada, fica mais largo e lento. Esportes no rio, como a descida de boia, só com guia, colete salva-vidas e capacete, e nunca depois de chuva forte. +200 pontos!" }); }
+  let i = 1; while (i < L.length - 1 && L[i] < b.d) i++;
+  const t = (b.d - L[i - 1]) / Math.max(0.001, L[i] - L[i - 1]); p.x = q[i - 1][0] + (q[i][0] - q[i - 1][0]) * t; p.z = q[i - 1][1] + (q[i][1] - q[i - 1][1]) * t;
+  const dx = q[i][0] - q[i - 1][0]; p.face = "lado"; p.flip = dx < 0; p.anda = false; p.t += dt * 0.4;
+  SURP.boia.position.set(p.x, chao(p.x, p.z) + 0.15, p.z); SURP.boia.rotation.z = G.t;
+}
+function atualizarEscalada(dt) {
+  const e = G.esc, S = F.surpresa, p = G.p; e.t += dt; const k = Math.min(1, e.t / e.dur), s = k * k * (3 - 2 * k);
+  p.x = e.x0 + (S.topo[0] - e.x0) * s; p.z = e.z0 + (S.topo[1] - e.z0) * s; p.face = "costas"; p.anda = true; p.t += dt * 0.6;
+  const pos = SURP.corda.geometry.attributes.position.array; pos.set([p.x, chao(p.x, p.z) + 1.4, p.z, S.topo[0], chao(S.topo[0], S.topo[1]) + 2.5, S.topo[1]]); SURP.corda.geometry.attributes.position.needsUpdate = true;
+  if (k >= 1) { G.esc = null; SURP.corda.visible = false; p.anda = false; G.dist = 90; G.pontos += 200; som("desafio");
+    mostrarCarta({ tipo: "atlas", tag: "Surpresa · capítulo 3", titulo: "Do alto da Pedra do Colégio", texto: "A Pedra do Colégio, Monumento Natural Municipal, é feita das rochas mais antigas do município, os gnaisses do Grupo São Fidélis. Lá de cima se vê a baixada e a serra ao fundo. Escalada só com guia, capacete, corda e equipamento certo. +200 pontos!", pagina: "84 e 85" }); }
+}
+
+
+/* =====================================================================
+   ESGOTOS (cano de concreto, despejo animado, espuma) · ESTAÇÕES DE TRATAMENTO · ESCOLAS PÚBLICAS
+   ===================================================================== */
+const ESG = { gotas: null, n: 0, espumas: [], ete: [] };
+function texEspuma() {
+  return canvasTex(128, 128, (c) => {
+    for (let i = 0; i < 70; i++) { const a = Math.random() * 6.28, r = Math.random() * 44, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r, s = 4 + Math.random() * 10;
+      c.fillStyle = `rgba(${200 + Math.random() * 40},${190 + Math.random() * 30},${150 + Math.random() * 30},${0.35 + Math.random() * 0.45})`; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); }
+  });
+}
+function criarEsgotos() {
+  const matConc = new THREE.MeshLambertMaterial({ color: 0x9c9a92 }), matTubo = new THREE.MeshLambertMaterial({ color: 0x8e8c85, side: THREE.DoubleSide });
+  const matBoca = new THREE.MeshBasicMaterial({ color: 0x15120e }), matMancha = new THREE.MeshBasicMaterial({ color: 0x3b2f1c, transparent: true, opacity: 0.55, depthWrite: false });
+  const matTampa = new THREE.MeshLambertMaterial({ color: 0x3f8f5a }), espT = texEspuma();
+  const alfa = canvasTex(256, 32, (c) => { const g = c.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, "#fff"); g.addColorStop(0.55, "#999"); g.addColorStop(1, "#000"); c.fillStyle = g; c.fillRect(0, 0, 256, 32);
+    const v = c.createLinearGradient(0, 0, 0, 32); v.addColorStop(0, "rgba(0,0,0,1)"); v.addColorStop(0.3, "rgba(0,0,0,0)"); v.addColorStop(0.7, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,1)"); c.fillStyle = v; c.fillRect(0, 0, 256, 32); });
+  const NG = 24 * F.esgoto.length, gp = new Float32Array(NG * 3);
+  const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(gp, 3));
+  ESG.gotas = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0x5a4628, size: 0.22, transparent: true, opacity: 0.9, depthWrite: false })); ESG.gotas.frustumCulled = false; cena.add(ESG.gotas);
+  F.esgoto.forEach((e, n) => {
+    const tx = e.rx - e.x, tz = e.ry - e.y, m = Math.hypot(tx, tz) || 1, nx = tx / m, nz = tz / m;
+    const grp = new THREE.Group(); grp.rotation.y = Math.atan2(nx, nz);
+    const muro = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.7, 0.55), matConc); muro.position.set(0, 0.45, -0.15); grp.add(muro);
+    const asa1 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.2, 1.2), matConc); asa1.position.set(-1.1, 0.2, 0.35); grp.add(asa1);
+    const asa2 = asa1.clone(); asa2.position.x = 1.1; grp.add(asa2);
+    const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.5, 18, 1, true), matTubo); tubo.rotation.x = Math.PI / 2; tubo.position.set(0, 0.75, 0.55); grp.add(tubo);
+    const borda = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.1, 8, 18), matConc); borda.position.set(0, 0.75, 1.3); grp.add(borda);
+    const boca = new THREE.Mesh(new THREE.CircleGeometry(0.47, 18), matBoca); boca.position.set(0, 0.75, 1.27); grp.add(boca);
+    const mancha = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), matMancha); mancha.position.set(0, 0.05, 0.14); grp.add(mancha);
+    const tampa = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.12, 18), matTampa); tampa.rotation.x = Math.PI / 2; tampa.position.set(0, 0.75, 1.36); tampa.visible = false; grp.add(tampa);
+    grp.scale.setScalar(0.62); fixar(grp, e.x - nx * 0.45, e.y - nz * 0.45, 0.12); cena.add(grp);
+    // jato caindo do cano até a água (fita animada) + gotas
+    const fio = []; for (let i = 0; i <= 12; i++) { const t = i / 12; fio.push([e.x + nx * (0.4 + t * (m - 0.4)), e.y + nz * (0.4 + t * (m - 0.4))]); }
+    const matF = new THREE.MeshBasicMaterial({ map: texEsgoto.clone(), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
+    matF.map.wrapS = matF.map.wrapT = THREE.RepeatWrapping; matF.map.repeat.set(3, 1);
+    const yBoca = () => chao(e.x - nx * 0.45, e.y - nz * 0.45) + 0.58, yAgua = () => chao(e.rx, e.ry) + 0.3;
+    fita(fio, (t) => 0.3 + t * t * 0.5, matF, (t) => { const a = yBoca(), b = Math.min(a, yAgua()); return a + (b - a) * Math.min(1, t * 1.6) ** 2; });
+    // espuma onde o esgoto cai na água
+    const esp = new THREE.Mesh(new THREE.CircleGeometry(0.8, 20), new THREE.MeshBasicMaterial({ map: espT, transparent: true, opacity: 0.85, depthWrite: false }));
+    esp.rotation.x = -Math.PI / 2; fixar(esp, e.rx, e.ry, 0.33); esp.renderOrder = 3; cena.add(esp);
+    // mancha que desce o rio e vai clareando
+    const pl = e.pluma, lw = e.larg || 7;
+    const fr = q => { let b = 0, d = 1e9; pl.forEach((p, i) => { const dd = Math.hypot(p[0] - q[0], p[1] - q[1]); if (dd < d) { d = dd; b = i; } }); return b / Math.max(1, pl.length - 1); };
+    const mats = [];
+    for (const parte of (e.plumaPartes || [pl])) {
+      const f0 = fr(parte[0]), f1 = fr(parte[parte.length - 1]);
+      const mp = new THREE.MeshBasicMaterial({ map: texPluma.clone(), alphaMap: alfa.clone(), transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+      mp.map.wrapS = mp.map.wrapT = THREE.RepeatWrapping; mp.map.repeat.set(4 * (f1 - f0 + 0.05), 1); mp.alphaMap.repeat.set(Math.max(0.05, f1 - f0), 1); mp.alphaMap.offset.set(f0, 0);
+      fita(parte, (t) => lw * (0.3 + (f0 + t * (f1 - f0)) * 0.7), mp, 0.3); mats.push(mp);
+    }
+    Object.assign(e, { cano: grp, tampa, matF, matP: mats[0], mats, esp, aberto: true, fade: 1, nx, nz, m, i0: n * 24 });
+  });
+}
+function atualizarEsgotos(dt, p) {
+  const gp = ESG.gotas.geometry.attributes.position.array;
+  for (const e of F.esgoto) {
+    const vis = visto(e.x, e.y);
+    if (!e.aberto) {
+      if (e.fade > 0) { e.fade = Math.max(0, e.fade - dt * 0.5); e.matF.opacity = 0.8 * e.fade; for (const m of e.mats) m.opacity = 0.8 * e.fade; e.esp.material.opacity = 0.85 * e.fade; }
+      for (let k = 0; k < 24; k++) gp[(e.i0 + k) * 3 + 1] = -999; continue;
+    }
+    e.matF.map.offset.x -= dt * 2.2; for (const m of e.mats) m.map.offset.x -= dt * 0.25;
+    e.esp.rotation.z += dt * 0.4; const s = 1 + Math.sin(G.t * 3 + e.x) * 0.08; e.esp.scale.set(s, s, 1);
+    const y0 = chao(e.x - e.nx * 0.45, e.y - e.nz * 0.45) + 0.58, y1 = chao(e.rx, e.ry) + 0.3;
+    for (let k = 0; k < 24; k++) {
+      const t = ((G.t * 0.9 + k / 24) % 1), d = 0.4 + t * (e.m - 0.4), sp = Math.sin(k * 12.9) * 0.15;
+      gp.set(vis ? [e.x + e.nx * d - e.nz * sp, y0 + (Math.min(y0, y1) - y0) * Math.min(1, t * 1.6) ** 2 + 0.15, e.y + e.nz * d + e.nx * sp] : [0, -999, 0], (e.i0 + k) * 3);
+    }
+    if (!p.pulo && Math.hypot(e.x - p.x, e.y - p.z) < 1.2) machucar("Eca! Encostou no esgoto sem tratamento (−1 vida). Feche o cano a distância, com o botão de ação ou tocando nele.");
+  }
+  ESG.gotas.geometry.attributes.position.needsUpdate = true;
+  for (const t of ESG.ete) if (t.cresce < 1) { t.cresce = Math.min(1, t.cresce + dt * 0.6); const k = 1 - (1 - t.cresce) ** 3; t.g.scale.set(k, k, k); }
+  for (const t of ESG.ete) if (t.g.visible) for (const r of t.rodas) r.rotation.y += dt * 0.5;
+}
+// estação de tratamento de esgoto (aparece quando o núcleo fica limpo)
+function criarETEs() {
+  const conc = new THREE.MeshLambertMaterial({ color: 0xc8c4b8 }), agua = new THREE.MeshLambertMaterial({ color: 0x4f8d74 }), aguaL = new THREE.MeshLambertMaterial({ color: 0x5fa8c8 });
+  const cinza = new THREE.MeshLambertMaterial({ color: 0x6f7378 }), parede = new THREE.MeshLambertMaterial({ color: 0xe9e2cf }), tel = new THREE.MeshLambertMaterial({ color: 0x3d6a8f });
+  F.nucleos.forEach((n) => {
+    if (!n.ete) return;
+    const g = new THREE.Group(), rodas = [];
+    for (const [x, z, a] of [[-1.6, -0.6, agua], [0.6, -0.6, aguaL]]) {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.7, 24), conc); t.position.set(x, 0.35, z); g.add(t);
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.05, 24), a); s.position.set(x, 0.71, z); g.add(s);
+      const br = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.12), cinza); br.position.set(x, 0.82, z); const r = new THREE.Group(); r.position.set(x, 0, z); br.position.set(0, 0.82, 0); r.add(br); g.add(r); rodas.push(r);
+    }
+    const ret = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 1.3), conc); ret.position.set(-0.5, 0.3, 1.3); g.add(ret);
+    const ra = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.05, 1.1), aguaL); ra.position.set(-0.5, 0.61, 1.3); g.add(ra);
+    const casa = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.9, 1.0), parede); casa.position.set(2.3, 0.45, 0.9); g.add(casa);
+    const tc = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.12, 1.15), tel); tc.position.set(2.3, 0.96, 0.9); g.add(tc);
+    const cano = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.6, 8), cinza); cano.rotation.z = Math.PI / 2; cano.position.set(-0.5, 0.2, -1.95); g.add(cano);
+    g.rotation.y = n.eteRot || 0; fixar(g, n.ete[0], n.ete[1], 0.02); g.visible = false; cena.add(g);
+    const rot = placaTexto(`ETE ${n.nome.toUpperCase()}`, "#3d6a8f", 0.02); fixar(rot, n.ete[0], n.ete[1], 2.6); rot.visible = false; cena.add(rot);
+    ESG.ete.push({ n, g, rot, rodas, cresce: 1 });
+  });
+}
+function mostrarETE(n) {
+  const t = ESG.ete.find(t => t.n === n); if (!t) return;
+  t.g.visible = t.rot.visible = true; t.cresce = 0; t.g.scale.set(0.01, 0.01, 0.01);
+  G.depois.push(() => mostrarCarta({ tipo: "atlas", tag: `Saneamento · ${n.nome}`, titulo: "Estação de tratamento de esgoto", texto: `Com os canos ligados à rede coletora, o esgoto de ${n.nome} vai para uma estação de tratamento (ETE). Lá, tanques separam os sólidos e bactérias decompõem a matéria orgânica; só depois a água volta ao rio. Esgoto sem tratamento é uma das causas da piora da qualidade da água no médio e no baixo curso (Atlas, p. 75).`, pagina: "75" }));
+}
+function reiniciarEsgotos() {
+  for (const e of F.esgoto) { e.aberto = true; e.fade = 1; e.matF.opacity = 0.8; for (const m of e.mats) m.opacity = 0.8; e.esp.material.opacity = 0.85; e.tampa.visible = false; }
+  for (const t of ESG.ete) { t.g.visible = t.rot.visible = false; }
+}
+
+// ---------- escolas públicas (municipais e estaduais) ----------
+const ESC = [];
+function fachada(cor, faixa, andares, arcos) {
+  return canvasTex(256, 64 * andares, (c, w, h) => {
+    c.fillStyle = cor; c.fillRect(0, 0, w, h);
+    for (let a = 0; a < andares; a++) {
+      const y = a * 64;
+      if (arcos) { c.fillStyle = "#e9e6de"; c.fillRect(0, y, w, 64); for (let i = 0; i < 8; i++) { c.fillStyle = "#4b5a66"; c.beginPath(); c.moveTo(i * 32 + 6, y + 58); c.lineTo(i * 32 + 6, y + 26); c.arc(i * 32 + 16, y + 26, 10, Math.PI, 0); c.lineTo(i * 32 + 26, y + 58); c.fill(); } c.fillStyle = "#c9c4b8"; c.fillRect(0, y + 60, w, 4); continue; }
+      c.fillStyle = faixa; c.fillRect(0, y + 50, w, 14);
+      for (let i = 0; i < 7; i++) { c.fillStyle = "#4b6a86"; c.fillRect(i * 36 + 8, y + 14, 22, 26); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(i * 36 + 9, y + 15, 8, 24); }
+    }
+  });
+}
+function quadra(g, x, z, rx, coberta) {
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.2), new THREE.MeshLambertMaterial({ map: canvasTex(128, 80, (c) => { c.fillStyle = "#4f8f5e"; c.fillRect(0, 0, 128, 80); c.strokeStyle = "#fff"; c.lineWidth = 3; c.strokeRect(6, 6, 116, 68); c.beginPath(); c.moveTo(64, 6); c.lineTo(64, 74); c.stroke(); c.beginPath(); c.arc(64, 40, 12, 0, 7); c.stroke(); }) }));
+  q.rotation.x = -Math.PI / 2; q.rotation.z = rx; q.position.set(x, 0.04, z); g.add(q);
+  if (coberta) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.1, 16, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshLambertMaterial({ color: 0xb8bcc2, side: THREE.DoubleSide })); t.rotation.z = Math.PI / 2; t.scale.set(1, 1, 0.75); t.position.set(x, 0.85, z); g.add(t);
+    for (const sx of [-0.95, 0.95]) for (const sz of [-0.55, 0.55]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.85, 0.08), new THREE.MeshLambertMaterial({ color: 0x888888 })); c.position.set(x + sx, 0.42, z + sz); g.add(c); } }
+}
+function bandeira(g, x, z) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6), new THREE.MeshLambertMaterial({ color: 0xdddddd })); m.position.set(x, 1.1, z); g.add(m);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.4), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(60, 40, (c) => { c.fillStyle = "#1f9b4b"; c.fillRect(0, 0, 60, 40); c.fillStyle = "#f2d22e"; c.beginPath(); c.moveTo(30, 5); c.lineTo(55, 20); c.lineTo(30, 35); c.lineTo(5, 20); c.fill(); c.fillStyle = "#24408e"; c.beginPath(); c.arc(30, 20, 8, 0, 7); c.fill(); }) }));
+  b.position.set(x + 0.3, 1.95, z); g.add(b); return b;
+}
+function modeloEscola(e) {
+  const g = new THREE.Group(), mun = e.rede === "municipal";
+  const telha = new THREE.MeshLambertMaterial({ color: 0xb4553a, flatShading: true }), laje = new THREE.MeshLambertMaterial({ color: 0xbfbab0 }), muroM = new THREE.MeshLambertMaterial({ color: mun ? 0xe9e1c9 : 0xdcdcd4 });
+  const bloco = (w, h, d, x, z, fach, cor = 0xf1e7cc) => { const mt = new THREE.MeshLambertMaterial({ map: fach }), lado = new THREE.MeshLambertMaterial({ color: cor });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [lado, lado, laje, laje, mt, mt]); b.position.set(x, h / 2, z); g.add(b); return b; };
+  const muro = (w, d) => { for (const [x, z, a, b] of [[0, -d / 2, w, 0.08], [0, d / 2, w, 0.08], [-w / 2, 0, 0.08, d], [w / 2, 0, 0.08, d]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(a, 0.35, b), muroM); m.position.set(x, 0.17, z); g.add(m); } };
+  const chao = (w, d, cor) => { const c = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color: cor })); c.rotation.x = -Math.PI / 2; c.position.y = 0.02; g.add(c); };
+  if (e.t === "ciep") {
+    chao(6.4, 4.4, 0xcfc7b2); muro(6.6, 4.6);
+    bloco(4.6, 1.9, 1.3, -0.6, -0.9, fachada("#e9e6de", "#c33", 3, true), 0xe9e6de);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.12, 1.4), laje); top.position.set(-0.6, 1.96, -0.9); g.add(top);
+    quadra(g, 1.6, 1.1, 0, true);
+    const bib = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.1, 20), new THREE.MeshLambertMaterial({ color: 0xe9e6de })); bib.position.set(-2.1, 0.55, 1.2); g.add(bib);
+    const tb = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.35, 20), laje); tb.position.set(-2.1, 1.27, 1.2); g.add(tb);
+    e.bandeira = bandeira(g, -0.3, 1.6);
+  } else if (e.t === "colegio") {
+    chao(5.0, 3.8, 0xd8cfb5); muro(5.2, 4.0);
+    bloco(3.4, 1.4, 1.2, -0.6, -0.9, fachada("#f1e7cc", mun ? "#2f6fb0" : "#2f8f5a", 2, false));
+    const top = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.1, 1.3), laje); top.position.set(-0.6, 1.45, -0.9); g.add(top);
+    quadra(g, 1.1, 0.9, 0, !mun);
+    e.bandeira = bandeira(g, -1.9, 1.3);
+  } else if (e.t === "creche") {
+    chao(3.4, 2.8, 0xdccfae); muro(3.6, 3.0);
+    bloco(2.2, 0.75, 1.1, -0.4, -0.5, fachada("#f6e3b8", "#e0782f", 1, false), 0xf6e3b8);
+    const tl = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.55, 4), telha); tl.rotation.y = Math.PI / 4; tl.scale.set(1, 1, 0.55); tl.position.set(-0.4, 1.02, -0.5); g.add(tl);
+    for (const [x, c] of [[0.6, 0xe0782f], [1.0, 0x6da7d3], [0.8, 0xf2c230]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshLambertMaterial({ color: c })); b.position.set(x, 0.12, 0.8); g.add(b); }
+    const esc = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.18), new THREE.MeshLambertMaterial({ color: 0xe0782f })); esc.position.set(-1.0, 0.18, 0.85); esc.rotation.z = 0.5; g.add(esc);
+  } else {
+    chao(4.2, 3.2, 0xd8cfb5); muro(4.4, 3.4);
+    bloco(2.6, 0.9, 1.1, -0.5, -0.7, fachada("#f1e7cc", mun ? "#2f6fb0" : "#2f8f5a", 1, false));
+    bloco(1.0, 0.9, 1.5, 1.3, -0.5, fachada("#f1e7cc", mun ? "#2f6fb0" : "#2f8f5a", 1, false));
+    const tl = new THREE.Mesh(new THREE.ConeGeometry(1.9, 0.6, 4), telha); tl.rotation.y = Math.PI / 4; tl.scale.set(1, 1, 0.5); tl.position.set(-0.5, 1.2, -0.7); g.add(tl);
+    const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.5, 4), telha); t2.rotation.y = Math.PI / 4; t2.scale.set(0.8, 1, 1.2); t2.position.set(1.3, 1.15, -0.5); g.add(t2);
+    quadra(g, 0.4, 0.85, 0, false);
+    e.bandeira = bandeira(g, -1.6, 1.0);
+  }
+  return g;
+}
+function criarEscolas() {
+  for (const e of D.escolas || []) {
+    const g = modeloEscola(e); g.rotation.y = e.rot || 0; g.scale.setScalar(0.6); fixar(g, e.x, e.y, 0); cena.add(g);
+    const missao = F.numero === 2 && e.m;
+    const rot = missao ? null : placaTexto(e.nome.toUpperCase(), e.rede === "municipal" ? "#2f6fb0" : "#2f8f5a", 0.009);
+    if (rot) { fixar(rot, e.x, e.y, e.t === "ciep" ? 2.0 : 1.6); rot.visible = false; cena.add(rot); }
+    ESC.push({ ...e, g, rot });
+  }
+}
+function atualizarEscolas(p) {
+  for (const e of ESC) {
+    const d = Math.hypot(e.x - p.x, e.y - p.z); e.g.visible = d < 140 && visto(e.x, e.y);
+    if (e.rot) e.rot.visible = d < 16 && e.g.visible;
+    if (e.bandeira && e.g.visible) e.bandeira.rotation.y = Math.sin(G.t * 2 + e.x) * 0.25;
+  }
+}
+
+// ---------- ajudantes: heróis dos capítulos anteriores aparecem quando chamados ----------
+const AJUDA = { cool: 0, e: null };
+function ajudantesDoCapitulo() { return ["hidrosfera", "atmosfera", "litosfera"].slice(0, Math.max(0, F.numero - 1)); }
+function chamarAjuda() {
+  if (!G || modo !== "jogo" || voando()) return;
+  const lista = ajudantesDoCapitulo(); if (!lista.length) return;
+  if (AJUDA.cool > 0) return aviso(`Os ajudantes estão descansando. Chame de novo em ${Math.ceil(AJUDA.cool)} s.`, 2.5);
+  const p = G.p, fogo = F.numero === 4 && fogoPerto(p, 12);
+  const PODER = { hidrosfera: fogo ? "apaga o fogo com o jato d'água" : "água fresca: +1 vida", atmosfera: fogo ? "chama a chuva sobre o fogo" : "sopro do alto: abre a névoa em volta", litosfera: fogo ? "faz um aceiro de pedras" : "escudo de pedra: 20 s sem se machucar" };
+  escolher({ tag: "Chamar ajuda", titulo: "Quem vem ajudar?", texto: `Os heróis dos capítulos anteriores ajudam por alguns segundos e voltam. O herói deste capítulo continua sendo a ${NOMES[F.heroi]}.`, livre: true,
+    op: [...lista.map(h => ({ t: `${NOMES[h]}: ${PODER[h]}`, h })), { t: "Cancelar", h: null }] }, (o) => { if (o.h) usarAjudante(o.h, fogo); });
+}
+function aparecerAjudante(id, x, z) {
+  if (AJUDA.e) PERS[AJUDA.e.id].spr.visible = false;
+  AJUDA.e = { id, x, z, face: "frente", flip: false, anda: false, t: 0, pulo: 0, dano: 0, inv: 0, jato: false, tj: 0, festa: true, vida: 4 };
+  PERS[id].spr.visible = true; som("item");
+}
+function usarAjudante(h, fogo) {
+  AJUDA.cool = 40; const p = G.p;
+  if (fogo) { aparecerAjudante(h, fogo.x + 2.5, fogo.z + 1.5); AJUDA.e.vida = 5; apagarCom(fogo, h); return; }
+  aparecerAjudante(h, p.x + 1.6, p.z + 1.2);
+  if (h === "hidrosfera") { if (G.vidas < G.vmax) { G.vidas++; aviso("A Hidrosfera trouxe água fresca: +1 vida!", 3); } else { G.pontos += 30; aviso("Água fresca! As vidas já estavam cheias (+30 pontos).", 3); } }
+  if (h === "atmosfera") { revelar(p.x, p.z, 70); aviso("Sopro do alto! A Atmosfera abriu a névoa em volta.", 3); }
+  if (h === "litosfera") { p.inv = 20; aviso("Escudo de pedra da Litosfera: 20 s sem se machucar!", 3); }
+}
+function atualizarAjuda(dt) {
+  if (AJUDA.cool > 0) AJUDA.cool -= dt;
+  if (!G.avisouAjuda && G.t > 10 && ajudantesDoCapitulo().length && modo === "jogo") { G.avisouAjuda = true; aviso(`Precisa de uma força? ${matchMedia("(pointer:coarse)").matches ? "O botão Ajuda" : "A tecla H"} chama os heróis dos capítulos anteriores por alguns segundos.`, 5); }
+  const b = $("t-ajuda"); if (b) b.classList.toggle("espera", AJUDA.cool > 0);
+  const e = AJUDA.e; if (!e) return;
+  e.vida -= dt; e.t += dt;
+  if (e.vida <= 0) { PERS[e.id].spr.visible = false; if (PERS[e.id].sombra) PERS[e.id].sombra.visible = false; AJUDA.e = null; return; }
+  posicionarPersonagem(e);
+}
+// herói da fase: depois que ele entra no time, as missões principais são dele
+function exigeHeroi(c, verbo) {
+  if (!c || !G.heroiNoTime || G.p.id === F.heroi) return c;
+  return { tipo: "chamarHeroi", txt: `${verbo}: é missão da ${NOMES[F.heroi]}`, rotulo: NOMES[F.heroi], dica: true };
+}
+
+// janela de decisão: cada opção traz uma explicação; nas livres, qualquer escolha fecha
+function escolher(pp, fim) {
+  modo = "escolha"; const ov = $("ov-escolha"); ov.classList.remove("oculto");
+  $("ec-tag").textContent = pp.tag || "Desafio"; $("ec-tit").textContent = pp.titulo; $("ec-txt").textContent = pp.texto; $("ec-ret").textContent = ""; $("ec-seguir").classList.add("oculto");
+  const ops = pp.livre ? pp.op : pp.op.slice().sort(() => Math.random() - 0.5); let erros = 0;
+  $("ec-opcoes").innerHTML = ops.map((o, i) => `<button type="button" data-i="${i}">${esc(o.t)}</button>`).join("");
+  const fechar = (r) => { ov.classList.add("oculto"); modo = "jogo"; if (fim) fim(r); };
+  $("ec-opcoes").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const o = ops[+b.dataset.i];
+    if (pp.livre) { som("item"); return fechar(o); }
+    if (o.ok) { som("certo"); b.classList.add("certa"); $("ec-opcoes").querySelectorAll("button").forEach(x => x.disabled = true); if (!erros) G.pontos += 80;
+      $("ec-ret").textContent = o.ret; $("ec-seguir").classList.remove("oculto"); $("ec-seguir").onclick = () => fechar(o); $("ec-seguir").focus(); }
+    else { som("errado"); erros++; b.classList.add("errada"); b.disabled = true; $("ec-ret").textContent = o.ret + " Tente outra resposta."; }
+  });
+}
+function escolherSeq(passos, fim, i = 0) { if (i >= passos.length) return fim && fim(); escolher(passos[i], () => escolherSeq(passos, fim, i + 1)); }
+// seletor das camadas (geologia, relevo, solos) com botão de fechar
+function abrirCamadas() {
+  const m = $("camadas-menu"); m.classList.toggle("oculto");
+  m.querySelectorAll("button[data-m]").forEach(b => b.classList.toggle("ativo", +b.dataset.m === L3.modo));
+}
+function ligarCamada(n) {
+  L3.modo = n; L3.uni.modo.value = n; som("item"); $("btn-mapa3").classList.toggle("ativo", n > 0); legenda3(); $("camadas-menu").classList.add("oculto");
+  aviso(n ? `Camada: ${CAMADAS3[n]}. Toque em “Onde estou?” para ver a legenda.` : "Camadas desligadas: o mapa volta ao normal.", 3);
+}
+// menu: escolha do capítulo
+function montarPerfis() {
+  const rec = recomendarPerfil();
+  document.querySelectorAll("#perfis button[data-p]").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.p === PERFIL);
+    b.onclick = () => { const p = b.dataset.p; try { localStorage.setItem("expedicao_perfil", p); } catch {} if (p !== PERFIL) { const u = new URL(location.href); u.searchParams.set("modo", p); location.href = u.toString(); } };
+  });
+  $("perfil-dica").textContent = `Recomendado para este aparelho: ${rec === "celular" ? "Celular ou tablet" : "Computador"}.${PERFIL !== rec ? " Você escolheu o outro modo." : ""}`;
+}
+function montarCapitulos() {
+  montarPerfis();
+  document.querySelectorAll("#capitulos button[data-cap]").forEach(b => {
+    b.setAttribute("aria-pressed", +b.dataset.cap === CAP);
+    b.onclick = () => { const c = +b.dataset.cap; try { localStorage.setItem("expedicao_cap", c); } catch {} if (c !== CAP) { const u = new URL(location.href); u.searchParams.set("cap", c); location.href = u.toString(); } };
+  });
+  $("btn-jogar").textContent = `Começar o capítulo ${CAP}`;
+  $("titulo-missoes").textContent = `Capítulo ${CAP} · ${F.nome}`;
+  $("l-gotas").textContent = F.item.Varias;
+  if (CAP === 2) document.body.classList.add("cap2");
+  if (CAP === 3) document.body.classList.add("cap3");
+  if (CAP === 4) document.body.classList.add("cap3", "cap4");
+}
+
+/* =====================================================================
+   ÁGUAS: rios animados, inundações visíveis e corridas de massa
+   ===================================================================== */
+let DET = null;
+const AGUAS = { mesh: null, cheia: null, uni: { tempo: { value: 0 }, turb: { value: 0 }, nivel: { value: 0 } }, corridas: [], ativa: null, esfriar: 0 };
+function sombreadorAgua(mat, tipo) {
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { det: { value: DET }, nevoa: { value: NV.tex }, tempo: AGUAS.uni.tempo, turb: AGUAS.uni.turb, nivel: AGUAS.uni.nivel, dimW: { value: DW }, dimH: { value: DH } });
+    sh.vertexShader = "attribute vec2 fluxo;\nattribute float borda;\nvarying vec2 vFluxo;\nvarying float vBorda;\nuniform float nivel;\n" + sh.vertexShader
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n vFluxo = fluxo; vBorda = borda;\n" + (tipo === "cheia" ? " transformed.y += nivel * 0.85 - 0.4;\n" : ""));
+    sh.fragmentShader = "uniform sampler2D det;\nuniform sampler2D nevoa;\nuniform float tempo, turb, nivel, dimW, dimH;\nvarying vec2 vFluxo;\nvarying float vBorda;\n" + sh.fragmentShader
+      .replace("#include <map_fragment>", `#include <map_fragment>
+ vec2 pm = vec2(vMapUv.x * dimW, (1.0 - vMapUv.y) * dimH);
+ float r1 = texture2D(det, pm * 0.23 - vFluxo * tempo * 0.09).r, r2 = texture2D(det, pm * 0.61 - vFluxo * tempo * 0.21 + vec2(tempo * 0.013)).r;
+ float onda = r1 * 0.6 + r2 * 0.4;
+ vec3 limpa = mix(vec3(0.07, 0.27, 0.42), vec3(0.17, 0.44, 0.58), onda), barrenta = vec3(0.4, 0.3, 0.18);
+ diffuseColor.rgb = mix(limpa, barrenta, ${tipo === "cheia" ? "0.88" : "turb * 0.7"});
+ float espuma = smoothstep(0.2, 0.55, vBorda) * (1.0 - smoothstep(0.65, 0.95, vBorda)) * (0.25 + onda * 0.6) + smoothstep(0.84, 0.96, r2) * 0.3;
+ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.94), clamp(espuma, 0.0, 0.8));
+ diffuseColor.rgb += vec3(0.9, 0.85, 0.7) * pow(max(0.0, r2 - 0.72) * 3.4, 3.0) * (1.0 - turb);
+ float nv = smoothstep(0.05, 0.9, texture2D(nevoa, vMapUv).r);
+ if (nv < 0.02) discard;
+ diffuseColor.a *= nv * (1.0 - smoothstep(0.35, 1.0, vBorda))${tipo === "cheia" ? " * smoothstep(0.03, 0.35, nivel)" : ""};`);
+  };
+  return mat;
+}
+function criarAgua() {
+  if (!AGF) return;
+  const W1 = AGW + 1, idx = new Int32Array(W1 * (AGH + 1)).fill(-1), P3 = [], UV = [], FL = [], BD = [], I = [];
+  const vert = (i, j) => {
+    const k = j * W1 + i; if (idx[k] >= 0) return idx[k];
+    const x = i - 0.5, z = j - 0.5; idx[k] = P3.length / 3;
+    P3.push(x, chao(x, z) + 0.16, z); UV.push(x / DW, 1 - z / DH);
+    let fx = altEm(x - 1.5, z) - altEm(x + 1.5, z), fz = altEm(x, z - 1.5) - altEm(x, z + 1.5); const L = Math.hypot(fx, fz) || 1; FL.push(fx / L, fz / L);
+    let seca = 0; for (let dj = -2; dj <= 1; dj++) for (let di = -2; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= AGW || jj >= AGH || !AGF[jj * AGW + ii]) seca++; }
+    BD.push(Math.min(1, seca / 16 * 1.8)); return idx[k];
+  };
+  for (let j = 0; j < AGH; j++) for (let i = 0; i < AGW; i++) {
+    if (!AGF[j * AGW + i] || (CEL && AGF[j * AGW + i] !== 4)) continue;   // no celular, só os rios principais ganham a água animada
+    const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1); I.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2));
+  g.setAttribute("fluxo", new THREE.Float32BufferAttribute(FL, 2)); g.setAttribute("borda", new THREE.Float32BufferAttribute(BD, 1)); g.setIndex(I); g.computeVertexNormals();
+  const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true;
+  const mat = sombreadorAgua(new THREE.MeshLambertMaterial({ map: branco, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), "rio");
+  AGUAS.mesh = new THREE.Mesh(g, mat); AGUAS.mesh.renderOrder = 2; AGUAS.mesh.frustumCulled = false; cena.add(AGUAS.mesh);
+}
+// inundação: lâmina d'água que sobe nas várzeas de risco alto (Atlas, p. 83) durante as tempestades
+function criarCheia() {
+  if (F.numero !== 2) return;
+  const W1 = GW + 1, idx = new Int32Array(W1 * (GH + 1)).fill(-1), P3 = [], UV = [], FL = [], BD = [], I = [];
+  const dentro = (i, j) => i >= 0 && j >= 0 && i < GW && j < GH && BAC(i, j) && INUND(i, j) >= 3;
+  const vert = (i, j) => {
+    const k = j * W1 + i; if (idx[k] >= 0) return idx[k];
+    const x = (i - 0.5) * P, z = (j - 0.5) * P; idx[k] = P3.length / 3;
+    P3.push(x, chao(x, z), z); UV.push(x / DW, 1 - z / DH); FL.push(0.7, 0.7);
+    let seca = 0; for (let dj = -2; dj <= 1; dj++) for (let di = -2; di <= 1; di++) if (!dentro(i + di, j + dj)) seca++;
+    BD.push(Math.min(1, seca / 16 * 1.8)); return idx[k];
+  };
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { if (!dentro(i, j)) continue; const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1); I.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2));
+  g.setAttribute("fluxo", new THREE.Float32BufferAttribute(FL, 2)); g.setAttribute("borda", new THREE.Float32BufferAttribute(BD, 1)); g.setIndex(I); g.computeVertexNormals();
+  const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true;
+  const mat = sombreadorAgua(new THREE.MeshLambertMaterial({ map: branco, transparent: true, opacity: 0.85, depthWrite: false }), "cheia");
+  AGUAS.cheia = new THREE.Mesh(g, mat); AGUAS.cheia.renderOrder = 3; AGUAS.cheia.frustumCulled = false; AGUAS.cheia.visible = false; cena.add(AGUAS.cheia);
+}
+// corridas de massa: caminhos pela maior declividade, a partir das áreas do Atlas (p. 83)
+function criarCorridas() {
+  if (F.numero !== 2) return;
+  const cand = [];
+  for (let j = 2; j < GH - 2; j += 2) for (let i = 2; i < GW - 2; i += 2) if (BAC(i, j) && (HACH(i, j) & 2)) cand.push([i * P, j * P, altEm(i * P, j * P)]);
+  cand.sort((a, b) => b[2] - a[2]);
+  const ini = [];
+  for (const c of cand) { if (ini.length >= 16) break; if (ini.every(o => Math.hypot(o[0] - c[0], o[1] - c[1]) > 45)) ini.push(c); }
+  for (const [x0, z0] of ini) {
+    const cam = [[x0, z0]]; let x = x0, z = z0, plano = 0;
+    for (let k = 0; k < 160; k++) {
+      let best = null, bh = altEm(x, z);
+      for (let a = 0; a < 16; a++) { const nx = x + Math.cos(a * 0.3927) * 1.2, nz = z + Math.sin(a * 0.3927) * 1.2, h = altEm(nx, nz); if (h < bh - 0.01) { bh = h; best = [nx, nz]; } }
+      if (!best) break; const queda = altEm(x, z) - bh; [x, z] = best; cam.push([x, z]);
+      plano = queda < 0.8 ? plano + 1 : 0; if (plano > 12 || aguaEm(x, z) === 4) break;
+    }
+    if (cam.length < 25) continue;
+    const c = { cam, ...malhaCorrida(cam) }; AGUAS.corridas.push(c);
+  }
+}
+function malhaCorrida(cam) {
+  const P3 = [], UV = [], I = [], n = cam.length;
+  for (let k = 0; k < n; k++) {
+    const a = cam[Math.max(0, k - 1)], b = cam[Math.min(n - 1, k + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
+    const w = 0.5 + 0.9 * Math.min(1, k / 12) * (1 - 0.4 * k / n), [x, z] = cam[k], y = chao(x, z) + 0.1;
+    P3.push(x - tz * w, y, z + tx * w, x + tz * w, y, z - tx * w); UV.push((x - tz * w) / DW, 1 - (z + tx * w) / DH, (x + tz * w) / DW, 1 - (z - tx * w) / DH);
+    if (k) { const a0 = 2 * k - 2; I.push(a0, a0 + 2, a0 + 1, a0 + 1, a0 + 2, a0 + 3); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  const cicatriz = g.clone(); cicatriz.setDrawRange(0, Math.floor(n * 0.45) * 6);
+  const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true;
+  const mk = (cor, op) => { const m = new THREE.MeshLambertMaterial({ color: cor, map: branco, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    m.onBeforeCompile = sh => { sh.uniforms.nevoa = { value: NV.tex }; sh.fragmentShader = "uniform sampler2D nevoa;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n float nv = smoothstep(0.05, 0.9, texture2D(nevoa, vMapUv).r);\n if (nv < 0.02) discard;\n diffuseColor.a *= nv;"); }; return m; };
+  const marca = new THREE.Mesh(cicatriz, mk(0x8a6a48, 0.75)); marca.renderOrder = 2; marca.frustumCulled = false; cena.add(marca);
+  g.setDrawRange(0, 0); const lama = new THREE.Mesh(g, mk(0x4e3420, 0.95)); lama.renderOrder = 3; lama.frustumCulled = false; cena.add(lama);
+  const pedras = []; for (let i = 0; i < 6; i++) { const s = sprite(texPedra(), 1); s.visible = false; cena.add(s); pedras.push(s); }
+  return { marca, lama, pedras };
+}
+let _texPedra = null;
+function texPedra() { return _texPedra || (_texPedra = canvasTex(64, 64, c => { c.fillStyle = "#6d5a48"; c.strokeStyle = "#2b2118"; c.lineWidth = 5; c.beginPath(); c.moveTo(10, 40); c.lineTo(20, 14); c.lineTo(46, 10); c.lineTo(58, 34); c.lineTo(40, 56); c.lineTo(16, 54); c.closePath(); c.fill(); c.stroke(); })); }
+function refazerAguas() {
+  for (const m of [AGUAS.mesh, AGUAS.cheia]) if (m) { cena.remove(m); m.geometry.dispose(); }
+  for (const c of AGUAS.corridas) { cena.remove(c.marca, c.lama, ...c.pedras); }
+  AGUAS.mesh = AGUAS.cheia = null; AGUAS.corridas = []; criarAgua(); criarCheia(); criarCorridas();
+}
+function atualizarAguas(dt) {
+  AGUAS.uni.tempo.value += dt;
+  if (F.numero !== 2 || !G || !G.clima) { AGUAS.uni.turb.value = 0; return; }
+  const e = TEMPOS[G.clima.i % TEMPOS.length].e, alvo = e === "tempestade" ? 1 : e === "chuva" ? 0.3 : 0;
+  G.cheia = (G.cheia || 0) + (alvo - (G.cheia || 0)) * Math.min(1, dt * (alvo > (G.cheia || 0) ? 0.09 : 0.05));
+  AGUAS.uni.nivel.value = G.cheia; AGUAS.uni.turb.value += ((e === "chuva" || e === "tempestade" ? 0.8 : 0.05) - AGUAS.uni.turb.value) * Math.min(1, dt * 0.2);
+  if (AGUAS.cheia) AGUAS.cheia.visible = G.cheia > 0.02;
+  // corrida de massa: começa perto do jogador durante a tempestade
+  const p = G.p; AGUAS.esfriar -= dt;
+  if (!AGUAS.ativa && e === "tempestade" && AGUAS.esfriar <= 0 && !voando()) {
+    let melhor = null, dm = 70;
+    for (const c of AGUAS.corridas) for (let k = 0; k < c.cam.length; k += 4) { const d = Math.hypot(c.cam[k][0] - p.x, c.cam[k][1] - p.z); if (d < dm) { dm = d; melhor = c; } }
+    if (melhor) { AGUAS.ativa = { c: melhor, s: -2.5 }; AGUAS.esfriar = 35; aviso("Corrida de massa! Lama, pedras e troncos descem o vale com a chuva forte. Saia do caminho da lama!", 4); som("trovao"); }
+  }
+  const A = AGUAS.ativa;
+  if (A) {
+    A.s += dt * 9; const n = A.c.cam.length, k = Math.max(0, Math.min(n - 1, Math.floor(A.s)));
+    A.c.lama.geometry.setDrawRange(0, k * 6);
+    for (let i = 0; i < A.c.pedras.length; i++) { const kk = Math.max(0, k - i * 2), [x, z] = A.c.cam[kk]; const s = A.c.pedras[i]; s.visible = k > 0 && k < n - 1; s.position.set(x + Math.sin(i * 7 + G.t * 5) * 0.6, chao(x, z) + 0.5 + Math.abs(Math.sin(G.t * 9 + i)) * 0.6, z + Math.cos(i * 5 + G.t * 4) * 0.6); s.scale.setScalar(0.6 + (i % 3) * 0.25); }
+    if (k > 0 && !voando()) { for (let i = Math.max(0, k - 30); i <= k; i++) { const [x, z] = A.c.cam[i]; if (Math.hypot(x - p.x, z - p.z) < 1.7) { machucar("A corrida de massa te alcançou (−1 vida). Em temporais, fique longe dos vales e das encostas de risco (Atlas, p. 82 e 83)."); break; } } }
+    if (A.s > n + 25) { A.c.lama.geometry.setDrawRange(0, 0); for (const s of A.c.pedras) s.visible = false; A.c.marca.geometry.setDrawRange(0, (n - 1) * 6); AGUAS.ativa = null; }
+  }
+}
+
+/* =====================================================================
+   CAMPO: lavouras (assentamentos de São José da Boa Morte, Quizanga e Marubaí, Atlas p. 31 e 35)
+   e bois nos pastos (pecuária extensiva, Atlas p. 80)
+   ===================================================================== */
+const CAMPO = { tipos: {}, plantas: {}, solo: null, bois: [], boiMesh: null };
+function geoJunta(partes) {   // junta geometrias com cor por vértice: [[geo, [r,g,b]], ...]
+  const P3 = [], C3 = [];
+  for (const [g0, cor] of partes) { const g = g0.index ? g0.toNonIndexed() : g0, a = g.attributes.position.array; for (let i = 0; i < a.length; i += 3) { P3.push(a[i], a[i + 1], a[i + 2]); C3.push(...cor); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C3, 3)); g.computeVertexNormals(); return g;
+}
+function criarCampo() {
+  if (!D.lavouras) return;
+  const T = (g, x, y, z) => { g.translate(x, y, z); return g; }, branco = [1, 1, 1], tronco = [0.45, 0.32, 0.2];
+  const kinds = {
+    pomar: geoJunta([[T(new THREE.IcosahedronGeometry(0.42, 0), 0, 0.62, 0), branco], [T(new THREE.CylinderGeometry(0.05, 0.07, 0.4, 5), 0, 0.2, 0), tronco]]),
+    coqueiro: geoJunta([[T(new THREE.CylinderGeometry(0.05, 0.08, 1.7, 5), 0, 0.85, 0), tronco], ...[0, 1, 2, 3, 4].map(k => { const f = new THREE.ConeGeometry(0.14, 0.9, 4); f.rotateZ(Math.PI / 2.4); f.rotateY(k * 1.2566); f.translate(Math.cos(k * 1.2566) * 0.38, 1.66, -Math.sin(k * 1.2566) * 0.38); return [f, branco]; })]),
+    bananeira: geoJunta([[T(new THREE.CylinderGeometry(0.07, 0.09, 0.7, 6), 0, 0.35, 0), [0.55, 0.62, 0.3]], ...[0, 1, 2, 3].map(k => { const f = new THREE.BoxGeometry(0.75, 0.03, 0.24); f.rotateZ(-0.5); f.translate(0.33, 0.85, 0); f.rotateY(k * 1.57 + 0.4); return [f, branco]; })]),
+    roca: geoJunta([[T(new THREE.IcosahedronGeometry(0.17, 0), 0, 0.22, 0), branco], [T(new THREE.CylinderGeometry(0.02, 0.025, 0.2, 4), 0, 0.1, 0), [0.4, 0.3, 0.2]]]),
+    milho: geoJunta([[T(new THREE.CylinderGeometry(0.025, 0.035, 0.75, 4), 0, 0.37, 0), branco], ...[0, 1, 2].map(k => { const f = new THREE.BoxGeometry(0.3, 0.02, 0.06); f.rotateZ(-0.6); f.translate(0.13, 0.3 + k * 0.15, 0); f.rotateY(k * 2.1); return [f, branco]; }), [T(new THREE.BoxGeometry(0.06, 0.12, 0.06), 0.05, 0.55, 0), [1.3, 1.1, 0.4]]]),
+    eucalipto: geoJunta([[T(new THREE.ConeGeometry(0.3, 1.6, 5), 0, 1.5, 0), branco], [T(new THREE.CylinderGeometry(0.04, 0.06, 0.8, 5), 0, 0.4, 0), [0.75, 0.7, 0.62]]])
+  };
+  const CULT = { goiaba: ["pomar", 1.3, 1.3, 0x7ba446], limao: ["pomar", 1.15, 1.15, 0x3e7d2c], coco: ["coqueiro", 2, 2, 0x5f9a3a], banana: ["bananeira", 1.05, 1.05, 0x8cbf4a],
+    aipim: ["roca", 0.55, 0.45, 0x4f8a36], inhame: ["roca", 0.6, 0.55, 0x2f6e2c], milho: ["milho", 0.5, 0.36, 0x9cbc4a], mista: ["roca", 0.55, 0.5, 0x5c9440], eucalipto: ["eucalipto", 1.1, 1.1, 0x6f9a6a] };
+  for (const k in kinds) { CAMPO.plantas[k] = []; const m = new THREE.InstancedMesh(kinds[k], new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 5000); m.count = 0; m.frustumCulled = false; cena.add(m); CAMPO.tipos[k] = m; }
+  const dentroPoly = (x, z, pl) => { let d = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [xi, zi] = pl[i], [xj, zj] = pl[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; };
+  const soloP = [], soloC = [], soloUV = [], soloI = [];
+  for (const L of D.lavouras) {
+    const [kind, sr, sp, cor] = CULT[L.t] || CULT.mista, c = new THREE.Color(cor), ca = Math.cos(L.ang), sa = Math.sin(L.ang);
+    const xs = L.poly.map(p => p[0]), zs = L.poly.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const R = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 + 1;
+    for (let u = -R; u <= R; u += sr) for (let v = -R; v <= R; v += sp) {
+      const x = cx + ca * u - sa * v + (Math.sin(u * 7.1 + v) * 0.06), z = cz + sa * u + ca * v + (Math.cos(v * 5.3 + u) * 0.06);
+      if (!dentroPoly(x, z, L.poly) || aguaEm(x, z)) continue;
+      const k = L.t === "mista" && (Math.floor(u / sr) % 3 === 0) ? "milho" : kind;
+      CAMPO.plantas[k].push([x, z, 0.85 + ((x * 13 + z * 7) % 1 + 1) % 1 * 0.3, c, (x * 3.1 + z) % 6.28]);
+    }
+    // solo lavrado com fileiras (culturas baixas)
+    if (["roca", "milho"].includes(kind)) {
+      const n0 = soloP.length / 3;
+      const passo = 1.2, nu = Math.ceil(2 * R / passo), nv = nu, dentroV = [];
+      for (let a = 0; a <= nu; a++) for (let b = 0; b <= nv; b++) { const u = -R + a * passo, v = -R + b * passo, x = cx + ca * u - sa * v, z = cz + sa * u + ca * v, d = dentroPoly(x, z, L.poly); dentroV.push(d); soloP.push(x, chao(x, z) + 0.06, z); soloUV.push(x / DW, 1 - z / DH); soloC.push(u / sr, d ? 1 : 0, 0); }
+      for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const k0 = a * (nv + 1) + b, k1 = k0 + nv + 1; if (!(dentroV[k0] || dentroV[k0 + 1] || dentroV[k1] || dentroV[k1 + 1])) continue; const i0 = n0 + k0, i1 = n0 + k1; soloI.push(i0, i1, i0 + 1, i0 + 1, i1, i1 + 1); }
+    }
+  }
+  if (soloP.length) {
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(soloP, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(soloUV, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(soloC, 3)); g.setIndex(soloI); g.computeVertexNormals();
+    const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true;
+    const mat = new THREE.MeshLambertMaterial({ map: branco, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    mat.onBeforeCompile = sh => { sh.uniforms.nevoa = { value: NV.tex };
+      sh.fragmentShader = "uniform sampler2D nevoa;\n" + sh.fragmentShader.replace("#include <color_fragment>", "").replace("#include <map_fragment>", `#include <map_fragment>
+ float fila = smoothstep(0.25, 0.5, abs(fract(vColor.r) - 0.5) * 2.0);
+ diffuseColor.rgb = mix(vec3(0.36, 0.25, 0.15), vec3(0.5, 0.38, 0.24), fila);
+ float nv = smoothstep(0.05, 0.9, texture2D(nevoa, vMapUv).r);
+ if (vColor.g < 0.5 || nv < 0.02) discard;
+ diffuseColor.a = nv * smoothstep(0.5, 0.9, vColor.g);`); };
+    CAMPO.solo = new THREE.Mesh(g, mat); CAMPO.solo.renderOrder = 1; CAMPO.solo.frustumCulled = false; cena.add(CAMPO.solo);
+  }
+  // bois: corpo, corcova (nelore), cabeça, chifres e patas
+  const corpo = [1, 1, 1], escuro = [0.25, 0.22, 0.2];
+  const gb = geoJunta([[T(new THREE.BoxGeometry(0.95, 0.42, 0.4), 0, 0.62, 0), corpo], [T(new THREE.BoxGeometry(0.22, 0.16, 0.26), 0.25, 0.88, 0), corpo], [T(new THREE.BoxGeometry(0.3, 0.26, 0.24), 0.58, 0.72, 0), corpo],
+    [T(new THREE.BoxGeometry(0.05, 0.12, 0.3), 0.6, 0.9, 0), [0.85, 0.8, 0.7]], [T(new THREE.BoxGeometry(0.1, 0.06, 0.2), 0.74, 0.66, 0), escuro],
+    ...[[0.32, 0.13], [0.32, -0.13], [-0.32, 0.13], [-0.32, -0.13]].map(([x, z]) => [T(new THREE.BoxGeometry(0.09, 0.42, 0.09), x, 0.21, z), escuro]), [T(new THREE.BoxGeometry(0.04, 0.35, 0.04), -0.5, 0.55, 0), corpo]]);
+  const totalBois = (D.bois || []).reduce((a, b) => a + b.n, 0);
+  CAMPO.boiMesh = new THREE.InstancedMesh(gb, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), Math.max(1, totalBois)); CAMPO.boiMesh.count = 0; CAMPO.boiMesh.frustumCulled = false; cena.add(CAMPO.boiMesh);
+  const cores = [0xf1ede2, 0xe6dccb, 0x8a5a3b].map(c => new THREE.Color(c));
+  for (const r of D.bois || []) for (let i = 0; i < r.n; i++) {
+    const a = i * 2.4 + r.x, d = 1 + (i % 3) * 1.1; CAMPO.bois.push({ r, x: r.x + Math.cos(a) * d, z: r.y + Math.sin(a) * d, h: a, alvo: null, espera: (i * 1.7) % 5, cor: cores[(r.cor + (i === 2 ? 1 : 0)) % 3], esc: 0.85 + (i % 4) * 0.08 });
+  }
+}
+function povoarCampo(px, pz) {
+  const R2 = (CEL ? 120 : 170) ** 2;
+  for (const k in CAMPO.tipos) {
+    const m = CAMPO.tipos[k]; let n = 0;
+    for (const [x, z, s, cor, rot] of CAMPO.plantas[k]) {
+      const dx = x - px, dz = z - pz; if (dx * dx + dz * dz > R2 || !visto(x, z)) continue; if (n >= 5000) break;
+      qt.setFromAxisAngle(EIXO_Y, rot); sc.set(s, s, s); ps.set(x, chao(x, z) - 0.03, z); m.setMatrixAt(n, mtx.compose(ps, qt, sc)); m.setColorAt(n, cor); n++;
+    }
+    m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }
+}
+function atualizarBois(dt) {
+  if (!CAMPO.boiMesh || !G) return;
+  const p = G.p; let n = 0;
+  for (const b of CAMPO.bois) {
+    const dx = b.x - p.x, dz = b.z - p.z; if (dx * dx + dz * dz > (CEL ? 90 : 150) ** 2 || !visto(b.x, b.z)) continue;
+    if (b.espera > 0) b.espera -= dt;
+    else if (!b.alvo) { const a = Math.random() * 6.28, d = Math.random() * 4; b.alvo = [b.r.x + Math.cos(a) * d, b.r.y + Math.sin(a) * d]; }
+    else { const ax = b.alvo[0] - b.x, az = b.alvo[1] - b.z, L = Math.hypot(ax, az);
+      if (L < 0.1) { b.alvo = null; b.espera = 3 + Math.random() * 8; }
+      else { const v = Math.min(L, 0.55 * dt); b.x += ax / L * v; b.z += az / L * v; const h = Math.atan2(-az, ax); let dh = h - b.h; while (dh > Math.PI) dh -= 6.283; while (dh < -Math.PI) dh += 6.283; b.h += dh * Math.min(1, dt * 2); } }
+    // boi assustado foge do personagem
+    const dp = Math.hypot(dx, dz); if (dp < 2.2) { b.alvo = [b.x + dx / dp * 3, b.z + dz / dp * 3]; b.espera = 0; }
+    qt.setFromAxisAngle(EIXO_Y, b.h); sc.set(b.esc, b.esc, b.esc); ps.set(b.x, chao(b.x, b.z) - 0.04 + (b.alvo ? Math.abs(Math.sin(G.t * 6 + b.x)) * 0.03 : 0), b.z);
+    CAMPO.boiMesh.setMatrixAt(n, mtx.compose(ps, qt, sc)); CAMPO.boiMesh.setColorAt(n, b.cor); n++;
+  }
+  CAMPO.boiMesh.count = n; CAMPO.boiMesh.instanceMatrix.needsUpdate = true; if (CAMPO.boiMesh.instanceColor) CAMPO.boiMesh.instanceColor.needsUpdate = true;
+}
+function refazerCampo() {
+  for (const k in CAMPO.tipos) cena.remove(CAMPO.tipos[k]); if (CAMPO.solo) cena.remove(CAMPO.solo); if (CAMPO.boiMesh) cena.remove(CAMPO.boiMesh);
+  CAMPO.tipos = {}; CAMPO.plantas = {}; CAMPO.solo = null; CAMPO.bois = []; CAMPO.boiMesh = null; criarCampo(); if (G) povoarCampo(G.p.x, G.p.z);
+}
+
+/* =====================================================================
+   PARAPENTE: voo livre a partir das rampas da Serra do Soarinho e da Cavada (Atlas, p. 7, 59 e 85)
+   térmicas (ar quente que sobe) mantêm o voo; dá para sobrevoar o município inteiro
+   ===================================================================== */
+const PARA = { vela: null, termicas: [], urubus: [], placas: [], primeiro: true };
+const voando = () => !!(G && (G.voo || G.para || G.boia || G.esc));
+function criarParapente() {
+  // vela: células coloridas em arco + linhas até o piloto
+  const g = new THREE.Group(), cores = [0xe0782f, 0xf6efdc, 0x3f8fd6, 0xf6efdc, 0xe0782f, 0xf6efdc, 0x3f8fd6];
+  for (let i = 0; i < 7; i++) {
+    const a = (i - 3) * 0.24, c = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 1.1), new THREE.MeshLambertMaterial({ color: cores[i] }));
+    c.position.set(Math.sin(a) * 2.6, Math.cos(a) * 2.6 - 2.6 + 3.4, 0); c.rotation.z = -a; g.add(c);
+  }
+  const lin = []; for (let i = 0; i < 7; i += 2) { const a = (i - 3) * 0.24; lin.push(0, 0.9, 0, Math.sin(a) * 2.5, Math.cos(a) * 2.5 - 2.6 + 3.35, 0.3, 0, 0.9, 0, Math.sin(a) * 2.5, Math.cos(a) * 2.5 - 2.6 + 3.35, -0.3); }
+  const gl = new THREE.BufferGeometry(); gl.setAttribute("position", new THREE.Float32BufferAttribute(lin, 3)); g.add(new THREE.LineSegments(gl, new THREE.LineBasicMaterial({ color: 0x333333 })));
+  g.visible = false; cena.add(g); PARA.vela = g;
+  for (const r of D.rampas || []) { const s = placaTexto(`${r.n.toUpperCase()} · VOO LIVRE`, "#3f8fd6", 0.024); s.renderOrder = 5; fixar(s, r.x + 2, r.y, 0.6); cena.add(s); PARA.placas.push({ ...r, s }); }
+  // térmicas: colunas de ar quente sobre pastos e cidades da baixada (e algumas encostas ensolaradas)
+  const cand = [];
+  for (let j = 6; j < GH - 6; j += 9) for (let i = 6; i < GW - 6; i += 9) { if (!BAC(i, j)) continue; const u = USO(i, j), x = i * P, z = j * P, a = altEm(x, z); if ((u === 2 || u === 3) && a < 400) cand.push([x, z]); }
+  let semente = 7; const rnd2 = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 400 && PARA.termicas.length < 26; k++) { const c = cand[Math.floor(rnd2() * cand.length)]; if (c && PARA.termicas.every(t => Math.hypot(t.x - c[0], t.z - c[1]) > 55)) PARA.termicas.push({ x: c[0], z: c[1], r: 9 }); }
+  const texUrubu = canvasTex(64, 32, c => { c.strokeStyle = "#1d1d1b"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(4, 20); c.quadraticCurveTo(18, 6, 32, 16); c.quadraticCurveTo(46, 6, 60, 20); c.stroke(); });
+  for (const t of PARA.termicas) for (let k = 0; k < 2; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texUrubu, transparent: true, depthWrite: false })); s.scale.set(1.6, 0.8, 1); s.visible = false; cena.add(s); PARA.urubus.push({ s, t, fase: k * 3.1, h: 14 + k * 6 }); }
+}
+function contextoParapente(p) {
+  if (F.numero !== 2) return null;
+  if (G.para) return { tipo: "parapente", txt: "Pousar o parapente", rotulo: "Pousar" };
+  if (G.voo || p.id === "atmosfera") return null;   // a Atmosfera plana sozinha; o parapente é para a Lontrilha e a Hidrosfera
+  const r = (D.rampas || []).find(r => Math.hypot(r.x - p.x, r.y - p.z) < 5);
+  if (!r) return null;
+  if (!G.heroiNoTime) return { tipo: "pulo", txt: `${r.n}: encontre ${F.numero === 2 ? "a Atmosfera" : "a Hidrosfera"} para liberar o voo livre`, rotulo: "Pular", dica: true };
+  return { tipo: "parapente", alvo: r, txt: `Voar de parapente da ${r.n}`, rotulo: "Voar", dica: true };
+}
+function acaoParapente(c) {
+  if (c.tipo !== "parapente") return false;
+  if (G.para) { if (!G.para.descendo) { G.para.descendo = true; aviso("Descendo para pousar…", 2); } return true; }
+  const p = G.p; G.distAntes = G.dist; G.dist = Math.max(G.dist, 50);
+  G.para = { y: chao(p.x, p.z) + 2.2, dist: 0, dx: -Math.sin(G.yaw), dz: -Math.cos(G.yaw), maxH: 0 };
+  PARA.vela.visible = true; estalo(600, 1.4, 0.09, "bandpass", 0.6, 2.5);
+  if (PARA.primeiro) { PARA.primeiro = false;
+    mostrarCarta({ tipo: "atlas", tag: "Voo livre", titulo: "Voo livre em Cachoeiras de Macacu", texto: "Na Serra do Soarinho, perto de Papucaia, há uma rampa de voo livre com blocos de sienito, uma rocha ígnea alcalina; outra rampa fica na Cavada. Jorge Passarinho é lembrado no Atlas como um dos precursores do voo livre no município. Use as direções para guiar o parapente e procure as térmicas (onde os urubus circulam) para subir.", pagina: "7, 59 e 85" }); }
+  return true;
+}
+function atualizarParapente(dt, ix, iz, m) {
+  const v = G.para, p = G.p;
+  if (m > 0.15) { const c = Math.cos(G.yaw), s = Math.sin(G.yaw), wx = ix * c + iz * s, wz = -ix * s + iz * c, k = Math.hypot(wx, wz) || 1, r = v.balao ? 0.35 : 1.6; v.dx += (wx / k - v.dx) * Math.min(1, dt * r); v.dz += (wz / k - v.dz) * Math.min(1, dt * r); }
+  const n = Math.hypot(v.dx, v.dz) || 1, vel = v.balao ? 6 : 18, nx = p.x + v.dx / n * vel * dt, nz = p.z + v.dz / n * vel * dt, [gx, gz] = celula(nx, nz);
+  if (!BAC(gx, gz)) { aviso(`Limite com ${vizinho(gx, gz) || "outro município"}: o parapente faz a curva.`, 1.5); v.dx = -v.dx; v.dz = -v.dz; }
+  else { v.dist += Math.hypot(nx - p.x, nz - p.z); p.x = nx; p.z = nz; }
+  // térmicas: sobe; fora delas: desce devagar
+  let sobe = 0; const ensolarado = !(F.numero === 2 && G.clima) || TEMPOS[G.clima.i % TEMPOS.length].e === "sol";
+  for (const t of PARA.termicas) { const d = Math.hypot(t.x - p.x, t.z - p.z); if (d < t.r) sobe = Math.max(sobe, (1 - d / t.r) * (ensolarado ? 3.2 : 1.2)); }
+  const gy = chao(p.x, p.z), teto = gy + (v.balao ? 70 : 55);
+  if (v.balao) { v.y += (acaoSegura ? 3 : -1.1 + sobe * 0.3) * dt; v.y = Math.max(v.y, gy + 0.3); if (acaoSegura) v.subiu = true; } else v.y += (v.descendo ? -7 : -0.75 + sobe) * dt;
+  if (v.y > teto) v.y = teto;
+  if (sobe > 0.5 && !v.avisouTermica && !v.balao) { v.avisouTermica = true; aviso("Térmica! O ar aquecido pelo sol sobe e leva o parapente junto.", 3); }
+  if (sobe <= 0) v.avisouTermica = false;
+  v.maxH = Math.max(v.maxH, altEm(p.x, p.z) + (v.y - gy) * M_POR_UN / EXAG);
+  p.face = "lado"; p.flip = (v.dx * Math.cos(G.yaw) - v.dz * Math.sin(G.yaw)) < 0; p.t += dt * 0.3; p.anda = false;
+  if (v.balao && v.subiu && v.y < gy + 0.45) {
+    const km = v.dist * M_POR_UN / 1000, pts = 150 + Math.round(km * 30); G.para = null; SURP.balao.visible = false; SURP.parado.visible = true; G.dist = G.distAntes || G.dist; G.pontos += pts; som("desafio");
+    if (!SURP.feita) { SURP.feita = true; mostrarCarta({ tipo: "atlas", tag: "Surpresa · capítulo 4", titulo: "Balão de ar quente", texto: `O ar aquecido pelo queimador fica mais leve que o ar frio em volta e faz o balão subir: é o calor (a Pirosfera!) levantando voo. Balão tripulado é esporte com piloto e autorização. Já o balão junino, solto sem controle, é crime ambiental: pode cair aceso na mata ou nas casas e começar incêndios. Voo de ${km.toFixed(1).replace(".", ",")} km (+${pts} pontos).` }); }
+    else aviso(`Pouso do balão! Voo de ${km.toFixed(1).replace(".", ",")} km (+${pts} pontos).`, 4);
+    return;
+  }
+  if (!v.balao && v.y < gy + 0.45) {
+    const km = v.dist * M_POR_UN / 1000; G.para = null; PARA.vela.visible = false; G.dist = G.distAntes || G.dist; G.pontos += Math.round(km * 40); som("item");
+    aviso(`Pouso! Voo de ${km.toFixed(1).replace(".", ",")} km de parapente (+${Math.round(km * 40)} pontos).`, 4);
+  }
+}
+function desenharParapente() {
+  const p = G.p;
+  if (G.para && G.para.balao && SURP.balao) { SURP.balao.visible = true; SURP.balao.position.set(p.x, G.para.y - 0.2, p.z); SURP.chama.visible = acaoSegura; SURP.chama.material.map = framesFogo[Math.floor(G.t * 10) % framesFogo.length]; }
+  else if (G.para && PARA.vela) { PARA.vela.visible = true; PARA.vela.position.set(p.x, G.para.y, p.z); PARA.vela.rotation.set(0, Math.atan2(G.para.dx, G.para.dz) + Math.PI / 2, Math.sin(G.t * 1.3) * 0.05); }
+  for (const u of PARA.urubus) {
+    const d = Math.hypot(u.t.x - p.x, u.t.z - p.z); u.s.visible = (F.numero === 2 || !!G.balao) && d < 160 && visto(u.t.x, u.t.z); if (!u.s.visible) continue;
+    const a = G.t * 0.5 + u.fase; u.s.position.set(u.t.x + Math.cos(a) * 5, chao(u.t.x, u.t.z) + u.h + Math.sin(G.t + u.fase) * 0.8, u.t.z + Math.sin(a) * 5);
+  }
+  for (const r of PARA.placas) r.s.visible = F.numero === 2 && visto(r.x, r.y) && Math.hypot(r.x - p.x, r.y - p.z) < G.dist * 3.5;
+}
+
+/* =====================================================================
+   PARTIDA
+   ===================================================================== */
+let G = null, modo = "menu", nivel = 1;
+function novaPartida() {
+  const [x, z] = F.inicio;
+  G = {
+    t: 0, tempo: 0, pontos: 0, vidas: nivel === 2 ? 3 : 5, vmax: nivel === 2 ? 3 : 5, acertos: 0, erros: [], acabou: false, yaw: 0, dist: 42,
+    p: { id: "lontrilha", x, z, face: "frente", flip: false, anda: false, t: 0, pulo: 0, dano: 0, inv: 0, jato: false, tj: 0 },
+    seg: null, rastro: [], heroiVisivel: false, heroiNoTime: false, nasc: new Set(), desafios: {}, alvoEscolhido: null,
+    cartasPegas: 0, avisoT: 0, ultimoPovoar: { x: -999, z: -999 }, naAgua: 0, divisorVisto: false, afluenteVisto: -1, altInicio: altEm(x, z), sujo: 0, ultRev: { x: -999, z: -999 }
+  };
+  for (const c of F.cartas) { c.pego = false; c.spr.visible = true; }
+  if (NV.a) { NV.a.fill(0); if (F.numero >= 2) lerNevoa(); revelar(x, z, 55); NV.tex.needsUpdate = true; desenharMiniNevoa(); }
+  F.vidaObj.forEach(v => { v.pego = false; v.s.visible = true; });
+  F.mudaObj.forEach(m => { m.plantada = false; m.s.visible = true; if (m.arv) { cena.remove(m.arv); m.arv = null; } });
+  F.nuvemObj.forEach(n => { n.s.visible = true; n.s.material.opacity = 0.9; }); F.matAgro.opacity = 0.4; F.agroT = 0;
+  for (const g of F.gotas) {
+    g.feita = false; g.espera = 0; g.tentativas = 0; g.spr.visible = true; g.spr.material.map = g.final ? texGotaFinal : texGota;
+    const lista = g.perguntas.filter(q => q.n === nivel); g.lista = lista; g.var = Math.floor(Math.random() * lista.length);
+    g.chaves = [...new Set(lista.map(q => q.carta))]; g.liberada = false; g.spr.material.map = texGotaChave;
+  }
+  F.marcaHeroi.visible = false;
+  reiniciarEsgotos();
+  for (const n of F.nucleos) { n.mat.color.set(0x7c6b3e); n.mat.opacity = 0.42; n.limpo = false; n.limpoT = 0; }
+  G.bonus1000 = G.bonusTodas = false; G.vizVisto = "";
+  F.lixoObj.forEach(l => { l.pego = false; l.o.visible = true; l.brilho.visible = true; });
+  F.fogoObj.forEach(f => { f.vida = 1; f.s.visible = f.fum.visible = true; f.s.scale.set(4.2, 5.6, 1); });
+  F.placa.visible = false;
+  for (const id in PERS) { PERS[id].spr.visible = id === "lontrilha"; PERS[id].sombra.visible = false; }
+  for (const d of F.desafios) G.desafios[d.id] = { feito: false, n: 0 };
+  G.seg2 = null; G.seg3 = null; G.seg4 = null; G.voo = null; G.depois = []; G.calor = 0; G.riscoT = 0; G.inundT = 0; G.cheia = 0; AGUAS.ativa = null; AGUAS.esfriar = 20; G.para = null; if (PARA.vela) PARA.vela.visible = false;
+  $("t-trocar").classList.add("oculto"); $("t-acao").textContent = "Pular";
+  if (F.numero === 2) iniciarFase2();
+  if (F.numero === 3) iniciarFase3();
+  if (F.numero === 4) iniciarFase4();
+  iniciarTemas(); G.boia = G.esc = null; AJUDA.cool = 0; if (AJUDA.e) { PERS[AJUDA.e.id].spr.visible = false; AJUDA.e = null; } $("t-ajuda").classList.toggle("oculto", !ajudantesDoCapitulo().length); if (SURP.parado) SURP.parado.visible = true;
+  atualizarHud(true);
+}
+const personagemAtivo = () => G.p;
+
+/* ---------- entrada ---------- */
+const tecla = {};
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " ", "tab"].includes(k) && modo !== "menu" && modo !== "fim") e.preventDefault();
+  if (modo === "carta" || modo === "dialogo") { if (!e.repeat) avancar(); return; }
+  if (modo === "missoes" && (k === "tab" || k === "escape")) return fecharMissoes();
+  if (modo === "jogo" && k === "h" && !e.repeat) return chamarAjuda();
+  if (modo === "jogo" && k === "c" && !e.repeat && F.numero >= 3 && G && (G.heroiNoTime || F.numero === 4)) return trocarTatuagem();
+  if (modo === "pausa" && (k === "p" || k === "escape")) return alternarPausa();
+  if (modo !== "jogo") return;
+  tecla[k] = true;
+  if (k === "+" || k === "=") G.dist = Math.max(14, G.dist * 0.85);
+  if (k === "-") G.dist = Math.min(220, G.dist * 1.18);
+  if (k === "r" && !e.repeat) mudarExagero();
+  if (k === "t" && !e.repeat) trocar();
+  if (k === "p" || k === "escape") alternarPausa();
+  if (k === "m") alternarSom();
+  if (k === "tab") abrirMissoes();
+  if (k === " " && !e.repeat) acao(true);
+});
+addEventListener("keyup", e => { const k = e.key.toLowerCase(); tecla[k] = false; if (k === " ") acao(false); });
+addEventListener("wheel", e => { if (G && modo === "jogo") G.dist = Math.min(220, Math.max(14, G.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
+// joystick
+const joy = { on: false, x: 0, y: 0 }, ej = $("joy"), bj = ej.querySelector("i");
+const mj = e => { const r = ej.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; bj.style.transform = `translate(${dx * 44}px,${dy * 44}px)`; };
+ej.addEventListener("pointerdown", e => { joy.on = true; try { ej.setPointerCapture(e.pointerId); } catch {} mj(e); });
+ej.addEventListener("pointermove", e => joy.on && mj(e));
+["pointerup", "pointercancel"].forEach(v => ej.addEventListener(v, () => { joy.on = false; joy.x = joy.y = 0; bj.style.transform = ""; }));
+// arrastar a tela gira a câmera (e aproxima, na vertical)
+const arr = { id: null, x: 0, y: 0 };
+$("c3d").addEventListener("pointerdown", e => { if (modo !== "jogo") return; arr.id = e.pointerId; arr.x = arr.x0 = e.clientX; arr.y = arr.y0 = e.clientY; arr.t0 = performance.now(); try { $("c3d").setPointerCapture(e.pointerId); } catch {} });
+$("c3d").addEventListener("pointerup", e => { if (arr.id === e.pointerId && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 10 && performance.now() - arr.t0 < 500) tocarCena(e.clientX, e.clientY); });
+$("c3d").addEventListener("pointermove", e => { if (arr.id !== e.pointerId || !G) return; G.yaw -= (e.clientX - arr.x) * 0.006; G.dist = Math.min(220, Math.max(14, G.dist * (1 + (e.clientY - arr.y) * 0.004))); arr.x = e.clientX; arr.y = e.clientY; });
+["pointerup", "pointercancel"].forEach(v => $("c3d").addEventListener(v, () => setTimeout(() => arr.id = null, 0)));
+const ba = $("t-acao");
+ba.addEventListener("pointerdown", e => { e.preventDefault(); acao(true); });
+["pointerup", "pointercancel", "pointerleave"].forEach(v => ba.addEventListener(v, () => acao(false)));
+$("t-trocar").addEventListener("pointerdown", e => { e.preventDefault(); trocar(); });
+$("btn-som").onclick = alternarSom; $("btn-pausa").onclick = alternarPausa; $("btn-missoes").onclick = () => modo === "missoes" ? fecharMissoes() : abrirMissoes();
+$("btn-continuar").onclick = alternarPausa; $("btn-sair").onclick = () => { $("ov-pausa").classList.add("oculto"); salvarNevoa(); musicaDesligar(); ambienteDesligar(); mostrarTela("tela-inicio"); };
+$("btn-musica").onclick = alternarMusica; $("btn-musica").textContent = MUS.on ? "Música: ligada" : "Música: desligada";
+$("btn-fechar-missoes").onclick = fecharMissoes;
+$("painel").addEventListener("click", () => $("painel").classList.toggle("aberto"));
+$("toast").addEventListener("click", avancar); $("dialogo").addEventListener("click", avancar);
+function alternarSom() { mudo = !mudo; $("btn-som").textContent = mudo ? "🔇" : "🔊"; try { localStorage.setItem("expedicao_mudo", mudo ? "1" : "0"); } catch {} if (mudo) { musicaDesligar(); ambienteDesligar(); } else if (G && !G.acabou) { musicaLigar(); ambienteLigar(); } }
+function alternarMusica() { MUS.on = !MUS.on; try { localStorage.setItem("expedicao_musica", MUS.on ? "1" : "0"); } catch {} $("btn-musica").textContent = MUS.on ? "Música: ligada" : "Música: desligada"; if (MUS.on) { musicaLigar(); musicaVolume(0.015); } else musicaDesligar(); }
+$("btn-som").textContent = mudo ? "🔇" : "🔊";
+function alternarPausa() {
+  if (modo === "jogo") { modo = "pausa"; $("pausa-obj").textContent = objetivo().txt; $("ov-pausa").classList.remove("oculto"); musicaVolume(0.015); ambienteDesligar(); }
+  else if (modo === "pausa") { modo = "jogo"; $("ov-pausa").classList.add("oculto"); musicaVolume(MUS.vol); ambienteLigar(); }
+}
+let rioT = null;
+function infoRio(html) { const e = $("rio-info"); e.innerHTML = html; e.classList.add("on"); clearTimeout(rioT); rioT = setTimeout(() => e.classList.remove("on"), 4500); }
+// instruções: aparecem uma vez (ou de tempos em tempos), para não atrapalhar o jogo
+const AVISO_REPETE = [["Paredão muito íngreme", 90], ["Planando!", 1e9], ["Térmica!", 1e9], ["Sopro da Atmosfera", 1e9], ["Chegue mais perto do cano", 1e9], ["Você está dentro do rio", 45], ["Essa é a margem ESQUERDA", 45], ["As nuvenzinhas são", 60], ["As gotas são", 60], ["Calor extremo", 45], ["Limite de Cachoeiras", 12], ["Limite com", 12], ["O céu fechou", 60]];
+function aviso(txt, dur = 3) { if (!G) return; G.avisoUlt ??= {};
+  const pre = AVISO_REPETE.find(([p]) => txt.startsWith(p)), k = pre ? pre[0] : txt, ult = G.avisoUlt[k];
+  if (ult !== undefined && G.t - ult < (pre ? pre[1] : 15)) return; G.avisoUlt[k] = G.t;
+  G.avisoT = dur; $("aviso").textContent = txt; $("aviso").classList.remove("oculto"); $("aviso").style.opacity = 0.99; }
+
+/* ---------- ação contextual ---------- */
+let acaoSegura = false;
+function contexto() {
+  const p = G.p;
+  const cs = contextoSurpresa(p); if (cs) return cs;
+  const cp = contextoParapente(p); if (cp) return cp;
+  const cano = F.esgoto.find(e => e.aberto && Math.hypot(e.x - p.x, e.y - p.z) < 6);
+  if (cano) return { tipo: "cano", alvo: cano, txt: "Fechar o cano de esgoto" };
+  const muda = F.mudaObj.find(m => !m.plantada && Math.hypot(m.x - p.x, m.z - p.z) < 4);
+  if (muda) return { tipo: "muda", alvo: muda, txt: F.numero === 4 ? "Plantar a muda de Mata Atlântica" : F.numero === 2 ? "Plantar a muda na encosta" : "Plantar a muda de mata ciliar" };
+  if (F.margem && !DES("margem").feito && Math.hypot(F.margem.x - p.x, F.margem.y - p.z) < 16) return { tipo: "placa", txt: "Fincar a placa da margem direita" };
+  if (F.numero === 4) { const c4 = contexto4(p); if (c4) return c4; const c2 = contexto2(p); if (c2) return c2; }
+  if (F.numero === 3) { const c3 = contexto3(p); if (c3) return c3; const c2 = contexto2(p); if (c2) return c2; }
+  if (F.numero === 2) { const c2 = contexto2(p); if (c2) return c2; }
+  if (p.id === "hidrosfera") return { tipo: "jato", txt: "Jato d'água (segure)" };
+  return { tipo: "pulo", txt: "Pular" };
+}
+function acao(apertou) {
+  if (!G || modo !== "jogo") { acaoSegura = false; return; }
+  acaoSegura = apertou;
+  if (!apertou) { G.p.jato = false; return; }
+  const c = contexto(), p = G.p;
+  if (c.tipo === "cano") return fecharCano(c.alvo);
+  if (c.tipo === "muda") return plantar(c.alvo);
+  if (c.tipo === "placa") return fincarPlaca();
+  if (c.tipo === "chamarHeroi") { trocarPara(F.heroi); return aviso(`${NOMES[F.heroi]} no comando: essa missão é dela!`, 2.5); }
+  if (acaoSurpresa(c)) return;
+  if (acaoParapente(c)) return;
+  if (F.numero === 3 && acao3(c)) return;
+  if (F.numero === 4 && acao4(c)) return;
+  if (acao2(c)) return;
+  if (c.tipo === "pulo" && p.pulo <= 0 && p.dano <= 0) { p.pulo = 0.75; som("pulo"); }
+  if (c.tipo === "jato") { p.jato = true; som("jato"); }
+}
+function fecharCano(e) {
+  e.aberto = false; G.pontos += 60; som("item"); e.tampa.visible = true;
+  const rest = F.esgoto.filter(x => x.aberto).length;
+  aviso(rest ? `Cano de esgoto fechado! Faltam ${rest}. Esgoto sem tratamento é uma das causas da piora da água no médio e no baixo curso (Atlas, p. 75).` : "Todos os canos de esgoto fechados!");
+  checarRioLimpo();
+}
+function plantar(m) {
+  m.plantada = true; m.s.visible = false; G.pontos += 60; som("item");
+  m.arv = new THREE.Mesh(tGeoArv, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); m.arv.scale.setScalar(1.25); fixar(m.arv, m.x, m.z, -0.05); cena.add(m.arv);
+  const r = F.mudaObj.filter(x => !x.plantada).length;
+  if (F.numero === 4) {
+    G.desafios.recuperar.n = F.mudaObj.length - r;
+    const pj = (F.projetos || []).slice().sort((a, b) => Math.hypot(a.x - m.x, a.y - m.z) - Math.hypot(b.x - m.x, b.y - m.z))[0];
+    if (r) return aviso(`Muda plantada${pj ? ` no projeto ${pj.nome} (${pj.desc})` : ""}! Faltam ${r}.`, 4);
+    return concluirDesafio("recuperar", "A mata está voltando! Mata em pé ameniza o clima, produz água, mantém as chuvas e o solo e conserva a biodiversidade. Projetos como os da CEDAE, do INEA e da REGUA recuperam áreas no município (Atlas, p. 74).");
+  }
+  if (F.numero === 2) {
+    G.desafios.encostas.n = F.mudaObj.length - r;
+    if (r) return aviso(`Muda plantada na encosta! Faltam ${r}. As raízes seguram o solo e a árvore retira gás carbônico do ar.`, 4);
+    return concluirDesafio("encostas", "As encostas ganharam floresta! A Mata Atlântica segura o solo e diminui os deslizamentos e as enxurradas (Atlas, p. 74 e 82). E as árvores retiram gás carbônico do ar, ajudando a frear o aquecimento global.");
+  }
+  if (r) aviso(`Muda plantada! Faltam ${r}. A mata ciliar segura a terra e filtra a água da chuva antes que ela chegue ao rio.`);
+  else { F.agroT = 4; concluirDesafio("agro", "A nova mata ciliar protege o rio Guapiaçu! Ela filtra a água que escorre das lavouras e diminui o agrotóxico e a terra que chegam ao rio. A qualidade das águas cai com os agrotóxicos (Atlas, p. 75)."); }
+}
+// toque/clique direto no cano (celular)
+const ray = new THREE.Raycaster(), vtoque = new THREE.Vector2();
+function tocarCena(cx, cy) {
+  if (!G || modo !== "jogo") return;
+  vtoque.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(vtoque, cam);
+  const alvos = F.esgoto.filter(e => e.aberto).map(e => e.cano);
+  const hit = ray.intersectObjects(alvos, true)[0]; if (!hit) return;
+  const e = F.esgoto.find(e => e.cano === hit.object.parent || e.cano === hit.object);
+  if (!e) return;
+  if (Math.hypot(e.x - G.p.x, e.y - G.p.z) < 16) fecharCano(e); else aviso("Chegue mais perto do cano para fechá-lo.");
+}
+function fincarPlaca() {
+  const p = G.p, k = kMac(p.x, p.z), a = MAC[Math.max(0, k - 6)], b = MAC[Math.min(MAC.length - 1, k + 6)];
+  const tx = b[0] - a[0], tz = b[1] - a[1], vx = p.x - MAC[k][0], vz = p.z - MAC[k][1];
+  if (Math.hypot(vx, vz) < 3.2) return aviso("Você está dentro do rio! Saia para uma das margens para fincar a placa.");
+  const direita = vx * (-tz) + vz * tx > 0;
+  if (direita) {
+    F.placa.visible = true; fixar(F.placa, p.x, p.z, 0); F.placa.rotation.y = Math.atan2(tx, tz) + Math.PI / 2;
+    concluirDesafio("margem", "Margem direita! Olhando para a foz (para jusante), ela fica à sua direita. O rio Macacu corre para o sudoeste, rumo à Baía de Guanabara.");
+  } else { som("errado"); aviso("Essa é a margem ESQUERDA. Fique de frente para a foz (rio abaixo, para jusante) e procure a margem à sua direita.", 5); }
+}
+function trocar() {
+  if (!G || modo !== "jogo" || !G.seg || voando()) return;
+  const m = [G.p, G.seg, G.seg2, G.seg3, G.seg4].filter(Boolean); m.push(m.shift());
+  G.p = m[0]; G.seg = m[1]; G.seg2 = m[2] || null; G.seg3 = m[3] || null; G.seg4 = m[4] || null; G.p.anda = false; for (const e of m) e.jato = false; G.rastro = [];
+  const txt = { hidrosfera: F.numero === 2 ? "Hidrosfera: nada rápido, não se assusta com as enchentes e aguenta melhor o calor." : "Hidrosfera: nada rápido, sobe as corredeiras e apaga o fogo com o jato (segure a ação).",
+    atmosfera: "Atmosfera: no alto de morros e serras, use a ação para PLANAR. Em outros lugares, a ação é o sopro que abre a névoa.",
+    litosfera: "Litosfera: escala paredões que ninguém sobe e, com a ação, mostra a tatuagem: mapa geológico, de relevo e de solos.",
+    pirosfera: "Pirosfera: com a ação, faz um raio-X das rochas e desperta o magma nos marcos do tempo. Mas, andando pela mata, às vezes solta faíscas!",
+    lontrilha: F.numero === 4 ? "Lontrilha: pula e planta as mudas de Mata Atlântica. Não chegue perto do fogo: troque para o herói certo!" : F.numero === 3 ? "Lontrilha: pula, martela as amostras de rocha, cava as trincheiras e observa o geopatrimônio." : F.numero === 2 ? "Lontrilha: pula, instala os aparelhos nas escolas, aciona as sirenes e planta as mudas." : "Lontrilha: pula e fecha os canos de esgoto." };
+  aviso(txt[G.p.id], 4);
+}
+function machucar(motivo) {
+  const p = G.p; if (p.inv > 0 || G.acabou) return;
+  G.vidas--; p.dano = 0.8; p.inv = 2; som("dano"); aviso(motivo);
+  if (G.vidas <= 0) setTimeout(() => fimDeJogo(false), 700);
+}
+
+/* =====================================================================
+   ATUALIZAÇÃO
+   ===================================================================== */
+const USOS = ["–", "Floresta (Mata Atlântica)", "Agropasto", "Área urbana", "Rio", "Afluente", "Afluente", "Afluente", "Área úmida (brejo)", "Afloramento rochoso"];
+const USO_CURTO = ["", "Floresta", "Agropasto", "Cidade", "Rio", "Afluente", "Afluente", "Afluente", "Brejo", "Rocha"];
+const RIO_BAC = ["", "Rio Macacu", "Rio Guapiaçu", "Rio São João"];
+const REL_CURTO = ["Altos Platôs", "Escarpa", "Domínio Serrano", "Morros Altos", "Rampa de Colúvio", "Rampa Alúvio-Colúvio", "Colinas", "Morros Baixos", "Baixada", "Várzea", "Brejo"];
+function atualizar(dt) {
+  G.t += dt; G.tempo += dt; const p = G.p;
+  if (tecla["q"]) G.yaw += dt * 1.4; if (tecla["e"]) G.yaw -= dt * 1.4;
+  let ix = (tecla["d"] || tecla["arrowright"] ? 1 : 0) - (tecla["a"] || tecla["arrowleft"] ? 1 : 0), iz = (tecla["s"] || tecla["arrowdown"] ? 1 : 0) - (tecla["w"] || tecla["arrowup"] ? 1 : 0);
+  if (joy.on) { ix = joy.x; iz = joy.y; }
+  const m = Math.hypot(ix, iz); p.anda = m > 0.15 && p.dano <= 0 && !p.jato;
+  const [gx0, gz0] = celula(p.x, p.z), ag0 = aguaP(p.x, p.z), uso0 = ag0 || USO(gx0, gz0), agua = ag0 > 0, rioP = ag0 === 4;
+  const hidro = p.id === "hidrosfera", atmo = p.id === "atmosfera";
+  if (G.depois.length) { const f = G.depois.shift(); f(); return; }
+  if (G.voo) { atualizarVoo(dt, ix, iz, m); }
+  else if (G.para) { atualizarParapente(dt, ix, iz, m); }
+  else if (G.boia) { atualizarBoia(dt); }
+  else if (G.esc) { atualizarEscalada(dt); }
+  else if (p.anda) {
+    let forca = Math.min(1, m);
+    if (joy.on) forca = Math.min(1, 0.55 + 0.45 * Math.min(1, (m - 0.12) / 0.6));   // joystick: velocidade estável, sem saltos
+    ix /= m; iz /= m;
+    const c = Math.cos(G.yaw), s = Math.sin(G.yaw), wx = ix * c + iz * s, wz = -ix * s + iz * c;
+    p.dx = wx; p.dz = wz;
+    let v = (tecla["shift"] || (joy.on && m > 0.96) ? 14 : 7.5) * forca;
+    if (hidro) v *= agua ? 1.6 : 0.9;
+    else if (atmo) v *= 1.15;
+    else if (rioP) v *= 0.45; else if (agua && p.pulo <= 0) v *= 0.7;
+    const passo = v * dt, nx = p.x + wx * passo, nz = p.z + wz * passo, [gx, gz] = celula(nx, nz);
+    const decliv = (altP(nx, nz) - altP(p.x, p.z)) / (passo * M_POR_UN);
+    const limite = hidro && agua ? 9 : p.id === "litosfera" ? 8 : atmo ? 1.6 : p.pulo > 0 ? 1.2 : 0.85;
+    if (!BAC(gx, gz)) {
+      aviso(`Limite de Cachoeiras de Macacu com ${vizinho(gx, gz) || "outro município"}.`, 1.5); if (G.t - (G.divT || -9) > 5) { G.divT = G.t; som("fala"); }
+      for (const [ax, az] of [[nx, p.z], [p.x, nz]]) { const [cx, cz] = celula(ax, az); if (BAC(cx, cz) && (altEm(ax, az) - altEm(p.x, p.z)) / (passo * M_POR_UN) <= limite) { p.x = ax; p.z = az; break; } }
+    }
+    else if (decliv > limite) aviso(hidro ? "Paredão muito íngreme! Pela água dos rios eu subo qualquer corredeira." : "Paredão muito íngreme! Procure um vale ou siga um rio para subir.", 1.5);
+    else { p.x = nx; p.z = nz; }
+    if (Math.abs(ix) > Math.abs(iz) * 0.7) { p.face = "lado"; p.flip = ix < 0; } else p.face = iz < 0 ? "costas" : "frente";
+    p.t += dt * (v > 11 ? 1.35 : 1);
+  }
+  if (p.pulo > 0) p.pulo = Math.max(0, p.pulo - dt);
+  if (p.dano > 0) p.dano = Math.max(0, p.dano - dt);
+  if (p.inv > 0) p.inv -= dt;
+  if (p.jato || p.festa) p.tj += dt;
+  if (p.jato && !acaoSegura) p.jato = false;
+  // água: avisos educativos
+  const [gx, gz] = celula(p.x, p.z), agP = aguaP(p.x, p.z), uso = agP || (eAgua(USO(gx, gz)) ? 2 : USO(gx, gz));
+  checarLimite(gx, gz);
+  const idAfl = aflAqui(gx, gz);
+  if (eAgua(uso) && G.naAgua !== uso && uso === 4 && !G.voo) infoRio(`<b>${RIO_BAC[BAC(gx, gz)]}</b><span>${hidro ? "na água eu sou mais rápida" : atmo ? "a Atmosfera flutua sobre o rio" : "nadando: a Lontrilha vai mais devagar"}</span>`);
+  if (idAfl && idAfl !== G.aflVisto) infoAfluente(idAfl, gx, gz);
+  G.aflVisto = idAfl || G.aflVisto;
+  G.naAgua = eAgua(uso) ? uso : 0;
+  // seguidor
+  G.rastro.push([p.x, p.z]); if (G.rastro.length > 400) G.rastro.shift();
+  [G.seg, G.seg2, G.seg3, G.seg4].forEach((s, k) => {
+    if (!s) return;
+    const alvo = G.rastro[Math.max(0, G.rastro.length - 18 * (k + 1))], dx = alvo[0] - s.x, dz = alvo[1] - s.z, d = Math.hypot(dx, dz);
+    s.anda = d > 2.5; if (d > 60) { s.x = alvo[0]; s.z = alvo[1]; }
+    else if (s.anda) { const v = Math.min(d, 20 * dt) / d; s.x += dx * v; s.z += dz * v; s.t += dt; if (Math.abs(dx) > Math.abs(dz) * 0.7) { s.face = "lado"; s.flip = dx < 0; } else s.face = dz < 0 ? "costas" : "frente"; }
+    if (s.festa) s.tj += dt;
+  });
+  if (G.patPend) { G.patPend = false; concluirDesafio("patrimonio", "Você encontrou todos os patrimônios naturais! Picos, pedras e cachoeiras contam a história das rochas e das águas do município. Conhecer para conservar: isso é Geoconservação (Atlas, p. 84)."); return; }
+  // revela o mapa em volta
+  if (Math.hypot(p.x - G.ultRev.x, p.z - G.ultRev.z) > 2) { revelar(p.x, p.z, voando() ? 70 : 42); G.ultRev = { x: p.x, z: p.z }; }
+  if (G.t - (G.salvouT || 0) > 15) { G.salvouT = G.t; salvarNevoa(); }
+  if (NV.sujo && (G.t - (NV.ultT || 0)) > 0.25) { NV.tex.needsUpdate = true; NV.sujo = false; NV.ultT = G.t; desenharMiniNevoa(); }
+  // cartas
+  for (const c of F.cartas) {
+    if (c.pego) continue; c.spr.visible = visto(c.x, c.y); if (!c.spr.visible) continue;
+    c.spr.position.y = chao(c.x, c.y) + 0.6 + Math.sin(G.t * 2.5 + c.x) * 0.25;
+    if (Math.hypot(c.x - p.x, c.y - p.z) < 2.8) { c.pego = true; c.spr.visible = false; G.cartasPegas++; G.pontos += 50; som("carta"); return mostrarCarta(c); }
+  }
+  // gotas (só abrem com as cartas-chave)
+  for (const g of F.gotas) {
+    if (g.feita) continue; g.spr.visible = visto(g.x, g.y);
+    const falta = g.chaves.filter(t => !F.cartas.find(c => c.titulo === t).pego);
+    if (g.espera > 0) g.espera -= dt;
+    g.spr.material.map = falta.length ? texGotaChave : g.espera > 0 ? texGotaBloq : g.final ? texGotaFinal : texGota;
+    g.spr.position.y = chao(g.x, g.y) + 0.8 + Math.sin(G.t * 3 + g.y) * 0.3;
+    const perto = Math.hypot(g.x - p.x, g.y - p.z) < 2.8;
+    if (!perto) { g.avisou = false; continue; }
+    if (falta.length) { if (!g.avisou) { g.avisou = true; aviso(`${F.item.Um} trancada! Para abrir, encontre ${falta.length > 1 ? "as cartas" : "a carta"} ${falta.map(t => `“${t}”`).join(" e ")}. A seta laranja mostra onde.`, 5); } continue; }
+    if (!G.heroiNoTime) { if (!g.avisou) { g.avisou = true; aviso(F.numero === 4 ? "As brasas são da Pirosfera! Primeiro encontre os 3 sinais do ponto quente na Serra do Soarinho." : F.numero === 3 ? "As pedrinhas são da Litosfera! Primeiro colete 4 amostras de rocha com o martelo para ela acordar." : F.numero === 2 ? "As nuvenzinhas são da Atmosfera! Primeiro meça o tempo nas 3 estações meteorológicas para ela aparecer." : "As gotas são da Hidrosfera! Primeiro limpe os rios de Papucaia, Japuíba e da Sede para ela aparecer.", 4); } continue; }
+    if (g.final && pendentes().length) { if (!g.avisou) { g.avisou = true; aviso(`A ${F.item.um} ${F.numero >= 3 ? "do Pico da Caledônia" : F.numero === 2 ? "do alto da serra" : "da nascente"} é a última! Ainda falta: ${pendentes().join("; ")}.`, 6); } continue; }
+    if (g.espera <= 0) return abrirPergunta(g);
+  }
+  // gotas de água pura
+  for (const v of F.vidaObj) {
+    if (v.pego) continue; v.s.visible = visto(v.x, v.z); v.s.position.y = chao(v.x, v.z) + 0.8 + Math.sin(G.t * 4 + v.x) * 0.25;
+    const nv = F.numero === 2 ? "Água fresca: se hidratar é essencial no calor" : "Água pura de nascente";
+    if (Math.hypot(v.x - p.x, v.z - p.z) < 2.4) { v.pego = true; v.s.visible = false; som("certo"); if (F.numero === 2) G.calor = 0; if (G.vidas < G.vmax) { G.vidas++; aviso(`${nv}: +1 vida!`); } else { G.pontos += 50; aviso(`${nv}: +50 pontos (vidas cheias).`); } }
+  }
+  // agrotóxico: nuvens que descem para o rio; mudas
+  const agroFeito = DES("agro").feito;
+  for (const n of F.nuvemObj) {
+    if (agroFeito) { n.s.material.opacity = Math.max(0, n.s.material.opacity - dt * 0.4); n.s.visible = n.s.material.opacity > 0.02; continue; }
+    const k = 0.5 + 0.5 * Math.sin(G.t * 0.35 + n.fase); n.x = n.x0 + n.dx * k; n.z = n.z0 + n.dz * k;
+    n.s.position.set(n.x, chao(n.x, n.z) + 2.6 + Math.sin(G.t * 1.3 + n.fase) * 0.4, n.z); n.s.visible = visto(n.x, n.z);
+    if (Math.hypot(n.x - p.x, n.z - p.z) < 4.2 && p.pulo <= 0) machucar("Nuvem de agrotóxico! Veneno faz mal à saúde (−1 vida). Plante a mata ciliar para proteger o rio.");
+  }
+  for (const m of F.mudaObj) if (!m.plantada) { m.s.visible = visto(m.x, m.z); m.s.position.y = chao(m.x, m.z) + Math.abs(Math.sin(G.t * 3 + m.x)) * 0.3; }
+  if (F.agroT > 0) { F.agroT -= dt; F.matAgro.color.set(0x6fd8ff); F.matAgro.opacity = 0.4 * Math.max(0, F.agroT / 4); }
+  // água poluída: ficar no rio sujo tira vida com o tempo
+  let sujo = "";
+  if (ag0 > 0) {
+    const naFita = (lst, r) => lst.some(([x, z]) => (x - p.x) ** 2 + (z - p.z) ** 2 < r * r);
+    const nsujo = F.nucleos.find(n => !n.limpo && naFita(n.trecho, n.larg / 2 + 3));
+    if (nsujo) sujo = `Água com esgoto (${nsujo.nome})`;
+    else if (!agroFeito && naFita(F.agro.rio, 7)) sujo = "Água com agrotóxico";
+  }
+  if (sujo) {
+    G.sujo += dt * (p.id === "hidrosfera" ? 0.6 : 1);
+    if (G.sujo > 0.4 && !G.avisoSujo) { G.avisoSujo = true; aviso(`${sujo}! Saia logo do rio: a água poluída faz mal.`, 2.5); }
+    if (G.sujo > 3.2) { G.sujo = 0.5; machucar(`${sujo} faz mal à saúde (−1 vida).`); }
+  } else { G.sujo = Math.max(0, G.sujo - dt); if (G.sujo === 0) G.avisoSujo = false; }
+  // Hidrosfera esperando
+  if (G.heroiVisivel && !G.heroiNoTime) {
+    F.marcaHeroi.position.y = chao(F.heroiPos[0], F.heroiPos[1]) + 4.2 + Math.sin(G.t * 3) * 0.4;
+    if (Math.hypot(F.heroiPos[0] - p.x, F.heroiPos[1] - p.z) < 4) return encontrarHeroi();
+  }
+  // nascentes
+  const ids = nascMesh.userData.ids;
+  for (let n = 0; n < ids.length; n++) {
+    const i = ids[n]; if (G.nasc.has(i) || voando()) continue; const [x, z] = D.nascentes[i]; if (Math.abs(x - p.x) > 3 || Math.abs(z - p.z) > 3) continue;
+    if (Math.hypot(x - p.x, z - p.z) < 2.4) {
+      G.nasc.add(i); G.pontos += 40; som("item"); nascMesh.setColorAt(n, new THREE.Color(0xffffff)); nascMesh.instanceColor.needsUpdate = true;
+      const d = DES("nascentes"); d.n = Math.min(5, G.nasc.size);
+      if (G.nasc.size >= 1000 && !G.bonus1000) { G.bonus1000 = true; G.pontos += 5000; som("desafio"); aviso("1.000 nascentes descobertas! Bônus de 5.000 pontos.", 5); }
+      if (G.nasc.size >= D.nascentes.length && !G.bonusTodas) { G.bonusTodas = true; G.pontos += 5000; som("desafio"); aviso(`Todas as ${D.nascentes.length.toLocaleString("pt-BR")} nascentes! O bônus dobrou: mais 5.000 pontos.`, 6); }
+      if (!d.feito && G.nasc.size >= 5) concluirDesafio("nascentes", "Você descobriu 5 nascentes! O Atlas registra 2.531 nascentes no município (p. 77), e o mapa do jogo mostra as 2.529 do levantamento: elas são surgências naturais de águas subterrâneas.");
+      else if (!d.feito) aviso(`Nascente descoberta (${G.nasc.size}/5). Altitude: ${Math.round(altEm(x, z)).toLocaleString("pt-BR")} m. A água subterrânea brota aqui e forma um riacho.`);
+      else if (d.falta && G.nasc.size <= 20) aviso(`Nascente descoberta! Já são ${G.nasc.size.toLocaleString("pt-BR")}.`, 2);
+    }
+  }
+  // lixo
+  for (const l of F.lixoObj) if (!l.pego) { l.o.visible = l.brilho.visible = visto(l.x, l.z); l.o.rotation.y += dt * 0.6; l.brilho.material.opacity = 0.3 + 0.5 * Math.abs(Math.sin(G.t * 3 + l.x)); }
+  for (const l of F.lixoObj) if (!l.pego && Math.hypot(l.x - p.x, l.z - p.z) < 2.6) { l.pego = true; l.o.visible = false; l.brilho.visible = false; G.pontos += 20; som("item"); const r = F.lixoObj.filter(o => !o.pego).length; aviso(r ? `Lixo recolhido da margem (faltam ${r}).` : "Todo o lixo recolhido!"); checarRioLimpo(); }
+  if (ESG.gotas) atualizarEsgotos(dt, p);
+  for (const n of F.nucleos) if (n.limpoT > 0) { n.limpoT -= dt; n.mat.opacity = 0.4 * Math.max(0, n.limpoT / 4); }
+  // fogo
+  const fr = Math.floor(G.t * 10) % framesFogo.length;
+  for (const f of F.fogoObj) {
+    if (f.vida <= 0) continue; f.s.visible = f.fum.visible = visto(f.x, f.z); f.s.material.map = framesFogo[fr]; f.fum.position.y = chao(f.x, f.z) + 8 + Math.sin(G.t + f.x) * 0.6;
+    const d = Math.hypot(f.x - p.x, f.z - p.z);
+    if (p.id === "lontrilha" && d < 2.2) machucar("Fogo na mata! A Lontrilha não pode apagar a queimada (−1 vida). A Hidrosfera pode.");
+    if (p.jato && d < 14) {
+      const [wx, wz] = dirMundo(p);
+      if (((f.x - p.x) * wx + (f.z - p.z) * wz) / d > 0.6 || d < 4) {
+        f.vida -= dt * 0.8; const k = Math.max(0.05, f.vida); f.s.scale.set(4.2 * k, 5.6 * k, 1); f.fum.material.opacity = 0.55 * k;
+        if (f.vida <= 0) { f.s.visible = f.fum.visible = false; G.pontos += 100; som("certo"); const r = F.fogoObj.filter(o => o.vida > 0).length;
+          if (r) aviso(`Queimada apagada! Ainda restam ${r} ${r > 1 ? "focos" : "foco"} na serra.`, 3);
+          else concluirDesafio("fogo", "Todas as queimadas apagadas! A floresta da serra guarda a água das nascentes: sem ela, aumentam a erosão, os deslizamentos e as inundações (Atlas, p. 74)."); }
+      }
+    }
+  }
+  atualizarJato(dt); atualizarOndas(dt);
+  // desafios por lugar
+  const dd = G.desafios;
+  if (F.numero === 2) atualizarFase2(dt, p, gx, gz);
+  if (F.numero === 3) atualizarFase3(dt, p, gx, gz);
+  if (F.numero === 4) atualizarFase4(dt, p, gx, gz);
+  if (TEMA.itens.length) atualizarTemas(dt, p);
+  atualizarEscolas(p); atualizarAjuda(dt);
+  if (dd.encontro && !dd.encontro.feito && Math.hypot(F.encontroRios[0][0] - p.x, F.encontroRios[0][1] - p.z) < 26)
+    concluirDesafio("encontro", "Encontro das águas! Aqui, no extremo sudoeste, o rio Guapiaçu se junta ao rio Macacu. O Guapiaçu é o maior afluente do Macacu no município.");
+  if (dd.divisor && !dd.divisor.feito) {
+    const b0 = BAC(gx, gz); let outra = 0;
+    for (let a = -2; a <= 2 && !outra; a++) for (let b = -2; b <= 2; b++) { const v = BAC(Math.min(GW - 1, Math.max(0, gx + a)), Math.min(GH - 1, Math.max(0, gz + b))); if (v && v !== b0) { outra = v; break; } }
+    if (outra) concluirDesafio("divisor", `Você está sobre o divisor de águas entre a ${D.bacias[b0]} e a ${D.bacias[outra]}! A chuva que cai de um lado vai para o ${RIO_BAC[b0]}; a do outro lado, para o ${RIO_BAC[outra]}. Altitude: ${Math.round(altEm(p.x, p.z)).toLocaleString("pt-BR")} m.`);
+  }
+  // repovoa ao andar
+  if (Math.hypot(p.x - G.ultimoPovoar.x, p.z - G.ultimoPovoar.z) > 25) { povoar(p.x, p.z); G.ultimoPovoar = { x: p.x, z: p.z }; }
+  if (G.avisoT > 0) { G.avisoT -= dt; if (G.avisoT <= 0) $("aviso").style.opacity = 0; }
+}
+// afluente com nome na célula (ou numa vizinha): número da lista D.afluentes + 1
+// município vizinho mais perto (células fora do limite guardam o número do vizinho)
+function vizinho(gx, gz) { const v = vizGrade[Math.min(GH - 1, Math.max(0, gz)) * GW + Math.min(GW - 1, Math.max(0, gx))]; return v ? D.vizinhos[v - 1] : ""; }
+function checarLimite(gx, gz) {
+  let nome = "";
+  for (let a = -3; a <= 3 && !nome; a++) for (let b = -3; b <= 3; b++) { const x = gx + a, z = gz + b; if (x < 0 || z < 0 || x >= GW || z >= GH) continue; if (!BAC(x, z)) { nome = vizinho(x, z); if (nome) break; } }
+  if (nome && nome !== G.vizVisto) infoRio(`<b>Limite com ${esc(nome)}</b><span>aqui Cachoeiras de Macacu faz limite com o município de ${esc(nome)}</span>`);
+  G.vizVisto = nome;
+}
+function aflAqui(gx, gz) {
+  for (let r = 0; r <= 1; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) {
+    const x = gx + a, z = gz + b; if (x < 0 || z < 0 || x >= GW || z >= GH) continue; const v = aflGrade[z * GW + x]; if (v) return v;
+  }
+  return 0;
+}
+function infoAfluente(id, gx, gz) {
+  const a = D.afluentes[id - 1]; if (!a) return;
+  const n = G.aflNomes || (G.aflNomes = new Set()); const novo = !n.has(a.nome); n.add(a.nome);
+  const destino = a.desagua ? `deságua no ${a.desagua}` : `faz parte da ${D.bacias[BAC(gx, gz)] || "bacia"}`;
+  infoRio(`<b>${esc(a.nome)}</b><span>nasce a ${a.altNasc.toLocaleString("pt-BR")} m · ${String(a.km).replace(".", ",")} km · ${esc(destino)}</span>`);
+}
+function dirMundo(p) {
+  if (p.dx !== undefined && (p.dx || p.dz)) return [p.dx, p.dz];
+  const dirx = p.face === "lado" ? (p.flip ? -1 : 1) : 0, dirz = p.face === "frente" ? 1 : p.face === "costas" ? -1 : 0, c = Math.cos(G.yaw), s = Math.sin(G.yaw);
+  return [dirx * c + dirz * s, -dirx * s + dirz * c];
+}
+function atualizarJato(dt) {
+  const p = G.p; let i0 = 0;
+  if (p.jato && p.id === "hidrosfera") {
+    const [wx, wz] = dirMundo(p);
+    for (let k = 0; k < 6; k++) { const q = JATO.p.find(o => o.v <= 0); if (!q) break; q.v = 0.7; q.x = p.x + wx * 0.8; q.z = p.z + wz * 0.8; q.y = chao(p.x, p.z) + 1.4; q.vx = wx * 18 + rnd(-2, 2); q.vz = wz * 18 + rnd(-2, 2); q.vy = rnd(3, 6); }
+  }
+  for (let i = 0; i < JATO.N; i++) {
+    const q = JATO.p[i];
+    if (q.v > 0) { q.v -= dt; q.x += q.vx * dt; q.z += q.vz * dt; q.vy -= 18 * dt; q.y += q.vy * dt; }
+    JATO.pos.set(q.v > 0 ? [q.x, q.y, q.z] : [0, -999, 0], i * 3);
+  }
+  JATO.geo.attributes.position.needsUpdate = true;
+}
+function checarPatrimonio() {
+  const pt = F.cartas.filter(c => c.tipo === "patrimonio"), n = pt.filter(c => c.pego).length; G.desafios.patrimonio.n = n;
+  if (n === pt.length && !G.desafios.patrimonio.feito) setTimeout(() => { if (modo === "jogo") concluirDesafio("patrimonio", "Você encontrou todos os patrimônios naturais! Picos, pedras e cachoeiras contam a história das rochas e das águas do município. Conhecer para conservar: isso é Geoconservação (Atlas, p. 84)."); else G.patPend = true; }, 50);
+}
+function checarRioLimpo() {
+  const d = G.desafios.limpo; if (d.feito) return;
+  F.nucleos.forEach((n, i) => {
+    if (n.limpo) return;
+    const ok = F.esgoto.every(e => e.n !== i || !e.aberto) && F.lixoObj.every(l => l.n !== i || l.pego);
+    if (ok) { n.limpo = true; n.limpoT = 4; n.mat.color.set(0x6fd8ff); n.mat.opacity = 0.4; som("certo"); mostrarETE(n);
+      const f = F.nucleos.filter(x => x.limpo).length; if (f < F.nucleos.length) aviso(`Rio limpo em ${n.nome}! (${f}/${F.nucleos.length} núcleos urbanos). Faltam: ${F.nucleos.filter(x => !x.limpo).map(x => x.nome).join(" e ")}.`, 4); }
+  });
+  if (F.nucleos.every(n => n.limpo)) {
+    concluirDesafio("limpo", "Os rios de Papucaia, Japuíba e da Sede estão limpos! Sem esgoto e sem lixo, a água melhora. A qualidade das águas depende do saneamento e da mata ciliar (Atlas, p. 75).");
+    aoFim = verificarHeroi;
+  }
+}
+function concluirDesafio(id, txt) {
+  const d = G.desafios[id]; if (!d || d.feito) return; d.feito = true; G.pontos += 300; som("desafio");
+  if (G.alvoEscolhido === id) G.alvoEscolhido = null;
+  const nome = F.desafios.find(x => x.id === id).nome, quem = F.numero === 4 ? (G.heroiNoTime ? "pirosfera" : "litosfera") : F.numero === 3 ? (G.heroiNoTime ? "litosfera" : "lontrilha") : F.numero === 2 && G.heroiNoTime ? "atmosfera" : "hidrosfera";
+  if (modo !== "jogo") { G.depois.push(() => concluirDesafioAgora(quem, nome, txt)); return; }
+  concluirDesafioAgora(quem, nome, txt);
+}
+function concluirDesafioAgora(quem, nome, txt) {
+  modo = "dialogo"; fila = [[quem, `Desafio cumprido: ${nome}! +300 pontos. ${txt}`]]; aoFim = null; proximaFala();
+}
+
+/* =====================================================================
+   CARTAS, PERGUNTAS, DIÁLOGOS
+   ===================================================================== */
+let desde = 0, fila = [], aoFim = null;
+function mostrarCarta(c) {
+  $("toast-tag").textContent = c.tag || (c.tipo === "atlas" ? "Carta do Atlas" : c.tipo === "patrimonio" ? "Patrimônio natural" : "Conceito básico");
+  $("toast-tag").style.background = c.tipo === "atlas" ? "" : c.tipo === "patrimonio" ? "#5a8f3a" : "var(--azul)";
+  if (c.tipo === "patrimonio") checarPatrimonio();
+  $("toast-tit").textContent = c.titulo; $("toast-txt").textContent = c.texto;
+  const abre = F.gotas.filter(g => g.chaves.includes(c.titulo) && !g.feita);
+  const liberou = abre.filter(g => g.chaves.every(t => F.cartas.find(x => x.titulo === t).pego));
+  $("toast-pag").textContent = (c.pagina ? `Atlas Macacu, p. ${c.pagina}. ` : "") + (liberou.length ? `${F.item.Um} liberada: ${liberou.map(g => g.tema).join(", ")}!` : abre.length ? `Esta carta é chave da ${F.item.um} “${abre[0].tema}”.` : "");
+  const f = $("toast-foto");
+  if (c.foto) { f.src = c.foto; f.alt = c.legenda || ""; f.classList.remove("oculto"); $("toast-leg").textContent = c.legenda || ""; } else { f.classList.add("oculto"); $("toast-leg").textContent = ""; }
+  $("toast").classList.remove("oculto"); modo = "carta"; desde = performance.now();
+}
+function falar(linhas, depois) { fila = [...linhas]; aoFim = depois || null; modo = "dialogo"; proximaFala(); }
+function proximaFala() {
+  const [quem, txt] = fila.shift();
+  $("dialogo").classList.toggle("hidro", quem === "hidrosfera"); $("dialogo").classList.toggle("atmo", quem === "atmosfera");
+  $("dl-quem").textContent = NOMES[quem] || "Lontrilha"; $("dl-txt").textContent = txt;
+  $("dialogo").dataset.quem = quem; $("dialogo").classList.remove("oculto"); desde = performance.now(); som("fala");
+}
+function avancar() {
+  if (performance.now() - desde < 350) return;
+  if (modo === "carta") { $("toast").classList.add("oculto"); modo = "jogo"; return; }
+  if (modo === "dialogo") {
+    if (fila.length) return proximaFala();
+    $("dialogo").classList.add("oculto"); modo = "jogo";
+    const f = aoFim; aoFim = null; if (f) f();
+  }
+}
+let gotaAtual = null;
+function abrirPergunta(g) {
+  gotaAtual = g; modo = "pergunta"; acaoSegura = false; G.p.jato = false;
+  const q = g.lista[g.var % g.lista.length]; g.q = q;
+  $("pg-tema").textContent = g.tema + (nivel === 2 ? " · Modo difícil" : " · Modo fácil"); $("pg-tag").textContent = `Pergunta ${F.item.dono}`; $("pg-txt").textContent = q.q; $("pg-ret").textContent = ""; $("btn-seguir").classList.add("oculto");
+  const box = $("pg-opcoes"); box.innerHTML = "";
+  q.a.map((t, i) => ({ t, i })).sort(() => Math.random() - 0.5).forEach(({ t, i }) => {
+    const b = document.createElement("button"); b.textContent = t;
+    b.onclick = () => {
+      box.querySelectorAll("button").forEach(x => x.disabled = true);
+      const certo = i === 0; g.tentativas++; b.classList.add(certo ? "certa" : "errada");
+      if (certo) {
+        const pts = g.tentativas === 1 ? 300 : 150; G.pontos += pts; G.acertos++; g.feita = true; som("certo");
+        $("pg-ret").textContent = `Acertou! +${pts} pontos. ${q.ex}`;
+      } else {
+        G.vidas--; som("errado"); g.espera = 6; g.var++; g.spr.material.map = texGotaBloq;
+        G.erros.push({ tema: g.tema, q: q.q, certa: q.a[0], ex: q.ex });
+        $("pg-ret").textContent = `Não foi dessa vez (−1 vida). Releia as cartas-chave desta ${F.item.um}: daqui a alguns segundos ela traz outra pergunta sobre o mesmo assunto.`;
+      }
+      $("btn-seguir").classList.remove("oculto"); $("btn-seguir").focus();
+    };
+    box.appendChild(b);
+  });
+  $("ov-pergunta").classList.remove("oculto");
+}
+$("btn-seguir").onclick = () => {
+  $("ov-pergunta").classList.add("oculto"); modo = "jogo";
+  const g = gotaAtual; gotaAtual = null;
+  if (G.vidas <= 0) return fimDeJogo(false);
+  if (g && g.feita) {
+    g.spr.visible = false; G.p.festa = true; G.p.tj = 0; setTimeout(() => { if (G) G.p.festa = false; }, 1200);
+    if (g.final) { for (const s of [G.seg, G.seg2, G.seg3, G.seg4]) if (s) s.festa = true; const sub = Math.round(altEm(G.p.x, G.p.z) - G.altInicio);
+      const ult = F.numero === 2 ? `Desde Papucaia, subimos ${sub.toLocaleString("pt-BR")} metros: a temperatura caiu cerca de ${Math.round(sub * 0.006)} °C!` : `Desde Papucaia, subimos ${sub.toLocaleString("pt-BR")} metros de altitude seguindo o rio!`;
+      return falar([...F.falas.final, ["lontrilha", ult]], () => fimDeJogo(true)); }
+    verificarHeroi();
+  }
+};
+// tudo o que precisa estar pronto antes da gota final
+function pendentes() {
+  const l = [];
+  const g = F.gotas.filter(g => !g.final && !g.feita).length; if (g) l.push(`${g} ${g > 1 ? F.item.varias : F.item.um}`);
+  for (const d of F.desafios) if (!G.desafios[d.id].feito) l.push(`desafio “${d.nome}”`);
+  return l;
+}
+function verificarHeroi() {
+  if (G.heroiVisivel) return;
+  if (modo !== "jogo") { G.depois.push(verificarHeroi); return; }
+  if (G.desafios[F.desafioHeroi].feito || (F.heroiN && G.desafios[F.desafioHeroi].n >= F.heroiN)) {
+    G.heroiVisivel = true; F.marcaHeroi.visible = true;
+    G.heroi = { id: F.heroi, x: F.heroiPos[0], z: F.heroiPos[1], face: "frente", flip: false, anda: false, t: 0, pulo: 0, dano: 0, inv: 0, jato: false, festa: true, tj: 0 };
+    PERS[F.heroi].spr.visible = true; falar(F.falas.apareceu);
+  }
+}
+function encontrarHeroi() {
+  G.heroiNoTime = true; F.marcaHeroi.visible = false; G.pontos += 500; som("desafio");
+  const h = G.heroi; h.festa = false; if (G.seg3) G.seg4 = h; else if (G.seg2) G.seg3 = h; else if (G.seg) G.seg2 = h; else G.seg = h; G.rastro = [];
+  registrarHeroi(F.heroi); $("t-trocar").classList.remove("oculto");
+  falar(F.falas.encontro);
+}
+function objetivo() {
+  if (!G) return { txt: "" };
+  if (F.numero === 4) { const o4 = objetivo4(); if (o4) return o4; }
+  if (G.alvoEscolhido) {
+    const d = F.desafios.find(x => x.id === G.alvoEscolhido);
+    if (d) return { tit: "Desafio", txt: d.txt, alvo: alvoDesafio(d) };
+    const g = F.gotas.find(x => x.id === G.alvoEscolhido); if (g && !g.feita) return alvoGota(g);
+    G.alvoEscolhido = null;
+  }
+  const perto = (lst) => { let b = null, bd = 1e9; for (const o of lst) { const d = Math.hypot(o[0] - G.p.x, o[1] - G.p.z); if (d < bd) { bd = d; b = o; } } return b; };
+  if (!G.heroiVisivel && F.numero === 3) {
+    const a = F.amostras.filter(a => !a.ok).sort((a, b) => Math.hypot(a.x - G.p.x, a.y - G.p.z) - Math.hypot(b.x - G.p.x, b.y - G.p.z))[0], n = F.amostras.filter(a => a.ok).length;
+    return { tit: "Missão: martelo de geólogo", txt: `Colete amostras de rocha com o martelo. Com 4 amostras, a Litosfera acorda (${n}/4).`, alvo: a ? [a.x, a.y] : null };
+  }
+  if (!G.heroiVisivel && F.numero === 2) {
+    const e = F.estacoes.filter(e => !e.ok).sort((a, b) => Math.hypot(a.x - G.p.x, a.y - G.p.z) - Math.hypot(b.x - G.p.x, b.y - G.p.z))[0];
+    const st = F.estacoes.map(e => `${e.n} ${e.ok ? "✓" : "○"}`).join(" · ");
+    return { tit: "Missão: medir o tempo", txt: `Monte as estações meteorológicas nos três climas. Estações: ${st}`, alvo: e ? [e.x, e.y] : null };
+  }
+  if (!G.heroiVisivel) {
+    const alvos = [...F.esgoto.filter(e => e.aberto).map(e => [e.x, e.y]), ...F.lixoObj.filter(l => !l.pego).map(l => [l.x, l.z])];
+    const st = F.nucleos.map(n => `${n.nome} ${n.limpo ? "✓" : "○"}`).join(" · ");
+    return { tit: "Missão: rios das cidades", txt: `Feche os canos de esgoto e recolha o lixo. ${st}`, alvo: perto(alvos) };
+  }
+  if (!G.heroiNoTime && F.numero === 3) return { tit: "Litosfera", txt: "Encontre a Litosfera na Pedra do Colégio, feita das rochas mais antigas do município.", alvo: F.heroiPos };
+  if (!G.heroiNoTime) return F.numero === 2 ? { tit: "Atmosfera", txt: "Encontre a Atmosfera na rampa de voo livre da Serra do Soarinho, perto de Papucaia.", alvo: F.heroiPos } : { tit: "Hidrosfera", txt: "Encontre a Hidrosfera às margens do rio Macacu, perto da Sede.", alvo: F.heroiPos };
+  const gl = F.gotas.filter(g => !g.final && !g.feita);
+  if (gl.length) { const g = gl.sort((a, b) => Math.hypot(a.x - G.p.x, a.y - G.p.z) - Math.hypot(b.x - G.p.x, b.y - G.p.z))[0]; const o = alvoGota(g); o.tit = `${F.item.Varias} ${F.gotas.filter(g => g.feita).length}/${F.gotas.length}`; return o; }
+  const dl = F.desafios.filter(d => !G.desafios[d.id].feito);
+  if (dl.length) { const d = dl.map(d => [d, alvoDesafio(d)]).filter(x => x[1]).sort((a, b) => Math.hypot(a[1][0] - G.p.x, a[1][1] - G.p.z) - Math.hypot(b[1][0] - G.p.x, b[1][1] - G.p.z))[0]; if (d) return { tit: `Desafios ${F.desafios.length - dl.length}/${F.desafios.length}`, txt: d[0].txt, alvo: d[1] }; }
+  const g7 = F.gotas.find(g => g.final), o = alvoGota(g7);
+  if (F.numero >= 3) { o.tit = "Rumo ao Pico da Caledônia"; if (!o.carta) o.txt = `Suba até o alto da serra, perto do Pico da Caledônia (2.219 m), o ponto mais alto do município. A última ${F.item.um} está lá. A Litosfera escala os paredões.`; return o; }
+  if (F.numero === 2) { o.tit = "Rumo ao alto da serra"; if (!o.carta) o.txt = `Suba até o alto da serra, perto do Pico da Caledônia. A última ${F.item.um} está lá em cima, no clima Subtropical Frio.`; return o; }
+  if (o.carta) { o.tit = "Rumo à nascente"; return o; }
+  return { tit: "Rumo à nascente", txt: `Suba o rio Macacu até a nascente, a ${F.altNascente.toLocaleString("pt-BR")} m. A Hidrosfera sobe as corredeiras pela água.`, alvo: F.nascente };
+}
+// a gota só abre com as cartas-chave: a seta aponta primeiro para a carta que falta mais perto
+function alvoGota(g) {
+  const falta = g.chaves.map(t => F.cartas.find(c => c.titulo === t)).filter(c => !c.pego);
+  if (falta.length) { falta.sort((a, b) => Math.hypot(a.x - G.p.x, a.y - G.p.z) - Math.hypot(b.x - G.p.x, b.y - G.p.z)); return { tit: "Carta", txt: `Encontre a carta “${falta[0].titulo}” para abrir a ${F.item.um} ${g.tema}.`, alvo: [falta[0].x, falta[0].y], carta: true }; }
+  return { tit: F.item.Um, txt: `${F.item.Um} liberada: ${g.tema}.`, alvo: [g.x, g.y] };
+}
+function alvoDesafio(d) {
+  const p = G.p;
+  if (d.id === "nascentes") { let b = null, bd = 1e9; D.nascentes.forEach(([x, z], i) => { if (G.nasc.has(i)) return; const e = (x - p.x) ** 2 + (z - p.z) ** 2; if (e < bd) { bd = e; b = [x, z]; } }); return b; }
+  if (d.id === "divisor") { let b = null, bd = 1e9; for (const [x, z] of F.divisor) { const e = (x - p.x) ** 2 + (z - p.z) ** 2; if (e < bd) { bd = e; b = [x, z]; } } return b; }
+  if (d.id === "limpo") { const e = F.esgoto.find(e => e.aberto); if (e) return [e.x, e.y]; const l = F.lixoObj.find(l => !l.pego); return l ? [l.x, l.z] : [d.x, d.y]; }
+  if (d.id === "encontro") return F.encontroRios[0];
+  if (d.id === "patrimonio") { const c = F.cartas.filter(c => c.tipo === "patrimonio" && !c.pego).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0]; return c ? [c.x, c.y] : [p.x, p.z]; }
+  if (d.id === "fogo") { const f = F.fogoObj.filter(f => f.vida > 0).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return f ? [f.x, f.z] : [d.x, d.y]; }
+  { const a = alvoTema(d, p); if (a !== undefined) return a; }
+  if (F.numero === 4) { const a = alvoDesafio4(d, p); if (a !== undefined) return a; }
+  if (F.numero === 3) { const a = alvoDesafio3(d, p); if (a !== undefined) return a; }
+  if (F.numero === 2) { const a = alvoDesafio2(d, p); if (a !== undefined) return a; }
+  if (d.id === "agro") { const m = F.mudaObj.find(m => !m.plantada); return m ? [m.x, m.z] : [d.x, d.y]; }
+  return [d.x, d.y];
+}
+
+/* ---------- missões ---------- */
+function abrirMissoes() {
+  if (!G || modo !== "jogo") return; modo = "missoes";
+  const n = F.gotas.filter(g => g.feita).length;
+  let h = `<p class="missoes-tit">${F.item.Varias} ${F.item.dono} (${n}/${F.gotas.length})</p>`;
+  for (const g of F.gotas) {
+    const bloq = g.final && !G.heroiNoTime;
+    const ch = g.chaves.map(t => `${F.cartas.find(c => c.titulo === t).pego ? "✓" : "○"} ${t}`).join(" · ");
+    h += `<div class="missao${g.feita ? " ok" : ""}"><span class="st">${g.feita ? "✓" : g.final ? "!" : "?"}</span><div><b>${esc(g.tema)}</b><span>${g.feita ? "Respondida" : esc("Cartas-chave: " + ch) + (bloq ? `. Encontre também a ${NOMES[F.heroi]}.` : "")}</span></div>${g.feita ? "" : `<button data-alvo="${g.id}" class="${G.alvoEscolhido === g.id ? "ativo" : ""}">Seguir</button>`}</div>`;
+  }
+  h += `<p class="missoes-tit" style="margin-top:14px">${F.numero === 4 ? "Desafios da Pirosfera" : F.numero === 3 ? "Desafios da Litosfera" : F.numero === 2 ? "Desafios do clima" : "Desafios da bacia"} (${Object.values(G.desafios).filter(d => d.feito).length}/${F.desafios.length})</p>`;
+  for (const d of F.desafios) {
+    const s = G.desafios[d.id], prog = d.id === "nascentes" ? ` (${G.nasc.size}/5)` : d.id === "limpo" ? ` (${F.nucleos.map(n => `${n.nome} ${n.limpo ? "✓" : "○"}`).join(", ")}; ${F.esgoto.filter(e => !e.aberto).length}/${F.esgoto.length} canos, ${F.lixoObj.filter(l => l.pego).length}/${F.lixoObj.length} lixos)` : d.id === "fogo" ? ` (${F.fogoObj.filter(f => f.vida <= 0).length}/${F.fogoObj.length} focos)` : d.id === "patrimonio" ? ` (${F.cartas.filter(c => c.tipo === "patrimonio" && c.pego).length}/${F.cartas.filter(c => c.tipo === "patrimonio").length})` : d.id === "agro" ? ` (${F.mudaObj.filter(m => m.plantada).length}/6 mudas)` : progressoTema(d) !== null ? progressoTema(d) : F.numero === 4 ? progresso4(d) : F.numero === 3 ? progresso3(d) : F.numero === 2 ? progresso2(d) : "";
+    h += `<div class="missao${s.feito ? " ok" : ""}"><span class="st">${s.feito ? "✓" : ""}</span><div><b>${esc(d.nome)}${prog}</b><span>${esc(d.txt)}</span></div>${s.feito ? "" : `<button data-alvo="${d.id}" class="${G.alvoEscolhido === d.id ? "ativo" : ""}">Seguir</button>`}</div>`;
+  }
+  $("lista-missoes").innerHTML = h;
+  $("lista-missoes").querySelectorAll("button[data-alvo]").forEach(b => b.onclick = () => { G.alvoEscolhido = b.dataset.alvo; fecharMissoes(); });
+  $("ov-missoes").classList.remove("oculto");
+}
+function fecharMissoes() { $("ov-missoes").classList.add("oculto"); if (modo === "missoes") modo = "jogo"; }
+
+/* =====================================================================
+   DESENHO E HUD
+   ===================================================================== */
+const vtmp = new THREE.Vector3();
+function desenhar() {
+  const p = G.p, hy = G.voo ? G.voo.y : G.para ? G.para.y : chao(p.x, p.z), pitch = 0.95;
+  posicionarPersonagem(p); if (G.seg) posicionarPersonagem(G.seg); if (G.seg2) posicionarPersonagem(G.seg2); if (G.seg3) posicionarPersonagem(G.seg3); if (G.seg4) posicionarPersonagem(G.seg4);
+  if (G.heroiVisivel && !G.heroiNoTime && G.heroi) { const h = G.heroi; h.tj += 0.016; posicionarPersonagem(h); }
+  cam.position.set(p.x + Math.sin(G.yaw) * Math.cos(pitch) * G.dist, hy + Math.sin(pitch) * G.dist, p.z + Math.cos(G.yaw) * Math.cos(pitch) * G.dist);
+  const cc = chao(cam.position.x, cam.position.z) + 6; if (cam.position.y < cc) cam.position.y = cc;
+  cam.lookAt(p.x, hy + 1.2, p.z);
+  cena.fog.near = G.dist * 2.5; cena.fog.far = G.dist * 2.5 + 320;
+  const ob = objetivo(); G.obj = ob;
+  if (ob.alvo) {
+    const dx = ob.alvo[0] - p.x, dz = ob.alvo[1] - p.z, d = Math.hypot(dx, dz); ob.dist = d;
+    setaChao.visible = d > 5 && modo === "jogo";
+    const pul = 3 + Math.sin(G.t * 4) * 0.25, ax = p.x + dx / d * pul, az = p.z + dz / d * pul;
+    setaChao.position.set(ax, chao(ax, az) + 0.3, az); setaChao.rotation.y = Math.atan2(dx, dz);
+  } else setaChao.visible = false;
+  if (ob.alvo) { farol.visible = true; farol.position.set(ob.alvo[0], chao(ob.alvo[0], ob.alvo[1]), ob.alvo[1]); farol.material.opacity = 0.2 + Math.sin(G.t * 3) * 0.08; } else farol.visible = false;
+  for (const l of ROT) l.s.visible = visto(l.x, l.y) && Math.hypot(l.x - p.x, l.y - p.z) < G.dist * 3.5;
+  for (const l of PLV) l.s.visible = visto(l.x, l.y) && Math.hypot(l.x - p.x, l.y - p.z) < G.dist * 3;
+  if (F.numero === 2) desenharClima();
+  desenharParapente();
+  renderer.render(cena, cam);
+  // rótulos
+  for (const l of ROT) l.s.visible = visto(l.x, l.y) && Math.hypot(l.x - p.x, l.y - p.z) < G.dist * 3.5;
+  for (const l of PLV) l.s.visible = visto(l.x, l.y) && Math.hypot(l.x - p.x, l.y - p.z) < G.dist * 3;
+  $("seta").style.display = "none";
+  atualizarHud();
+}
+let hudT = 0;
+function atualizarHud(forcar) {
+  if (!G) return; const agora = performance.now(); if (!forcar && agora - hudT < 120) return; hudT = agora;
+  const p = G.p, [gx, gz] = celula(p.x, p.z), h = altEm(p.x, p.z), r = REL(gx, gz), u = USO(gx, gz), b = BAC(gx, gz);
+  $("h-alt").textContent = Math.round(h).toLocaleString("pt-BR") + " m"; $("h-marca").style.left = Math.min(100, h / 2300 * 100) + "%";
+  $("h-rel").textContent = r < D.relevo.length ? D.relevo[r] : "–";
+  $("h-bac").textContent = D.bacias[b] || "–";
+  const af = aflAqui(gx, gz), nomeAf = af && D.afluentes[af - 1] ? D.afluentes[af - 1].nome : "";
+  $("h-uso").textContent = u === 4 ? RIO_BAC[b] : nomeAf ? `${nomeAf} (${USOS[u] === "Afluente" ? "afluente" : USOS[u]})` : (USOS[u] || "–");
+  let perto = null, dm = 1e9; for (const l of D.locs) { const d = Math.hypot(l.x - p.x, l.y - p.z); if (d < dm) { dm = d; perto = l; } }
+  $("h-loc").textContent = perto ? `${perto.n} (${fmtKm(dm)})` : "–";
+  $("c-alt").textContent = $("h-alt").textContent;
+  $("c-resto").textContent = [(D.bacias[b] || "").replace("Bacia do rio ", "Bacia "), nomeAf || (eAgua(u) ? USO_CURTO[u] : REL_CURTO[r] || ""), perto ? perto.n : ""].filter(Boolean).join(" · ");
+  $("ponto").style.left = (p.x / DW * 100) + "%"; $("ponto").style.top = (p.z / DH * 100) + "%";
+  const ob = G.obj || objetivo();
+  const chOb = (ob.tit || "") + "|" + ob.txt; if (chOb !== G.obChave) { G.obChave = chOb; G.obAte = G.t + 10; }
+  const obCurto = G.t > (G.obAte || 0), elOb = $("objetivo");
+  const htmlOb = `<small>${esc(ob.tit || "Objetivo")}${ob.dist ? ` · ${fmtKm(ob.dist)}` : ""}${obCurto ? ' <i class="ob-ver">ver ▸</i>' : ""}</small>${obCurto ? "" : `<span class="ob-txt">${esc(ob.txt)}</span>`}`;
+  if (htmlOb !== elOb.dataset.h) { elOb.dataset.h = htmlOb; elOb.innerHTML = htmlOb; elOb.classList.toggle("curto", obCurto); }
+  const ma = $("mini-alvo"); if (ob.alvo) { ma.style.display = "block"; ma.style.left = (ob.alvo[0] / DW * 100) + "%"; ma.style.top = (ob.alvo[1] / DH * 100) + "%"; } else ma.style.display = "none";
+  $("s-vidas").textContent = "♥".repeat(Math.max(0, G.vidas)) + "♡".repeat(Math.max(0, G.vmax - G.vidas));
+  $("s-pontos").textContent = Math.round(G.pontos).toLocaleString("pt-BR"); $("s-tempo").textContent = fmtTempo(G.tempo);
+  $("s-nasc").textContent = G.nasc.size.toLocaleString("pt-BR");
+  $("s-cartas").textContent = `${G.cartasPegas}/${F.cartas.length}`; $("s-gotas").textContent = `${F.gotas.filter(g => g.feita).length}/${F.gotas.length}`;
+  if (F.numero === 2) hud2(gx, gz, h);
+  if (F.numero >= 3) hud3(gx, gz);
+  const c = modo === "jogo" ? contexto() : null, dica = $("dica");
+  // dica do botão de ação: aparece só na primeira vez de cada tipo, por alguns segundos
+  const temDica = c && (c.tipo === "cano" || c.tipo === "placa" || c.tipo === "muda" || c.dica);
+  G.dicas ??= {}; if (temDica && G.dicas[c.tipo] === undefined) G.dicas[c.tipo] = G.t;
+  if (temDica && G.t - G.dicas[c.tipo] < 5) { dica.style.display = "block"; dica.textContent = c.dica && c.tipo === "medir" ? c.txt : `${matchMedia("(pointer:coarse)").matches ? "Botão" : "Espaço"}: ${c.txt}`; } else dica.style.display = "none";
+  if (c) $("t-acao").textContent = c.rotulo || (c.tipo === "cano" ? "Fechar" : c.tipo === "placa" ? "Placa" : c.tipo === "muda" ? "Plantar" : c.tipo === "jato" ? "Jato" : "Pular");
+}
+const rc = $("retrato").getContext("2d");
+function retrato(t) {
+  if ($("dialogo").classList.contains("oculto")) return;
+  rc.clearRect(0, 0, 240, 300); const q = $("dialogo").dataset.quem || "lontrilha";
+  if (q === "atmosfera") return desenharSprite(rc, q, "frente", t, 120, 296, 250);
+  desenharSprite(rc, q, q === "lontrilha" ? "acena" : "comemora", t, 120, 296, 260);
+}
+
+/* =====================================================================
+   LAÇO
+   ===================================================================== */
+let ultimo = performance.now();
+const QUAL = { pr: 1, prMax: 1, q: 0, t: 0, lento: 0, avisou: false };
+function medirQualidade(dt) {
+  if (!renderer || modo !== "jogo") return; QUAL.q++; QUAL.t += dt; if (QUAL.t < 2.5) return;
+  const fps = QUAL.q / QUAL.t; QUAL.q = 0; QUAL.t = 0;
+  if (CEL) {   // celular: ajusta a resolução para manter o jogo fluido
+    if (fps < 28 && QUAL.pr > 0.7) { QUAL.pr = Math.max(0.7, QUAL.pr - 0.15); renderer.setPixelRatio(QUAL.pr); ajustar(); }
+    else if (fps > 50 && QUAL.pr < QUAL.prMax) { QUAL.pr = Math.min(QUAL.prMax, QUAL.pr + 0.1); renderer.setPixelRatio(QUAL.pr); ajustar(); }
+  } else if (fps < 22) { if (++QUAL.lento >= 3 && !QUAL.avisou) { QUAL.avisou = true; aviso("O jogo está lento neste aparelho. No menu inicial, escolha “Celular ou tablet” para ficar mais leve.", 6); } } else QUAL.lento = 0;
+}
+function laco(agora) {
+  const dt = Math.max(0, Math.min(0.1, (agora - ultimo) / 1000)); ultimo = agora; if (!TESTE) medirQualidade(dt);
+  if (G && modo === "jogo") atualizar(dt);
+  if (G && renderer) { if (modo === "jogo") { atualizarAguas(dt); atualizarBois(dt); atualizarAmbiente(dt); } else AGUAS.uni.tempo.value += dt; }
+  if (G && renderer && ["jogo", "dialogo", "carta", "pergunta", "pausa", "missoes", "escolha", "tempo"].includes(modo)) { if (modo !== "jogo") G.t += dt; desenhar(); retrato(agora / 1000); }
+  requestAnimationFrame(laco);
+}
+
+/* =====================================================================
+   TELAS
+   ===================================================================== */
+function mostrarTela(id) {
+  ["tela-inicio", "tela-jogo", "tela-fim", "tela-ranking"].forEach(t => $(t).classList.toggle("oculto", t !== id));
+  if (id === "tela-jogo") ajustar();
+  if (id !== "tela-jogo") modo = id === "tela-inicio" ? "menu" : "fim";
+  if (id === "tela-inicio") montarHerois();
+  window.scrollTo(0, 0);
+}
+const HEROIS = [
+  { id: "lontrilha", nome: "Lontrilha", txt: "A guia da expedição. Pula, nada e fecha os canos de esgoto.", anim: "acena" },
+  { id: "hidrosfera", nome: "Hidrosfera", txt: "Nada rápido, sobe corredeiras e lança jatos d'água.", anim: "comemora", onde: "Encontre no capítulo 1" },
+  { id: "atmosfera", nome: "Atmosfera", txt: "Plana do alto das serras e sopra a névoa para longe.", anim: "frente", onde: "Encontre no capítulo 2" },
+  { id: "litosfera", nome: "Litosfera", txt: "Escala paredões e mostra a tatuagem: mapas geológico, de relevo e de solos.", anim: "frente", onde: "Encontre no capítulo 3" },
+  { id: "pirosfera", nome: "Pirosfera", txt: "Faz raio-X das rochas e desperta o magma. Às vezes solta faíscas!", anim: "frente", onde: "Encontre no capítulo 4" }
+];
+function encontrados() { try { return JSON.parse(localStorage.getItem("expedicao_herois") || "[]"); } catch { return []; } }
+function registrarHeroi(id) { const l = encontrados(); if (!l.includes(id)) { l.push(id); try { localStorage.setItem("expedicao_herois", JSON.stringify(l)); } catch {} } }
+function montarHerois() {
+  const ok = new Set(["lontrilha", ...encontrados()]);
+  $("herois").innerHTML = HEROIS.map(h => {
+    const lib = ok.has(h.id);
+    return `<div class="heroi${lib ? "" : " bloq"}"><span class="ret"><img src="img/${h.id}_menu.webp?v=3" alt="${lib ? esc(h.nome) : "Personagem ainda não encontrado"}" loading="lazy" decoding="async">${lib ? "" : "<i>?</i>"}</span><b>${lib ? esc(h.nome) : "???"}</b><span>${esc(lib ? h.txt : h.onde)}</span></div>`;
+  }).join("");
+}
+// menu: imagens fixas dos personagens (mais leve que as animações)
+document.querySelectorAll("#niveis button").forEach(b => b.onclick = () => { nivel = +b.dataset.n; document.querySelectorAll("#niveis button").forEach(x => x.setAttribute("aria-pressed", x === b)); try { localStorage.setItem("expedicao_nivel", nivel); } catch {} });
+try { const n = +localStorage.getItem("expedicao_nivel"); if (n === 2) document.querySelector('#niveis button[data-n="2"]').click(); } catch {}
+
+async function jogar() {
+  const nome = $("nome").value.trim();
+  if (!nome && !TESTE) { $("nome").focus(); $("nome").placeholder = "Digite seu nome para jogar"; return; }
+  try { localStorage.setItem("atlasmacacu_jogador", JSON.stringify({ nome, turma: $("turma").value.trim() })); } catch {}
+  try { localStorage.setItem("expedicao_cap", CAP); } catch {}
+  mostrarTela("tela-jogo"); modo = "carregando"; $("carregando").classList.remove("oculto");
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch {}
+  try { if (matchMedia("(pointer:coarse)").matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch {}
+  await pronto; $("carregando").classList.add("oculto"); ajustar();
+  novaPartida(); povoar(G.p.x, G.p.z); G.ultimoPovoar = { x: G.p.x, z: G.p.z }; ultimo = performance.now();
+  musicaDesligar(); musicaLigar(); ambienteLigar();
+  falar(F.falas.inicio);
+}
+$("btn-jogar").onclick = jogar;
+$("objetivo").onclick = () => { if (G) G.obAte = G.t + 10; };
+$("t-ajuda").onclick = chamarAjuda;
+$("btn-mapa3").onclick = () => { if (G && modo === "jogo") abrirCamadas(); };
+document.querySelectorAll("#camadas-menu button[data-m]").forEach(b => b.onclick = () => ligarCamada(+b.dataset.m));
+$("camadas-fechar").onclick = () => $("camadas-menu").classList.add("oculto");
+$("camada3").addEventListener("click", ev => { ev.stopPropagation(); if (ev.target.closest("#camada3-off")) { ligarCamada(0); $("painel").classList.remove("aberto"); return; }
+  if ($("painel").classList.contains("aberto") && matchMedia("(pointer:coarse), (max-width:820px)").matches) { $("painel").classList.remove("aberto"); return; } $("camada3").classList.toggle("leg-aberta"); }); $("btn-denovo").onclick = jogar;
+$("btn-menu").onclick = () => mostrarTela("tela-inicio");
+$("btn-ranking").onclick = () => { mostrarTela("tela-ranking"); mostrarRanking("ranking-pagina", null, 30); };
+$("btn-rank-voltar").onclick = () => mostrarTela("tela-inicio");
+$("link-pdf").href = CFG.pdfAtlas || "https://www.atlasmacacu.com.br/";
+
+async function fimDeJogo(venceu) {
+  musicaDesligar(); ambienteDesligar();
+  if (G.acabou) return; G.acabou = true;
+  ["ov-pergunta", "ov-pausa", "ov-missoes", "toast", "dialogo", "aviso"].forEach(i => $(i).classList.add("oculto"));
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  const bonus = venceu ? G.vidas * 300 + Math.max(0, Math.round(3000 - G.tempo * 2)) : 0;
+  const pontos = Math.round((G.pontos + bonus) * (nivel === 2 ? 1.5 : 1)), nc = G.cartasPegas, nd = Object.values(G.desafios).filter(d => d.feito).length, ng = F.gotas.filter(g => g.feita).length;
+  salvarNevoa();
+  $("fim-tit").innerHTML = venceu ? `Capítulo ${F.numero} <b>concluído!</b>` : "Fim da <b>expedição</b>";
+  $("l-fim-gotas").textContent = F.item.Varias;
+  $("fim-sub").textContent = (venceu ? (F.numero === 4 ? `As cinco esferas juntas no Pico da Caledônia! Você completou a Expedição Macacu: água, ar, rocha e calor fazem a paisagem do município. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 3 ? `Você, a Hidrosfera, a Atmosfera e a Litosfera completaram todas as pedrinhas e desafios e chegaram ao Pico da Caledônia! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 2 ? `Você, a Hidrosfera e a Atmosfera completaram todas as nuvenzinhas e desafios e chegaram ao alto da serra! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : `Você e a Hidrosfera completaram todas as gotas e desafios e chegaram à nascente do rio Macacu! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.`) : "As vidas acabaram. Leia as cartas com atenção e tente de novo!") + (nivel === 2 ? " Modo difícil: pontos ×1,5." : "") + ` Nascentes descobertas: ${G.nasc.size.toLocaleString("pt-BR")} de ${D.nascentes.length.toLocaleString("pt-BR")}${G.bonusTodas ? " (bônus em dobro!)" : G.bonus1000 ? " (bônus de 1.000 nascentes!)" : ""}.`;
+  $("fim-pontos").textContent = pontos.toLocaleString("pt-BR"); $("fim-tempo").textContent = fmtTempo(G.tempo);
+  $("fim-acertos").textContent = `${ng}/${F.gotas.length}`; $("fim-cartas").textContent = `${nc}/${F.cartas.length}`; $("fim-desafios").textContent = `${nd}/${F.desafios.length}`;
+  $("revisao").innerHTML = G.erros.length ? `<div class="revisao"><h3>Para revisar</h3><ul>${G.erros.map(e => `<li><b>${esc(e.q)}</b> Resposta: <em>${esc(e.certa)}</em>. ${esc(e.ex)}</li>`).join("")}</ul></div>` : "";
+  $("fim-lista").innerHTML = F.cartas.map(c => c.pego
+    ? `<div class="carta"><span class="ct-fase ${c.tipo === "atlas" ? "" : c.tipo === "patrimonio" ? "patrimonio" : "basica"}">${c.tipo === "atlas" ? "Atlas" : c.tipo === "patrimonio" ? "Patrimônio" : "Conceito"}</span>${c.foto ? `<img src="${c.foto}" alt="${esc(c.legenda || "")}" class="ct-foto">` : ""}<b>${esc(c.titulo)}</b>${esc(c.texto)}${c.pagina ? `<small>Atlas Macacu, p. ${esc(c.pagina)}</small>` : ""}</div>`
+    : `<div class="carta falta"><span class="ct-fase">${c.tipo === "atlas" ? "Atlas" : c.tipo === "patrimonio" ? "Patrimônio" : "Conceito"}</span><b>Carta não encontrada</b>${c.pagina ? `Leia o Atlas Macacu, p. ${esc(c.pagina)}, para descobrir.` : "Explore mais o mapa para encontrá-la."}</div>`).join("");
+  mostrarTela("tela-fim");
+  let meuId = null;
+  if (TESTE) $("fim-salvo").textContent = "Partida de teste: não vai para o ranking.";
+  else {
+    $("fim-salvo").textContent = "Salvando no ranking…";
+    try {
+      const r = await salvar({ nome: $("nome").value.trim().slice(0, 30), turma: $("turma").value.trim().slice(0, 30), pontos, tempo: Math.round(G.tempo * 10) / 10, capitulo: F.numero, acertos: ng, concluiu: venceu, cartas: nc, nivel });
+      meuId = r.id; $("fim-salvo").textContent = r.online ? "Resultado salvo no ranking." : "Resultado salvo no ranking deste computador.";
+    } catch (e) { console.error(e); $("fim-salvo").textContent = "Não foi possível salvar no ranking agora."; }
+  }
+  mostrarRanking("ranking-fim", meuId, 15);
+}
+async function mostrarRanking(alvo, meuId, limite) {
+  const box = $(alvo); box.innerHTML = '<p class="vazio">Carregando…</p>';
+  try {
+    const l = await listar(limite, CAP);
+    if (!l.length) { box.innerHTML = `<p class="vazio">Ninguém jogou o capítulo ${CAP} ainda. Seja o primeiro!</p>`; return; }
+    box.innerHTML = `<table class="ranking"><thead><tr><th>#</th><th>Jogador</th><th class="r">Modo</th><th class="r">Cartas</th><th class="r">${esc(F.item.Varias)}</th><th class="r">Pontos</th><th class="r">Tempo</th></tr></thead><tbody>` +
+      l.map((r, i) => `<tr class="${r.id === meuId ? "voce" : ""}"><td class="n">${i + 1}º</td><td>${esc(r.nome)}${r.turma ? `<span class="turma">${esc(r.turma)}</span>` : ""}</td><td class="r">${(r.nivel || 1) === 2 ? "Difícil" : "Fácil"}</td><td class="r">${r.cartas}</td><td class="r">${r.acertos}${r.concluiu ? " ✓" : ""}</td><td class="r"><b>${Number(r.pontos).toLocaleString("pt-BR")}</b></td><td class="r">${fmtTempo(r.tempo)}</td></tr>`).join("") +
+      "</tbody></table>" + (online() ? "" : '<p class="aviso">Ranking deste computador. O ranking online aparece quando o Firebase estiver configurado em js/config.js.</p>');
+  } catch (e) { console.error(e); box.innerHTML = '<p class="vazio">Não foi possível carregar o ranking.</p>'; }
+}
+
+/* ---------- início ---------- */
+try { const j = JSON.parse(localStorage.getItem("atlasmacacu_jogador") || "null"); if (j) { $("nome").value = j.nome || ""; $("turma").value = j.turma || ""; } } catch {}
+montarHerois();
+requestAnimationFrame(laco);
+montarCapitulos();
+pronto = carregarMapa(Promise.all(["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera"].slice(0, CAP + 1).map(carregarFolha))).catch(e => { console.error(e); $("carga").textContent = "Não foi possível carregar o mapa 3D. Recarregue a página."; throw e; });
+if (TESTE) pronto.then(() => jogar());
+window.__jogo = { ESC, ESG, AJUDA, chamarAjuda, usarAjudante, TEMA, SURP, escolher, ligarCamada, P4, trocarPara, tipoLugar, novoFogo, faisca: () => faisca(G.p), L3, abrirTempo, trocarTatuagem, ponteEm: (x, z) => ponteEm(x, z), aguaP: (x, z) => aguaP(x, z), aguaEm: (x, z) => aguaEm(x, z), get D() { return D; }, get cena() { return cena; }, get renderer() { return renderer; }, get cam() { return cam; }, get G() { return G; }, get modo() { return modo; }, F, avancar, trocar, acao, abrirMissoes, fecharMissoes, mudarExagero,
+  CAMPO, AMB, PARA, ir: (x, z) => { G.p.x = x; G.p.z = z; povoar(x, z); G.ultimoPovoar = { x, z }; }, nivel: n => nivel = n, AGUAS, tempo: e => { if (G.clima) { G.clima.i = TEMPOS.findIndex(t => t.e === e); G.clima.t = 0; } } };
