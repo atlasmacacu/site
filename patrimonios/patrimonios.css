@@ -146,3 +146,15 @@
 .pat-previa{max-height:220px;width:auto;border-radius:var(--r);margin-top:4px}
 .pat-erro{margin:4px 0 0;color:#b4412b;font-size:14px;min-height:1em}
 .pat-dlg .pat-fechar{top:12px;right:12px}
+
+/* galeria de fotos do card */
+.pat-gal{position:relative;background:var(--mata)}
+.pat-gal-trilho{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pat-gal-trilho::-webkit-scrollbar{display:none}
+.pat-slide{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:start;position:relative}
+.pat-slide img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#26382d}
+.pat-slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 8px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.pat-gal-bt{position:absolute;top:calc(50% - 22px);width:40px;height:44px;border:0;border-radius:8px;background:rgba(20,35,27,.7);color:#fff;font-size:28px;line-height:1}
+.pat-gal-bt.ant{left:8px}.pat-gal-bt.prox{right:8px}
+.pat-gal-n{position:absolute;top:12px;left:12px;background:rgba(20,35,27,.75);color:#fff;font:700 12px Montserrat,sans-serif;padding:4px 9px;border-radius:99px}
+@media (max-width:860px){.pat-slide img{aspect-ratio:16/10}}

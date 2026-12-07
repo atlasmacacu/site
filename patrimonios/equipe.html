@@ -33,6 +33,9 @@
 <button class="bt-sec" hidden id="sair" type="button">Sair</button></p>
 <p class="erro" id="erro"></p>
 <div class="lista" id="lista"></div>
+<h2 style="margin-top:40px">Fotos publicadas</h2>
+<p class="vazio">Fotos da comunidade que já aparecem nas galerias. Tirar daqui remove a foto do site.</p>
+<div class="lista" id="publicadas"></div>
 </main>
 <script type="module">
 const FB = {
@@ -58,7 +61,7 @@ $('#sair').onclick = () => A.signOut(auth);
 A.onAuthStateChanged(auth, async u => {
   $('#entrar').hidden = !!u; $('#sair').hidden = !u; $('#erro').textContent = ''; $('#lista').innerHTML = '';
   $('#quem').textContent = u ? `Conectado como ${u.email}` : 'Entre com a conta Google da equipe do Atlas.';
-  if (u) carrega();
+  if (u) { carrega(); publicadas(); }
 });
 
 async function carrega() {
@@ -80,23 +83,50 @@ async function carrega() {
   }
 }
 
+async function publicadas() {
+  try {
+    const ix = await F.getDoc(F.doc(db, 'fotos_publicadas', 'indice'));
+    const itens = ix.exists() ? ix.data().itens || {} : {};
+    const l = Object.entries(itens).flatMap(([lugar, fs]) => Object.entries(fs || {}).map(([fid, d]) => ({lugar, fid, ...d})));
+    $('#publicadas').innerHTML = l.length ? l.sort((a, b) => (b.t || 0) - (a.t || 0)).map(p => `<article class="foto" data-lugar="${esc(p.lugar)}" data-fid="${esc(p.fid)}">
+      <img alt="" data-ver="${esc(p.fid)}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+      <div><b>${esc(p.lugar)}</b><span>Crédito: ${esc(p.credito)}${p.instagram ? ` (@${esc(p.instagram)})` : ''}</span>
+      <div class="acoes"><button class="bt-sec" data-carrega type="button">Ver foto</button><button class="bt recusar" data-tira type="button">Tirar do site</button></div></div></article>`).join('')
+      : '<p class="vazio">Nenhuma foto da comunidade publicada ainda.</p>';
+  } catch (e) { $('#erro').textContent = 'Erro ao carregar as publicadas: ' + e.message; }
+}
+$('#publicadas').onclick = async e => {
+  const c = e.target.closest('[data-fid]'); if (!c) return;
+  const {lugar, fid} = c.dataset;
+  try {
+    if (e.target.closest('[data-carrega]')) { const d = await F.getDoc(F.doc(db, 'fotos_publicadas', fid)); if (d.exists()) { c.querySelector('img').src = d.data().img; c.querySelector('b').textContent = d.data().lugar_nome || lugar; } }
+    if (e.target.closest('[data-tira]')) {
+      if (!confirm('Tirar esta foto do site?')) return;
+      const lote = F.writeBatch(db);
+      lote.delete(F.doc(db, 'fotos_publicadas', fid));
+      lote.update(F.doc(db, 'fotos_publicadas', 'indice'), {[`itens.${lugar}.${fid}`]: F.deleteField()});
+      await lote.commit(); c.remove();
+    }
+  } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
+};
 $('#lista').onclick = async e => {
   const z = e.target.closest('[data-zoom]'); if (z) { const w = window.open(); w && (w.document.body.innerHTML = `<img src="${z.src}" style="max-width:100%">`); return; }
   const card = e.target.closest('[data-id]'); if (!card) return;
   const i = itens.find(x => x.id === card.dataset.id); if (!i) return;
   try {
     if (e.target.closest('[data-ok]')) {
-      if (!confirm(`Publicar esta foto em "${i.lugar_nome}"? Ela substitui a foto atual do card.`)) return;
+      if (!confirm(`Publicar esta foto na galeria de "${i.lugar_nome}"?`)) return;
       const lote = F.writeBatch(db);
-      lote.set(F.doc(db, 'fotos_publicadas', i.lugar_id), {img: i.img, credito: i.nome, instagram: i.instagram || '', lugar_nome: i.lugar_nome, envio: i.id, aprovada_em: F.serverTimestamp()});
-      lote.set(F.doc(db, 'fotos_publicadas', 'indice'), {itens: {[i.lugar_id]: {credito: i.nome, instagram: i.instagram || ''}}}, {merge: true});
-      lote.update(F.doc(db, 'fotos_enviadas', i.id), {status: 'aprovada'});
+      const nova = F.doc(F.collection(db, 'fotos_publicadas'));
+      lote.set(nova, {lugar_id: i.lugar_id, img: i.img, credito: i.nome, instagram: i.instagram || '', lugar_nome: i.lugar_nome, envio: i.id, aprovada_em: F.serverTimestamp()});
+      lote.set(F.doc(db, 'fotos_publicadas', 'indice'), {itens: {[i.lugar_id]: {[nova.id]: {credito: i.nome, instagram: i.instagram || '', t: Date.now()}}}}, {merge: true});
+      lote.update(F.doc(db, 'fotos_enviadas', i.id), {status: 'aprovada', img: F.deleteField()});
       await lote.commit();
     } else if (e.target.closest('[data-nao]')) {
       if (!confirm('Recusar e apagar esta foto?')) return;
       await F.deleteDoc(F.doc(db, 'fotos_enviadas', i.id));
     } else return;
-    card.remove();
+    card.remove(); publicadas();
     if (!$('#lista').children.length) $('#lista').innerHTML = '<p class="vazio">Nenhuma foto esperando aprovação.</p>';
   } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
 };

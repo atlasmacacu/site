@@ -196,11 +196,12 @@ function filtros() {
     filtros(); atualiza();
   };
 }
+const nFb = id => Object.keys(S.fb[id] || {}).length;
 function lista() {
   const l = visiveis();
   $('#conta').textContent = `${l.length} ${l.length === 1 ? 'lugar' : 'lugares'}${S.eu ? ', do mais perto ao mais longe' : ''}`;
   $('#lista').innerHTML = l.map(it => `<li><button type="button" data-id="${esc(it.id)}" aria-current="${it.id === S.sel}">
-    ${ic(it.categoria)}<b>${esc(it.nome)}</b><small>${esc(it.localidade || '')}</small>${it._d != null ? `<span class="dist">${it._d < 10 ? it._d.toFixed(1).replace('.', ',') : Math.round(it._d)} km</span>` : ''}</button></li>`).join('')
+    ${ic(it.categoria)}<b>${esc(it.nome)}</b><small>${esc(it.localidade || '')}${nFb(it.id) ? ` · ${nFb(it.id)} foto${nFb(it.id) > 1 ? 's' : ''} da comunidade` : ''}</small>${it._d != null ? `<span class="dist">${it._d < 10 ? it._d.toFixed(1).replace('.', ',') : Math.round(it._d)} km</span>` : ''}</button></li>`).join('')
     || '<li class="pat-vazio" style="padding:14px">Nenhum lugar encontrado. Tente outra palavra ou ligue outros tipos.</li>';
 }
 $('#lista').onclick = e => { const b = e.target.closest('[data-id]'); if (b) abre(b.dataset.id, true); };
@@ -214,8 +215,14 @@ function abre(id, voa) {
   const dest = `${it.lat},${it.lon}`;
   const rota = `https://www.google.com/maps/dir/?api=1&destination=${dest}`;
   const ver = `https://www.google.com/maps/search/?api=1&query=${dest}`;
-  const fbF = S.fb[it.id];
-  const f = fbF ? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' : foto(it.foto);
+  // galeria: foto do Atlas primeiro, depois as da comunidade (mais novas primeiro)
+  const fotos = [];
+  const fOf = foto(it.foto);
+  if (fOf) fotos.push({src: fOf, cred: it.credito_foto ? (/^(foto|imagem)/i.test(it.credito_foto) ? '' : 'Foto: ') + it.credito_foto : ''});
+  Object.entries(S.fb[it.id] || {}).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).forEach(([fid, d]) =>
+    fotos.push({fb: fid, cred: `Foto: ${d.credito}${d.instagram ? ` (@${d.instagram})` : ''} · enviada ao Atlas`}));
+  const nCom = fotos.filter(x => x.fb).length;
+  const f = fotos.length;
   const info = [['Acesso', it.acesso], ['Dificuldade', it.dificuldade], ['Entrada', it.entrada], ['Horário', it.horario],
     ['Acessibilidade', it.acessibilidade], ['Contato', it.contato]].filter(([, v]) => v);
   const agua = t === 'aguas';
@@ -223,8 +230,13 @@ function abre(id, voa) {
   $('#card').style.setProperty('--c', T.cor);
   $('#card').innerHTML = `
     <button class="pat-fechar" type="button" aria-label="Fechar">×</button>
-    ${f ? `<figure><img src="${esc(f)}" alt="${esc(it.nome)}" loading="lazy" onerror="this.closest('figure').hidden=true"/>${fbF ? `<figcaption>Foto: ${esc(fbF.credito)}${fbF.instagram ? ` (@${esc(fbF.instagram)})` : ''}</figcaption>` : it.credito_foto ? `<figcaption>${/^(foto|imagem)/i.test(it.credito_foto) ? '' : 'Foto: '}${esc(it.credito_foto)}</figcaption>` : ''}</figure>`
-        : `<div class="pat-sem-foto">${ic(t)}<p>Ainda não temos foto deste lugar.<br/><button class="pat-link" type="button" data-enviar="${esc(it.id)}">Envie a sua</button> e apareça nos créditos</p></div>`}
+    ${f ? `<div class="pat-gal" aria-roledescription="galeria" aria-label="Fotos de ${esc(it.nome)}">
+        <div class="pat-gal-trilho" tabindex="0">${fotos.map((x, i) => `<figure class="pat-slide">
+          <img ${x.fb ? `data-fb="${esc(x.fb)}" src="${VAZIO}"` : `src="${esc(x.src)}" onerror="this.closest('figure').remove()"`} alt="${esc(it.nome)}, foto ${i + 1} de ${f}" loading="lazy"/>
+          ${x.cred ? `<figcaption>${esc(x.cred)}</figcaption>` : ''}</figure>`).join('')}</div>
+        ${f > 1 ? `<button class="pat-gal-bt ant" type="button" aria-label="Foto anterior">‹</button><button class="pat-gal-bt prox" type="button" aria-label="Próxima foto">›</button><span class="pat-gal-n">1 / ${f}</span>` : ''}
+      </div>`
+        : `<div class="pat-sem-foto">${ic(t)}<p>Ainda não temos foto deste lugar.<br/><button class="pat-link" type="button" data-enviar="${esc(it.id)}">Seja a primeira pessoa a enviar</button> e apareça nos créditos</p></div>`}
     <div class="pat-corpo">
       <span class="pat-tipo"><i></i>${esc(T.nome)}</span>
       <h2 id="cardNome">${esc(it.nome)}</h2>
@@ -240,7 +252,7 @@ function abre(id, voa) {
       </div>
       ${info.length ? `<dl class="pat-info">${info.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
       ${it.dicas ? `<p class="pat-alerta">${esc(it.dicas)}</p>` : agua ? `<p class="pat-alerta"><b>Cabeça d’água:</b> se chover na serra, saia do rio. A água pode subir de repente.</p>` : ''}
-      <p class="pat-envio">${svg('camera')}<span>${f ? 'Tem uma foto melhor daqui?' : 'Conhece este lugar?'} <button class="pat-link" type="button" data-enviar="${esc(it.id)}">Envie sua foto</button>. Depois de aprovada pela equipe, ela aparece aqui com o seu nome.</span></p>
+      <p class="pat-envio">${svg('camera')}<span>${nCom ? `${nCom} ${nCom === 1 ? 'foto enviada' : 'fotos enviadas'} pela comunidade. ` : ''}${f ? 'Já esteve aqui?' : 'Conhece este lugar?'} <button class="pat-link" type="button" data-enviar="${esc(it.id)}">Envie sua foto</button>. Depois de aprovada pela equipe, ela entra nesta galeria com o seu nome.</span></p>
       <p class="pat-rodape-card">Fonte: Atlas Macacu, mapa de ${esc(it.mapa_atlas || '')}${it.coordenada === 'conferida' ? ' · localização conferida' : ' · localização aproximada'}</p>
     </div>`;
   const card = $('#card'); card.hidden = false; card.scrollTop = 0;
@@ -256,12 +268,24 @@ function abre(id, voa) {
     const p = mapa.latLngToContainerPoint([it.lat, it.lon]), w = mapa.getSize().x;
     if (p.x > w - 420) mapa.panBy([p.x - (w - 420) / 2, 0]);
   }
-  if (fbF && window.AtlasFotos) {
-    const im = card.querySelector('figure img'); im.removeAttribute('onerror'); im.style.minHeight = '200px';
-    window.AtlasFotos.foto(it.id).then(d => { if (d && S.sel === it.id) im.src = d.img; }).catch(() => {});
-  }
+  galeria(card, it.id);
   card.focus({preventScroll: true});
   window.gtag && gtag('event', 'patrimonio_aberto', {id: it.id, nome: it.nome});
+}
+const VAZIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function galeria(card, id) {
+  const g = card.querySelector('.pat-gal'); if (!g) return;
+  const tr = g.querySelector('.pat-gal-trilho'), n = g.querySelector('.pat-gal-n');
+  const carrega = im => { if (!im || !im.dataset.fb || im.dataset.ok || !window.AtlasFotos) return; im.dataset.ok = 1;
+    window.AtlasFotos.foto(im.dataset.fb).then(d => { if (d && S.sel === id) im.src = d.img; }).catch(() => {}); };
+  const atual = () => Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+  const mostra = () => { const i = atual(), sl = tr.children; if (n) n.textContent = `${i + 1} / ${sl.length}`; carrega(sl[i]?.querySelector('img')); carrega(sl[i + 1]?.querySelector('img')); };
+  const vai = d => tr.scrollTo({left: (atual() + d) * tr.clientWidth, behavior: 'smooth'});
+  g.querySelector('.ant')?.addEventListener('click', () => vai(-1));
+  g.querySelector('.prox')?.addEventListener('click', () => vai(1));
+  tr.addEventListener('keydown', e => { if (e.key === 'ArrowRight') vai(1); if (e.key === 'ArrowLeft') vai(-1); });
+  tr.addEventListener('scroll', () => { clearTimeout(tr._t); tr._t = setTimeout(mostra, 80); }, {passive: true});
+  mostra();
 }
 function fecha() { $('#card').hidden = true; S.sel = null; marcaAtivo(); lista(); history.replaceState(null, '', location.pathname + location.search); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#card').hidden) fecha(); });
@@ -327,7 +351,7 @@ function imaterial() {
   window.ATLAS_PATRIMONIOS = S.itens;
   filtros(); atualiza(); imaterial(); menu();
   // fotos enviadas pelo público e aprovadas pela equipe
-  const pegaFb = async () => { if (!window.AtlasFotos) return; S.fb = await window.AtlasFotos.indice(); if (S.sel && S.fb[S.sel]) abre(S.sel); };
+  const pegaFb = async () => { if (!window.AtlasFotos) return; S.fb = await window.AtlasFotos.indice(); lista(); if (S.sel && S.fb[S.sel]) abre(S.sel); };
   if (window.AtlasFotos) pegaFb(); else addEventListener('atlasfotos', pegaFb, {once: true});
   const h = decodeURIComponent(location.hash.slice(1));
   if (h && S.itens.some(i => i.id === h)) setTimeout(() => abre(h, true), 300);
