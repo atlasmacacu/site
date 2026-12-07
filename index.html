@@ -24,6 +24,14 @@
 
   gtag('config', 'G-QPZX380FMJ');
 </script>
+<script>
+  // Conta instalações e aberturas pelo app (aparece no Google Analytics como eventos)
+  (function(){
+    var app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (app) gtag('event', 'abriu_pelo_app');
+    window.addEventListener('appinstalled', function(){ gtag('event', 'app_instalado'); });
+  })();
+</script>
 <!-- App (Play Store / instalar no celular) -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14231b">
