@@ -87,6 +87,10 @@ service cloud.firestore {
           && request.resource.data.escola is string && request.resource.data.escola.size() <= 40
           && request.resource.data.turma is string && request.resource.data.turma.size() <= 20
           && request.resource.data.pin is string && (request.resource.data.pin.size() == 0 || request.resource.data.pin.size() == 64);
+        // progresso no curso Programando com o Atlas
+        match /curso/{doc} {
+          allow read, write: if request.auth != null && request.auth.uid == uid;
+        }
       }
     }
 
@@ -116,6 +120,54 @@ service cloud.firestore {
         && request.resource.data.acertos >= resource.data.acertos && request.resource.data.acertos <= resource.data.acertos + 1
         && request.resource.data.pontos >= resource.data.pontos && request.resource.data.pontos <= resource.data.pontos + 65;
       allow delete: if equipe();
+    }
+
+    // Ranking geral (recordes) de Onde fica?, Travessia e Expedição: o recorde de cada jogador em cada parte do jogo
+    function recordeOk(jogo, rid) {
+      return request.auth != null
+        && rid == request.auth.uid + '_' + request.resource.data.jogador
+        && request.resource.data.keys().hasOnly(['jogo','uid','jogador','apelido','avatar','escola','turma','partes','pontos','partidas','atualizado'])
+        && request.resource.data.jogo == jogo && request.resource.data.uid == request.auth.uid
+        && exists(/databases/$(database)/documents/contas/$(request.auth.uid)/jogadores/$(request.resource.data.jogador))
+        && request.resource.data.apelido is string && request.resource.data.apelido.size() >= 2 && request.resource.data.apelido.size() <= 20
+        && request.resource.data.escola is string && request.resource.data.escola.size() <= 40
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 20
+        && request.resource.data.partes is map && request.resource.data.partes.size() <= 4
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 1000000
+        && request.resource.data.partidas is int && request.resource.data.atualizado == request.time
+        && (resource == null || (request.resource.data.pontos >= resource.data.pontos && request.resource.data.partidas == resource.data.partidas + 1));
+    }
+    match /recordes_ondefica/{rid} { allow read: if true; allow create, update: if recordeOk('ondefica', rid) && request.resource.data.pontos <= 40; allow delete: if equipe(); }
+    match /recordes_travessia/{rid} { allow read: if true; allow create, update: if recordeOk('travessia', rid); allow delete: if equipe(); }
+    match /recordes_expedicao/{rid} { allow read: if true; allow create, update: if recordeOk('expedicao', rid); allow delete: if equipe(); }
+
+    // Certificados do curso: qualquer um confere pelo código; só a equipe lista
+    match /certificados/{cod} {
+      allow get: if true;
+      allow list: if equipe();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['nome','curso','unidade','unidade_num','unidade_titulo','medalha','licoes','conclusao','emitido','uid','jogador'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 5 && request.resource.data.nome.size() <= 80
+        && request.resource.data.unidade is string && request.resource.data.unidade.size() <= 20
+        && request.resource.data.emitido == request.time
+        && cod.size() == 8
+        && get(/databases/$(database)/documents/contas/$(request.auth.uid)/jogadores/$(request.resource.data.jogador)/curso/progresso).data.medalhas.keys().hasAny([request.resource.data.unidade]);
+      allow update, delete: if equipe();
+    }
+
+    // Professores: cada um pede o próprio acesso; a equipe aprova no painel
+    match /professores/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || equipe();
+      allow list: if equipe();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome','instituicao','disciplina','email','status','pedido'])
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 80
+        && request.resource.data.instituicao is string && request.resource.data.instituicao.size() <= 80
+        && request.resource.data.disciplina is string && request.resource.data.disciplina.size() <= 60
+        && request.resource.data.email == request.auth.token.email;
+      allow update, delete: if equipe();
     }
 
     // Painel da equipe: contar contas e jogadores

@@ -7,10 +7,10 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const app = $("#app");
 
 /* ---------------- progresso (fica só neste navegador) ---------------- */
-const CHAVE = "pca_progresso_v1";
+let CHAVE = "pca_progresso_v1";
 let S = { apelido: "", xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, viuBoasVindas: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) {}
-const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} };
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} try { window.CURSO_API && window.CURSO_API.aoSalvar && window.CURSO_API.aoSalvar(S); } catch (e) {} };
 
 const NIVEIS = [[0, "Nascente"], [80, "Riacho"], [200, "Rio"], [380, "Cachoeira"], [600, "Serra"], [900, "Pico"]];
 function nivel(xp) {
@@ -337,7 +337,7 @@ function montarRobo(b, el) {
 
 /* ---------------- guia do professor (só no modo Professor) ---------------- */
 /* Gabarito e soluções ficam desligados até existir login de professor (por causa dos certificados). */
-const MOSTRAR_GABARITO = false;
+let MOSTRAR_GABARITO = false;   // liga quando a conta é de professor aprovado (conta-curso.js)
 function guiaProfessor(l) {
   const G = (window.GUIAS || {})[l.id];
   const quizzes = l.blocos.filter(b => b.t === "quiz");
@@ -430,7 +430,7 @@ function paginaComo() {
       <div class="txt"><p>Você ganha pontos ao concluir lições (10), acertar perguntas de primeira (5), completar as fases do robô (10) e vencer desafios (25 ou mais). Os pontos fazem você subir de nível, como quem sobe da nascente até o pico:</p></div>
       <table class="tab"><thead><tr><th>Nível</th><th>A partir de</th></tr></thead><tbody>${n}</tbody></table>
       <div class="txt"><p>Ao terminar todas as lições de uma unidade, você ganha a <b>medalha</b> daquela unidade.</p></div>
-      <div class="nota atencao"><b>Seu progresso fica neste navegador</b><p>Os pontos, as medalhas e os códigos que você escreveu ficam guardados neste computador e neste navegador. Em outro computador, você começa do zero. No laboratório da escola, cada estudante deve usar sempre o mesmo computador e navegador, ou anotar até onde chegou.</p></div>
+      <div class="nota atencao"><b>Onde fica o seu progresso</b><p>Com login (tela "Quem está jogando?"), os pontos, as medalhas, os certificados e os códigos que você escreveu ficam guardados na sua conta e aparecem em qualquer aparelho. Sem login, ficam só neste navegador.</p></div>
       <h2>Precisa instalar alguma coisa?</h2>
       <div class="txt"><p>Não. Tudo funciona no navegador (Chrome, Edge ou Firefox). Só na unidade sobre publicar um site será preciso criar uma conta gratuita no GitHub.</p></div>
     </div></div></section>`;
@@ -450,6 +450,12 @@ function paginaProgresso() {
       <div class="cx"><h2>Nível</h2><div class="corpo"><p style="margin:0;font-size:28px;font-weight:900;text-transform:uppercase">${n.nome}</p><p style="margin:0">${S.xp} pontos${n.prox ? ` · faltam ${n.falta} para ${n.prox}` : ""}</p><div class="prog" style="margin-top:8px;--c:var(--laranja)"><i style="width:${n.pct}%"></i></div></div></div>
     </div>
     <div class="cx" style="margin-top:18px"><h2>Medalhas</h2><div class="corpo"><div class="medalhas">${C.unidades.map(u => `<div class="medalha ${S.medalhas[u.id] ? "ganha" : ""}" style="--mc:${corDe(u)}"><div class="disco">${esc(u.medalha.sigla)}</div>${esc(u.medalha.nome)}</div>`).join("")}</div></div></div>
+    <div class="cx" style="margin-top:18px"><h2>Certificados</h2><div class="corpo">
+      ${C.unidades.filter(u => u.licoes && u.licoes.length).map(u => S.medalhas[u.id]
+        ? `<p style="margin:0 0 10px"><b>Unidade ${u.num} · ${esc(u.titulo)}</b><br>${(S.certificados || {})[u.id] ? `<a class="bt" href="certificado.html?c=${esc(S.certificados[u.id])}" target="_blank" rel="noopener">Ver certificado</a>` : `<button class="bt cor" data-cert="${esc(u.id)}">Emitir certificado</button>`}</p>`
+        : `<p class="mut" style="margin:0 0 10px">Unidade ${u.num} · ${esc(u.titulo)}: conclua todas as lições para emitir o certificado.</p>`).join("")}
+      ${window.CURSO_API && window.CURSO_API.temConta ? "" : `<p class="mut" style="margin:0">Para emitir certificados, entre com a sua conta na tela "Quem está jogando?".</p>`}
+    </div></div>
     <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="bt sec" id="zerar">Apagar meu progresso</button></div>
     <div id="conf-zerar" hidden class="nota atencao" style="margin-top:10px"><b>Tem certeza?</b><p>Isso apaga pontos, medalhas e todos os códigos salvos neste navegador.</p><button class="bt" id="zerar-sim" style="margin-top:8px">Sim, apagar tudo</button></div>
   </div></section>`;
@@ -506,6 +512,7 @@ function paginaProfessores() {
     <span class="aba">Para quem vai ensinar</span>
     <h1 class="ttl" style="margin-top:12px">Área do <b>professor</b></h1>
     <div class="txt" style="max-width:72ch;margin-top:12px">${P.intro || ""}</div>
+    <div id="prof-acesso" style="margin-top:16px"></div>
     <nav class="atalhos-prof"><button data-ir="prof-guias">Guias das lições</button><a href="#prof-atlas">O Atlas nas suas aulas</a><button data-ir="prof-propostas">Outras propostas</button><button data-ir="prof-como">Como usar na escola</button></nav>
   </div></section>
   <section class="band"><div class="miolo leitura">
@@ -583,6 +590,7 @@ function rota() {
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
   document.title = (lp ? "Guia: " + lp[1].titulo + " · " : h.startsWith("prof") ? "Área do professor · " : l ? l.titulo + " · " : u ? `Unidade ${u.num} · ` : "") + "Programando com o Atlas";
+  window.dispatchEvent(new Event("curso-rota"));
 }
 function ligarLicao(u, l) {
   ligarBlocos(l);
@@ -596,9 +604,19 @@ function ligarLicao(u, l) {
 function ligarProgresso() {
   $("#salvar-ap").onclick = () => { S.apelido = $("#apelido").value.trim().slice(0, 20); salvar(); painel(); toast("Apelido salvo"); };
   $("#zerar").onclick = () => { $("#conf-zerar").hidden = false; };
-  $("#zerar-sim").onclick = () => { try { localStorage.removeItem(CHAVE); } catch (e) {} S = { apelido: "", xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {} }; salvar(); painel(); rota(); toast("Progresso apagado"); };
+  app.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => window.CURSO_API && window.CURSO_API.emitir && window.CURSO_API.emitir(C.unidades.find(u => u.id === b.dataset.cert)));
+  $("#zerar-sim").onclick = () => { try { localStorage.removeItem(CHAVE); } catch (e) {} S = { apelido: S.apelido, xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, certificados: {} }; salvar(); painel(); rota(); toast("Progresso apagado"); };
 }
 
+/* ---------------- ligação com a conta (conta-curso.js) ---------------- */
+window.CURSO_API = Object.assign(window.CURSO_API || {}, {
+  unidades: C.unidades,
+  trocar(chave, novo) { CHAVE = chave; S = Object.assign({ apelido: "", xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, certificados: {} }, novo); try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} verificarMedalhas(); painel(); rota(); },
+  professor(sim) { MOSTRAR_GABARITO = !!sim; rota(); },
+  salvar, toast, rota, painel
+});
+Object.defineProperty(window.CURSO_API, "S", { get() { return S; }, configurable: true });
 window.addEventListener("hashchange", rota);
 painel(); rota();
+window.dispatchEvent(new Event("curso-pronto"));
 }

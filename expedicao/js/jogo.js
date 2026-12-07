@@ -3070,6 +3070,7 @@ async function fimDeJogo(venceu) {
     $("fim-salvo").textContent = "Salvando no ranking…";
     try {
       const r = await salvar({ nome: $("nome").value.trim().slice(0, 30), turma: $("turma").value.trim().slice(0, 30), pontos, tempo: Math.round(G.tempo * 10) / 10, capitulo: F.numero, acertos: ng, concluiu: venceu, cartas: nc, nivel });
+      window.AtlasRecordes?.salvar('expedicao', 'c' + F.numero, pontos).catch(e => console.warn(e));
       meuId = r.id; $("fim-salvo").textContent = r.online ? "Resultado salvo no ranking." : "Resultado salvo no ranking deste computador.";
     } catch (e) { console.error(e); $("fim-salvo").textContent = "Não foi possível salvar no ranking agora."; }
   }

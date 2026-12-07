@@ -1389,6 +1389,7 @@ async function fimDeJogo(venceu) {
     try {
       const r = await salvar({ nome: $("nome").value.trim().slice(0, 30), turma: $("turma").value.trim().slice(0, 30), pontos: pontosFinais,
         tempo: Math.round(G.tempo * 10) / 10, fases: G.fasesFeitas, cartas: nCartas, personagem: personagem.id, dificuldade: dif });
+      window.AtlasRecordes?.salvar('travessia', 'geral', pontosFinais).catch(e => console.warn(e));
       meuId = r.id; $("fim-salvo").textContent = r.online ? "Resultado salvo no ranking." : "Resultado salvo no ranking deste computador.";
     } catch (e) { console.error(e); $("fim-salvo").textContent = "Não foi possível salvar no ranking agora."; }
   }

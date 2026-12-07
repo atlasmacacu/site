@@ -404,6 +404,7 @@ async function terminar() {
   let meuId = null;
   try {
     const r = await salvar({ nome: jogador.nome, turma: jogador.turma, acertos, total: N, tempo, escala });
+    window.AtlasRecordes?.salvar('ondefica', escala, acertos).catch(e => console.warn(e));
     meuId = r.id;
     $("r-salvo").textContent = r.online ? "Resultado salvo no ranking." : "Resultado salvo no ranking deste computador.";
   } catch (e) {

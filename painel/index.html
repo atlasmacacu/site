@@ -38,8 +38,11 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
   <div class="nums" id="nums"></div>
   <h2>Jogadores por grupo</h2>
   <table><thead><tr><th>Grupo</th><th class="r">Jogadores</th><th class="r">Equipes ou turmas</th></tr></thead><tbody id="escolas"></tbody></table>
+  <h2>Professores</h2>
+  <p class="nota">Quem pede acesso na Área do professor do curso. Professor aprovado vê gabaritos e soluções dos desafios.</p>
+  <table><thead><tr><th>Nome</th><th>Onde ensina</th><th>Disciplina</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="profs"></tbody></table>
   <h2>Partidas nos rankings</h2>
-  <table><thead><tr><th>Jogo</th><th class="r">Partidas salvas</th><th class="r">Com login</th></tr></thead><tbody id="jogos"></tbody></table>
+  <table><thead><tr><th>Jogo</th><th class="r">Partidas salvas</th><th class="r">Com login</th><th class="r">No ranking geral</th></tr></thead><tbody id="jogos"></tbody></table>
   <p class="nota" style="margin-top:20px">Contas = e-mails Google que já entraram nos jogos (uma conta usada por várias pessoas pode ter muitos jogadores). Jogadores = perfis criados em "Quem está jogando?". Visitas ao site e aos jogos ficam no Google Analytics.</p>
 </div>
 </main>
@@ -60,7 +63,7 @@ const app = initializeApp(FB), auth = A.getAuth(app), db = F.getFirestore(app);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = n => Number(n).toLocaleString('pt-BR');
-const JOGOS = [['Onde fica?', 'ranking_localidades'], ['Palavra do Atlas', 'ranking_palavras'], ['Travessia de Macacu', 'ranking_travessia'], ['Expedição Geográfica', 'ranking_expedicao']];
+const JOGOS = [['Onde fica?', 'ranking_localidades', 'recordes_ondefica'], ['Palavra do Atlas', 'ranking_palavras', 'placar_palavras'], ['Travessia de Macacu', 'ranking_travessia', 'recordes_travessia'], ['Expedição Geográfica', 'ranking_expedicao', 'recordes_expedicao']];
 
 $('#entrar').onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(e => $('#erro').textContent = 'Não foi possível entrar: ' + e.message);
 $('#sair').onclick = () => A.signOut(auth);
@@ -72,9 +75,28 @@ A.onAuthStateChanged(auth, u => {
 });
 
 const conta = async q => { try { return (await F.getCountFromServer(q)).data().count; } catch (e) { console.warn(e); return null; } };
+async function profs() {
+  try {
+    const s = await F.getDocs(F.collection(db, 'professores'));
+    const l = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.status === 'pendente' ? 0 : 1) - (b.status === 'pendente' ? 0 : 1));
+    $('#profs').innerHTML = l.length ? l.map(p => `<tr data-p="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${esc(p.instituicao)}</td><td>${esc(p.disciplina)}</td><td>${esc(p.email)}</td><td>${p.status === 'aprovado' ? 'Aprovado' : 'Pendente'}</td>
+      <td>${p.status === 'aprovado' ? '<button class="bt-sec" data-tira type="button">Tirar acesso</button>' : '<button class="bt" data-ok type="button">Aprovar</button> <button class="bt-sec" data-tira type="button">Recusar</button>'}</td></tr>`).join('')
+      : '<tr><td colspan="6">Nenhum pedido ainda.</td></tr>';
+  } catch (e) { $('#profs').innerHTML = '<tr><td colspan="6">Não foi possível carregar (publique as regras novas do Firebase).</td></tr>'; }
+}
+document.addEventListener('click', async e => {
+  const tr = e.target.closest('[data-p]'); if (!tr) return;
+  try {
+    if (e.target.closest('[data-ok]')) await F.updateDoc(F.doc(db, 'professores', tr.dataset.p), {status: 'aprovado'});
+    else if (e.target.closest('[data-tira]')) { if (!confirm('Tirar ou recusar o acesso de professor?')) return; await F.deleteDoc(F.doc(db, 'professores', tr.dataset.p)); }
+    else return;
+    profs();
+  } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
+});
 async function carrega() {
   $('#nums').innerHTML = '<p class="nota">Contando…</p>';
   try {
+    const certs = await conta(F.collection(db, 'certificados'));
     const [contas, jogs, placar, pend] = await Promise.all([
       conta(F.collection(db, 'contas')),
       F.getDocs(F.collectionGroup(db, 'jogadores')),
@@ -93,18 +115,21 @@ async function carrega() {
       ['Jogadores', js.length, `${fmt(novos)} novos nos últimos 7 dias`, 'var(--verde)'],
       ['Em grupos', js.length - livres, `${fmt(livres)} jogam por conta própria`, 'var(--laranja)'],
       ['No ranking geral do Palavras', placar ?? 0, 'jogadores com pontos somados', 'var(--ouro)'],
-      ['Fotos publicadas', pub, `${fmt(pend ?? 0)} esperando aprovação`, 'var(--lima)']
+      ['Fotos publicadas', pub, `${fmt(pend ?? 0)} esperando aprovação`, 'var(--lima)'],
+      ['Certificados emitidos', certs ?? 0, 'curso Programando com o Atlas', 'var(--laranja)']
     ].map(([t, n, s, c]) => `<div class="num" style="--c:${c}"><span>${t}</span><b>${fmt(n)}</b><small>${s}</small></div>`).join('');
     // por escola
     const g = {};
     js.forEach(j => { const k = j.escola || 'Por conta própria'; (g[k] = g[k] || {n: 0, t: new Set()}).n++; if (j.turma) g[k].t.add(j.turma); });
     $('#escolas').innerHTML = Object.entries(g).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${fmt(v.n)}</td><td class="r">${v.t.size || '–'}</td></tr>`).join('') || '<tr><td colspan="3">Nenhum jogador ainda.</td></tr>';
     // jogos
-    const linhas = await Promise.all(JOGOS.map(async ([nome, col]) => {
-      const [tot, log] = await Promise.all([conta(F.collection(db, col)), conta(F.query(F.collection(db, col), F.where('uid', '>', '')))]);
-      return `<tr><td>${nome}</td><td class="r">${tot === null ? '–' : fmt(tot)}</td><td class="r">${log === null ? '–' : fmt(log)}</td></tr>`;
+    const linhas = await Promise.all(JOGOS.map(async ([nome, col, rec]) => {
+      const [tot, log, ger] = await Promise.all([conta(F.collection(db, col)), conta(F.query(F.collection(db, col), F.where('uid', '>', ''))), conta(F.collection(db, rec))]);
+      const n = v => v === null ? '–' : fmt(v);
+      return `<tr><td>${nome}</td><td class="r">${n(tot)}</td><td class="r">${n(log)}</td><td class="r">${n(ger)}</td></tr>`;
     }));
     $('#jogos').innerHTML = linhas.join('');
+    profs();
   } catch (e) {
     console.error(e);
     $('#nums').innerHTML = '';
