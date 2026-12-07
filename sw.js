@@ -1,0 +1,111 @@
+/* Atlas Macacu — service worker (modo app e uso sem internet)
+ *
+ * Como funciona:
+ * - Páginas, textos, códigos e dados: busca sempre a versão mais nova na internet;
+ *   se a internet falhar ou demorar, usa a última cópia guardada no aparelho.
+ *   Por isso as atualizações do site e da planilha aparecem no app sem nada a fazer.
+ * - Imagens e mapas: guardados no aparelho na primeira vez que são vistos.
+ * - PDFs, ranking (Firebase) e estatísticas: sempre direto da internet.
+ *
+ * Só é preciso mudar a VERSAO abaixo se quiser forçar todos a apagar as cópias antigas.
+ */
+const VERSAO = 'atlas-v1';
+const BASE = new URL('./', self.location).pathname; // "/" no domínio, "/site/" no github.io
+const FIXOS = 'fixos-' + VERSAO;
+const IMAGENS = 'imagens-' + VERSAO;
+const LIMITE_IMAGENS = 400;
+const ESPERA_REDE_MS = 4000;
+
+const ESSENCIAIS = [
+  '', 'index.html', 'offline.html', 'manifest.webmanifest',
+  'assets/css/site.css', 'assets/js/site.js',
+  'assets/img/logo-escuro.png', 'assets/img/logo-branco.png',
+  'assets/app/icone-192.png', 'assets/app/favicon.png',
+  'data/atalhos.json', 'data/busca.json', 'data/capitulos.json', 'data/config.json',
+  'data/equipe.json', 'data/eventos.json', 'data/faq.json', 'data/jogos.json',
+  'data/mapas.json', 'data/noticias.json', 'data/paginas.json', 'data/pibic.json',
+  'data/textos.json'
+].map(p => BASE + p);
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(FIXOS)
+      .then(c => Promise.all(ESSENCIAIS.map(u => c.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => !k.endsWith(VERSAO)).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+function tempoEsgotado(ms) {
+  return new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), ms));
+}
+
+// Internet primeiro; cópia guardada se falhar ou demorar.
+async function redePrimeiro(req, cacheNome) {
+  const cache = await caches.open(cacheNome);
+  const daRede = fetch(req).then(r => {
+    if (r && (r.ok || r.type === 'opaque')) cache.put(req, r.clone());
+    return r;
+  });
+  try {
+    return await Promise.race([daRede, tempoEsgotado(ESPERA_REDE_MS)]);
+  } catch (_) {
+    const guardada = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
+    if (guardada) return guardada;
+    try { return await daRede; } catch (_) { /* segue */ }
+    if (req.mode === 'navigate') return caches.match(BASE + 'offline.html');
+    return Response.error();
+  }
+}
+
+// Cópia guardada primeiro; busca na internet só se ainda não tiver.
+async function guardadoPrimeiro(req) {
+  const cache = await caches.open(IMAGENS);
+  const guardada = await cache.match(req);
+  if (guardada) return guardada;
+  try {
+    const r = await fetch(req);
+    if (r && r.ok) {
+      cache.put(req, r.clone());
+      cache.keys().then(ks => { if (ks.length > LIMITE_IMAGENS) cache.delete(ks[0]); });
+    }
+    return r;
+  } catch (_) {
+    return Response.error();
+  }
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Planilha da equipe (Google Planilhas): sempre a mais nova, com cópia para usar sem internet.
+  if (url.hostname === 'docs.google.com' && url.pathname.includes('/gviz/')) {
+    e.respondWith(redePrimeiro(req, FIXOS));
+    return;
+  }
+  // Fontes do Google: guardadas no aparelho.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(guardadoPrimeiro(req));
+    return;
+  }
+  // Qualquer outro endereço externo (Firebase, Drive, estatísticas): não mexe.
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
+
+  // PDFs são grandes: sempre da internet, sem guardar.
+  if (/\.pdf$/i.test(url.pathname)) return;
+
+  if (/\.(webp|jpe?g|png|gif|svg|ico|glb|gltf|bin|ktx2|woff2?)$/i.test(url.pathname)) {
+    e.respondWith(guardadoPrimeiro(req));
+    return;
+  }
+  e.respondWith(redePrimeiro(req, FIXOS));
+});
