@@ -1,4 +1,4 @@
-import { salvar, listar, online } from "./ranking.js";
+import { salvar, listar, online, placarSoma, placarLista, placarMeu, pontosDoDia } from "./ranking.js";
 
 const CFG = window.JOGO_CONFIG || {};
 const LISTA = window.PALAVRAS || [];
@@ -20,7 +20,17 @@ const LETRAS = ALVO.filter(c => /[A-Z]/.test(c));       // só as letras
 const NL = LETRAS.length;
 
 /* ---------- estado salvo no navegador ---------- */
-const CHAVE = "atlasmacacu_palavra_" + DIA;
+// com login, cada jogador tem a sua partida do dia (tablets compartilhados)
+const SESS = (() => { try { return JSON.parse(sessionStorage.getItem("atlas_jogador") || "null"); } catch { return null; } })();
+const CHAVE = "atlasmacacu_palavra_" + DIA + (SESS ? "_" + SESS.id : "");
+let bloqueado = false;
+addEventListener("atlasjogador", async e => {
+  if ((SESS?.id || "") !== e.detail.jogador) return location.reload();
+  // já jogou hoje em outro aparelho?
+  const j = window.AtlasConta?.jogador?.(); if (!j || est.fim) return;
+  const p = await placarMeu(j);
+  if (p && p.ultimo_dia === DIA) { bloqueado = true; aviso(`${j.apelido}, você já jogou a palavra de hoje em outro aparelho. Volte amanhã!`, 0); }
+});
 let est = { tentativas: [], fim: false, acertou: false, inicio: 0, tempo: 0, salvo: false };
 try { est = { ...est, ...JSON.parse(localStorage.getItem(CHAVE) || "{}") }; } catch {}
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch {} };
@@ -85,7 +95,7 @@ function aviso(t, ms = 1800) {
 
 /* ---------- jogada ---------- */
 function tecla(c) {
-  if (est.fim) return;
+  if (est.fim || bloqueado) return;
   if (c === "⌫") { atual.pop(); return desenharTabuleiro(); }
   if (c === "↵") return enviar();
   if (!/^[A-Z]$/.test(c) || atual.length >= NL) return;
@@ -177,24 +187,52 @@ async function terminar() {
         dia: DIA, tentativas: est.tentativas.length, acertou: est.acertou, tempo: est.tempo });
       est.salvo = true; est.meuId = r.id; guardar();
       $("c-salvo").textContent = r.online ? "Resultado salvo no ranking do dia." : "Resultado salvo no ranking deste computador.";
+      const j = window.AtlasConta?.jogador?.();
+      if (j) {
+        try {
+          const pl = await placarSoma(j, DIA, est.acertou, est.tentativas.length, MAXT);
+          if (pl) $("c-salvo").textContent += pl.ganhou ? ` Você ganhou ${pl.ganhou} pontos no ranking geral (total: ${pl.pontos}).` : ` Total no ranking geral: ${pl.pontos} pontos.`;
+        } catch (e) { console.error(e); }
+      }
     } catch (e) { console.error(e); $("c-salvo").textContent = "Não foi possível salvar no ranking agora."; }
   }
   mostrarRanking();
   $("cartao").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 const fmt = s => s >= 60 ? `${Math.floor(s / 60)}min ${String(Math.round(s % 60)).padStart(2, "0")}s` : `${s.toFixed(1)}s`;
+let aba = "hoje", recorte = "";
 async function mostrarRanking() {
   $("ranking").classList.remove("oculto");
-  $("rank-tit").textContent = "Ranking do dia · " + DIA.split("-").reverse().join("/");
+  const j = window.AtlasConta?.jogador?.();
+  const filtros = j && j.escola ? [["", "Todos"], ["escola", j.escola], ...(j.turma ? [["turma", `Minha turma (${j.turma})`]] : [])] : [];
+  $("rank-tit").textContent = aba === "hoje" ? "Ranking do dia · " + DIA.split("-").reverse().join("/") : "Ranking geral · soma de todos os dias";
+  $("rank-abas").innerHTML = `<button type="button" data-aba="hoje" aria-pressed="${aba === "hoje"}">Hoje</button><button type="button" data-aba="geral" aria-pressed="${aba === "geral"}">Geral</button>` +
+    (filtros.length ? `<span class="sep"></span>` + filtros.map(([k, t]) => `<button type="button" data-rec="${k}" aria-pressed="${recorte === k}">${esc(t)}</button>`).join("") : "");
   const box = $("ranking-lista");
+  box.innerHTML = '<p class="vazio">Carregando…</p>';
+  const filtro = recorte && j ? { escola: j.escola, turma: recorte === "turma" ? j.turma : "" } : {};
   try {
-    const l = await listar(DIA, 20);
+    if (aba === "geral") {
+      const l = await placarLista(filtro, 50);
+      if (!l.length) { box.innerHTML = '<p class="vazio">Ainda não há pontos no ranking geral. Ele soma os pontos de quem joga com login, um resultado por dia.</p>'; return; }
+      box.innerHTML = `<table class="ranking"><thead><tr><th>#</th><th>Jogador</th><th class="r">Pontos</th><th class="r">Acertos</th></tr></thead><tbody>` +
+        l.map((r, i) => `<tr class="${j && r.jogador === j.id ? "voce" : ""}"><td class="n">${i + 1}º</td><td>${esc(r.apelido)}${r.escola ? `<span class="turma">${esc([r.turma, r.escola].filter(Boolean).join(" · "))}</span>` : '<span class="turma">Por conta própria</span>'}</td><td class="r">${r.pontos}</td><td class="r">${r.acertos}/${r.partidas}</td></tr>`).join("") +
+        `</tbody></table><p class="aviso">Pontos por dia: acertou na 1ª tentativa = 60, na 2ª = 50 … na 6ª = 10, mais 5 por participar. Conta um resultado por dia.</p>`;
+      return;
+    }
+    let l = await listar(DIA, filtro.escola ? 300 : 20);
+    if (filtro.escola) { const ok = new Set((await placarLista(filtro, 1000)).map(r => r.jogador)); l = l.filter(r => ok.has(r.jogador)).slice(0, 20); }
     if (!l.length) { box.innerHTML = '<p class="vazio">Ninguém terminou a palavra de hoje ainda.</p>'; return; }
     box.innerHTML = `<table class="ranking"><thead><tr><th>#</th><th>Jogador</th><th class="r">Tentativas</th><th class="r">Tempo</th></tr></thead><tbody>` +
       l.map((r, i) => `<tr class="${r.id === est.meuId ? "voce" : ""}"><td class="n">${i + 1}º</td><td>${esc(r.nome)}${r.turma ? `<span class="turma">${esc(r.turma)}</span>` : ""}</td><td class="r">${r.acertou ? r.tentativas + "/" + MAXT : "não acertou"}</td><td class="r">${fmt(r.tempo)}</td></tr>`).join("") +
       "</tbody></table>" + (online() ? "" : '<p class="aviso">Ranking deste computador.</p>');
   } catch (e) { console.error(e); box.innerHTML = '<p class="vazio">Não foi possível carregar o ranking.</p>'; }
 }
+$("rank-abas").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.aba) aba = b.dataset.aba; else recorte = b.dataset.rec || "";
+  mostrarRanking();
+};
 $("btn-ranking").onclick = () => { mostrarRanking(); $("ranking").scrollIntoView({ behavior: "smooth" }); };
 
 /* ---------- início ---------- */

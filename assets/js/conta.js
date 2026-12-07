@@ -311,11 +311,12 @@ function preencheJogo() {
   ficha.querySelector('button').onclick = () => { try { sessionStorage.removeItem(SESSAO); } catch (e) {} atual = null; telaQuem(); };
 }
 export function registro() { return atual && usuario ? {uid: usuario.uid, jogador: atual.id} : {}; }
+export function jogador() { return atual && usuario ? {uid: usuario.uid, id: atual.id, apelido: atual.apelido, avatar: atual.avatar || 'lontrilha', escola: atual.escola || '', turma: atual.turma || ''} : null; }
 
 /* ---------- início ---------- */
 (async () => {
   if (!(await ativa())) return;
-  window.AtlasConta = {registro, ativa: true};
+  window.AtlasConta = {registro, jogador, ativa: true, avatar: imgAvatar};
   try { await firebase(); } catch (e) { console.warn('Conta indisponível', e); return; }
   try { await A.getRedirectResult(auth); } catch (e) {}
   A.onAuthStateChanged(auth, async u => {

@@ -70,3 +70,8 @@ Colunas `id, titulo, link, cor, mostrar, ordem`. `mostrar = nao` esconde o item 
 - Ligar para todos: `data/config.json` › `"conta": {"ativa": true}`. Testar antes: abra um jogo com `?conta=1` no fim do endereço (`?conta=0` desliga o teste).
 - Senha esquecida: quem cuida da conta Google toca em "Gerenciar jogadores", confirma a senha do Google e cria outra.
 - Os resultados do ranking guardam `uid` e `jogador`. Regras em `firebase/firestore.rules`.
+
+## Ranking geral da Palavra do Atlas e painel
+- Palavra do Atlas: abas "Hoje" e "Geral" e filtros por escola e turma. O geral soma os pontos de cada jogador com login (coleção `placar_palavras`), um resultado por dia: 60 pontos na 1ª tentativa, 50 na 2ª … 10 na 6ª, mais 5 por participar.
+- Com login, cada jogador tem a própria partida do dia no mesmo aparelho.
+- Painel da equipe: `painel/` (login Google da equipe) com contas, jogadores, escolas, partidas por jogo e fotos.

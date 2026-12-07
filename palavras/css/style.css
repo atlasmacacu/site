@@ -106,3 +106,8 @@ table.ranking{width:100%;border-collapse:collapse;font-size:13px}
   .cartao-corpo{grid-template-columns:1fr}
   .fileira button{height:48px}
 }
+
+.rank-abas{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+.rank-abas button{border:1px solid #c9c2b0;background:#fff;border-radius:99px;padding:6px 14px;font:700 13px Montserrat,sans-serif;cursor:pointer}
+.rank-abas button[aria-pressed=true]{background:#1d1d1b;color:#fff;border-color:#1d1d1b}
+.rank-abas .sep{width:1px;background:#c9c2b0;margin:0 4px}

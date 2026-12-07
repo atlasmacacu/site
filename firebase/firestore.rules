@@ -77,6 +77,7 @@ service cloud.firestore {
     }
     match /contas/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if equipe();
       match /jogadores/{jid} {
         allow read, delete: if request.auth != null && request.auth.uid == uid;
         allow create, update: if request.auth != null && request.auth.uid == uid
@@ -87,6 +88,39 @@ service cloud.firestore {
           && request.resource.data.turma is string && request.resource.data.turma.size() <= 20
           && request.resource.data.pin is string && (request.resource.data.pin.size() == 0 || request.resource.data.pin.size() == 64);
       }
+    }
+
+    // Ranking geral da Palavra do Atlas: um placar por jogador, soma uma vez por dia (no máximo 65 pontos)
+    function placarCampos() {
+      return request.resource.data.keys().hasOnly(['uid','jogador','apelido','avatar','escola','turma','pontos','partidas','acertos','ultimo_dia','atualizado'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.apelido is string && request.resource.data.apelido.size() >= 2 && request.resource.data.apelido.size() <= 20
+        && request.resource.data.escola is string && request.resource.data.escola.size() <= 40
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 20
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 20
+        && request.resource.data.pontos is int && request.resource.data.partidas is int && request.resource.data.acertos is int
+        && request.resource.data.ultimo_dia is string && request.resource.data.ultimo_dia.size() == 10
+        && request.resource.data.atualizado == request.time;
+    }
+    match /placar_palavras/{pid} {
+      allow read: if true;
+      allow create: if request.auth != null && placarCampos()
+        && pid == request.auth.uid + '_' + request.resource.data.jogador
+        && exists(/databases/$(database)/documents/contas/$(request.auth.uid)/jogadores/$(request.resource.data.jogador))
+        && request.resource.data.partidas == 1 && request.resource.data.acertos <= 1
+        && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 65;
+      allow update: if request.auth != null && placarCampos()
+        && resource.data.uid == request.auth.uid && request.resource.data.jogador == resource.data.jogador
+        && request.resource.data.ultimo_dia != resource.data.ultimo_dia
+        && request.resource.data.partidas == resource.data.partidas + 1
+        && request.resource.data.acertos >= resource.data.acertos && request.resource.data.acertos <= resource.data.acertos + 1
+        && request.resource.data.pontos >= resource.data.pontos && request.resource.data.pontos <= resource.data.pontos + 65;
+      allow delete: if equipe();
+    }
+
+    // Painel da equipe: contar contas e jogadores
+    match /{caminho=**}/jogadores/{jid} {
+      allow read: if equipe();
     }
 
     // ---------- Equipe do Atlas (login Google) ----------

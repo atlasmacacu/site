@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="robots" content="noindex">
+<title>Painel da equipe · Atlas Macacu</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/css/site.css" rel="stylesheet"/>
+<style>
+.pn{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+.pn h1{font-size:32px;margin-bottom:6px}
+.pn .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px;color:var(--ink2)}
+.pn .bt,.pn .bt-sec{border:0;cursor:pointer}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:0 0 28px}
+.num{background:var(--bg2);border-radius:10px;padding:16px 18px;border-top:5px solid var(--c,var(--verde))}
+.num b{display:block;font:800 40px/1 Montserrat,sans-serif;margin:4px 0 6px}
+.num span{font:700 14px Montserrat,sans-serif}
+.num small{display:block;color:var(--ink2);font-size:13px;margin-top:4px}
+.pn h2{font-size:22px;margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.erro{color:#b4412b}
+.nota{color:var(--ink2);font-size:14px}
+</style>
+</head>
+<body>
+<main class="pn">
+<p><a href="../">‹ Site do Atlas</a> · <a href="../patrimonios/equipe.html">Fotos recebidas</a></p>
+<h1>Painel da equipe</h1>
+<p class="linha"><span id="quem">Entre com a conta Google da equipe.</span>
+<button class="bt" id="entrar" type="button">Entrar com Google</button>
+<button class="bt-sec" hidden id="sair" type="button">Sair</button>
+<button class="bt-sec" hidden id="atualizar" type="button">Atualizar números</button></p>
+<p class="erro" id="erro"></p>
+<div id="conteudo" hidden>
+  <div class="nums" id="nums"></div>
+  <h2>Jogadores por escola</h2>
+  <table><thead><tr><th>Escola ou grupo</th><th class="r">Jogadores</th><th class="r">Turmas</th></tr></thead><tbody id="escolas"></tbody></table>
+  <h2>Partidas nos rankings</h2>
+  <table><thead><tr><th>Jogo</th><th class="r">Partidas salvas</th><th class="r">Com login</th></tr></thead><tbody id="jogos"></tbody></table>
+  <p class="nota" style="margin-top:20px">Contas = e-mails Google que já entraram nos jogos (na escola, uma conta pode ter muitos alunos). Jogadores = perfis criados em "Quem está jogando?". Visitas ao site e aos jogos ficam no Google Analytics.</p>
+</div>
+</main>
+<script type="module">
+const FB = {
+  apiKey: "AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ",
+  authDomain: "atlasmacacu-d2fd3.firebaseapp.com",
+  projectId: "atlasmacacu-d2fd3",
+  storageBucket: "atlasmacacu-d2fd3.firebasestorage.app",
+  messagingSenderId: "998354576277",
+  appId: "1:998354576277:web:8cf3240035277cab888c9c"
+};
+const V = "10.12.2";
+const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+const app = initializeApp(FB), auth = A.getAuth(app), db = F.getFirestore(app);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('pt-BR');
+const JOGOS = [['Onde fica?', 'ranking_localidades'], ['Palavra do Atlas', 'ranking_palavras'], ['Travessia de Macacu', 'ranking_travessia'], ['Expedição Geográfica', 'ranking_expedicao']];
+
+$('#entrar').onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(e => $('#erro').textContent = 'Não foi possível entrar: ' + e.message);
+$('#sair').onclick = () => A.signOut(auth);
+$('#atualizar').onclick = () => carrega();
+A.onAuthStateChanged(auth, u => {
+  $('#entrar').hidden = !!u; $('#sair').hidden = !u; $('#atualizar').hidden = !u; $('#conteudo').hidden = !u; $('#erro').textContent = '';
+  $('#quem').textContent = u ? `Conectado como ${u.email}` : 'Entre com a conta Google da equipe.';
+  if (u) carrega();
+});
+
+const conta = async q => { try { return (await F.getCountFromServer(q)).data().count; } catch (e) { console.warn(e); return null; } };
+async function carrega() {
+  $('#nums').innerHTML = '<p class="nota">Contando…</p>';
+  try {
+    const [contas, jogs, placar, pend] = await Promise.all([
+      conta(F.collection(db, 'contas')),
+      F.getDocs(F.collectionGroup(db, 'jogadores')),
+      conta(F.collection(db, 'placar_palavras')),
+      conta(F.query(F.collection(db, 'fotos_enviadas'), F.where('status', '==', 'pendente')))
+    ]);
+    if (contas === null) throw new Error('permissão');
+    const js = jogs.docs.map(d => d.data());
+    const semana = Date.now() / 1000 - 7 * 86400;
+    const novos = js.filter(j => (j.criado?.seconds || 0) > semana).length;
+    const livres = js.filter(j => !j.escola).length;
+    let pub = 0;
+    try { const ix = await F.getDoc(F.doc(db, 'fotos_publicadas', 'indice')); if (ix.exists()) pub = Object.values(ix.data().itens || {}).reduce((s, x) => s + Object.keys(x || {}).length, 0); } catch (e) {}
+    $('#nums').innerHTML = [
+      ['Contas Google', contas, 'e-mails que já entraram nos jogos', 'var(--azul)'],
+      ['Jogadores', js.length, `${fmt(novos)} novos nos últimos 7 dias`, 'var(--verde)'],
+      ['De escolas', js.length - livres, `${fmt(livres)} jogam por conta própria`, 'var(--laranja)'],
+      ['No ranking geral do Palavras', placar ?? 0, 'jogadores com pontos somados', 'var(--ouro)'],
+      ['Fotos publicadas', pub, `${fmt(pend ?? 0)} esperando aprovação`, 'var(--lima)']
+    ].map(([t, n, s, c]) => `<div class="num" style="--c:${c}"><span>${t}</span><b>${fmt(n)}</b><small>${s}</small></div>`).join('');
+    // por escola
+    const g = {};
+    js.forEach(j => { const k = j.escola || 'Por conta própria'; (g[k] = g[k] || {n: 0, t: new Set()}).n++; if (j.turma) g[k].t.add(j.turma); });
+    $('#escolas').innerHTML = Object.entries(g).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${fmt(v.n)}</td><td class="r">${v.t.size || '–'}</td></tr>`).join('') || '<tr><td colspan="3">Nenhum jogador ainda.</td></tr>';
+    // jogos
+    const linhas = await Promise.all(JOGOS.map(async ([nome, col]) => {
+      const [tot, log] = await Promise.all([conta(F.collection(db, col)), conta(F.query(F.collection(db, col), F.where('uid', '>', '')))]);
+      return `<tr><td>${nome}</td><td class="r">${tot === null ? '–' : fmt(tot)}</td><td class="r">${log === null ? '–' : fmt(log)}</td></tr>`;
+    }));
+    $('#jogos').innerHTML = linhas.join('');
+  } catch (e) {
+    console.error(e);
+    $('#nums').innerHTML = '';
+    $('#erro').textContent = /permiss/i.test(e.message + e.code) ? 'Esta conta não está na lista da equipe, ou as regras novas do Firebase ainda não foram publicadas.' : 'Erro ao carregar: ' + e.message;
+  }
+}
+</script>
+</body>
+</html>
