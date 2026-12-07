@@ -1,0 +1,122 @@
+/* Patrimônios no mapa — usa as cores e fontes do site (assets/css/site.css).
+   Cada tipo de patrimônio tem uma cor das abas do Atlas. */
+.pat{
+  --t-historico:#d06a33;   /* laranja do Atlas, mais forte para contraste */
+  --t-lazer:#b39a2b;       /* ouro */
+  --t-aventura:#6aa832;    /* lima */
+  --t-engenho:#8a5a3a;     /* terra */
+  --t-aguas:#3f86c0;       /* azul */
+  --t-cenica:#6b6f7a;      /* rocha */
+  --t-ambiental:#4f8a3a;   /* verde-mata */
+}
+.pat-cab{padding-bottom:20px}
+.pat-sobre{font:700 13px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)!important;margin:0 0 6px!important}
+
+/* app: lista + mapa */
+.pat-app{display:grid;grid-template-columns:360px minmax(0,1fr);height:min(78vh,820px);min-height:520px;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);max-width:none}
+.pat-lado{display:flex;flex-direction:column;gap:10px;padding:14px;border-right:1px solid var(--linha);background:var(--bg);overflow:hidden}
+.pat-busca{display:flex;gap:8px}
+.pat-busca input{flex:1;min-height:44px;border:1px solid var(--linha);border-radius:var(--r);padding:8px 12px;background:var(--bg);color:var(--ink)}
+.pat-busca .bt-sec{white-space:nowrap}
+.pat-filtros{display:flex;flex-wrap:wrap;gap:6px}
+.pat-filtros .chip{min-height:34px;padding:4px 11px;font-size:13px}
+.pat-filtros .chip i{background:var(--c)}
+.pat-filtros .chip[aria-pressed=false]{opacity:.55}
+.pat-filtros .chip[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.pat-conta{margin:0;font-size:14px;color:var(--ink2)}
+.pat-lista{list-style:none;margin:0 -14px;padding:0;overflow:auto;flex:1;border-top:1px solid var(--linha)}
+.pat-lista li{border-bottom:1px solid var(--linha)}
+.pat-lista button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;padding:10px 14px;cursor:pointer}
+.pat-lista button:hover,.pat-lista button[aria-current=true]{background:var(--bg2)}
+.pat-lista button:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
+.pat-lista b{font:700 15px/1.25 Montserrat,sans-serif}
+.pat-lista small{grid-column:2;color:var(--ink2);font-size:13px}
+.pat-lista .dist{grid-row:1/3;grid-column:3;font:600 13px Montserrat,sans-serif;color:var(--ink2)}
+.pat-lista .ic{grid-row:1/3}
+
+/* ícones (lista, card e mapa) */
+.ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--c);color:#fff;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.45)}
+.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pat-pino{background:none;border:0}
+.pat-pino .ic{width:28px;height:28px;transition:transform .15s}
+.pat-pino .ic svg{width:16px;height:16px}
+.pat-pino.ativo .ic{transform:scale(1.35);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c),0 2px 8px rgba(0,0,0,.5)}
+.pat-pino.aprox .ic{opacity:1}
+
+/* mapa */
+.pat-mapa-wrap{position:relative;min-width:0}
+#mapa{position:absolute;inset:0;background:#cfd8d2;font:inherit}
+.leaflet-container{font-family:"Nunito Sans",system-ui,sans-serif}
+.leaflet-control-layers,.leaflet-bar a{background:var(--bg);color:var(--ink)}
+.leaflet-control-layers{border-radius:var(--r)!important;font-size:14px}
+.leaflet-control-layers-expanded{padding:8px 12px}
+.leaflet-control-layers label{margin:3px 0}
+.leaflet-control-attribution{font-size:11px}
+.pat-rotulo{background:none;border:0;box-shadow:none;font:700 11px Montserrat,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap;padding:0}
+.pat-rotulo::before{display:none}
+.pat-legenda{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);padding:6px 10px;border-radius:var(--r);font:600 12px Montserrat,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.pat-ver-lista{display:none}
+
+/* card */
+.pat-card{position:absolute;z-index:500;top:12px;right:12px;bottom:12px;width:min(400px,calc(100% - 24px));overflow:auto;background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);overscroll-behavior:contain}
+.pat-card:focus{outline:none}
+.pat-card figure{margin:0;position:relative;background:var(--mata)}
+.pat-card figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.pat-card figcaption{font-size:12px;color:var(--ink2);padding:6px 16px 0}
+.pat-sem-foto{aspect-ratio:16/9;display:grid;place-items:center;gap:6px;align-content:center;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#14231b));color:#fff;text-align:center;padding:16px}
+.pat-sem-foto .ic{width:54px;height:54px;border-radius:12px;background:rgba(255,255,255,.18);box-shadow:none}
+.pat-sem-foto .ic svg{width:32px;height:32px}
+.pat-sem-foto p{margin:0;font-size:14px}
+.pat-sem-foto a{color:#fff;font-weight:700}
+.pat-fechar{position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,35,27,.78);color:#fff;font-size:24px;line-height:1}
+.pat-corpo{padding:14px 16px 18px;border-top:6px solid var(--c)}
+.pat-tipo{display:inline-flex;align-items:center;gap:8px;font:700 12px Montserrat,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}
+.pat-tipo i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pat-card h2{font-size:24px;margin:.35em 0 .2em}
+.pat-onde{margin:0 0 10px;color:var(--ink2);font-size:15px}
+.pat-desc{margin:0 0 14px}
+.pat-acoes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pat-acoes .bt{display:inline-flex;align-items:center;gap:8px;padding:11px 16px}
+.pat-acoes .bt svg,.pat-acoes .bt-sec svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pat-acoes .bt-sec{gap:8px}
+.pat-wikiloc{border-color:#3a8f3a!important}
+.pat-info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0 0 14px;font-size:15px}
+.pat-info dt{font:700 13px Montserrat,sans-serif;color:var(--ink2);padding-top:2px}
+.pat-info dd{margin:0}
+.pat-alerta{background:color-mix(in srgb,var(--azul) 16%,var(--bg));border-left:4px solid var(--azul);padding:10px 12px;border-radius:4px;font-size:14px;margin:0 0 14px}
+.pat-rodape-card{font-size:13px;color:var(--ink2);margin:0;border-top:1px solid var(--linha);padding-top:10px}
+.pat-rodape-card a{font-weight:700}
+
+/* imaterial */
+.pat-nota{margin:0;color:var(--ink2)}
+.pat-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.pat-im{background:var(--bg2);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;border-top:5px solid var(--t-historico)}
+.pat-im img{width:100%;aspect-ratio:3/4;object-fit:cover;max-height:300px}
+.pat-im div{padding:12px 14px 14px;display:grid;gap:4px}
+.pat-im h3{margin:0;font-size:17px}
+.pat-im p{margin:0;font-size:15px}
+.pat-im small{color:var(--ink2)}
+.pat-im .bt-sec{justify-self:start;margin-top:6px}
+
+.pat-sobre-mapa h2{margin-bottom:.4em}
+.pat-seguranca{background:var(--bg2);border-radius:var(--r);padding:18px 22px;border-left:6px solid var(--azul)}
+.pat-seguranca ul{margin:0;padding-left:20px;display:grid;gap:8px}
+
+/* celular */
+@media (max-width:860px){
+  .pat-app{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+  .pat-mapa-wrap{height:68vh;min-height:420px;order:1}
+  .pat-lado{order:2;border-right:0;max-height:none;overflow:visible}
+  .pat-lista{max-height:62vh;overflow:auto;margin-bottom:-14px}
+  .pat-legenda{display:none}
+  .pat-ver-lista{display:inline-flex;position:absolute;z-index:450;left:12px;bottom:28px;background:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .pat-card{position:fixed;top:auto;left:0;right:0;bottom:0;width:100%;max-height:82vh;border-radius:16px 16px 0 0;z-index:1000;animation:sobe .2s ease-out}
+  .pat-card figure img{aspect-ratio:16/10}
+  @keyframes sobe{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+}
+.pat .aviso{z-index:1100}
+/* pinos menores na visão geral, para as áreas com muitos atrativos */
+#mapa.longe .pat-pino .ic{width:20px;height:20px;border-radius:5px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.45)}
+#mapa.longe .pat-pino .ic svg{width:12px;height:12px}
+#mapa.longe .pat-pino.ativo .ic{transform:scale(1.5)}
+.pat-pino{display:grid!important;place-items:center}

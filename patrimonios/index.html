@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Patrimônios no mapa · Atlas Macacu</title>
+<meta content="Mapa interativo dos patrimônios culturais e naturais de Cachoeiras de Macacu (RJ): fotos, histórias do Atlas, rota pelo Google Maps e trilhas." name="description"/>
+<meta content="Patrimônios no mapa · Atlas Macacu" property="og:title"/>
+<meta content="Navegue pelo mapa de Cachoeiras de Macacu e conheça cachoeiras, picos, igrejas, ruínas e praças, com rota até cada lugar." property="og:description"/>
+<meta content="../assets/img/thumb.jpg" property="og:image"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;800;900&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet"/>
+<link href="../assets/css/site.css" rel="stylesheet"/>
+<link href="patrimonios.css" rel="stylesheet"/>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#14231b">
+<link rel="icon" type="image/png" href="../assets/app/favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/apple-touch-icon.png">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QPZX380FMJ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QPZX380FMJ');</script>
+</head>
+<body class="pat">
+<a class="pular" href="#mapa">Pular para o mapa</a>
+<header class="topo" id="topo">
+<a aria-label="Atlas Macacu, início" class="marca" href="../#inicio">
+<img alt="Atlas Macacu" class="logo-claro" height="52" src="../assets/img/logo-escuro.png" width="120"/>
+<img alt="" class="logo-escuro" height="52" src="../assets/img/logo-branco.png" width="120"/>
+</a>
+<button aria-controls="menu" aria-expanded="false" class="menu-bt" id="menuBt">Menu</button>
+<nav aria-label="Principal" class="menu" id="menu">
+<a data-cor="laranja" href="../#atlas">O Atlas</a>
+<a data-cor="azul" href="../#mapas">Mapas</a>
+<a aria-current="page" data-cor="verde" href="./">Patrimônios</a>
+<a data-cor="verde" href="../#jogos">Jogos</a>
+<a data-cor="ouro" href="../#atividades">Atividades</a>
+<a data-cor="azul" href="../#historicos">Materiais Históricos</a>
+<a data-cor="ouro" href="../#projeto">Projeto</a>
+<a data-cor="lima" href="../#equipe">Equipe</a>
+<a href="../#eventos">Eventos</a>
+<a href="../#duvidas">Dúvidas</a>
+</nav>
+</header>
+
+<main id="conteudo">
+<section class="faixa cab-pagina pat-cab" style="--c:var(--verde)">
+<div>
+<p class="pat-sobre">Atlas Macacu · Patrimônios municipais</p>
+<h1>Patrimônios no mapa</h1>
+</div>
+<p>Cachoeiras, picos, igrejas, ruínas, praças e engenhos de Cachoeiras de Macacu. Toque num ponto para ver foto, história e como chegar.</p>
+</section>
+
+<section aria-label="Mapa dos patrimônios" class="pat-app" id="app">
+<aside class="pat-lado" id="lado">
+<form class="pat-busca" id="busca" role="search" onsubmit="return false">
+<label class="sr" for="q">Buscar patrimônio ou localidade</label>
+<input autocomplete="off" id="q" placeholder="Buscar lugar ou localidade" type="search"/>
+<button class="bt-sec" id="perto" type="button" title="Ordenar pelo que está mais perto de você">Perto de mim</button>
+</form>
+<div aria-label="Filtrar por tipo" class="pat-filtros" id="filtros" role="group"></div>
+<p class="pat-conta" id="conta" aria-live="polite"></p>
+<ol class="pat-lista" id="lista"></ol>
+</aside>
+
+<div class="pat-mapa-wrap">
+<div aria-label="Mapa de Cachoeiras de Macacu" id="mapa" role="region"></div>
+<button class="pat-ver-lista bt-sec" id="verLista" type="button" aria-controls="lado" aria-expanded="false">Lista</button>
+<article aria-labelledby="cardNome" aria-modal="false" class="pat-card" hidden id="card" role="dialog" tabindex="-1"></article>
+</div>
+</section>
+
+<section class="faixa pat-imaterial" id="imaterial">
+<div class="cab"><h2>Patrimônio imaterial e cultura</h2><p class="pat-nota">Festas, grupos e espaços culturais que também fazem parte do patrimônio do município.</p></div>
+<div class="pat-grade" id="gradeImat"></div>
+</section>
+
+<section class="faixa pat-sobre-mapa">
+<div class="duas">
+<div>
+<h2>Sobre este mapa</h2>
+<p>Os pontos vêm dos mapas de <b>Atrativos histórico-culturais</b> (p. 47) e <b>Atrativos naturais</b> (p. 49) do Atlas Macacu, elaborados pelo CIGEO com o inventário turístico da Fundação MACATUR. Os textos resumem o que o Atlas conta sobre cada lugar.</p>
+<p>As posições foram lidas nos mapas do Atlas e são <b>aproximadas</b>: em lugares de trilha, confira o caminho com quem conhece a região antes de sair.</p>
+<p><a class="bt-sec" href="../#pagina-46">Ler o capítulo Patrimônios municipais</a></p>
+</div>
+<div class="pat-seguranca">
+<h3>Antes de ir</h3>
+<ul>
+<li><b>Cabeça d’água:</b> se chover na serra, saia do rio, mesmo com sol onde você está. A água sobe de repente.</li>
+<li>Muitos atrativos ficam em <b>propriedade particular</b> ou em unidade de conservação: respeite as regras do lugar.</li>
+<li>Leve seu lixo de volta, não acenda fogueira e não deixe marcas nas rochas e árvores.</li>
+<li>Em trilha longa, vá acompanhado e avise alguém do seu roteiro: em muitos pontos não há sinal de celular.</li>
+</ul>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="rodape">
+<div class="rodape-in">
+<img alt="Atlas Macacu" height="70" src="../assets/img/logo-branco.png" width="160"/>
+<div><p><b>Contato</b><br/><a href="mailto:atlasmacacu@gmail.com">atlasmacacu@gmail.com</a><br/><a href="https://www.instagram.com/atlasmacacu/" rel="noopener" target="_blank">Instagram @atlasmacacu</a></p></div>
+<div><p><b>Fontes</b><br/>Atrativos: Fundação MACATUR e CIGEO, Atlas Macacu (p. 47–50 e 84–86). Localidades: CIGEO/SEPLAGH, Lei nº 2.428/2019. Limite: IBGE.</p></div>
+<div><p><b>Tem uma foto melhor?</b><br/>Envie para <a href="mailto:atlasmacacu@gmail.com?subject=Foto%20para%20o%20mapa%20de%20patrim%C3%B4nios">atlasmacacu@gmail.com</a> com o nome do lugar e o seu nome para o crédito.</p></div>
+</div>
+</footer>
+<div aria-live="polite" class="aviso" id="aviso" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="patrimonios.js"></script>
+</body>
+</html>
