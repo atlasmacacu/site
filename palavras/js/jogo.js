@@ -204,7 +204,7 @@ let aba = "hoje", recorte = "";
 async function mostrarRanking() {
   $("ranking").classList.remove("oculto");
   const j = window.AtlasConta?.jogador?.();
-  const filtros = j && j.escola ? [["", "Todos"], ["escola", j.escola], ...(j.turma ? [["turma", `Minha turma (${j.turma})`]] : [])] : [];
+  const filtros = j && j.escola ? [["", "Todos"], ["escola", j.escola], ...(j.turma ? [["turma", j.turma]] : [])] : [];
   $("rank-tit").textContent = aba === "hoje" ? "Ranking do dia · " + DIA.split("-").reverse().join("/") : "Ranking geral · soma de todos os dias";
   $("rank-abas").innerHTML = `<button type="button" data-aba="hoje" aria-pressed="${aba === "hoje"}">Hoje</button><button type="button" data-aba="geral" aria-pressed="${aba === "geral"}">Geral</button>` +
     (filtros.length ? `<span class="sep"></span>` + filtros.map(([k, t]) => `<button type="button" data-rec="${k}" aria-pressed="${recorte === k}">${esc(t)}</button>`).join("") : "");

@@ -144,10 +144,10 @@ const q = s => fundo.querySelector(s);
 function telaEntrar(erro = '') {
   tela('Entre para jogar', `
     <p>Com a conta Google, seus pontos vão para o ranking e o seu progresso fica guardado.</p>
-    <p class="ac-nota"><b>Na escola:</b> use a conta do tablet ou do computador. Cada aluno escolhe o próprio nome na próxima tela.</p>
+    <p class="ac-nota"><b>Aparelho usado por várias pessoas?</b> Entre com a conta dele uma vez. Na próxima tela, cada pessoa escolhe o próprio nome.</p>
     <button class="ac-bt" id="acEntrar" type="button">Entrar com Google</button>
     <p class="ac-erro">${esc(erro)}</p>
-    <p class="ac-nota">Guardamos só o apelido, o avatar e, se a pessoa quiser, a escola e a turma. Menores de 18 anos entram pela conta da escola ou de um responsável.</p>
+    <p class="ac-nota">Guardamos só o apelido, o personagem e, se a pessoa quiser, o nome do grupo. Crianças e adolescentes entram com a conta de um adulto responsável.</p>
     <p><a class="ac-bt link" href="${RAIZ}">Voltar ao site do Atlas</a></p>`);
   q('#acEntrar').onclick = async () => {
     q('#acEntrar').disabled = true;
@@ -184,18 +184,18 @@ function telaNovo(j = null, voltar = telaQuem) {
     <p class="ac-nota" style="margin-top:-8px">Use só o primeiro nome ou um apelido, sem sobrenome.</p>
     <div><span class="ac-rot">Escolha seu personagem</span>
       <div class="ac-av" id="acAv">${Object.entries(AVATARES).map(([k, n]) => `<button type="button" data-a="${k}" aria-pressed="${k === av}" title="${n}"><img src="${imgAvatar(k)}" alt="${n}"></button>`).join('')}</div></div>
-    <div><span class="ac-rot">Você joga por uma escola?</span>
+    <div><span class="ac-rot">Como você joga?</span>
       <div class="ac-op">
-        <label><input type="radio" name="acTipo" value="escola" ${j?.escola ? 'checked' : ''}> <span>Sim, pela escola ou por um curso</span></label>
-        <label><input type="radio" name="acTipo" value="livre" ${j && !j.escola ? 'checked' : ''}> <span>Não, jogo por conta própria (em casa, com a família, visitando a cidade)</span></label>
+        <label><input type="radio" name="acTipo" value="livre" ${!j || !j.escola ? 'checked' : ''}> <span>Por conta própria</span></label>
+        <label><input type="radio" name="acTipo" value="escola" ${j?.escola ? 'checked' : ''}> <span>Com um grupo (escola, curso, família, amigos…) para ter um ranking só do grupo</span></label>
       </div></div>
     <div id="acEscolaBox" hidden style="display:grid;gap:10px">
-      <div class="ac-campo"><label for="acEscola">Escola ou curso</label><input id="acEscola" maxlength="40" list="acEscolas" value="${esc(j?.escola || '')}" placeholder="Ex.: E.M. Elias Faraht"><datalist id="acEscolas">${escolas.map(e => `<option value="${esc(e)}">`).join('')}</datalist></div>
-      <div class="ac-campo"><label for="acTurma">Turma</label><input id="acTurma" maxlength="20" value="${esc(j?.turma || '')}" placeholder="Ex.: 7º ano A"></div>
+      <div class="ac-campo"><label for="acEscola">Nome do grupo</label><input id="acEscola" maxlength="40" list="acEscolas" value="${esc(j?.escola || '')}" placeholder="Ex.: Família Souza, Trilheiros, nome da escola"><datalist id="acEscolas">${escolas.map(e => `<option value="${esc(e)}">`).join('')}</datalist></div>
+      <div class="ac-campo"><label for="acTurma">Equipe ou turma (opcional)</label><input id="acTurma" maxlength="20" value="${esc(j?.turma || '')}" placeholder="Ex.: Equipe azul"></div>
     </div>
     ${j ? '' : `<div class="ac-op"><label><input type="checkbox" id="acComPin"> <span><b>Proteger com senha de 4 números</b> (recomendado quando várias pessoas usam a mesma conta)</span></label></div>
     <div class="ac-campo" id="acPinBox" hidden><label for="acPin">Senha de 4 números</label><input id="acPin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off">
-      <span class="ac-nota">Esqueceu? Quem cuida desta conta Google (professor ou responsável) cria uma nova em "Gerenciar jogadores".</span></div>`}
+      <span class="ac-nota">Esqueceu? Quem cuida desta conta Google cria uma nova em "Gerenciar jogadores".</span></div>`}
     <p class="ac-erro" id="acErro"></p>
     <div class="ac-linha"><button class="ac-bt" type="button" id="acSalvar">${j ? 'Salvar' : 'Criar e jogar'}</button><button class="ac-bt sec" type="button" id="acVoltar">Voltar</button></div>`);
   const mostraEscola = () => { q('#acEscolaBox').hidden = fundo.querySelector('input[name=acTipo]:checked')?.value !== 'escola'; };
@@ -208,10 +208,10 @@ function telaNovo(j = null, voltar = telaQuem) {
     const escola = tipo === 'escola' ? q('#acEscola').value.trim() : '', turma = tipo === 'escola' ? q('#acTurma').value.trim() : '';
     const erro = t => q('#acErro').textContent = t;
     if (ap.length < 2) return erro('Escreva um nome ou apelido com pelo menos 2 letras.');
-    if (!tipo) return erro('Diga se você joga por uma escola ou por conta própria.');
-    if (tipo === 'escola' && !escola) return erro('Escreva o nome da escola ou do curso.');
+    if (!tipo) return erro('Escolha como você joga.');
+    if (tipo === 'escola' && !escola) return erro('Escreva o nome do grupo.');
     if (!j && jogadores.some(x => x.apelido.toLowerCase() === ap.toLowerCase() && (x.escola || '') === escola && (x.turma || '') === turma))
-      return erro('Já existe um jogador com esse nome nesta turma. Toque em Voltar e escolha o seu nome, ou use outro apelido.');
+      return erro('Já existe um jogador com esse nome. Toque em Voltar e escolha o seu nome, ou use outro apelido.');
     const comPin = !j && q('#acComPin').checked, pin = comPin ? q('#acPin').value : '';
     if (comPin && !/^\d{4}$/.test(pin)) return erro('A senha precisa ter 4 números.');
     q('#acSalvar').disabled = true;
@@ -247,7 +247,7 @@ function telaPin(j) {
   fundo.onkeydown = e => { if (/^\d$/.test(e.key)) tecla(e.key); if (e.key === 'Backspace') tecla('⌫'); };
   q('#acVoltar').onclick = () => telaQuem();
   q('#acEsqueci').onclick = () => tela('Esqueci a senha', `
-    <p>Peça ajuda a quem cuida desta conta Google: na escola, o professor; em casa, o responsável.</p>
+    <p>Peça ajuda a quem cuida desta conta Google (quem sabe a senha dela).</p>
     <p>Essa pessoa toca em <b>Gerenciar jogadores</b>, confirma a senha do Google e cria uma senha nova para você. O seu progresso não se perde.</p>
     <button class="ac-bt" type="button" id="acOk">Entendi</button>`) && (q('#acOk').onclick = () => telaPin(j));
 }
@@ -257,7 +257,6 @@ async function telaGerenciar(jaConfirmado = false) {
   if (!jaConfirmado) {
     tela('Gerenciar jogadores', `
       <p>Para mudar nomes, apagar jogadores ou criar uma senha nova, confirme a senha da conta Google <b>${esc(usuario.email)}</b>.</p>
-      <p class="ac-nota">Assim um aluno não consegue mexer no jogador do colega.</p>
       <p class="ac-erro" id="acErro"></p>
       <div class="ac-linha"><button class="ac-bt" type="button" id="acConf">Confirmar com Google</button><button class="ac-bt sec" type="button" id="acVoltar">Voltar</button></div>`);
     q('#acVoltar').onclick = () => telaQuem();

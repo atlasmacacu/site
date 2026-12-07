@@ -36,11 +36,11 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 <p class="erro" id="erro"></p>
 <div id="conteudo" hidden>
   <div class="nums" id="nums"></div>
-  <h2>Jogadores por escola</h2>
-  <table><thead><tr><th>Escola ou grupo</th><th class="r">Jogadores</th><th class="r">Turmas</th></tr></thead><tbody id="escolas"></tbody></table>
+  <h2>Jogadores por grupo</h2>
+  <table><thead><tr><th>Grupo</th><th class="r">Jogadores</th><th class="r">Equipes ou turmas</th></tr></thead><tbody id="escolas"></tbody></table>
   <h2>Partidas nos rankings</h2>
   <table><thead><tr><th>Jogo</th><th class="r">Partidas salvas</th><th class="r">Com login</th></tr></thead><tbody id="jogos"></tbody></table>
-  <p class="nota" style="margin-top:20px">Contas = e-mails Google que já entraram nos jogos (na escola, uma conta pode ter muitos alunos). Jogadores = perfis criados em "Quem está jogando?". Visitas ao site e aos jogos ficam no Google Analytics.</p>
+  <p class="nota" style="margin-top:20px">Contas = e-mails Google que já entraram nos jogos (uma conta usada por várias pessoas pode ter muitos jogadores). Jogadores = perfis criados em "Quem está jogando?". Visitas ao site e aos jogos ficam no Google Analytics.</p>
 </div>
 </main>
 <script type="module">
@@ -91,7 +91,7 @@ async function carrega() {
     $('#nums').innerHTML = [
       ['Contas Google', contas, 'e-mails que já entraram nos jogos', 'var(--azul)'],
       ['Jogadores', js.length, `${fmt(novos)} novos nos últimos 7 dias`, 'var(--verde)'],
-      ['De escolas', js.length - livres, `${fmt(livres)} jogam por conta própria`, 'var(--laranja)'],
+      ['Em grupos', js.length - livres, `${fmt(livres)} jogam por conta própria`, 'var(--laranja)'],
       ['No ranking geral do Palavras', placar ?? 0, 'jogadores com pontos somados', 'var(--ouro)'],
       ['Fotos publicadas', pub, `${fmt(pend ?? 0)} esperando aprovação`, 'var(--lima)']
     ].map(([t, n, s, c]) => `<div class="num" style="--c:${c}"><span>${t}</span><b>${fmt(n)}</b><small>${s}</small></div>`).join('');
