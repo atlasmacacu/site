@@ -21,7 +21,7 @@ const FB = {
 };
 const V = "10.12.2";
 const JOGOS = {
-  ondefica: {titulo: 'Ranking geral · Onde fica?', regra: 'Soma do seu recorde de acertos em cada escala (Cachoeiras, RJ, Brasil e Mundo). Máximo: 40.', unidade: 'acertos',
+  ondefica: {titulo: 'Ranking geral · Onde fica?', soma: true, regra: 'Todos os acertos somados, de todas as partidas e escalas (Cachoeiras, RJ, Brasil e Mundo). Quanto mais você joga, mais acumula.', unidade: 'acertos',
     partes: {cachoeiras: 'Cachoeiras', rj: 'RJ', brasil: 'Brasil', mundo: 'Mundo'}},
   travessia: {titulo: 'Ranking geral · recordes', regra: 'O melhor resultado de cada jogador, de todas as vezes que jogou.', unidade: 'pontos', partes: {geral: ''}},
   expedicao: {titulo: 'Ranking geral · recordes', regra: 'Soma do seu recorde em cada capítulo. Jogar todos os capítulos conta mais.', unidade: 'pontos',
@@ -46,8 +46,11 @@ async function salvar(jogo, parte, pontos) {
   const ref = fs.doc(db, 'recordes_' + jogo, `${j.uid}_${j.id}`);
   const s = await fs.getDoc(ref), ant = s.exists() ? s.data() : null;
   const partes = {...(ant?.partes || {})};
-  const melhorou = pontos > (partes[parte] || 0);
-  if (melhorou) partes[parte] = pontos;
+  const soma = !!JOGOS[jogo].soma;
+  if (soma) pontos = Math.min(pontos, 10);   // cada partida do Onde fica? tem 10 perguntas
+  const melhorou = soma ? pontos > 0 : pontos > (partes[parte] || 0);
+  if (soma) partes[parte] = (partes[parte] || 0) + pontos;
+  else if (melhorou) partes[parte] = pontos;
   const total = Object.values(partes).reduce((a, b) => a + b, 0);
   await fs.setDoc(ref, {jogo, uid: j.uid, jogador: j.id, apelido: j.apelido, avatar: j.avatar, escola: j.escola, turma: j.turma,
     partes, pontos: total, partidas: (ant?.partidas || 0) + 1, atualizado: fs.serverTimestamp()});

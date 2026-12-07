@@ -122,7 +122,7 @@ service cloud.firestore {
       allow delete: if equipe();
     }
 
-    // Ranking geral (recordes) de Onde fica?, Travessia e Expedição: o recorde de cada jogador em cada parte do jogo
+    // Ranking geral de Onde fica? (acertos acumulados, no máximo +10 por partida), Travessia e Expedição (recorde de cada jogador em cada parte)
     function recordeOk(jogo, rid) {
       return request.auth != null
         && rid == request.auth.uid + '_' + request.resource.data.jogador
@@ -137,7 +137,7 @@ service cloud.firestore {
         && request.resource.data.partidas is int && request.resource.data.atualizado == request.time
         && (resource == null || (request.resource.data.pontos >= resource.data.pontos && request.resource.data.partidas == resource.data.partidas + 1));
     }
-    match /recordes_ondefica/{rid} { allow read: if true; allow create, update: if recordeOk('ondefica', rid) && request.resource.data.pontos <= 40; allow delete: if equipe(); }
+    match /recordes_ondefica/{rid} { allow read: if true; allow create, update: if recordeOk('ondefica', rid) && request.resource.data.pontos <= (resource == null ? 0 : resource.data.pontos) + 10; allow delete: if equipe(); }
     match /recordes_travessia/{rid} { allow read: if true; allow create, update: if recordeOk('travessia', rid); allow delete: if equipe(); }
     match /recordes_expedicao/{rid} { allow read: if true; allow create, update: if recordeOk('expedicao', rid); allow delete: if equipe(); }
 
