@@ -99,12 +99,12 @@ function foto(u) {
 }
 
 /* ---------- mapa ---------- */
-const mapa = L.map('mapa', {zoomControl: true, attributionControl: true, minZoom: 9, maxZoom: 18, zoomSnap: .25, zoomDelta: .5});
+const mapa = L.map('mapa', {zoomControl: true, attributionControl: true, minZoom: 9, maxZoom: 20, zoomSnap: .25, zoomDelta: .5});
 mapa.attributionControl.setPrefix(false);
 const fundos = {
-  'Satélite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 18, attribution: 'Imagem: Esri, Maxar, Earthstar Geographics'}),
-  'Ruas': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© colaboradores do OpenStreetMap'}),
-  'Relevo': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 17, attribution: '© OpenStreetMap, SRTM · OpenTopoMap (CC-BY-SA)'}),
+  'Satélite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 20, maxNativeZoom: 18, attribution: 'Imagem: Esri, Maxar, Earthstar Geographics'}),
+  'Ruas': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, attribution: '© colaboradores do OpenStreetMap'}),
+  'Relevo': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 17, attribution: '© OpenStreetMap, SRTM · OpenTopoMap (CC-BY-SA)'}),
 };
 fundos['Satélite'].addTo(mapa);
 // sem internet para o fundo (app offline, rede lenta): pinta o município como nos mapas do Atlas
@@ -153,8 +153,9 @@ function pino(it) {
 function desenhaPontos() {
   grupoPontos.clearLayers(); S.marcas = {};
   for (const it of visiveis()) {
-    const m = L.marker([it.lat, it.lon], {icon: pino(it), title: it.nome, alt: it.nome, keyboard: true, riseOnHover: true});
-    m.on('click', () => abre(it.id));
+    const m = L.marker([it.lat, it.lon], {icon: pino(it), title: it.nome, alt: it.nome, keyboard: true, riseOnHover: true, draggable: AJUSTE});
+    m.on('click', () => AJUSTE ? ajusteMostra(it, m) : abre(it.id));
+    if (AJUSTE) m.on('dragend', () => ajusteMove(it, m));
     m.bindTooltip(esc(it.nome), {direction: 'top', offset: [0, -14]});
     grupoPontos.addLayer(m); S.marcas[it.id] = m;
   }
@@ -166,6 +167,32 @@ function marcaAtivo() {
     if (id === S.sel) m.setZIndexOffset(1000); else m.setZIndexOffset(0);
   }
 }
+
+/* ---------- modo de ajuste das posições (equipe): patrimonios/?ajustar ---------- */
+const AJUSTE = new URLSearchParams(location.search).has('ajustar');
+const ajustes = {};
+const fmtC = ll => `${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)}`;
+function ajustePainel() {
+  let p = document.getElementById('ajPainel');
+  if (!p) {
+    p = document.createElement('div'); p.id = 'ajPainel';
+    p.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2000;max-width:560px;margin:auto;background:#fff;border:3px solid #1d1d1b;padding:14px 16px;font:15px/1.4 Montserrat,sans-serif;box-shadow:0 6px 24px #0004;max-height:45vh;overflow:auto';
+    document.body.appendChild(p);
+  }
+  const lista = Object.values(ajustes);
+  p.innerHTML = `<b>Modo de ajuste das posições</b><p style="margin:6px 0 10px">Aproxime bem o mapa de satélite, arraste o marcador até o lugar certo e copie a coordenada para a coluna <b>coordenadas</b> da aba <b>patrimonios</b> da planilha, na linha do mesmo id. Nada muda no site até a planilha ser atualizada.</p>
+    ${lista.length ? `<table style="width:100%;border-collapse:collapse;font-size:14px">${lista.map(a => `<tr><td style="padding:4px 6px 4px 0"><b>${esc(a.id)}</b> ${esc(a.nome)}<br><code>${a.c}</code>${a.d != null ? ` <span style="color:#666">(movido ${a.d} m)</span>` : ''}</td><td style="text-align:right"><button type="button" class="bt-sec" data-cp="${esc(a.c)}">Copiar</button></td></tr>`).join('')}</table>
+      <p style="margin:10px 0 0"><button type="button" class="bt-sec" id="ajTudo">Copiar todas (id; coordenadas)</button></p>` : '<p style="margin:0;color:#555">Toque num marcador para ver a coordenada dele, ou arraste-o.</p>'}`;
+  p.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copia(b.dataset.cp, b));
+  const t = p.querySelector('#ajTudo'); if (t) t.onclick = () => copia(lista.map(a => `${a.id}; ${a.c}`).join('\n'), t);
+}
+function copia(txt, b) { navigator.clipboard?.writeText(txt).then(() => { const o = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = o, 1500); }); }
+function ajusteMostra(it, m) { if (!ajustes[it.id]) ajustes[it.id] = {id: it.id, nome: it.nome, c: fmtC(m.getLatLng()), d: null}; ajustePainel(); }
+function ajusteMove(it, m) {
+  const ll = m.getLatLng(), d = Math.round(mapa.distance(ll, [it.lat, it.lon]));
+  ajustes[it.id] = {id: it.id, nome: it.nome, c: fmtC(ll), d}; ajustePainel();
+}
+if (AJUSTE) setTimeout(ajustePainel, 0);
 
 /* ---------- lista e filtros ---------- */
 const sem = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
