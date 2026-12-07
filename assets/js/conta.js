@@ -50,13 +50,20 @@ async function firebase() {
   auth = A.getAuth(a); db = F.getFirestore(a);
   try { await A.setPersistence(auth, A.browserLocalPersistence); } catch (e) {}
 }
-const modoApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// Só janela (popup). O modo "redirecionar" não funciona em atlasmacacu.com.br nos navegadores atuais
+// (o login volta sem conta e a pessoa fica presa na tela de entrar).
 async function entrar() {
   const p = new A.GoogleAuthProvider(); p.setCustomParameters({prompt: 'select_account'});
-  if (modoApp()) return A.signInWithRedirect(auth, p);
-  try { await A.signInWithPopup(auth, p); }
-  catch (e) { if (/popup/.test(e.code || '')) return A.signInWithRedirect(auth, p); throw e; }
+  await A.signInWithPopup(auth, p);
 }
+const msgErro = e => {
+  const c = (e && e.code) || '';
+  if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return '';
+  if (c === 'auth/popup-blocked') return 'O navegador bloqueou a janela de login. Permita janelas (pop-ups) para atlasmacacu.com.br e toque em Entrar de novo.';
+  if (c === 'auth/network-request-failed') return 'Sem internet no momento. Verifique a conexão e tente de novo.';
+  if (c === 'auth/unauthorized-domain') return 'Este endereço ainda não está autorizado no login do Atlas. Avise a equipe.';
+  return `Não foi possível entrar agora (${c || 'erro desconhecido'}). Recarregue a página e tente de novo.`;
+};
 // confirma que é o dono da conta (pede de novo a senha do Google)
 async function confirmaDono() {
   const p = new A.GoogleAuthProvider(); p.setCustomParameters({login_hint: usuario.email, prompt: 'login'});
@@ -151,7 +158,7 @@ function telaEntrar(erro = '') {
     <p><a class="ac-bt link" href="${RAIZ}">Voltar ao site do Atlas</a></p>`);
   q('#acEntrar').onclick = async () => {
     q('#acEntrar').disabled = true;
-    try { await entrar(); } catch (e) { telaEntrar(e.code === 'auth/popup-closed-by-user' ? '' : 'Não foi possível entrar agora. Tente de novo.'); }
+    try { await entrar(); } catch (e) { console.warn(e); telaEntrar(msgErro(e)); }
   };
 }
 
@@ -317,14 +324,21 @@ export function jogador() { return atual && usuario ? {uid: usuario.uid, id: atu
   if (!(await ativa())) return;
   window.AtlasConta = {registro, jogador, ativa: true, avatar: imgAvatar};
   try { await firebase(); } catch (e) { console.warn('Conta indisponível', e); return; }
-  try { await A.getRedirectResult(auth); } catch (e) {}
+  // limpa um login por redirecionamento que tenha ficado pela metade (versão anterior)
+  A.getRedirectResult(auth).catch(() => {});
   A.onAuthStateChanged(auth, async u => {
     usuario = u; atual = null;
     if (!u) return telaEntrar();
     try {
       await F.setDoc(F.doc(db, 'contas', u.uid), {email: u.email || '', visto: F.serverTimestamp()}, {merge: true});
       await carregaJogadores();
-    } catch (e) { console.error(e); return tela('Conta', '<p>Não foi possível carregar os jogadores agora. Verifique a internet e recarregue a página.</p>'); }
+    } catch (e) {
+      console.error(e);
+      tela('Conta', `<p>Não foi possível carregar os jogadores desta conta (${esc(e.code || e.message || '')}).</p><p class="ac-nota">Conectado como ${esc(u.email)}.</p><div class="ac-linha"><button class="ac-bt" type="button" id="acDenovo">Tentar de novo</button><button class="ac-bt sec" type="button" id="acSair2">Sair e entrar com outra conta</button></div>`);
+      q('#acDenovo').onclick = () => location.reload();
+      q('#acSair2').onclick = () => A.signOut(auth);
+      return;
+    }
     let s = null; try { s = JSON.parse(sessionStorage.getItem(SESSAO) || 'null'); } catch (e) {}
     const j = s && s.uid === u.uid && jogadores.find(x => x.id === s.id);
     if (j) define(j); else telaQuem();
