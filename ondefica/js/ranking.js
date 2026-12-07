@@ -11,7 +11,7 @@ async function firebase() {
   try {
     const app = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-app.js`);
     const fs = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-firestore.js`);
-    const a = app.initializeApp(CFG.firebase);
+    const a = (app.getApps().length ? app.getApp() : app.initializeApp(CFG.firebase));
     fb = { fs, db: fs.getFirestore(a) };
     return fb;
   } catch (e) {
@@ -35,7 +35,7 @@ export async function salvar(reg) {
   if (f) {
     const ref = await f.fs.addDoc(f.fs.collection(f.db, CFG.colecao || "ranking_localidades"), {
       nome: reg.nome, turma: reg.turma, acertos: reg.acertos, total: reg.total,
-      tempo: reg.tempo, escala: reg.escala, data: f.fs.serverTimestamp()
+      tempo: reg.tempo, escala: reg.escala, data: f.fs.serverTimestamp(), ...(window.AtlasConta?.registro?.() || {})
     });
     return { id: ref.id, online: true };
   }

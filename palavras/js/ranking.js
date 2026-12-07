@@ -9,7 +9,7 @@ async function firebase() {
   try {
     const app = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-app.js`);
     const fs = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-firestore.js`);
-    fb = { fs, db: fs.getFirestore(app.initializeApp(CFG.firebase)) };
+    fb = { fs, db: fs.getFirestore((app.getApps().length ? app.getApp() : app.initializeApp(CFG.firebase))) };
     return fb;
   } catch (e) { console.warn("Firebase indisponível, usando ranking local.", e); return null; }
 }
@@ -21,7 +21,7 @@ export async function salvar(reg) {
   if (f) {
     const ref = await f.fs.addDoc(f.fs.collection(f.db, CFG.colecao), {
       nome: reg.nome, turma: reg.turma, dia: reg.dia, tentativas: reg.tentativas,
-      acertou: reg.acertou, tempo: reg.tempo, data: f.fs.serverTimestamp()
+      acertou: reg.acertou, tempo: reg.tempo, data: f.fs.serverTimestamp(), ...(window.AtlasConta?.registro?.() || {})
     });
     return { id: ref.id, online: true };
   }

@@ -64,3 +64,9 @@ Colunas `id, titulo, link, cor, mostrar, ordem`. `mostrar = nao` esconde o item 
 - Página `patrimonios/` (detalhes em `patrimonios/README.md`), editável pela aba `patrimonios`.
 - Fotos enviadas pelo público ficam pendentes no Firebase. A equipe aprova em `patrimonios/equipe.html` (login Google).
 - Regras do Firebase de todos os jogos e das fotos: `firebase/firestore.rules` (colar em Firebase › Firestore › Regras › Publicar).
+
+## Conta e "Quem está jogando?" (jogos)
+- `assets/js/conta.js`, carregado pelos 4 jogos. Login com Google uma vez por aparelho e vários jogadores por conta (apelido, avatar, escola/turma opcional, senha de 4 números opcional).
+- Ligar para todos: `data/config.json` › `"conta": {"ativa": true}`. Testar antes: abra um jogo com `?conta=1` no fim do endereço (`?conta=0` desliga o teste).
+- Senha esquecida: quem cuida da conta Google toca em "Gerenciar jogadores", confirma a senha do Google e cria outra.
+- Os resultados do ranking guardam `uid` e `jogador`. Regras em `firebase/firestore.rules`.

@@ -16,5 +16,8 @@
   "jogos": "",
   "faq": "",
   "equipe": ""
+ },
+ "conta": {
+  "ativa": false
  }
 }

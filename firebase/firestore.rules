@@ -4,7 +4,7 @@ service cloud.firestore {
     // Ranking do jogo "Onde fica?" (Atlas Macacu)
     match /ranking_localidades/{id} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['nome','turma','acertos','total','tempo','escala','data'])
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','acertos','total','tempo','escala','data','uid','jogador'])
         && request.resource.data.escala in ['cachoeiras','rj','brasil','mundo']
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 30
@@ -22,7 +22,7 @@ service cloud.firestore {
     // Ranking do jogo de palavras do Atlas (uma palavra por dia)
     match /ranking_palavras/{id} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['nome','turma','dia','tentativas','acertou','tempo','data'])
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','dia','tentativas','acertou','tempo','data','uid','jogador'])
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 30
         && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
@@ -38,7 +38,7 @@ service cloud.firestore {
     // Ranking da Travessia de Macacu
     match /ranking_travessia/{id} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['nome','turma','pontos','tempo','fases','cartas','personagem','dificuldade','data'])
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','pontos','tempo','fases','cartas','personagem','dificuldade','data','uid','jogador'])
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 30
         && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
@@ -54,7 +54,7 @@ service cloud.firestore {
       // Ranking da Expedição Macacu
     match /ranking_expedicao/{id} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['nome','turma','pontos','tempo','capitulo','acertos','concluiu','cartas','nivel','data'])
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','pontos','tempo','capitulo','acertos','concluiu','cartas','nivel','data','uid','jogador'])
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 30
         && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
@@ -68,7 +68,28 @@ service cloud.firestore {
         && request.resource.data.data == request.time;
       allow update, delete: if false;
     }
-      // ---------- Equipe do Atlas (login Google) ----------
+      // ---------- Contas e jogadores ("Quem está jogando?") ----------
+    // Resultado de ranking pode levar o jogador (uid + jogador). Se levar, tem de ser da conta conectada.
+    function contaOk() {
+      return !('uid' in request.resource.data)
+        || (request.auth != null && request.resource.data.uid == request.auth.uid
+            && request.resource.data.jogador is string && request.resource.data.jogador.size() <= 40);
+    }
+    match /contas/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /jogadores/{jid} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['apelido','avatar','escola','turma','pin','criado'])
+          && request.resource.data.apelido is string && request.resource.data.apelido.size() >= 2 && request.resource.data.apelido.size() <= 20
+          && request.resource.data.avatar in ['lontrilha','hidrosfera','atmosfera','litosfera','pirosfera']
+          && request.resource.data.escola is string && request.resource.data.escola.size() <= 40
+          && request.resource.data.turma is string && request.resource.data.turma.size() <= 20
+          && request.resource.data.pin is string && (request.resource.data.pin.size() == 0 || request.resource.data.pin.size() == 64);
+      }
+    }
+
+    // ---------- Equipe do Atlas (login Google) ----------
     // Para incluir alguém da equipe, acrescente o e-mail na lista abaixo e publique as regras.
     function equipe() {
       return request.auth != null && request.auth.token.email_verified == true

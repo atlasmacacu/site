@@ -18,7 +18,7 @@ async function firebase() {
   if (fb) return fb;
   const app = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-app.js`);
   const fs = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-firestore.js`);
-  fb = {fs, db: fs.getFirestore(app.initializeApp(FB))};
+  fb = {fs, db: fs.getFirestore(app.getApps().length ? app.getApp() : app.initializeApp(FB))};
   return fb;
 }
 
