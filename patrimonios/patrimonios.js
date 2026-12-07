@@ -20,6 +20,7 @@ const SVG = {
   mapa: '<path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   trilha: '<path d="M13 4a2 2 0 100-.01M9 21l2-6 3 3v3M7 12l3-4 4 2 3 3M10 8l1 5"/>',
   livro: '<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   compartilhar: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
 };
 const TIPOS = {
@@ -34,7 +35,17 @@ const TIPOS = {
 const ic = t => `<span class="ic" style="--c:${(TIPOS[t] || TIPOS.historico).cor}" aria-hidden="true"><svg viewBox="0 0 24 24">${SVG[t] || SVG.historico}</svg></span>`;
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
 
-const S = {itens: [], imat: [], ativos: new Set(Object.keys(TIPOS)), q: '', eu: null, sel: null, marcas: {}};
+const S = {itens: [], imat: [], ativos: new Set(Object.keys(TIPOS)), q: '', eu: null, sel: null, marcas: {}, cfg: {}};
+const pegaCfg = fetch('../data/config.json').then(r => r.json()).catch(() => ({}));
+
+/* ---------- envio de fotos ----------
+ * config.json: "form_fotos" = link "pré-preenchido" do Google Forms, com a palavra LUGAR no campo do nome do lugar.
+ * Sem formulário, o botão abre um e-mail. */
+function linkFoto(nome) {
+  const f = S.cfg.form_fotos;
+  if (f) return f.includes('LUGAR') ? f.replace('LUGAR', encodeURIComponent(nome)) : f;
+  return `mailto:atlasmacacu@gmail.com?subject=${encodeURIComponent('Foto para o mapa: ' + nome)}&body=${encodeURIComponent('Lugar: ' + nome + '\nNome para o crédito: \nInstagram (opcional): \nData da foto: \n\nAo enviar, autorizo o Atlas Macacu a publicar a foto no site e em seus materiais educativos, sempre com o meu nome nos créditos.')}`;
+}
 
 /* ---------- planilha (Google) ---------- */
 function csv(txt) {
@@ -53,7 +64,7 @@ function csv(txt) {
 }
 async function planilha() {
   try {
-    const cfg = await (await fetch('../data/config.json')).json();
+    const cfg = await pegaCfg;
     const url = (cfg.planilha && cfg.planilha.patrimonios) ||
       (cfg.planilha_id ? `https://docs.google.com/spreadsheets/d/${cfg.planilha_id}/gviz/tq?tqx=out:csv&headers=1&sheet=patrimonios` : '');
     if (!url) return null;
@@ -211,7 +222,7 @@ function abre(id, voa) {
   $('#card').innerHTML = `
     <button class="pat-fechar" type="button" aria-label="Fechar">×</button>
     ${f ? `<figure><img src="${esc(f)}" alt="${esc(it.nome)}" loading="lazy" onerror="this.closest('figure').hidden=true"/>${it.credito_foto ? `<figcaption>${/^(foto|imagem)/i.test(it.credito_foto) ? '' : 'Foto: '}${esc(it.credito_foto)}</figcaption>` : ''}</figure>`
-        : `<div class="pat-sem-foto">${ic(t)}<p>Ainda não temos foto deste lugar.<br/><a href="mailto:atlasmacacu@gmail.com?subject=${encodeURIComponent('Foto: ' + it.nome)}">Envie a sua</a></p></div>`}
+        : `<div class="pat-sem-foto">${ic(t)}<p>Ainda não temos foto deste lugar.<br/><a href="${esc(linkFoto(it.nome))}" target="_blank" rel="noopener">Envie a sua</a> e apareça nos créditos</p></div>`}
     <div class="pat-corpo">
       <span class="pat-tipo"><i></i>${esc(T.nome)}</span>
       <h2 id="cardNome">${esc(it.nome)}</h2>
@@ -226,6 +237,7 @@ function abre(id, voa) {
       </div>
       ${info.length ? `<dl class="pat-info">${info.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
       ${it.dicas ? `<p class="pat-alerta">${esc(it.dicas)}</p>` : agua ? `<p class="pat-alerta"><b>Cabeça d’água:</b> se chover na serra, saia do rio. A água pode subir de repente.</p>` : ''}
+      <p class="pat-envio">${svg('camera')}<span>${f ? 'Tem uma foto melhor daqui?' : 'Conhece este lugar?'} <a href="${esc(linkFoto(it.nome))}" target="_blank" rel="noopener">Envie sua foto</a>. Depois de aprovada pela equipe, ela aparece aqui com o seu nome.</span></p>
       <p class="pat-rodape-card"><a href="../#pagina-${pag}">${svg('livro')} Ler no Atlas, p. ${pag}</a><br/>
       ${esc(it.mapa_atlas || '')}${it.coordenada === 'conferida' ? ' · localização conferida' : ' · localização aproximada'}</p>
     </div>`;
@@ -286,6 +298,8 @@ function imaterial() {
 
 /* ---------- início ---------- */
 (async () => {
+  S.cfg = await pegaCfg;
+  document.querySelectorAll('[data-envio]').forEach(a => a.href = linkFoto(''));
   const [base, dados, linhas] = await Promise.all([
     fetch('dados/base.json').then(r => r.json()),
     fetch('dados/patrimonios.json').then(r => r.json()),

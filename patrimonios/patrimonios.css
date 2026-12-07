@@ -120,3 +120,12 @@
 #mapa.longe .pat-pino .ic svg{width:12px;height:12px}
 #mapa.longe .pat-pino.ativo .ic{transform:scale(1.5)}
 .pat-pino{display:grid!important;place-items:center}
+
+.pat-envio{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border-radius:var(--r);padding:10px 12px;font-size:14px;margin:0 0 14px}
+.pat-envio svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.pat-envie{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;background:var(--mata);color:#e8efe9;border-radius:10px;padding:clamp(20px,3vw,36px)}
+.pat-envie h2{color:#fff}
+.pat-envie p{margin:0 0 10px}
+.pat-envie ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.pat-envie .bt{background:#bfe39a;color:var(--mata)}
+@media (max-width:720px){.pat-envie{grid-template-columns:minmax(0,1fr)}}
