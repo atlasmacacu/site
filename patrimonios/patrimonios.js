@@ -36,6 +36,7 @@ const ic = t => `<span class="ic" style="--c:${(TIPOS[t] || TIPOS.historico).cor
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
 
 const S = {itens: [], imat: [], ativos: new Set(Object.keys(TIPOS)), q: '', eu: null, sel: null, marcas: {}, cfg: {}};
+const SITE = /atlasmacacu\.(com\.br|github\.io)$/.test(location.hostname) || location.hostname === 'localhost' ? '../' : 'https://atlasmacacu.com.br/';
 const pegaCfg = fetch('../data/config.json').then(r => r.json()).catch(() => ({}));
 
 /* ---------- envio de fotos ----------
@@ -233,13 +234,13 @@ function abre(id, voa) {
         <a class="bt-sec" href="${ver}" target="_blank" rel="noopener">${svg('mapa')}Google Maps</a>
         ${it.wikiloc ? `<a class="bt-sec pat-wikiloc" href="${esc(it.wikiloc)}" target="_blank" rel="noopener">${svg('trilha')}Trilha no Wikiloc</a>` : ''}
         ${it.link_extra ? `<a class="bt-sec" href="${esc(it.link_extra)}" target="_blank" rel="noopener">Saiba mais</a>` : ''}
+        <a class="bt-sec" href="${SITE}#pagina-${pag}"${SITE === "../" ? "" : " target=\"_blank\" rel=\"noopener\""}>${svg('livro')}Ler no Atlas, p. ${pag}</a>
         <button class="bt-sec" type="button" data-share>${svg('compartilhar')}Compartilhar</button>
       </div>
       ${info.length ? `<dl class="pat-info">${info.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
       ${it.dicas ? `<p class="pat-alerta">${esc(it.dicas)}</p>` : agua ? `<p class="pat-alerta"><b>Cabeça d’água:</b> se chover na serra, saia do rio. A água pode subir de repente.</p>` : ''}
       <p class="pat-envio">${svg('camera')}<span>${f ? 'Tem uma foto melhor daqui?' : 'Conhece este lugar?'} <a href="${esc(linkFoto(it.nome))}" target="_blank" rel="noopener">Envie sua foto</a>. Depois de aprovada pela equipe, ela aparece aqui com o seu nome.</span></p>
-      <p class="pat-rodape-card"><a href="../#pagina-${pag}">${svg('livro')} Ler no Atlas, p. ${pag}</a><br/>
-      ${esc(it.mapa_atlas || '')}${it.coordenada === 'conferida' ? ' · localização conferida' : ' · localização aproximada'}</p>
+      <p class="pat-rodape-card">Fonte: Atlas Macacu, mapa de ${esc(it.mapa_atlas || '')}${it.coordenada === 'conferida' ? ' · localização conferida' : ' · localização aproximada'}</p>
     </div>`;
   const card = $('#card'); card.hidden = false; card.scrollTop = 0;
   card.querySelector('.pat-fechar').onclick = fecha;
