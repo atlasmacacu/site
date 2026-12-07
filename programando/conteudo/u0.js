@@ -33,7 +33,7 @@ CURSO.unidades.push({
       { t: "robo", id: "u0-robo", titulo: "Lontrilha no mapa",
         fases: [
           { mapa: ["S..", "AA.", "..F"], meta: "Ponte", ideal: 4,
-            x: { aluno: "<p><b>Fase 1.</b> Leve a Lontrilha até a ponte, sem cair no rio. O Norte fica para cima no mapa, como num mapa de verdade.</p>", prof: "<p><b>Fase 1.</b> Percurso curto, com um obstáculo. Bom para apresentar a interface.</p>" } },
+            x: { aluno: "<p><b>Fase 1.</b> Leve a Lontrilha até a ponte, sem cair no rio. O Norte fica para cima no mapa.</p>", prof: "<p><b>Fase 1.</b> Percurso curto, com um obstáculo. Bom para apresentar a interface.</p>" } },
           { mapa: ["S.A...", ".MA.M.", "..A.M.", "M...MF"], meta: "Escola", ideal: 14,
             x: { aluno: "<p><b>Fase 2.</b> Agora até a escola. Só dá para passar pelo rio por baixo, onde não tem água.</p>", prof: "<p><b>Fase 2.</b> Exige planejar o caminho antes de escrever. Peça que façam no papel primeiro.</p>" } },
           { mapa: ["S.......", "MMMMMMM.", "........", ".MMMMMMM", "........", "MMMMMMM.", "F......."], meta: "Serra", ideal: 34,
