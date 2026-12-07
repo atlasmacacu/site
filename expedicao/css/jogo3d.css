@@ -1,0 +1,293 @@
+/* ===== Expedição Macacu 3D: HUD sobre o mapa ===== */
+#tela-jogo{position:fixed;inset:0;background:#cfe6f2;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#c3d{display:block;width:100%;height:100%}
+.niveis{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-bottom:4px}
+
+/* painel "Onde estou?" */
+.painel{position:absolute;left:12px;top:12px;background:#fff;border:2px solid var(--tinta);box-shadow:6px 6px 0 var(--laranja);min-width:250px;max-width:330px;z-index:3;cursor:default}
+.painel h1{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--azul-claro);border-bottom:2px solid var(--tinta);padding:7px 10px;font-weight:900}
+.painel dl{margin:0;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}
+.painel dt{font-weight:800;color:#666;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.painel dd{margin:0;font-weight:700}
+.painel .alt{font-size:22px;font-weight:900}
+.barra{height:8px;background:linear-gradient(90deg,#468246,#a5be5a,#cdbe7d,#af9164,#968273,#f5f5f5);border:1px solid var(--tinta);margin:2px 10px 10px;position:relative}
+.barra i{position:absolute;top:-4px;width:3px;height:16px;background:var(--tinta)}
+.compacto{display:none}
+
+/* objetivo */
+.objetivo{position:absolute;top:12px;left:50%;transform:translateX(-50%);max-width:min(520px,calc(100% - 640px));min-width:240px;background:var(--tinta);color:#fff;font-weight:700;font-size:13.5px;line-height:1.4;padding:8px 14px;border-left:6px solid var(--laranja);z-index:3;text-align:left}
+.objetivo small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--laranja);font-weight:900}
+
+/* lado direito */
+.lado-dir{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:3;width:220px}
+.hud-botoes{position:static;display:flex;gap:6px}
+.hud-botoes button{width:42px;height:42px;border:2px solid var(--tinta);background:#fff;font:800 15px "Montserrat";cursor:pointer;border-radius:0;color:var(--tinta)}
+#mini{position:relative;width:100%;border:3px solid var(--tinta);background:#eee;line-height:0}
+#mini img{width:100%;display:block}
+#mini i{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--laranja);border:2px solid var(--tinta);z-index:2}
+#mini b{position:absolute;width:10px;height:10px;margin:-5px;transform:rotate(45deg);background:#fff;border:2px solid var(--laranja);display:none}
+.status{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.status span{background:#fff;border:2px solid var(--tinta);padding:3px 7px;font-weight:900;font-size:14px;line-height:1.1;text-align:center}
+.status small{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#777;font-weight:800}
+#s-vidas{color:#e0483f;font-size:15px;letter-spacing:1px;display:flex;align-items:center}
+
+/* seta-guia em volta do personagem */
+.seta{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
+.seta i{position:absolute;left:-16px;top:-14px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:28px solid var(--laranja);filter:drop-shadow(0 2px 0 var(--tinta));transform-origin:16px 14px}
+.seta span{position:absolute;transform:translate(-50%,-50%);background:var(--tinta);color:#fff;font:800 11px Montserrat;padding:2px 6px;white-space:nowrap}
+.dica{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#fff;border:2px solid var(--tinta);box-shadow:4px 4px 0 var(--laranja);font-weight:800;font-size:13px;padding:6px 12px;z-index:3;display:none;white-space:nowrap}
+.aviso-jogo{top:auto;bottom:96px}
+.rot{position:absolute;transform:translate(-50%,-100%);background:var(--tinta);color:#fff;font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-left:5px solid var(--laranja);white-space:nowrap;pointer-events:none;z-index:1}
+.carregando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#f6efdc;z-index:9;text-align:center}
+.carregando b{display:block;font-size:20px;font-weight:900;margin-bottom:6px}
+.carregando span{font-size:13px;color:var(--cinza)}
+
+/* missões */
+.missao{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;border:2px solid var(--tinta);padding:8px 10px;margin-bottom:8px}
+.missao .st{width:24px;height:24px;border:2px solid var(--tinta);display:flex;align-items:center;justify-content:center;font-weight:900}
+.missao.ok{background:#eef5e7}.missao.ok .st{background:var(--acerto);color:#fff;border-color:var(--acerto)}
+.missao b{display:block;font-size:14px}
+.missao span{font-size:12.5px;color:#555;line-height:1.4}
+.missao button{font:800 11px Montserrat;letter-spacing:.05em;text-transform:uppercase;border:2px solid var(--tinta);background:#fff;padding:6px 10px;cursor:pointer;color:var(--tinta)}
+.missao button.ativo{background:var(--laranja);border-color:var(--laranja);color:#fff}
+.missoes-tit{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin:4px 0 8px}
+
+/* fim */
+.placar5{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:900px!important}
+.carta .ct-fase.basica{background:var(--azul)}
+.revisao{border:2px solid var(--tinta);background:#fff8f2;padding:12px 14px;margin:18px 0 4px;max-width:900px}
+.revisao h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.revisao li{font-size:13.5px;line-height:1.5;margin-bottom:6px}
+.revisao li em{font-style:normal;color:var(--acerto);font-weight:800}
+
+/* celular */
+@media (pointer:coarse), (max-width:820px){
+  .lado-dir{width:118px;gap:5px}
+  .hud-botoes button{width:34px;height:34px;font-size:12px}
+  .status span{font-size:12px;padding:2px 5px}.status small{font-size:8px}
+  .painel{min-width:0;max-width:calc(50% - 30px);box-shadow:3px 3px 0 var(--laranja);cursor:pointer}
+  .painel h1,.painel dl,.painel .barra{display:none}
+  .compacto{display:flex;align-items:center;gap:7px;padding:5px 9px;font-size:12px;white-space:nowrap;overflow:hidden}
+  .compacto b{font-size:15px;font-weight:900}
+  .compacto span{overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#444}
+  .compacto i{font-style:normal;color:var(--laranja);font-weight:900}
+  .painel.aberto h1,.painel.aberto .barra{display:block}.painel.aberto dl{display:grid}
+  .painel.aberto .compacto{display:none}
+  .objetivo{top:auto;bottom:10px;left:50%;max-width:calc(100% - 420px);min-width:0;font-size:11.5px;padding:5px 9px}
+  .objetivo small{font-size:8.5px}
+  .rot{font-size:9px;padding:2px 5px}
+  .dica{bottom:auto;top:56px;font-size:12px}
+  .aviso-jogo{bottom:auto;top:56px;font-size:12.5px}
+  .placar5{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (pointer:coarse) and (max-height:430px){ .lado-dir .status span:nth-child(n+4){display:none} }
+@media (max-width:600px){.niveis{grid-template-columns:1fr!important}}
+/* sobre o 3D, caixas animadas deixavam um "buraco" no lugar depois de fechar: sem animação de entrada aqui */
+#tela-jogo .dialogo,#tela-jogo .toast{animation:none}
+/* Em computadores sem placa de vídeo (renderização por software), uma caixa 100% opaca sobre o 3D
+   abria um "buraco" espelhado no mapa. Uma opacidade de 99% evita o problema sem diferença visível. */
+#tela-jogo .objetivo,#tela-jogo .painel,#tela-jogo #mini,#tela-jogo .status span,#tela-jogo .hud-botoes button,#tela-jogo .rot,
+#tela-jogo .dica,#tela-jogo .aviso-jogo,#tela-jogo .dialogo,#tela-jogo .botoes-acao button,#tela-jogo .seta span{opacity:.99}
+
+/* ===== v3: tela mais limpa ===== */
+.painel{min-width:0;max-width:340px;box-shadow:3px 3px 0 var(--laranja);cursor:pointer}
+.painel h1,.painel dl,.painel .barra{display:none}
+.compacto{display:flex;align-items:center;gap:7px;padding:5px 9px;font-size:12px;white-space:nowrap;overflow:hidden}
+.compacto b{font-size:15px;font-weight:900}
+.compacto span{overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#444}
+.compacto i{font-style:normal;color:var(--laranja);font-weight:900}
+.painel.aberto{min-width:250px}
+.painel.aberto h1,.painel.aberto .barra{display:block}.painel.aberto dl{display:grid}
+.painel.aberto .compacto{display:none}
+.objetivo{font-size:12px;padding:6px 11px;max-width:min(440px,calc(100% - 600px));border-left-width:5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lado-dir{width:180px}
+.status{gap:3px}
+.status span{padding:2px 6px;font-size:12px}
+#s-vidas{font-size:20px;letter-spacing:0;padding:1px 7px!important;order:-2}
+.status span:nth-child(2){order:-1}
+.status span:nth-child(n+3){opacity:.9}
+#mini canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;opacity:.99}
+@media (pointer:coarse), (max-width:820px){
+  .lado-dir{width:112px}
+  #s-vidas{font-size:15px}
+  .status span:nth-child(3){display:none}
+  .objetivo{max-width:calc(100% - 420px);font-size:11px}
+}
+/* informação de rios: etiqueta pequena no canto, some sozinha */
+.rio-info{position:absolute;left:12px;bottom:14px;z-index:3;background:#fff;border:2px solid var(--tinta);border-left:6px solid #3fa9e0;padding:4px 9px;max-width:300px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+.rio-info.on{opacity:.99;transform:none}
+.rio-info b{display:block;font-size:12px;font-weight:900}
+.rio-info span{display:block;font-size:11px;color:#444;font-weight:600}
+.aviso-jogo{font-size:12.5px;max-width:min(460px,80vw);padding:7px 12px}
+@media (pointer:coarse), (max-width:820px){ .rio-info{left:auto;right:126px;bottom:auto;top:48px;max-width:230px} .rio-info b{font-size:11px} .rio-info span{font-size:10px} }
+/* contador de nascentes */
+.nasc-hud{display:flex;align-items:baseline;gap:5px;background:#fff;border:2px solid var(--tinta);border-left:6px solid #3fb6ff;padding:3px 8px;opacity:.99}
+.nasc-hud i{width:9px;height:9px;border-radius:50%;background:#3fb6ff;align-self:center}
+.nasc-hud small{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#777;font-weight:800}
+.nasc-hud b{font-size:14px;font-weight:900}
+.nasc-hud span{font-size:10px;color:#777;font-weight:700}
+@media (pointer:coarse), (max-width:820px){ .nasc-hud{padding:2px 6px} .nasc-hud small,.nasc-hud span{display:none} .nasc-hud b{font-size:12px} }
+.carta .ct-fase.patrimonio{background:#5a8f3a}
+.carta .ct-foto{display:block;width:100%;height:110px;object-fit:cover;margin:6px 0;border:1px solid var(--tinta)}
+/* ---------- capítulo 2: tempo, clima e riscos ---------- */
+.f2{display:none}
+body.cap2 .f2{display:revert}
+body.cap2 .tempo-hud.f2{display:flex}
+.tempo-hud{align-items:center;gap:6px;background:#fff;border:2px solid var(--tinta);border-left:6px solid #9b8ad9;padding:3px 8px;opacity:.99;position:relative}
+.tempo-hud b{font-size:14px;font-weight:900}
+.tempo-hud span{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#555}
+.tempo-hud>i{display:none;position:absolute;left:0;right:0;bottom:-6px;height:4px;background:#f3d9c4}
+.tempo-hud.quente>i{display:block}
+.tempo-hud>i>i{display:block;height:100%;width:0;background:#d8433b}
+@media (pointer:coarse), (max-width:820px){ .tempo-hud{padding:2px 6px} .tempo-hud span{display:none} .tempo-hud b{font-size:12px} }
+
+.capitulos-bt{display:grid;gap:8px;margin-bottom:8px}
+.capitulos-bt button{font:inherit;text-align:left;background:#fff;border:2px solid var(--tinta);padding:9px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13.5px;cursor:pointer;color:var(--tinta)}
+.capitulos-bt button b{font-weight:800}
+.capitulos-bt button em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;background:#bdbdb4;color:#fff;white-space:nowrap}
+.capitulos-bt button[aria-pressed="true"]{box-shadow:5px 5px 0 var(--laranja);background:#fff8ef}
+.capitulos-bt button[aria-pressed="true"] em{background:var(--verde)}
+.capitulos-bt button[aria-pressed="true"] em::before{content:"✓ "}
+.dialogo.atmo .retrato{background:#e6e0f7}
+/* textos que não cortam: quebram linha */
+.dica{white-space:normal;max-width:min(560px,calc(100% - 24px));text-align:center;line-height:1.35}
+.aviso-jogo{max-width:min(620px,calc(100% - 24px));line-height:1.4}
+@media (pointer:coarse), (max-width:820px){ .objetivo{max-width:max(220px,calc(100% - 420px))} .dica{bottom:120px;font-size:12px} }
+
+/* 05/12 · dicas discretas, barra de carregamento, cartas com foto inteira no celular deitado */
+.dica{font-size:12px;font-weight:700;padding:4px 10px;background:rgba(255,255,255,.93);box-shadow:2px 2px 0 var(--laranja);border-width:1.5px;bottom:132px;top:auto;max-width:min(420px,calc(100% - 24px));animation:dicaSome 5s forwards}
+@keyframes dicaSome{0%,85%{opacity:.99}100%{opacity:0}}
+@media (pointer:coarse), (max-width:820px){ #tela-jogo .dica{top:58px;bottom:auto;font-size:11.5px} }
+.aviso-jogo{font-size:12px;font-weight:700;padding:5px 11px;background:rgba(29,29,27,.84);max-width:min(520px,calc(100% - 24px))}
+@media (pointer:coarse) and (orientation:landscape){ #tela-jogo .aviso-jogo{top:auto;bottom:86px;font-size:11.5px;max-width:min(460px,calc(100% - 400px))} }
+.barra-carga{height:8px;background:#e6dcc0;border:1.5px solid var(--tinta);margin:6px 0 2px;overflow:hidden}
+.barra-carga i{display:block;height:100%;width:0;background:var(--laranja);transition:width .25s}
+.barra-carga.grande{width:min(360px,80vw);height:12px;margin:14px auto 6px}
+.carregando small{display:block;font-size:12px;font-weight:700;color:var(--cinza)}
+@media (max-height:520px) and (orientation:landscape){
+  .toast:has(#toast-foto:not(.oculto)){display:grid;grid-template-columns:44% 1fr;column-gap:14px;width:min(820px,96vw);align-items:start}
+  .toast:has(#toast-foto:not(.oculto)) > *{grid-column:2}
+  .toast:has(#toast-foto:not(.oculto)) #toast-foto{grid-column:1;grid-row:1 / span 6;max-height:calc(100vh - 60px);height:100%;object-fit:cover;margin:0}
+}
+
+/* 05/12 · cartas logo abaixo das vidas; mensagem do desafio inteira por 10 s, depois só o título */
+#tela-jogo .objetivo{display:block;-webkit-line-clamp:unset;overflow:visible;max-height:none;cursor:pointer;pointer-events:auto}
+.objetivo .ob-txt{display:block}
+.objetivo.curto{min-width:0;padding-top:5px;padding-bottom:5px}
+.objetivo .ob-ver{font-style:normal;color:#fff;opacity:.75;letter-spacing:.04em;margin-left:4px}
+/* capítulo 3 · Litosfera */
+.f3{display:none}
+body.cap3 .f3{display:revert}
+#btn-mapa3.ativo{background:var(--laranja);color:#fff}
+.tempo-jogo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+#tempo-lista button{text-align:left}
+#tempo-lista button.ok{opacity:.35}
+#tempo-lista button.erro{animation:treme .35s}
+@keyframes treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tempo-linha{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--laranja)}
+.tempo-linha li{display:flex;gap:8px;align-items:center;padding:4px 8px;font-size:13px;background:#f4ecd6}
+.tempo-linha li span{font-weight:900;color:var(--laranja);min-width:16px}
+.tempo-linha li em{font-style:normal;color:#777}
+.tempo-linha li.ok em{color:var(--tinta)}
+.tempo-linha li b{display:block;font-size:11px;color:var(--laranja)}
+@media (max-width:700px),(max-height:520px){ .tempo-jogo{grid-template-columns:1fr} .tempo-linha li{font-size:11.5px;padding:2px 6px} }
+/* celular: botões de ação menores e o desafio entre o joystick e os botões (nada por cima) */
+@media (pointer:coarse) and (orientation:landscape){
+  .botoes-acao{right:12px;bottom:14px;gap:10px}
+  .botoes-acao button{width:70px;height:70px;font-size:11px}
+  .botoes-acao #t-acao{width:82px;height:82px}
+  #tela-jogo .objetivo{left:186px;right:auto;transform:none;max-width:calc(100% - 186px - 196px);min-width:0;bottom:8px}
+  #tela-jogo .aviso-jogo{left:186px;right:auto;transform:none;max-width:calc(100% - 186px - 196px);bottom:84px}
+  .lado-dir{max-height:calc(100% - 112px)}
+  .hud-botoes{align-self:flex-end;justify-content:flex-end;width:max-content}
+}
+
+/* camada ativa e legenda no painel "Onde estou?" */
+.camada3{border-bottom:2px solid var(--tinta);background:#fff8ea;cursor:pointer}
+.camada3 .cam-cab{display:flex;align-items:baseline;gap:8px;padding:6px 10px}
+.camada3 small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--laranja)}
+.camada3 b{font-size:12.5px;font-weight:900;flex:1}
+.camada3 .cam-cab i{font-style:normal;font-size:10.5px;font-weight:800;color:#777;white-space:nowrap}
+.camada3 ul{display:none;list-style:none;margin:0;padding:2px 10px 8px;max-height:min(46vh,300px);overflow:auto}
+.camada3.leg-aberta ul{display:block}
+.camada3.leg-aberta .cam-cab i{color:var(--laranja)}
+.camada3 li{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;padding:2px 0}
+.camada3 li i{width:16px;height:12px;border:1.5px solid var(--tinta);flex:none}
+.camada3 li.aqui{font-weight:900}
+.camada3 li.aqui::after{content:"◂ aqui";color:var(--laranja);font-size:10px;margin-left:auto}
+.camada-tag{font-style:normal;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;background:var(--laranja);color:#fff;padding:1px 6px;margin:0 6px}
+@media (pointer:coarse), (max-width:820px){
+  .painel .camada3{display:none}
+  .painel.aberto .camada3:not(.oculto){display:block}
+  .painel.aberto .camada3 ul{display:block;max-height:calc(100vh - 150px)}
+}
+@media (pointer:coarse), (max-width:820px){
+  .painel.aberto.com-camada dl,.painel.aberto.com-camada .barra,.painel.aberto.com-camada h1{display:none}
+  .painel.aberto.com-camada .camada3 ul{max-height:calc(100vh - 70px)}
+  .camada3 li{font-size:11px;padding:1px 0}
+}
+
+/* janela de decisão dos desafios temáticos e do fogo */
+.ec-txt{margin:0 0 10px;font-size:14px;line-height:1.45}
+#ec-opcoes button.certa{background:#dff0d6;border-color:#3f8f5a}
+#ec-opcoes button.errada{background:#f6dcd6;opacity:.7}
+#ov-escolha .retorno{min-height:1.2em}
+@media (max-height:520px){ #ov-escolha .jan-tit{font-size:17px} .ec-txt{font-size:12.5px;margin-bottom:6px} #ov-escolha .opcoes button{padding:7px 10px;font-size:12.5px} }
+/* seletor de camadas */
+.hud-botoes{position:relative}
+.camadas-menu{position:absolute;top:48px;right:0;z-index:6;background:#fff;border:2px solid var(--tinta);box-shadow:4px 4px 0 var(--laranja);display:flex;flex-direction:column;min-width:150px;padding:6px}
+.camadas-menu b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 4px 6px;color:var(--laranja)}
+.camadas-menu button{width:auto!important;height:auto!important;text-align:left;padding:7px 9px!important;font:800 13px Montserrat!important;border:0!important;border-top:1px solid #e6dcc0!important;background:#fff}
+.camadas-menu button.ativo{background:#fff1df}
+.camadas-menu button.fechar{color:#777;text-align:center}
+.camada3 .cam-cab button{border:1.5px solid var(--tinta);background:#fff;font:900 11px Montserrat;padding:0 5px;cursor:pointer;margin-left:2px}
+@media (pointer:coarse), (max-width:820px){ .camadas-menu{top:40px} .camadas-menu button{padding:9px 10px!important;font-size:13px!important} }
+
+/* botão de ajuda (heróis dos capítulos anteriores) */
+#t-ajuda{background:#6da7d3;color:#fff}
+#t-ajuda.espera{opacity:.45}
+@media (pointer:fine){ #t-ajuda{display:none} }
+
+/* 06/12 · cartas com foto: imagem inteira (sem corte), ao lado do texto */
+#tela-jogo .toast img#toast-foto{object-fit:contain;background:#1d1d1b;width:100%;height:auto}
+@media (min-width:600px){
+  #tela-jogo .toast:has(#toast-foto:not(.oculto)){display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:16px;width:min(860px,96vw);align-items:start}
+  #tela-jogo .toast:has(#toast-foto:not(.oculto)) > *{grid-column:2}
+  #tela-jogo .toast:has(#toast-foto:not(.oculto)) #toast-foto{grid-column:1;grid-row:1 / span 7;max-height:min(62vh,420px);height:auto;margin:0;align-self:center}
+}
+@media (min-width:600px) and (max-height:520px){
+  #tela-jogo .toast:has(#toast-foto:not(.oculto)) #toast-foto{max-height:calc(100vh - 70px)}
+}
+@media (max-width:599px){
+  #tela-jogo .toast img#toast-foto{max-height:28vh}
+}
+
+/* Raio-X da Terra (cap. 4): termômetro e botão da Visão de calor */
+#termo{position:absolute;left:12px;top:42%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(29,29,27,.82);border:2px solid #e0782f;padding:8px 8px 6px;color:#fff;font:700 11px/1 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.04em;pointer-events:none}
+#termo .termo-tubo{width:14px;height:86px;border:2px solid #fff;border-radius:8px;position:relative;overflow:hidden;background:#222}
+#termo #termo-bar{position:absolute;left:0;right:0;bottom:0;height:8%;background:#4a8fd8;transition:height .4s,background .4s}
+#termo[data-nv="Fervendo!"] b{color:#ffb38a}
+#t-visao{background:linear-gradient(90deg,#d9502e calc(var(--en,1)*100%),#7a5248 calc(var(--en,1)*100%));color:#fff}
+#t-visao.ativo{box-shadow:0 0 0 3px #ffd29a}
+#t-visao.espera{opacity:.5}
+@media (pointer:fine){ #t-visao{display:none} }
+@media (max-height:420px){ #termo{top:24%;padding:6px 6px 5px} #termo .termo-tubo{height:52px} }
+
+/* celular deitado: contadores em coluna ao lado do minimapa, para não encostar nos botões de ação */
+@media (pointer:coarse) and (max-height:500px){
+  .lado-dir{display:grid;grid-template-columns:auto 104px;grid-auto-rows:min-content;column-gap:5px;row-gap:4px;width:auto;max-height:none;justify-items:end;align-items:start}
+  .lado-dir .hud-botoes{grid-column:1 / span 2;grid-row:1}
+  .lado-dir #mini{grid-column:2;grid-row:2 / span 3;width:104px}
+  .lado-dir .status{grid-column:1;grid-row:2;flex-direction:column;align-items:flex-end;flex-wrap:nowrap;gap:3px}
+  .lado-dir .tempo-hud{grid-column:1;grid-row:3}
+  .lado-dir .nasc-hud{grid-column:1;grid-row:4}
+  .lado-dir .status span{font-size:11px;padding:1px 5px}
+  .lado-dir #s-vidas{font-size:11px!important;letter-spacing:-1px;padding:1px 4px!important}
+  .rio-info{right:200px!important}
+}
+/* missão na base da tela não passa por baixo dos botões Ajuda/Trocar/Calor */
+@media (pointer:coarse) and (orientation:landscape){
+  #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-trocar:not(.oculto)) .objetivo, #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-visao:not(.oculto)) .objetivo, #tela-jogo:has(#t-visao:not(.oculto)):has(#t-trocar:not(.oculto)) .objetivo,
+  #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-trocar:not(.oculto)) .aviso-jogo, #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-visao:not(.oculto)) .aviso-jogo, #tela-jogo:has(#t-visao:not(.oculto)):has(#t-trocar:not(.oculto)) .aviso-jogo{max-width:calc(100% - 186px - 282px)}
+  #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-trocar:not(.oculto)):has(#t-visao:not(.oculto)) .objetivo, #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-trocar:not(.oculto)):has(#t-visao:not(.oculto)) .aviso-jogo{max-width:calc(100% - 186px - 362px)}
+}

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1d1b">
+<title>Expedição Macacu | Atlas Macacu</title>
+<meta name="description" content="Jogo do Atlas Macacu: explore o relevo de Cachoeiras de Macacu em 3D com a Lontrilha e os super-heróis geológicos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/jogo3d.css?v=19">
+</head>
+<body>
+
+<!-- ============ TELA INICIAL ============ -->
+<section id="tela-inicio" class="tela menu">
+  <div class="faixa"></div>
+  <div class="pagina">
+    <header class="topo">
+      <div class="aba">Jogo · Expedição Macacu</div>
+      <div class="marca"><a href="https://www.atlasmacacu.com.br/">Atlas Macacu</a></div>
+    </header>
+    <main class="conteudo">
+      <h1 class="titulo">Expedição <b>Macacu</b></h1>
+      <p class="subtitulo">Explore o relevo de Cachoeiras de Macacu em 3D com a Lontrilha, encontre os super-heróis geológicos e descubra a geodiversidade do município. Ande por onde quiser, colete as cartas, responda às gotas e cumpra os desafios de cada geossistema.</p>
+
+      <div class="grade-inicio">
+        <div>
+          <div class="caixa">
+            <h2>Os personagens</h2>
+            <div class="corpo">
+              <div class="herois" id="herois"></div>
+              <p class="aviso">Personagens do Atlas Macacu (p. 52). Cada herói passa a aparecer aqui, de frente, quando você o encontra na expedição.</p>
+            </div>
+          </div>
+          <div class="caixa">
+            <h2>Capítulos</h2>
+            <div class="corpo">
+              <div class="capitulos-bt" id="capitulos">
+                <button type="button" data-cap="1" aria-pressed="true"><span><b>1. O giro das águas</b> · Hidrosfera: bacias hidrográficas, afluentes, nascentes e águas subterrâneas</span><em>Jogar</em></button>
+                <button type="button" data-cap="2" aria-pressed="false"><span><b>2. Os humores da Atmosfera</b> · tempo e clima, chuvas, riscos e mudanças globais. Continua o mapa do capítulo 1</span><em>Jogar</em></button>
+                <button type="button" data-cap="3" aria-pressed="false"><span><b>3. A pele da Terra</b> · Litosfera: rochas, tempo geológico, relevo, solos e geopatrimônio. Continua o mapa dos capítulos anteriores</span><em>Jogar</em></button>
+                <button type="button" data-cap="4" aria-pressed="false"><span><b>4. O calor que vem de dentro</b> · Pirosfera: magma, tempo geológico, queimadas e Mata Atlântica. Capítulo final, com as cinco esferas</span><em>Jogar</em></button>
+              </div>
+            </div>
+          </div>
+          <div class="caixa">
+            <h2>Quem está jogando?</h2>
+            <div class="corpo">
+              <label for="nome">Seu nome</label>
+              <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Ex.: Ana Clara">
+              <label for="turma">Turma ou escola (opcional)</label>
+              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: 7º ano – E.M. Elias Faraht">
+              <label>Modo de jogo</label>
+              <div class="dificuldades niveis" id="niveis">
+                <button type="button" data-n="1" aria-pressed="true"><b>Fácil</b><span>perguntas do 6º e 7º ano · 5 vidas</span></button>
+                <button type="button" data-n="2" aria-pressed="false"><b>Difícil</b><span>perguntas do 8º ano ao Ensino Médio · 3 vidas · pontos ×1,5</span></button>
+              </div>
+              <label>Aparelho</label>
+              <div class="dificuldades niveis" id="perfis">
+                <button type="button" data-p="celular" aria-pressed="false"><b>Celular ou tablet</b><span>mais leve e fluido</span></button>
+                <button type="button" data-p="pc" aria-pressed="false"><b>Computador</b><span>mais detalhes no mapa</span></button>
+              </div>
+              <p class="aviso" id="perfil-dica"></p>
+              <div class="acoes">
+                <button class="botao" id="btn-jogar">Começar a expedição</button>
+                <button class="botao secundario" id="btn-ranking">Ver ranking</button>
+              </div>
+              <p class="aviso" id="carga">Preparando o mapa 3D do município…</p><div class="barra-carga"><i id="barra-carga2"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="caixa">
+            <h2>Como jogar</h2>
+            <div class="corpo">
+              <ul class="controles">
+                <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas: andar · <kbd>Shift</kbd> correr</li>
+                <li><kbd>Espaço</kbd> ação: pular, fechar canos, fincar a placa, instalar, acionar sirenes; com a Hidrosfera, segure para o jato d'água; com a Atmosfera, plane do alto</li>
+                <li><kbd>T</kbd> trocar de personagem · <kbd>H</kbd> chamar a ajuda dos heróis dos capítulos anteriores · <kbd>C</kbd> camadas do mapa (cap. 3) · <kbd>V</kbd> Visão de calor da Pirosfera (cap. 4)</li>
+                <li><kbd>Q</kbd>/<kbd>E</kbd> girar a câmera · roda do mouse: zoom · <kbd>R</kbd> relevo exagerado</li>
+                <li><kbd>Tab</kbd> missões · <kbd>P</kbd> pausar · <kbd>M</kbd> som</li>
+                <li>No celular: deite o aparelho. Controle à esquerda, botões à direita; arraste a tela para girar a câmera.</li>
+              </ul>
+              <ol class="regras">
+                <li>Siga a <b>seta laranja</b>. As <b>cartas</b> abrem as <b>gotas</b> (capítulo 1) e as <b>nuvenzinhas</b> (capítulo 2), que trazem as perguntas.</li>
+                <li>Cumpra a primeira missão para o herói do capítulo aparecer: limpar os rios das cidades (Hidrosfera) ou medir o tempo nas estações (Atmosfera).</li>
+                <li>Os <b>desafios</b> da bacia valem pontos extras: veja a lista em Missões.</li>
+                <li>Errar uma pergunta, encostar no fogo ou no esgoto custa uma vida. Você tem 5.</li>
+              </ol>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer class="rodape"><span class="tit">ATLAS MACACU</span><span class="num">JOGO</span></footer>
+  </div>
+</section>
+
+<!-- ============ JOGO ============ -->
+<section id="tela-jogo" class="tela oculto">
+  <canvas id="c3d" aria-label="Expedição Macacu: mapa 3D de Cachoeiras de Macacu"></canvas>
+
+  <div class="painel" id="painel">
+    <div class="compacto"><b id="c-alt">–</b><em class="camada-tag oculto" id="c-camada"></em><span id="c-resto">–</span><i>▾</i></div>
+    <h1>Onde estou?</h1>
+    <div class="camada3 oculto" id="camada3" title="Mostrar ou esconder a legenda"><div class="cam-cab"><small>Camada</small><b id="camada3-nome"></b><i>legenda ▾</i><button type="button" id="camada3-off" title="Desligar a camada">✕</button></div><ul id="leg3"></ul></div>
+    <dl>
+      <dt>Altitude</dt><dd><span class="alt" id="h-alt">–</span></dd>
+      <dt>Relevo</dt><dd id="h-rel">–</dd>
+      <dt>Bacia</dt><dd id="h-bac">–</dd>
+      <dt>Cobertura</dt><dd id="h-uso">–</dd>
+      <dt>Perto de</dt><dd id="h-loc">–</dd>
+      <dt class="f2">Clima</dt><dd class="f2" id="h-clima">–</dd>
+      <dt class="f2">Risco</dt><dd class="f2" id="h-risco">–</dd>
+      <dt class="f3">Rocha</dt><dd class="f3" id="h-rocha">–</dd>
+      <dt class="f3">Padrão de relevo</dt><dd class="f3" id="h-relevo3">–</dd>
+      <dt class="f3">Solo</dt><dd class="f3" id="h-solo">–</dd>
+    </dl>
+    <div class="barra"><i id="h-marca"></i></div>
+  </div>
+
+  <div class="objetivo" id="objetivo"></div>
+
+  <div class="lado-dir">
+    <div class="hud-botoes">
+      <button id="btn-missoes" title="Missões (Tab)" aria-label="Missões">☰</button>
+      <button id="btn-som" title="Som (M)" aria-label="Ligar ou desligar o som">🔊</button>
+      <button id="btn-pausa" title="Pausar (P)" aria-label="Pausar">❚❚</button>
+      <div class="camadas-menu oculto" id="camadas-menu"><b>Camadas do mapa</b><button type="button" data-m="0">Normal</button><button type="button" data-m="1">Geologia</button><button type="button" data-m="2">Relevo</button><button type="button" data-m="3">Solos</button><button type="button" id="camadas-fechar" class="fechar">✕ Fechar</button></div>
+      <button id="btn-mapa3" class="oculto" title="Camadas: geologia, relevo e solos (C)" aria-label="Mostrar mapa geológico, de relevo ou de solos">🗺</button>
+    </div>
+    <div id="mini"><img src="mapa/textura.jpg" alt="Mapa de Cachoeiras de Macacu"><i id="ponto"></i><b id="mini-alvo"></b></div>
+    <div class="status">
+      <span id="s-vidas"></span>
+      <span><small>Cartas</small><b id="s-cartas">0</b></span>
+      <span><small>Pontos</small><b id="s-pontos">0</b></span>
+      <span><small>Tempo</small><b id="s-tempo">0:00</b></span>
+      <span><small id="l-gotas">Gotas</small><b id="s-gotas">0</b></span>
+    </div>
+    <div class="tempo-hud f2" id="tempo-hud" title="Tempo atmosférico agora, neste lugar"><b id="t-icone">☀</b><span id="t-desc">Sol</span><b id="t-temp">–</b><i><i id="t-calor"></i></i></div>
+    <div class="nasc-hud" title="Nascentes descobertas (bônus com 1.000 e em dobro com todas)"><i></i><small>Nascentes</small><b id="s-nasc">0</b><span>/ 2.529</span></div>
+  </div>
+
+  <div class="seta" id="seta"><i></i><span id="seta-dist"></span></div>
+  <div class="dica" id="dica"></div>
+  <div class="rio-info" id="rio-info"></div>
+  <div class="aviso-jogo oculto" id="aviso"></div>
+  <div id="termo" class="oculto" title="Termômetro: esquenta perto dos afloramentos"><span class="termo-tubo"><i id="termo-bar"></i></span><b id="termo-txt">Frio</b></div>
+  <div class="joy" id="joy"><i></i></div>
+  <div class="botoes-acao">
+    <button id="t-ajuda" class="oculto" title="Chamar ajuda dos heróis dos capítulos anteriores (H)">Ajuda</button>
+    <button id="t-visao" class="oculto" title="Visão de calor da Pirosfera (V)">Calor</button>
+    <button id="t-trocar" class="oculto">Trocar</button>
+    <button id="t-acao">Pular</button>
+  </div>
+
+  <div class="cartaov oculto" id="toast"><div class="toast"><div class="toast-tag" id="toast-tag">Carta</div><b id="toast-tit"></b><img id="toast-foto" alt="" class="oculto"><small id="toast-leg"></small><span id="toast-txt"></span><small id="toast-pag"></small><div class="toast-cont">Toque, clique ou aperte uma tecla para continuar</div></div></div>
+
+  <div class="dialogo oculto" id="dialogo">
+    <div class="retrato"><canvas id="retrato" width="240" height="300"></canvas></div>
+    <div class="fala"><span class="quem" id="dl-quem"></span><span class="txt" id="dl-txt"></span><span class="seg">Toque ou aperte Espaço ▸</span></div>
+  </div>
+
+  <div class="sobre oculto" id="ov-pergunta">
+    <div class="janela">
+      <div class="jan-cab"><span class="tag" id="pg-tag">Pergunta da Hidrosfera</span><span id="pg-tema"></span></div>
+      <div class="jan-corpo">
+        <h2 class="jan-tit" id="pg-txt"></h2>
+        <div class="opcoes" id="pg-opcoes"></div>
+        <p class="retorno" id="pg-ret"></p>
+        <button class="botao laranja oculto" id="btn-seguir">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sobre oculto" id="ov-escolha">
+    <div class="janela">
+      <div class="jan-cab"><span class="tag" id="ec-tag">Desafio</span></div>
+      <div class="jan-corpo">
+        <h2 class="jan-tit" id="ec-tit"></h2>
+        <p class="ec-txt" id="ec-txt"></p>
+        <div class="opcoes" id="ec-opcoes"></div>
+        <p class="retorno" id="ec-ret"></p>
+        <button class="botao laranja oculto" id="ec-seguir">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sobre oculto" id="ov-tempo">
+    <div class="janela">
+      <div class="jan-cab"><span class="tag">Linha do tempo da Litosfera</span><span>Atlas, p. 55 a 60</span></div>
+      <div class="jan-corpo">
+        <h2 class="jan-tit">Coloque as rochas em ordem: da mais antiga para a mais nova</h2>
+        <p class="retorno" id="tempo-msg"></p>
+        <div class="tempo-jogo"><div class="opcoes" id="tempo-lista"></div><ol class="tempo-linha" id="tempo-linha"></ol></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sobre oculto" id="ov-missoes">
+    <div class="janela">
+      <div class="jan-cab"><span class="tag">Missões</span><span id="titulo-missoes">Capítulo 1 · O giro das águas</span></div>
+      <div class="jan-corpo">
+        <div id="lista-missoes"></div>
+        <p class="aviso">Toque em <b>Seguir</b> para a seta laranja apontar para a missão.</p>
+        <div class="acoes"><button class="botao laranja" id="btn-fechar-missoes">Voltar ao jogo</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sobre oculto" id="ov-pausa">
+    <div class="janela estreita">
+      <div class="jan-cab"><span class="tag">Pausa</span></div>
+      <div class="jan-corpo">
+        <h2 class="jan-tit">Jogo pausado</h2>
+        <p id="pausa-obj"></p>
+        <div class="acoes">
+          <button class="botao laranja" id="btn-continuar">Continuar</button>
+          <button class="botao laranja oculto" id="btn-concluir">Concluir o capítulo</button>
+          <button class="botao secundario" id="btn-musica">Música: ligada</button>
+          <button class="botao secundario" id="btn-sair">Sair para o menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="carregando oculto" id="carregando"><div><b>Montando a maquete de Cachoeiras de Macacu…</b><span>O relevo, os rios e os afluentes vêm do Atlas Macacu.</span><div class="barra-carga grande"><i id="barra-carga"></i></div><small id="carga-pct">0%</small></div></div>
+  <div class="girar" id="girar"><div>↻</div><p>Gire o celular para jogar na horizontal.</p></div>
+</section>
+
+<!-- ============ FIM ============ -->
+<section id="tela-fim" class="tela menu oculto">
+  <div class="faixa"></div>
+  <div class="pagina">
+    <header class="topo">
+      <div class="aba">Jogo · Expedição Macacu</div>
+      <div class="marca"><a href="https://www.atlasmacacu.com.br/">Atlas Macacu</a></div>
+    </header>
+    <main class="conteudo">
+      <h1 class="titulo" id="fim-tit">Capítulo <b>concluído!</b></h1>
+      <p class="subtitulo" id="fim-sub"></p>
+      <div class="placar placar5">
+        <div><span>Pontos</span><b id="fim-pontos">0</b></div>
+        <div><span>Tempo</span><b id="fim-tempo">0:00</b></div>
+        <div><span id="l-fim-gotas">Gotas</span><b id="fim-acertos">0/7</b></div>
+        <div><span>Cartas</span><b id="fim-cartas">0/30</b></div>
+        <div><span>Desafios</span><b id="fim-desafios">0/5</b></div>
+      </div>
+      <p class="aviso" id="fim-salvo"></p>
+      <div class="acoes">
+        <button class="botao" id="btn-denovo">Jogar de novo</button>
+        <a class="botao laranja" href="https://www.atlasmacacu.com.br/" target="_blank" rel="noopener">Conhecer o Atlas Macacu</a>
+        <a class="botao secundario" id="link-pdf" target="_blank" rel="noopener">Baixar o Atlas (PDF)</a>
+        <button class="botao secundario" id="btn-menu">Menu inicial</button>
+      </div>
+      <div id="revisao"></div>
+      <h2 class="sec-tit">Seu álbum de cartas</h2>
+      <div class="cartas" id="fim-lista"></div>
+      <div class="caixa ranking-caixa">
+        <h2>Ranking</h2>
+        <div class="corpo" id="ranking-fim"></div>
+      </div>
+    </main>
+    <footer class="rodape"><span class="tit">ATLAS MACACU</span><span class="num">JOGO</span></footer>
+  </div>
+</section>
+
+<!-- ============ RANKING ============ -->
+<section id="tela-ranking" class="tela menu oculto">
+  <div class="faixa"></div>
+  <div class="pagina">
+    <header class="topo">
+      <div class="aba">Jogo · Expedição Macacu</div>
+      <div class="marca"><a href="https://www.atlasmacacu.com.br/">Atlas Macacu</a></div>
+    </header>
+    <main class="conteudo">
+      <h1 class="titulo">Ranking da <b>Expedição</b></h1>
+      <div class="caixa ranking-caixa">
+        <h2>Melhores expedições</h2>
+        <div class="corpo" id="ranking-pagina"></div>
+      </div>
+      <div class="acoes"><button class="botao" id="btn-rank-voltar">Voltar</button></div>
+    </main>
+    <footer class="rodape"><span class="tit">ATLAS MACACU</span><span class="num">JOGO</span></footer>
+  </div>
+</section>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/fase1.js?v=12"></script>
+<script src="js/fase2.js?v=8"></script>
+<script src="js/fase3.js?v=3"></script>
+<script src="js/fase4.js?v=5"></script>
+<script src="js/jogo.js?v=33" type="module"></script>
+</body>
+</html>
