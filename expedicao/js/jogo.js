@@ -668,7 +668,6 @@ function criarObjetos() {
   F.vidaObj = F.vidas.map(([x, z]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texVida, transparent: true, alphaTest: 0.05 })); s.scale.set(1.6, 1.6, 1); s.center.set(0.5, 0); fixar(s, x, z, 0.8); cena.add(s); return { x, z, s, pego: false }; });
   // agrotóxico no Guapiaçu: mudas de mata ciliar e nuvens de veneno
   F.matAgro = new THREE.MeshBasicMaterial({ color: 0xb9c23a, transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
-  fita(F.agro.rio, 6.5, F.matAgro, 0.22);
   F.mudaObj = F.agro.mudas.map(([x, z]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texMuda, transparent: true, alphaTest: 0.05 })); s.scale.set(1.8, 2.4, 1); s.center.set(0.5, 0); fixar(s, x, z, 0); cena.add(s); return { x, z, s, plantada: false, arv: null }; });
   F.nuvemObj = F.agro.nuvens.map(([x, z], i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texNuvem, transparent: true, depthWrite: false, opacity: 0.9 })); s.scale.set(10, 7, 1); cena.add(s); return { x0: x, z0: z, dx: F.agro.dir[i][0], dz: F.agro.dir[i][1], x, z, s, fase: i * 2.1 }; });
   // gotas
@@ -684,7 +683,8 @@ function criarObjetos() {
   nascMesh.frustumCulled = false; nascMesh.count = 0; cena.add(nascMesh); nascMesh.userData.ids = [];
   criarEsgotos(); criarETEs();
   // trechos sujos dos rios nos três núcleos urbanos (mudam de cor quando ficam limpos)
-  for (const n of F.nucleos) { n.mat = new THREE.MeshBasicMaterial({ color: 0x7c6b3e, transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }); for (const parte of (n.partes || [n.trecho])) fita(parte, n.larg + 2, n.mat, 0.22); }
+  // (a faixa marrom semitransparente sobre o rio foi retirada: a sujeira agora é pintada na própria água, a partir de cada cano)
+  for (const n of F.nucleos) n.mat = new THREE.MeshBasicMaterial({ color: 0x7c6b3e });
   // lixo
   const geoLixo = [new THREE.CylinderGeometry(0.18, 0.22, 0.75, 8), new THREE.SphereGeometry(0.42, 8, 6), new THREE.CylinderGeometry(0.22, 0.22, 0.5, 10), new THREE.BoxGeometry(0.7, 0.35, 0.5)];
   const corLixo = [0x7fd06a, 0x3c4a3a, 0xd8433b, 0xd9c7a3];
@@ -708,8 +708,12 @@ function criarObjetos() {
   const tabua = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), new THREE.MeshBasicMaterial({ map: texPlaca, side: THREE.DoubleSide })); tabua.position.y = 2.3; placa.add(tabua);
   placa.visible = false; cena.add(placa); F.placa = placa;
   // farol do alvo (coluna de luz)
-  farol = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 70, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xe0782f, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
-  farol.geometry.translate(0, 35, 0); cena.add(farol);
+  // (curta, com degradê que some para cima, e um anel no chão: não cruza mais a tela como uma faixa transparente)
+  const gradF = canvasTex(4, 64, (c) => { const g = c.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, "#000"); g.addColorStop(0.6, "#555"); g.addColorStop(1, "#fff"); c.fillStyle = g; c.fillRect(0, 0, 4, 64); });
+  farol = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 4.5, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xe0782f, alphaMap: gradF, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+  farol.geometry.translate(0, 2.25, 0);
+  const anel = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.15, 40), new THREE.MeshBasicMaterial({ color: 0xe0782f, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }));
+  anel.rotation.x = -Math.PI / 2; anel.position.y = 0.12; farol.add(anel); cena.add(farol);
   // seta-guia desenhada no chão, perto do personagem, apontando para o objetivo
   const forma = new THREE.Shape(); forma.moveTo(-0.45, -1.4); forma.lineTo(0.45, -1.4); forma.lineTo(0.45, 0.2); forma.lineTo(1.15, 0.2); forma.lineTo(0, 1.6); forma.lineTo(-1.15, 0.2); forma.lineTo(-0.45, 0.2); forma.closePath();
   const gS = new THREE.ShapeGeometry(forma); gS.rotateX(Math.PI / 2);   // deitada no chão, ponta para +z
@@ -1605,63 +1609,92 @@ function texEspuma() {
       c.fillStyle = `rgba(${200 + Math.random() * 40},${190 + Math.random() * 30},${150 + Math.random() * 30},${0.35 + Math.random() * 0.45})`; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); }
   });
 }
+// cano de esgoto na margem: cabeceira de concreto manchada, jato que cai e escorre pelo barranco até o rio, respingos e espuma
+function texConcreto() {
+  return canvasTex(128, 128, (c) => {
+    c.fillStyle = "#a7a399"; c.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 700; i++) { const v = 130 + Math.random() * 60 | 0; c.fillStyle = `rgba(${v},${v - 3},${v - 10},0.35)`; c.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+    for (let i = 0; i < 4; i++) { c.fillStyle = "rgba(0,0,0,0.12)"; c.fillRect(0, 30 * i + 6, 128, 2); }
+    const g = c.createLinearGradient(0, 64, 0, 128); g.addColorStop(0, "rgba(58,48,30,0)"); g.addColorStop(1, "rgba(58,48,30,0.75)"); c.fillStyle = g; c.fillRect(0, 64, 128, 64);
+    for (let i = 0; i < 9; i++) { const x = 40 + Math.random() * 48, s = c.createLinearGradient(0, 70, 0, 128); s.addColorStop(0, "rgba(70,56,30,0)"); s.addColorStop(1, "rgba(70,56,30,0.6)"); c.fillStyle = s; c.fillRect(x, 70, 3 + Math.random() * 5, 58); }
+    for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(${60 + Math.random() * 30 | 0},${100 + Math.random() * 40 | 0},50,0.45)`; c.beginPath(); c.arc(Math.random() * 128, 100 + Math.random() * 28, 2 + Math.random() * 4, 0, 7); c.fill(); }
+  });
+}
+function texBolinha() { return canvasTex(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.5, "rgba(255,255,255,0.7)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }); }
+// tubo de seção elíptica com largura e altura variando ao longo do caminho (q = [x, y, z, largura, altura])
+function tuboVar(q, nSeg = 10) {
+  const P3 = [], UV = [], I = []; let acc = 0;
+  for (let k = 0; k < q.length; k++) {
+    const a = q[Math.max(0, k - 1)], b = q[Math.min(q.length - 1, k + 1)];
+    const t = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+    const lado = new THREE.Vector3(-t.z, 0, t.x); if (lado.lengthSq() < 1e-6) lado.set(1, 0, 0); lado.normalize();
+    const cima = new THREE.Vector3().crossVectors(lado, t).normalize();
+    if (k) acc += Math.hypot(q[k][0] - q[k - 1][0], q[k][1] - q[k - 1][1], q[k][2] - q[k - 1][2]);
+    for (let s = 0; s <= nSeg; s++) {
+      const ang = s / nSeg * Math.PI * 2, cx = Math.cos(ang) * q[k][3], cy = Math.sin(ang) * q[k][4];
+      P3.push(q[k][0] + lado.x * cx + cima.x * cy, q[k][1] + lado.y * cx + cima.y * cy, q[k][2] + lado.z * cx + cima.z * cy); UV.push(s / nSeg, acc);
+      if (k && s < nSeg) { const r0 = (k - 1) * (nSeg + 1) + s, r1 = k * (nSeg + 1) + s; I.push(r0, r1, r0 + 1, r0 + 1, r1, r1 + 1); }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  return g;
+}
+const MAT_JATO_VS = "varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+const MAT_JATO_FS = `uniform float tempo, fade; varying vec2 vUv; varying vec3 vN;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ru(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+void main(){
+  vec2 p = vec2(vUv.x * 6.0, vUv.y * 3.0 - tempo * 4.5);
+  float n = ru(p) * 0.6 + ru(p * 2.3 + 3.1) * 0.4;
+  vec3 c = mix(vec3(0.22, 0.18, 0.11), vec3(0.47, 0.39, 0.24), n);
+  c = mix(c, vec3(0.8, 0.76, 0.64), smoothstep(0.72, 0.9, ru(p * 3.7 - 1.3)) * 0.6);
+  float luz = 0.6 + 0.4 * max(0.0, dot(vN, normalize(vec3(0.3, 1.0, 0.4))));
+  gl_FragColor = vec4(c * luz, 0.93 * fade);
+}`;
 function criarEsgotos() {
-  const matConc = new THREE.MeshLambertMaterial({ color: 0x9c9a92 }), matTubo = new THREE.MeshLambertMaterial({ color: 0x8e8c85, side: THREE.DoubleSide });
-  const matBoca = new THREE.MeshBasicMaterial({ color: 0x15120e }), matMancha = new THREE.MeshBasicMaterial({ color: 0x3b2f1c, transparent: true, opacity: 0.55, depthWrite: false });
-  const matTampa = new THREE.MeshLambertMaterial({ color: 0x3f8f5a }), espT = texEspuma();
-  const alfa = canvasTex(256, 32, (c) => { const g = c.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, "#fff"); g.addColorStop(0.55, "#999"); g.addColorStop(1, "#000"); c.fillStyle = g; c.fillRect(0, 0, 256, 32);
-    const v = c.createLinearGradient(0, 0, 0, 32); v.addColorStop(0, "rgba(0,0,0,1)"); v.addColorStop(0.3, "rgba(0,0,0,0)"); v.addColorStop(0.7, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,1)"); c.fillStyle = v; c.fillRect(0, 0, 256, 32); });
-  const NG = 24 * F.esgoto.length, gp = new Float32Array(NG * 3);
+  const tc = texConcreto(), bol = texBolinha();
+  const matConc = new THREE.MeshLambertMaterial({ map: tc }), matTubo = new THREE.MeshLambertMaterial({ color: 0x77736b, side: THREE.DoubleSide });
+  const matBoca = new THREE.MeshBasicMaterial({ color: 0x100d09 }), matTampa = new THREE.MeshLambertMaterial({ color: 0x3f8f5a }), espT = texEspuma();
+  const matLimo = new THREE.MeshLambertMaterial({ color: 0x4d6a2c });
+  const NG = 18 * F.esgoto.length, gp = new Float32Array(NG * 3);
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(gp, 3));
-  ESG.gotas = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0x5a4628, size: 0.22, transparent: true, opacity: 0.9, depthWrite: false })); ESG.gotas.frustumCulled = false; cena.add(ESG.gotas);
+  ESG.gotas = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0x6b5634, map: bol, size: 0.16, transparent: true, opacity: 0.95, depthWrite: false, alphaTest: 0.05 })); ESG.gotas.frustumCulled = false; cena.add(ESG.gotas);
   F.esgoto.forEach((e, n) => {
     const tx = e.rx - e.x, tz = e.ry - e.y, m = Math.hypot(tx, tz) || 1, nx = tx / m, nz = tz / m;
     const grp = new THREE.Group(); grp.rotation.y = Math.atan2(nx, nz);
-    const muro = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.7, 0.55), matConc); muro.position.set(0, 0.45, -0.15); grp.add(muro);
-    const asa1 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.2, 1.2), matConc); asa1.position.set(-1.1, 0.2, 0.35); grp.add(asa1);
-    const asa2 = asa1.clone(); asa2.position.x = 1.1; grp.add(asa2);
-    const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.5, 18, 1, true), matTubo); tubo.rotation.x = Math.PI / 2; tubo.position.set(0, 0.75, 0.55); grp.add(tubo);
-    const borda = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.1, 8, 18), matConc); borda.position.set(0, 0.75, 1.3); grp.add(borda);
-    const boca = new THREE.Mesh(new THREE.CircleGeometry(0.47, 18), matBoca); boca.position.set(0, 0.75, 1.27); grp.add(boca);
-    const mancha = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), matMancha); mancha.position.set(0, 0.05, 0.14); grp.add(mancha);
-    const tampa = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.12, 18), matTampa); tampa.rotation.x = Math.PI / 2; tampa.position.set(0, 0.75, 1.36); tampa.visible = false; grp.add(tampa);
-    grp.scale.setScalar(0.62); fixar(grp, e.x - nx * 0.45, e.y - nz * 0.45, 0.12); cena.add(grp);
-    // jato caindo do cano até a água (fita animada) + gotas
-    const fio = []; for (let i = 0; i <= 12; i++) { const t = i / 12; fio.push([e.x + nx * (0.4 + t * (m - 0.4)), e.y + nz * (0.4 + t * (m - 0.4))]); }
-    const matF = new THREE.MeshBasicMaterial({ map: texEsgoto.clone(), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
-    matF.map.wrapS = matF.map.wrapT = THREE.RepeatWrapping; matF.map.repeat.set(3, 1);
-    const yBoca = () => chao(e.x - nx * 0.45, e.y - nz * 0.45) + 0.58, yAgua = () => chao(e.rx, e.ry) + 0.3;
-    fita(fio, (t) => 0.3 + t * t * 0.5, matF, (t) => { const a = yBoca(), b = Math.min(a, yAgua()); return a + (b - a) * Math.min(1, t * 1.6) ** 2; });
-    // espuma onde o esgoto cai na água
-    const esp = new THREE.Mesh(new THREE.CircleGeometry(0.8, 20), new THREE.MeshBasicMaterial({ map: espT, transparent: true, opacity: 0.85, depthWrite: false }));
-    esp.rotation.x = -Math.PI / 2; fixar(esp, e.rx, e.ry, 0.33); esp.renderOrder = 3; cena.add(esp);
-    // mancha que desce o rio e vai clareando
-    const pl = e.pluma, lw = e.larg || 7;
-    const fr = q => { let b = 0, d = 1e9; pl.forEach((p, i) => { const dd = Math.hypot(p[0] - q[0], p[1] - q[1]); if (dd < d) { d = dd; b = i; } }); return b / Math.max(1, pl.length - 1); };
-    const mats = [];
-    for (const parte of (e.plumaPartes || [pl])) {
-      const f0 = fr(parte[0]), f1 = fr(parte[parte.length - 1]);
-      const mp = new THREE.MeshBasicMaterial({ map: texPluma.clone(), alphaMap: alfa.clone(), transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-      mp.map.wrapS = mp.map.wrapT = THREE.RepeatWrapping; mp.map.repeat.set(4 * (f1 - f0 + 0.05), 1); mp.alphaMap.repeat.set(Math.max(0.05, f1 - f0), 1); mp.alphaMap.offset.set(f0, 0);
-      fita(parte, (t) => lw * (0.3 + (f0 + t * (f1 - f0)) * 0.7), mp, 0.3); mats.push(mp);
-    }
-    Object.assign(e, { cano: grp, tampa, matF, matP: mats[0], mats, esp, aberto: true, fade: 1, nx, nz, m, i0: n * 24 });
+    const muro = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 0.32), matConc); muro.position.set(0, 0.3, 0); grp.add(muro);
+    for (const sx of [-1, 1]) { const asa = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.62, 0.8), matConc); asa.position.set(sx * 0.68, 0.12, 0.38); asa.rotation.y = sx * 0.25; grp.add(asa); }
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.7), matConc); base.position.set(0, -0.12, 0.45); grp.add(base);
+    const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.7, 20, 1, true), matTubo); tubo.rotation.x = Math.PI / 2; tubo.position.set(0, 0.32, 0.3); grp.add(tubo);
+    const borda = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.05, 8, 20), matConc); borda.position.set(0, 0.32, 0.65); grp.add(borda);
+    const boca = new THREE.Mesh(new THREE.CircleGeometry(0.25, 20), matBoca); boca.position.set(0, 0.32, 0.62); grp.add(boca);
+    for (let k = 0; k < 5; k++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.07 + Math.random() * 0.05, 6, 4), matLimo); l.position.set((Math.random() - 0.5) * 1.2, -0.05 + Math.random() * 0.1, 0.18 + Math.random() * 0.15); l.scale.y = 0.5; grp.add(l); }
+    const tampa = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.07, 20), matTampa); tampa.rotation.x = Math.PI / 2; tampa.position.set(0, 0.32, 0.68); tampa.visible = false; grp.add(tampa);
+    fixar(grp, e.x, e.y, 0.05); cena.add(grp);
+    const yAg = chao(e.rx, e.ry) + 0.17, yb = chao(e.x, e.y) + 0.05 + 0.32, q = [];
+    for (let k = 0; k <= 6; k++) { const t = k / 6, d = 0.62 + t * 0.55, x = e.x + nx * d, z = e.y + nz * d, yc = Math.max(chao(x, z) + 0.04, yAg); q.push([x, yb + (yc - yb) * t * t, z, 0.11 + t * 0.05, 0.11 - t * 0.05]); }
+    const dRest = Math.max(0.3, m - 1.17), nR = Math.max(2, Math.ceil(dRest / 0.25));
+    for (let k = 1; k <= nR; k++) { const t = k / nR, d = 1.17 + t * dRest, x = e.x + nx * d, z = e.y + nz * d; q.push([x, Math.max(chao(x, z) + 0.035, yAg), z, 0.14 + t * 0.12, 0.05 - t * 0.025]); }
+    const matJ = new THREE.ShaderMaterial({ uniforms: { tempo: AGUAS.uni.tempo, fade: { value: 1 } }, vertexShader: MAT_JATO_VS, fragmentShader: MAT_JATO_FS, transparent: true, depthWrite: false });
+    const jato = new THREE.Mesh(tuboVar(q), matJ); jato.renderOrder = 3; cena.add(jato);
+    const esp = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ map: espT, color: 0xd9cfb2, transparent: true, opacity: 0.8, depthWrite: false }));
+    esp.rotation.x = -Math.PI / 2; esp.position.set(e.rx, yAg + 0.02, e.ry); esp.renderOrder = 3; cena.add(esp);
+    Object.assign(e, { cano: grp, tampa, jato, matJ, esp, aberto: true, fade: 1, nx, nz, m, q, yAg, i0: n * 18, id: n });
   });
 }
 function atualizarEsgotos(dt, p) {
   const gp = ESG.gotas.geometry.attributes.position.array;
   for (const e of F.esgoto) {
-    const vis = visto(e.x, e.y);
+    const vis = visto(e.x, e.y); e.cano.visible = vis; e.jato.visible = vis && e.fade > 0.01; e.esp.visible = vis && e.fade > 0.01;
     if (!e.aberto) {
-      if (e.fade > 0) { e.fade = Math.max(0, e.fade - dt * 0.5); e.matF.opacity = 0.8 * e.fade; for (const m of e.mats) m.opacity = 0.8 * e.fade; e.esp.material.opacity = 0.85 * e.fade; }
-      for (let k = 0; k < 24; k++) gp[(e.i0 + k) * 3 + 1] = -999; continue;
+      if (e.fade > 0) { e.fade = Math.max(0, e.fade - dt * 0.5); e.matJ.uniforms.fade.value = e.fade; e.esp.material.opacity = 0.8 * e.fade; AGUAS.uni.esg.value[e.id] = e.fade; }
+      for (let k = 0; k < 18; k++) gp[(e.i0 + k) * 3 + 1] = -999; continue;
     }
-    e.matF.map.offset.x -= dt * 2.2; for (const m of e.mats) m.map.offset.x -= dt * 0.25;
-    e.esp.rotation.z += dt * 0.4; const s = 1 + Math.sin(G.t * 3 + e.x) * 0.08; e.esp.scale.set(s, s, 1);
-    const y0 = chao(e.x - e.nx * 0.45, e.y - e.nz * 0.45) + 0.58, y1 = chao(e.rx, e.ry) + 0.3;
-    for (let k = 0; k < 24; k++) {
-      const t = ((G.t * 0.9 + k / 24) % 1), d = 0.4 + t * (e.m - 0.4), sp = Math.sin(k * 12.9) * 0.15;
-      gp.set(vis ? [e.x + e.nx * d - e.nz * sp, y0 + (Math.min(y0, y1) - y0) * Math.min(1, t * 1.6) ** 2 + 0.15, e.y + e.nz * d + e.nx * sp] : [0, -999, 0], (e.i0 + k) * 3);
+    e.esp.rotation.z += dt * 0.5; const s = 1 + Math.sin(G.t * 4 + e.x) * 0.1; e.esp.scale.set(s, s, 1);
+    const qi = e.q[6];
+    for (let k = 0; k < 18; k++) {
+      const t = (G.t * 1.3 + k / 18) % 1, a = k * 2.399, r = 0.15 + t * 0.45, h = Math.sin(t * Math.PI) * 0.35;
+      if (vis) gp.set([qi[0] + Math.cos(a) * r, qi[1] + 0.05 + h, qi[2] + Math.sin(a) * r], (e.i0 + k) * 3); else gp[(e.i0 + k) * 3 + 1] = -999;
     }
     if (!p.pulo && Math.hypot(e.x - p.x, e.y - p.z) < 1.2) machucar("Eca! Encostou no esgoto sem tratamento (−1 vida). Feche o cano a distância, com o botão de ação ou tocando nele.");
   }
@@ -1697,7 +1730,7 @@ function mostrarETE(n) {
   G.depois.push(() => mostrarCarta({ tipo: "atlas", tag: `Saneamento · ${n.nome}`, titulo: "Estação de tratamento de esgoto", texto: `Com os canos ligados à rede coletora, o esgoto de ${n.nome} vai para uma estação de tratamento (ETE). Lá, tanques separam os sólidos e bactérias decompõem a matéria orgânica; só depois a água volta ao rio. Esgoto sem tratamento é uma das causas da piora da qualidade da água no médio e no baixo curso (Atlas, p. 75).`, pagina: "75" }));
 }
 function reiniciarEsgotos() {
-  for (const e of F.esgoto) { e.aberto = true; e.fade = 1; e.matF.opacity = 0.8; for (const m of e.mats) m.opacity = 0.8; e.esp.material.opacity = 0.85; e.tampa.visible = false; }
+  for (const e of F.esgoto) { e.aberto = true; e.fade = 1; e.matJ.uniforms.fade.value = 1; e.esp.material.opacity = 0.8; e.tampa.visible = false; AGUAS.uni.esg.value[e.id] = 1; }
   for (const t of ESG.ete) { t.g.visible = t.rot.visible = false; }
 }
 
@@ -1872,13 +1905,42 @@ function montarCapitulos() {
    ÁGUAS: rios animados, inundações visíveis e corridas de massa
    ===================================================================== */
 let DET = null;
-const AGUAS = { mesh: null, cheia: null, uni: { tempo: { value: 0 }, turb: { value: 0 }, nivel: { value: 0 } }, corridas: [], ativa: null, esfriar: 0 };
+const AGUAS = { mesh: null, cheia: null, uni: { tempo: { value: 0 }, turb: { value: 0 }, nivel: { value: 0 }, esg: { value: new Array(16).fill(1) }, agro: { value: 1 } }, corridas: [], ativa: null, esfriar: 0 };
+// esgoto no rio: a partir de cada saída, a água suja desce o rio pelas células de água (busca em largura), clareando com a distância
+let SUJO = null, SUJO_ID = null, AGRO = null;
+function calcularAgro() {
+  AGRO = null; if (!F.agro || !F.agro.rio || !AGF) return; AGRO = new Float32Array(AGW * AGH); const r = F.agro.rio;
+  for (let s = 0; s < r.length - 1; s++) { const [ax, az] = r[s], [bx, bz] = r[s + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5));
+    for (let t = 0; t <= n; t++) { const x = ax + (bx - ax) * t / n, z = az + (bz - az) * t / n;
+      for (let dj = -4; dj <= 4; dj++) for (let di = -4; di <= 4; di++) { const i = Math.round(x) + di, j = Math.round(z) + dj; if (i < 0 || j < 0 || i >= AGW || j >= AGH || !AGF[j * AGW + i]) continue;
+        const v = Math.max(0, 1 - Math.hypot(i - x, j - z) / 4.5); if (v > AGRO[j * AGW + i]) AGRO[j * AGW + i] = v; } } }
+}
+function calcularSujo() {
+  SUJO = null; if (!AGF) return; if (!F.esgoto || !F.esgoto.length) { calcularAgro(); return; }
+  SUJO = new Float32Array(AGW * AGH); SUJO_ID = new Uint8Array(AGW * AGH); const L = 46;
+  calcularAgro();
+  F.esgoto.forEach((e, id) => {
+    const i0 = Math.round(e.rx), j0 = Math.round(e.ry); if (!AGF[j0 * AGW + i0]) return;
+    const dist = new Map([[j0 * AGW + i0, 0]]), fila = [j0 * AGW + i0];
+    for (let h = 0; h < fila.length; h++) {
+      const k = fila[h], d = dist.get(k), i = k % AGW, j = (k - i) / AGW, a = altEm(i, j);
+      const v = Math.pow(Math.max(0, 1 - d / L), 1.4); if (v > SUJO[k]) { SUJO[k] = v; SUJO_ID[k] = id; }
+      if (d >= L) continue;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const ii = i + di, jj = j + dj, kk = jj * AGW + ii; if (ii < 0 || jj < 0 || ii >= AGW || jj >= AGH || !AGF[kk] || dist.has(kk)) continue;
+        const sobe = altEm(ii, jj) - a; if (sobe > 0.8 && d > 2) continue;           // só desce o rio (com folga nas partes planas)
+        dist.set(kk, d + (di && dj ? 1.41 : 1) + Math.max(0, sobe) * 2); fila.push(kk);
+      }
+    }
+  });
+}
 function sombreadorAgua(mat, tipo) {
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { det: { value: DET }, nevoa: { value: NV.tex }, tempo: AGUAS.uni.tempo, turb: AGUAS.uni.turb, nivel: AGUAS.uni.nivel, dimW: { value: DW }, dimH: { value: DH } });
-    sh.vertexShader = "attribute vec2 fluxo;\nattribute float borda;\nvarying vec2 vFluxo;\nvarying float vBorda;\nuniform float nivel;\n" + sh.vertexShader
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n vFluxo = fluxo; vBorda = borda;\n" + (tipo === "cheia" ? " transformed.y += nivel * 0.85 - 0.4;\n" : ""));
-    sh.fragmentShader = "uniform sampler2D det;\nuniform sampler2D nevoa;\nuniform float tempo, turb, nivel, dimW, dimH;\nvarying vec2 vFluxo;\nvarying float vBorda;\n" + sh.fragmentShader
+    Object.assign(sh.uniforms, { det: { value: DET }, nevoa: { value: NV.tex }, tempo: AGUAS.uni.tempo, turb: AGUAS.uni.turb, nivel: AGUAS.uni.nivel, dimW: { value: DW }, dimH: { value: DH }, esg: AGUAS.uni.esg, agroK: AGUAS.uni.agro });
+    const rio = tipo !== "cheia";
+    sh.vertexShader = "attribute vec2 fluxo;\nattribute float borda;\nvarying vec2 vFluxo;\nvarying float vBorda;\nvarying float vSujo;\nuniform float nivel;\n" + (rio ? "attribute float sujo;\nattribute float esgId;\nattribute float agro;\nuniform float esg[16];\nuniform float agroK;\nvarying float vAgro;\n" : "") + sh.vertexShader
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n vFluxo = fluxo; vBorda = borda;\n" + (rio ? " vSujo = 0.0; for (int q = 0; q < 16; q++) { if (abs(float(q) - esgId) < 0.5) vSujo = sujo * esg[q]; }\n vAgro = agro * agroK;\n" : " vSujo = 0.0;\n") + (tipo === "cheia" ? " transformed.y += nivel * 0.85 - 0.4;\n" : ""));
+    sh.fragmentShader = "uniform sampler2D det;\nuniform sampler2D nevoa;\nuniform float tempo, turb, nivel, dimW, dimH;\nvarying vec2 vFluxo;\nvarying float vBorda;\nvarying float vSujo;\n" + (rio ? "varying float vAgro;\n" : "") + sh.fragmentShader
       .replace("#include <map_fragment>", `#include <map_fragment>
  vec2 pm = vec2(vMapUv.x * dimW, (1.0 - vMapUv.y) * dimH);
  float r1 = texture2D(det, pm * 0.23 - vFluxo * tempo * 0.09).r, r2 = texture2D(det, pm * 0.61 - vFluxo * tempo * 0.21 + vec2(tempo * 0.013)).r;
@@ -1887,7 +1949,18 @@ function sombreadorAgua(mat, tipo) {
  diffuseColor.rgb = mix(limpa, barrenta, ${tipo === "cheia" ? "0.88" : "turb * 0.7"});
  float espuma = smoothstep(0.2, 0.55, vBorda) * (1.0 - smoothstep(0.65, 0.95, vBorda)) * (0.25 + onda * 0.6) + smoothstep(0.84, 0.96, r2) * 0.3;
  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.94), clamp(espuma, 0.0, 0.8));
- diffuseColor.rgb += vec3(0.9, 0.85, 0.7) * pow(max(0.0, r2 - 0.72) * 3.4, 3.0) * (1.0 - turb);
+ diffuseColor.rgb += vec3(0.9, 0.85, 0.7) * pow(max(0.0, r2 - 0.72) * 3.4, 3.0) * (1.0 - turb) * (1.0 - vSujo);
+ ${tipo === "cheia" ? "" : `if (vAgro > 0.01) {
+   float a1 = texture2D(det, pm * 0.7 - vFluxo * tempo * 0.25).r;
+   vec3 ven = mix(vec3(0.5, 0.56, 0.16), vec3(0.72, 0.76, 0.26), a1);
+   diffuseColor.rgb = mix(diffuseColor.rgb, ven, clamp(vAgro * (0.55 + 0.3 * a1), 0.0, 0.75));
+ }`}
+ if (vSujo > 0.01) {
+   float e1 = texture2D(det, pm * 0.5 - vFluxo * tempo * 0.35).r, e2 = texture2D(det, pm * 1.3 - vFluxo * tempo * 0.6 + vec2(0.37)).r;
+   vec3 suja = mix(vec3(0.24, 0.21, 0.13), vec3(0.42, 0.36, 0.22), e1);
+   suja = mix(suja, vec3(0.74, 0.7, 0.58), smoothstep(0.7, 0.92, e2) * 0.55 * smoothstep(0.25, 0.8, vSujo));
+   diffuseColor.rgb = mix(diffuseColor.rgb, suja, clamp(vSujo * (0.8 + 0.3 * e1), 0.0, 0.9));
+ }
  float nv = smoothstep(0.05, 0.9, texture2D(nevoa, vMapUv).r);
  if (nv < 0.02) discard;
  diffuseColor.a *= nv * (1.0 - smoothstep(0.35, 1.0, vBorda))${tipo === "cheia" ? " * smoothstep(0.03, 0.35, nivel)" : ""};`);
@@ -1896,22 +1969,25 @@ function sombreadorAgua(mat, tipo) {
 }
 function criarAgua() {
   if (!AGF) return;
-  const W1 = AGW + 1, idx = new Int32Array(W1 * (AGH + 1)).fill(-1), P3 = [], UV = [], FL = [], BD = [], I = [];
+  calcularSujo();
+  const W1 = AGW + 1, idx = new Int32Array(W1 * (AGH + 1)).fill(-1), P3 = [], UV = [], FL = [], BD = [], I = [], SJ = [], SI = [];
+  const AG3 = [], sujoEm = (i, j) => { let ag = 0; if (AGRO) for (const [a, b] of [[i, j], [i - 1, j], [i, j - 1], [i - 1, j - 1]]) if (a >= 0 && b >= 0 && a < AGW && b < AGH) ag = Math.max(ag, AGRO[b * AGW + a]); AG3.push(ag); let m = 0, id = 0; if (SUJO) for (const [a, b] of [[i, j], [i - 1, j], [i, j - 1], [i - 1, j - 1]]) { if (a < 0 || b < 0 || a >= AGW || b >= AGH) continue; const v = SUJO[b * AGW + a]; if (v > m) { m = v; id = SUJO_ID[b * AGW + a]; } } SJ.push(m); SI.push(id); };
   const vert = (i, j) => {
     const k = j * W1 + i; if (idx[k] >= 0) return idx[k];
-    const x = i - 0.5, z = j - 0.5; idx[k] = P3.length / 3;
+    const x = i - 0.5, z = j - 0.5; idx[k] = P3.length / 3; sujoEm(i, j);
     P3.push(x, chao(x, z) + 0.16, z); UV.push(x / DW, 1 - z / DH);
     let fx = altEm(x - 1.5, z) - altEm(x + 1.5, z), fz = altEm(x, z - 1.5) - altEm(x, z + 1.5); const L = Math.hypot(fx, fz) || 1; FL.push(fx / L, fz / L);
     let seca = 0; for (let dj = -2; dj <= 1; dj++) for (let di = -2; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= AGW || jj >= AGH || !AGF[jj * AGW + ii]) seca++; }
     BD.push(Math.min(1, seca / 16 * 1.8)); return idx[k];
   };
   for (let j = 0; j < AGH; j++) for (let i = 0; i < AGW; i++) {
-    if (!AGF[j * AGW + i] || (CEL && AGF[j * AGW + i] !== 4)) continue;   // no celular, só os rios principais ganham a água animada
+    if (!AGF[j * AGW + i] || (CEL && AGF[j * AGW + i] !== 4 && !(SUJO && SUJO[j * AGW + i] > 0) && !(AGRO && AGRO[j * AGW + i] > 0))) continue;   // no celular, só os rios principais (e os trechos com esgoto) ganham a água animada
     const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1); I.push(a, c, b, b, c, d);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2));
   g.setAttribute("fluxo", new THREE.Float32BufferAttribute(FL, 2)); g.setAttribute("borda", new THREE.Float32BufferAttribute(BD, 1)); g.setIndex(I); g.computeVertexNormals();
+  if (SJ) { g.setAttribute("sujo", new THREE.Float32BufferAttribute(SJ, 1)); g.setAttribute("esgId", new THREE.Float32BufferAttribute(SI, 1)); g.setAttribute("agro", new THREE.Float32BufferAttribute(AG3, 1)); }
   const branco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true;
   const mat = sombreadorAgua(new THREE.MeshLambertMaterial({ map: branco, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), "rio");
   AGUAS.mesh = new THREE.Mesh(g, mat); AGUAS.mesh.renderOrder = 2; AGUAS.mesh.frustumCulled = false; cena.add(AGUAS.mesh);
@@ -2205,7 +2281,7 @@ function novaPartida() {
   if (NV.a) { NV.a.fill(0); if (F.numero >= 2) lerNevoa(); revelar(x, z, 55); NV.tex.needsUpdate = true; desenharMiniNevoa(); }
   F.vidaObj.forEach(v => { v.pego = false; v.s.visible = true; });
   F.mudaObj.forEach(m => { m.plantada = false; m.s.visible = true; if (m.arv) { cena.remove(m.arv); m.arv = null; } });
-  F.nuvemObj.forEach(n => { n.s.visible = true; n.s.material.opacity = 0.9; }); F.matAgro.opacity = 0.4; F.agroT = 0;
+  F.nuvemObj.forEach(n => { n.s.visible = true; n.s.material.opacity = 0.9; }); F.matAgro.opacity = 0.4; F.agroT = 0; AGUAS.uni.agro.value = 1;
   for (const g of F.gotas) {
     g.feita = false; g.espera = 0; g.tentativas = 0; g.spr.visible = true; g.spr.material.map = g.final ? texGotaFinal : texGota;
     const lista = g.perguntas.filter(q => q.n === nivel); g.lista = lista; g.var = Math.floor(Math.random() * lista.length);
@@ -2492,7 +2568,7 @@ function atualizar(dt) {
     if (Math.hypot(n.x - p.x, n.z - p.z) < 4.2 && p.pulo <= 0) machucar("Nuvem de agrotóxico! Veneno faz mal à saúde (−1 vida). Plante a mata ciliar para proteger o rio.");
   }
   for (const m of F.mudaObj) if (!m.plantada) { m.s.visible = visto(m.x, m.z); m.s.position.y = chao(m.x, m.z) + Math.abs(Math.sin(G.t * 3 + m.x)) * 0.3; }
-  if (F.agroT > 0) { F.agroT -= dt; F.matAgro.color.set(0x6fd8ff); F.matAgro.opacity = 0.4 * Math.max(0, F.agroT / 4); }
+  if (F.agroT > 0) { F.agroT -= dt; F.matAgro.color.set(0x6fd8ff); F.matAgro.opacity = 0.4 * Math.max(0, F.agroT / 4); AGUAS.uni.agro.value = F.matAgro.opacity / 0.4; }
   // água poluída: ficar no rio sujo tira vida com o tempo
   let sujo = "";
   if (ag0 > 0) {
@@ -2828,7 +2904,7 @@ function desenhar() {
     const pul = 3 + Math.sin(G.t * 4) * 0.25, ax = p.x + dx / d * pul, az = p.z + dz / d * pul;
     setaChao.position.set(ax, chao(ax, az) + 0.3, az); setaChao.rotation.y = Math.atan2(dx, dz);
   } else setaChao.visible = false;
-  if (ob.alvo) { farol.visible = true; farol.position.set(ob.alvo[0], chao(ob.alvo[0], ob.alvo[1]), ob.alvo[1]); farol.material.opacity = 0.2 + Math.sin(G.t * 3) * 0.08; } else farol.visible = false;
+  if (ob.alvo) { farol.visible = true; farol.position.set(ob.alvo[0], chao(ob.alvo[0], ob.alvo[1]), ob.alvo[1]); farol.material.opacity = 0.3 + Math.sin(G.t * 3) * 0.08; const k = 1 + ((G.t * 0.8) % 1) * 0.5; farol.children[0].scale.set(k, k, k); farol.children[0].material.opacity = 0.8 * (1 - ((G.t * 0.8) % 1)); } else farol.visible = false;
   for (const l of ROT) l.s.visible = visto(l.x, l.y) && Math.hypot(l.x - p.x, l.y - p.z) < G.dist * 3.5;
   for (const l of PLV) l.s.visible = visto(l.x, l.y) && Math.hypot(l.x - p.x, l.y - p.z) < G.dist * 3;
   if (F.numero === 2) desenharClima();
@@ -3017,5 +3093,5 @@ requestAnimationFrame(laco);
 montarCapitulos();
 pronto = carregarMapa(Promise.all(["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera"].slice(0, CAP + 1).map(carregarFolha))).catch(e => { console.error(e); $("carga").textContent = "Não foi possível carregar o mapa 3D. Recarregue a página."; throw e; });
 if (TESTE) pronto.then(() => jogar());
-window.__jogo = { contexto, ROCHAS, RX, verificarHeroi, encontrarHeroi, finalFase, infoSurpresa, ESC, ESG, AJUDA, chamarAjuda, usarAjudante, TEMA, SURP, escolher, ligarCamada, P4, trocarPara, tipoLugar, novoFogo, faisca: () => faisca(G.p), L3, abrirTempo, trocarTatuagem, ponteEm: (x, z) => ponteEm(x, z), aguaP: (x, z) => aguaP(x, z), aguaEm: (x, z) => aguaEm(x, z), get D() { return D; }, get cena() { return cena; }, get renderer() { return renderer; }, get cam() { return cam; }, get G() { return G; }, get modo() { return modo; }, F, avancar, trocar, acao, abrirMissoes, fecharMissoes, mudarExagero,
+window.__jogo = { AGUAS, get farol() { return farol; }, get cena() { return cena; }, get cam() { return cam; }, THREE, contexto, ROCHAS, RX, verificarHeroi, encontrarHeroi, finalFase, infoSurpresa, ESC, ESG, AJUDA, chamarAjuda, usarAjudante, TEMA, SURP, escolher, ligarCamada, P4, trocarPara, tipoLugar, novoFogo, faisca: () => faisca(G.p), L3, abrirTempo, trocarTatuagem, ponteEm: (x, z) => ponteEm(x, z), aguaP: (x, z) => aguaP(x, z), aguaEm: (x, z) => aguaEm(x, z), get D() { return D; }, get cena() { return cena; }, get renderer() { return renderer; }, get cam() { return cam; }, get G() { return G; }, get modo() { return modo; }, F, avancar, trocar, acao, abrirMissoes, fecharMissoes, mudarExagero,
   CAMPO, AMB, PARA, ir: (x, z) => { G.p.x = x; G.p.z = z; povoar(x, z); G.ultimoPovoar = { x, z }; }, nivel: n => nivel = n, AGUAS, tempo: e => { if (G.clima) { G.clima.i = TEMPOS.findIndex(t => t.e === e); G.clima.t = 0; } } };

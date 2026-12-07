@@ -35,7 +35,7 @@ const TIPOS = {
 const ic = t => `<span class="ic" style="--c:${(TIPOS[t] || TIPOS.historico).cor}" aria-hidden="true"><svg viewBox="0 0 24 24">${SVG[t] || SVG.historico}</svg></span>`;
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
 
-const S = {itens: [], imat: [], ativos: new Set(Object.keys(TIPOS)), q: '', eu: null, sel: null, marcas: {}, cfg: {}};
+const S = {itens: [], imat: [], ativos: new Set(Object.keys(TIPOS)), q: '', eu: null, sel: null, marcas: {}, cfg: {}, fb: {}};
 const SITE = /atlasmacacu\.(com\.br|github\.io)$/.test(location.hostname) || location.hostname === 'localhost' ? '../' : 'https://atlasmacacu.com.br/';
 const pegaCfg = fetch('../data/config.json').then(r => r.json()).catch(() => ({}));
 
@@ -63,17 +63,17 @@ function csv(txt) {
   const cab = (linhas.shift() || []).map(h => h.trim().toLowerCase());
   return {cab, linhas: linhas.filter(l => l.some(v => v.trim())).map(l => Object.fromEntries(cab.map((h, i) => [h, (l[i] || '').trim()])))};
 }
-async function planilha() {
+async function planilha(nome = 'patrimonios', colunas = ['id', 'nome', 'lat', 'lon']) {
   try {
     const cfg = await pegaCfg;
-    const url = (cfg.planilha && cfg.planilha.patrimonios) ||
-      (cfg.planilha_id ? `https://docs.google.com/spreadsheets/d/${cfg.planilha_id}/gviz/tq?tqx=out:csv&headers=1&sheet=patrimonios` : '');
+    const url = (cfg.planilha && cfg.planilha[nome]) ||
+      (cfg.planilha_id ? `https://docs.google.com/spreadsheets/d/${cfg.planilha_id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(nome)}` : '');
     if (!url) return null;
     const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 6000);
     const r = await fetch(url, {signal: ctrl.signal}); if (!r.ok) return null;
     const {cab, linhas} = csv(await r.text());
     // o Google devolve a 1ª aba quando "patrimonios" não existe: só aceita se tiver as colunas certas
-    if (!['id', 'nome', 'lat', 'lon'].every(c => cab.includes(c))) return null;
+    if (!colunas.every(c => cab.includes(c))) return null;
     return linhas;
   } catch (e) { return null; }
 }
@@ -214,7 +214,8 @@ function abre(id, voa) {
   const dest = `${it.lat},${it.lon}`;
   const rota = `https://www.google.com/maps/dir/?api=1&destination=${dest}`;
   const ver = `https://www.google.com/maps/search/?api=1&query=${dest}`;
-  const f = foto(it.foto);
+  const fbF = S.fb[it.id];
+  const f = fbF ? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' : foto(it.foto);
   const info = [['Acesso', it.acesso], ['Dificuldade', it.dificuldade], ['Entrada', it.entrada], ['Horário', it.horario],
     ['Acessibilidade', it.acessibilidade], ['Contato', it.contato]].filter(([, v]) => v);
   const agua = t === 'aguas';
@@ -222,8 +223,8 @@ function abre(id, voa) {
   $('#card').style.setProperty('--c', T.cor);
   $('#card').innerHTML = `
     <button class="pat-fechar" type="button" aria-label="Fechar">×</button>
-    ${f ? `<figure><img src="${esc(f)}" alt="${esc(it.nome)}" loading="lazy" onerror="this.closest('figure').hidden=true"/>${it.credito_foto ? `<figcaption>${/^(foto|imagem)/i.test(it.credito_foto) ? '' : 'Foto: '}${esc(it.credito_foto)}</figcaption>` : ''}</figure>`
-        : `<div class="pat-sem-foto">${ic(t)}<p>Ainda não temos foto deste lugar.<br/><a href="${esc(linkFoto(it.nome))}" target="_blank" rel="noopener">Envie a sua</a> e apareça nos créditos</p></div>`}
+    ${f ? `<figure><img src="${esc(f)}" alt="${esc(it.nome)}" loading="lazy" onerror="this.closest('figure').hidden=true"/>${fbF ? `<figcaption>Foto: ${esc(fbF.credito)}${fbF.instagram ? ` (@${esc(fbF.instagram)})` : ''}</figcaption>` : it.credito_foto ? `<figcaption>${/^(foto|imagem)/i.test(it.credito_foto) ? '' : 'Foto: '}${esc(it.credito_foto)}</figcaption>` : ''}</figure>`
+        : `<div class="pat-sem-foto">${ic(t)}<p>Ainda não temos foto deste lugar.<br/><button class="pat-link" type="button" data-enviar="${esc(it.id)}">Envie a sua</button> e apareça nos créditos</p></div>`}
     <div class="pat-corpo">
       <span class="pat-tipo"><i></i>${esc(T.nome)}</span>
       <h2 id="cardNome">${esc(it.nome)}</h2>
@@ -239,7 +240,7 @@ function abre(id, voa) {
       </div>
       ${info.length ? `<dl class="pat-info">${info.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
       ${it.dicas ? `<p class="pat-alerta">${esc(it.dicas)}</p>` : agua ? `<p class="pat-alerta"><b>Cabeça d’água:</b> se chover na serra, saia do rio. A água pode subir de repente.</p>` : ''}
-      <p class="pat-envio">${svg('camera')}<span>${f ? 'Tem uma foto melhor daqui?' : 'Conhece este lugar?'} <a href="${esc(linkFoto(it.nome))}" target="_blank" rel="noopener">Envie sua foto</a>. Depois de aprovada pela equipe, ela aparece aqui com o seu nome.</span></p>
+      <p class="pat-envio">${svg('camera')}<span>${f ? 'Tem uma foto melhor daqui?' : 'Conhece este lugar?'} <button class="pat-link" type="button" data-enviar="${esc(it.id)}">Envie sua foto</button>. Depois de aprovada pela equipe, ela aparece aqui com o seu nome.</span></p>
       <p class="pat-rodape-card">Fonte: Atlas Macacu, mapa de ${esc(it.mapa_atlas || '')}${it.coordenada === 'conferida' ? ' · localização conferida' : ' · localização aproximada'}</p>
     </div>`;
   const card = $('#card'); card.hidden = false; card.scrollTop = 0;
@@ -254,6 +255,10 @@ function abre(id, voa) {
     // garante que o ponto não fique escondido atrás do card
     const p = mapa.latLngToContainerPoint([it.lat, it.lon]), w = mapa.getSize().x;
     if (p.x > w - 420) mapa.panBy([p.x - (w - 420) / 2, 0]);
+  }
+  if (fbF && window.AtlasFotos) {
+    const im = card.querySelector('figure img'); im.removeAttribute('onerror'); im.style.minHeight = '200px';
+    window.AtlasFotos.foto(it.id).then(d => { if (d && S.sel === it.id) im.src = d.img; }).catch(() => {});
   }
   card.focus({preventScroll: true});
   window.gtag && gtag('event', 'patrimonio_aberto', {id: it.id, nome: it.nome});
@@ -288,6 +293,17 @@ $('#q').oninput = e => { S.q = e.target.value; atualiza(); };
 $('#verLista').onclick = () => $('#lado').scrollIntoView({behavior: 'smooth'});
 $('#menuBt').onclick = () => { const m = $('#menu'); m.classList.toggle('aberto'); $('#menuBt').setAttribute('aria-expanded', m.classList.contains('aberto')); };
 
+/* ---------- menu do site (mesma aba "menu" da planilha) ---------- */
+async function menu() {
+  let l = await planilha('menu', ['titulo', 'link']);
+  if (!l) l = await fetch('../data/menu.json').then(r => r.json()).catch(() => null);
+  if (!Array.isArray(l) || !l.length) return;
+  const vis = l.filter(m => m.titulo && m.link && !/^n(ã|a)o$/i.test(String(m.mostrar || '').trim()))
+    .map((m, i) => ({...m, _o: parseFloat(m.ordem) || i + 100})).sort((a, b) => a._o - b._o);
+  const href = u => /^(https?:|mailto:)/.test(u) ? u : /^patrimonios\/?$/.test(u) ? './' : '../' + u.replace(/^\.?\//, '');
+  $('#menu').innerHTML = vis.map(m => `<a${m.cor ? ` data-cor="${esc(m.cor)}"` : ''} href="${esc(href(m.link))}"${/^patrimonios/.test(m.link) ? ' aria-current="page"' : ''}>${esc(m.titulo)}</a>`).join('');
+}
+
 /* ---------- imaterial ---------- */
 function imaterial() {
   $('#gradeImat').innerHTML = S.imat.map(i => `<article class="pat-im">
@@ -300,7 +316,6 @@ function imaterial() {
 /* ---------- início ---------- */
 (async () => {
   S.cfg = await pegaCfg;
-  document.querySelectorAll('[data-envio]').forEach(a => a.href = linkFoto(''));
   const [base, dados, linhas] = await Promise.all([
     fetch('dados/base.json').then(r => r.json()),
     fetch('dados/patrimonios.json').then(r => r.json()),
@@ -309,7 +324,11 @@ function imaterial() {
   desenhaBase(base);
   S.itens = mescla(dados.itens.map(x => ({...x})), linhas);
   S.imat = dados.imaterial || [];
-  filtros(); atualiza(); imaterial();
+  window.ATLAS_PATRIMONIOS = S.itens;
+  filtros(); atualiza(); imaterial(); menu();
+  // fotos enviadas pelo público e aprovadas pela equipe
+  const pegaFb = async () => { if (!window.AtlasFotos) return; S.fb = await window.AtlasFotos.indice(); if (S.sel && S.fb[S.sel]) abre(S.sel); };
+  if (window.AtlasFotos) pegaFb(); else addEventListener('atlasfotos', pegaFb, {once: true});
   const h = decodeURIComponent(location.hash.slice(1));
   if (h && S.itens.some(i => i.id === h)) setTimeout(() => abre(h, true), 300);
 })();

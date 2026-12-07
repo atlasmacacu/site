@@ -24,7 +24,7 @@ const ESSENCIAIS = [
   'data/atalhos.json', 'data/busca.json', 'data/capitulos.json', 'data/config.json',
   'data/equipe.json', 'data/eventos.json', 'data/faq.json', 'data/jogos.json',
   'data/mapas.json', 'data/noticias.json', 'data/paginas.json', 'data/pibic.json',
-  'data/textos.json'
+  'data/textos.json', 'data/menu.json'
 ].map(p => BASE + p);
 
 self.addEventListener('install', e => {

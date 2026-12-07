@@ -56,3 +56,11 @@ Suba o arquivo original na pasta de mapas do Drive (compartilhar: qualquer pesso
 
 ### Links em alta resolução dos 22 mapas atuais
 Preencha `drive_alta` de cada mapa com o link do arquivo original no Drive. Enquanto estiver vazio, o botão abre a pasta de mapas.
+
+## Menu (aba `menu`)
+Colunas `id, titulo, link, cor, mostrar, ordem`. `mostrar = nao` esconde o item sem apagar a página (ex.: `programando`, o curso Programando com o Atlas, ainda escondido). Sem a aba, vale `data/menu.json`.
+
+## Patrimônios e fotos do público
+- Página `patrimonios/` (detalhes em `patrimonios/README.md`), editável pela aba `patrimonios`.
+- Fotos enviadas pelo público ficam pendentes no Firebase. A equipe aprova em `patrimonios/equipe.html` (login Google).
+- Regras do Firebase de todos os jogos e das fotos: `firebase/firestore.rules` (colar em Firebase › Firestore › Regras › Publicar).

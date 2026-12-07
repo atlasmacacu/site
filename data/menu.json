@@ -1,0 +1,13 @@
+[
+ {"id": "atlas", "titulo": "O Atlas", "link": "#atlas", "cor": "laranja", "mostrar": "sim", "ordem": "1"},
+ {"id": "mapas", "titulo": "Mapas", "link": "#mapas", "cor": "azul", "mostrar": "sim", "ordem": "2"},
+ {"id": "patrimonios", "titulo": "Patrimônios", "link": "patrimonios/", "cor": "verde", "mostrar": "sim", "ordem": "3"},
+ {"id": "jogos", "titulo": "Jogos", "link": "#jogos", "cor": "verde", "mostrar": "sim", "ordem": "4"},
+ {"id": "atividades", "titulo": "Atividades", "link": "#atividades", "cor": "ouro", "mostrar": "sim", "ordem": "5"},
+ {"id": "historicos", "titulo": "Materiais Históricos", "link": "#historicos", "cor": "azul", "mostrar": "sim", "ordem": "6"},
+ {"id": "programando", "titulo": "Programando com o Atlas", "link": "programando/", "cor": "lima", "mostrar": "nao", "ordem": "7"},
+ {"id": "projeto", "titulo": "Projeto", "link": "#projeto", "cor": "ouro", "mostrar": "sim", "ordem": "8"},
+ {"id": "equipe", "titulo": "Equipe", "link": "#equipe", "cor": "lima", "mostrar": "sim", "ordem": "9"},
+ {"id": "eventos", "titulo": "Eventos", "link": "#eventos", "cor": "", "mostrar": "sim", "ordem": "10"},
+ {"id": "duvidas", "titulo": "Dúvidas", "link": "#duvidas", "cor": "", "mostrar": "sim", "ordem": "11"}
+]

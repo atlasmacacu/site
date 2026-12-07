@@ -3,7 +3,7 @@ window.JOGO_CONFIG = {
   nome: "Palavra do Atlas",
   tentativas: 6,
   inicio: "2026-12-01",
-  pdfAtlas: "https://drive.google.com/drive/u/1/folders/1NIJ4GwaJuhInFjxwfEyhYuZCTSGy4Cqh",
+  pdfAtlas: "../pdf/Atlas_Macacu_leve.pdf",
   firebase: {
     apiKey: "AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ",
     authDomain: "atlasmacacu-d2fd3.firebaseapp.com",

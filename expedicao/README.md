@@ -104,3 +104,10 @@ Abra `index.html?teste` para jogar direto, sem ir para o ranking.
 - Termômetro à esquerda: Frio, Morno, Quente, Fervendo! conforme a distância do afloramento mais próximo. Com a visão ligada, a seta também aponta para ele.
 - 5 afloramentos para encontrar e classificar (Atlas, p. 55 a 59): granito da colisão (Suíte Cassorotiba), granito pós-colisional (Nova Friburgo), dique de diabásio, rocha alcalina do Soarinho e gnaisse metamórfico do Grupo São Fidélis (o que não brilha: transformado pelo calor e pela pressão).
 - Celular deitado: contadores (vidas, cartas, temperatura, itens) em coluna ao lado do minimapa, sem encostar nos botões; a faixa da missão e os avisos encolhem quando há 3 ou 4 botões na tela. Corrigido o conflito entre o botão Calor e a barra de calor do capítulo 2.
+
+## 07/12 · esgotos refeitos
+- Canos reposicionados: na margem do rio, a pelo menos ~220 m do eixo da rodovia, longe das ruas e casas, com a boca virada para a água.
+- Gráfico novo: cabeceira de concreto com textura (juntas, mancha úmida, escorridos e limo), cano com borda, jato com sombreador próprio (correnteza animada e espuma suja) que cai e escorre pelo barranco, respingos redondos e espuma no ponto de queda.
+- A mancha de esgoto agora é pintada na própria água do rio, descendo a correnteza e clareando com a distância (sem as faixas transparentes por cima do terreno). Ao fechar o cano, a mancha some aos poucos.
+- Retiradas as faixas marrons semitransparentes que cobriam os rios dos núcleos (eram elas os "retângulos picotados") e a faixa amarela do agrotóxico no Guapiaçu: as duas sujeiras agora são pintadas na própria água.
+- Marcador de missão: em vez da coluna laranja de 70 m que cruzava a tela, um feixe curto com degradê e um anel pulsando no chão.

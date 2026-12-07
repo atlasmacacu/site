@@ -130,9 +130,15 @@ function mostrarCartao() {
   $("c-palavra").textContent = P.palavra;
   $("c-texto").textContent = P.cartao;
   $("c-pag").textContent = P.pagina;
-  $("c-link").href = P.link || "https://www.atlasmacacu.com.br/";
-  $("c-link").textContent = `Saber mais: ${P.secao || "Atlas Macacu"}`;
-  $("c-pdf").href = CFG.pdfAtlas || "https://www.atlasmacacu.com.br/";
+  // "Saber mais" abre o leitor do site na página do Atlas (a 1ª página citada)
+  const pag = parseInt(String(P.pagina || "").match(/\d+/)?.[0] || "", 10);
+  $("c-link").href = pag ? `../#pagina-${pag}` : "../#atlas";
+  $("c-link").removeAttribute("target");
+  $("c-link").textContent = pag ? `Saber mais no Atlas (p. ${pag})` : "Saber mais no Atlas";
+  // PDF leve direto, sem passar pelo Google Drive
+  $("c-pdf").href = CFG.pdfAtlas || "../pdf/Atlas_Macacu_leve.pdf";
+  $("c-pdf").setAttribute("download", "Atlas_Macacu.pdf");
+  $("c-pdf").textContent = "Baixar o Atlas (PDF, 21 MB)";
   let fig = "";
   if (P.imagem) fig = `<img src="${esc(P.imagem)}" alt="Imagem do Atlas Macacu sobre ${esc(P.palavra)}"><figcaption>Fonte: Atlas Macacu (2022), p. ${esc(P.pagina)}</figcaption>`;
   else if (P.loc) fig = mapaLocalidade(P.loc);
@@ -150,8 +156,14 @@ function contagem() {
 $("btn-copiar").onclick = async () => {
   const emo = { certo: "🟩", meio: "🟨", errado: "⬜" };
   const linhas = est.tentativas.map(p => avaliar(p).map(r => emo[r]).join("")).join("\n");
-  const txt = `${CFG.nome || "Palavra do Atlas"} ${DIA.split("-").reverse().join("/")} – ${est.acertou ? est.tentativas.length : "X"}/${MAXT}\n${linhas}\nhttps://www.atlasmacacu.com.br/`;
-  try { await navigator.clipboard.writeText(txt); aviso("Resultado copiado!"); } catch { aviso("Não foi possível copiar."); }
+  const url = location.origin + location.pathname;
+  const placar = est.acertou ? `${est.tentativas.length}/${MAXT} em ${fmt(est.tempo || 0)}` : `X/${MAXT}`;
+  const txt = `${CFG.nome || "Palavra do Atlas"} ${DIA.split("-").reverse().join("/")} – ${placar}\n${linhas}\nJogue também: ${url}`;
+  // no celular abre o compartilhar (WhatsApp etc.); no computador, copia
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) {
+    try { await navigator.share({ title: CFG.nome || "Palavra do Atlas", text: txt }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(txt); aviso("Resultado copiado com o link do jogo!"); } catch { aviso("Não foi possível copiar."); }
 };
 
 /* ---------- fim e ranking ---------- */

@@ -361,12 +361,25 @@ function ligar() {
   window.addEventListener('hashchange', rota);
 }
 
+/* ---------- menu (aba "menu" da planilha) ---------- */
+// colunas: id, titulo, link, cor, mostrar (sim/nao), ordem. "nao" esconde o item sem apagar a página.
+function renderMenu(lista, reserva) {
+  const valida = l => Array.isArray(l) && l.length && l.every(m => 'titulo' in m && 'link' in m);
+  const l = valida(lista) ? lista : (valida(reserva) ? reserva : null);
+  if (!l) return;
+  const vis = l.filter(m => m.titulo && m.link && !/^n(ã|a)o$/i.test(String(m.mostrar || '').trim()))
+    .map((m, i) => ({...m, _o: parseFloat(m.ordem) || i + 100})).sort((a, b) => a._o - b._o);
+  if (!vis.length) return;
+  $('#menu').innerHTML = vis.map(m => `<a${m.cor ? ` data-cor="${esc(m.cor)}"` : ''} href="${esc(m.link)}"${/^https?:/.test(m.link) ? ' target="_blank" rel="noopener"' : ''}>${esc(m.titulo)}</a>`).join('');
+}
+
 /* ---------- início ---------- */
 async function iniciar() {
   S.cfg = await json('config');
-  const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas, atalhos, atividades, historicos] = await Promise.all([
-    'capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas', 'atalhos', 'atividades', 'materiais_historicos'
+  const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas, atalhos, atividades, historicos, menu] = await Promise.all([
+    'capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas', 'atalhos', 'atividades', 'materiais_historicos', 'menu'
   ].map(json));
+  renderMenu(await aba('menu', menu), menu);
   
   S.caps = caps;
   const tt = await aba('textos', textos);

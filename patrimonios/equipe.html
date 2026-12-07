@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="robots" content="noindex">
+<title>Fotos recebidas · Equipe do Atlas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/css/site.css" rel="stylesheet"/>
+<style>
+.eq{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+.eq h1{font-size:30px}
+.eq .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.eq .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.eq .foto{background:var(--bg2);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.eq .foto img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#ccc;cursor:zoom-in}
+.eq .foto div{padding:12px 14px;display:grid;gap:4px;font-size:15px}
+.eq .foto b{font:700 16px Montserrat,sans-serif}
+.eq .foto small{color:var(--ink2)}
+.eq .acoes{display:flex;gap:8px;margin-top:8px}
+.eq .bt,.eq .bt-sec{border:0;cursor:pointer}
+.eq .recusar{background:#b4412b!important;color:#fff!important}
+.eq .vazio{color:var(--ink2)}
+.eq .erro{color:#b4412b}
+</style>
+</head>
+<body>
+<main class="eq">
+<p><a href="./">‹ Voltar ao mapa</a></p>
+<h1>Fotos recebidas</h1>
+<p class="linha"><span id="quem">Entre com a conta Google da equipe do Atlas.</span>
+<button class="bt" id="entrar" type="button">Entrar com Google</button>
+<button class="bt-sec" hidden id="sair" type="button">Sair</button></p>
+<p class="erro" id="erro"></p>
+<div class="lista" id="lista"></div>
+</main>
+<script type="module">
+const FB = {
+  apiKey: "AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ",
+  authDomain: "atlasmacacu-d2fd3.firebaseapp.com",
+  projectId: "atlasmacacu-d2fd3",
+  storageBucket: "atlasmacacu-d2fd3.firebasestorage.app",
+  messagingSenderId: "998354576277",
+  appId: "1:998354576277:web:8cf3240035277cab888c9c"
+};
+const V = "10.12.2";
+const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+const app = initializeApp(FB), auth = A.getAuth(app), db = F.getFirestore(app);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let itens = [];
+
+$('#entrar').onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(e => $('#erro').textContent = 'Não foi possível entrar: ' + e.message);
+$('#sair').onclick = () => A.signOut(auth);
+
+A.onAuthStateChanged(auth, async u => {
+  $('#entrar').hidden = !!u; $('#sair').hidden = !u; $('#erro').textContent = ''; $('#lista').innerHTML = '';
+  $('#quem').textContent = u ? `Conectado como ${u.email}` : 'Entre com a conta Google da equipe do Atlas.';
+  if (u) carrega();
+});
+
+async function carrega() {
+  try {
+    const q = F.query(F.collection(db, 'fotos_enviadas'), F.where('status', '==', 'pendente'));
+    const s = await F.getDocs(q);
+    itens = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.data?.seconds || 0) - (b.data?.seconds || 0));
+    $('#lista').innerHTML = itens.length ? itens.map(i => `<article class="foto" data-id="${esc(i.id)}">
+      <img src="${esc(i.img)}" alt="Foto enviada de ${esc(i.lugar_nome)}" data-zoom>
+      <div><b>${esc(i.lugar_nome)}</b>
+      <span>Crédito: ${esc(i.nome)}${i.instagram ? ` (@${esc(i.instagram)})` : ''}</span>
+      ${i.contato ? `<small>Contato: ${esc(i.contato)}</small>` : ''}
+      <small>${i.largura}×${i.altura} px · ${i.data ? new Date(i.data.seconds * 1000).toLocaleString('pt-BR') : ''}</small>
+      <div class="acoes"><button class="bt" data-ok type="button">Aprovar e publicar</button><button class="bt recusar" data-nao type="button">Recusar</button></div></div>
+    </article>`).join('') : '<p class="vazio">Nenhuma foto esperando aprovação.</p>';
+  } catch (e) {
+    $('#erro').textContent = e.code === 'permission-denied'
+      ? 'Esta conta não está na lista da equipe (regras do Firebase).' : 'Erro ao carregar: ' + e.message;
+  }
+}
+
+$('#lista').onclick = async e => {
+  const z = e.target.closest('[data-zoom]'); if (z) { const w = window.open(); w && (w.document.body.innerHTML = `<img src="${z.src}" style="max-width:100%">`); return; }
+  const card = e.target.closest('[data-id]'); if (!card) return;
+  const i = itens.find(x => x.id === card.dataset.id); if (!i) return;
+  try {
+    if (e.target.closest('[data-ok]')) {
+      if (!confirm(`Publicar esta foto em "${i.lugar_nome}"? Ela substitui a foto atual do card.`)) return;
+      const lote = F.writeBatch(db);
+      lote.set(F.doc(db, 'fotos_publicadas', i.lugar_id), {img: i.img, credito: i.nome, instagram: i.instagram || '', lugar_nome: i.lugar_nome, envio: i.id, aprovada_em: F.serverTimestamp()});
+      lote.set(F.doc(db, 'fotos_publicadas', 'indice'), {itens: {[i.lugar_id]: {credito: i.nome, instagram: i.instagram || ''}}}, {merge: true});
+      lote.update(F.doc(db, 'fotos_enviadas', i.id), {status: 'aprovada'});
+      await lote.commit();
+    } else if (e.target.closest('[data-nao]')) {
+      if (!confirm('Recusar e apagar esta foto?')) return;
+      await F.deleteDoc(F.doc(db, 'fotos_enviadas', i.id));
+    } else return;
+    card.remove();
+    if (!$('#lista').children.length) $('#lista').innerHTML = '<p class="vazio">Nenhuma foto esperando aprovação.</p>';
+  } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
+};
+</script>
+</body>
+</html>

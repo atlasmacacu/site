@@ -153,3 +153,5 @@ input[type=text]::placeholder{color:#8a8a86}
 .janela.carrega p{margin:12px 0 0;font-weight:600}
 .carrega-roda{width:46px;height:46px;margin:6px auto 0;border:5px solid #dfe6ea;border-top-color:#f08a24;border-radius:50%;animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
+
+.creditos-personagens p{margin:0 0 8px;font-size:14px;line-height:1.5}.creditos-personagens ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5;display:grid;gap:4px}

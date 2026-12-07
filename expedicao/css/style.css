@@ -198,3 +198,5 @@ input[type=text]::placeholder{color:#8a8a86}
   .dialogo .fala{min-height:110px;padding:8px 12px}
   .janela .jan-corpo{padding:10px 12px}.jan-tit{font-size:18px}.opcoes button{padding:9px 12px;font-size:14px}
 }
+
+.creditos-personagens p{margin:0 0 8px;font-size:14px;line-height:1.5}.creditos-personagens ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5;display:grid;gap:4px}

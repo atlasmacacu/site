@@ -129,3 +129,20 @@
 .pat-envie ol{margin:0;padding-left:20px;display:grid;gap:6px}
 .pat-envie .bt{background:#bfe39a;color:var(--mata)}
 @media (max-width:720px){.pat-envie{grid-template-columns:minmax(0,1fr)}}
+
+/* janela de envio de foto */
+.pat-link{all:unset;cursor:pointer;color:var(--acento);font-weight:700;text-decoration:underline}
+.pat-sem-foto .pat-link{color:#fff}
+.pat-dlg{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:12px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.pat-dlg::backdrop{background:rgba(10,20,14,.6)}
+.pat-dlg h2{font-size:24px;margin:0 0 6px}
+.pat-dlg form{display:grid;gap:6px}
+.pat-dlg label{font:700 14px Montserrat,sans-serif;margin-top:8px}
+.pat-dlg input[type=text],.pat-dlg select{min-height:44px;border:1px solid var(--linha);border-radius:var(--r);padding:8px 12px;background:var(--bg);color:var(--ink);font-size:16px}
+.pat-dlg input[type=file]{font-size:15px}
+.pat-dlg .bt{border:0;margin-top:10px;justify-self:start;cursor:pointer}
+.pat-check{display:flex!important;gap:10px;align-items:flex-start;font:400 14px/1.45 "Nunito Sans",sans-serif!important;background:var(--bg2);padding:10px 12px;border-radius:var(--r)}
+.pat-check input{width:20px;height:20px;flex:none;margin-top:1px}
+.pat-previa{max-height:220px;width:auto;border-radius:var(--r);margin-top:4px}
+.pat-erro{margin:4px 0 0;color:#b4412b;font-size:14px;min-height:1em}
+.pat-dlg .pat-fechar{top:12px;right:12px}

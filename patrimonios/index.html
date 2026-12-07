@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;800;900&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet"/>
 <link href="../assets/css/site.css" rel="stylesheet"/>
-<link href="patrimonios.css" rel="stylesheet"/>
+<link href="patrimonios.css?v=2" rel="stylesheet"/>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#14231b">
 <link rel="icon" type="image/png" href="../assets/app/favicon.png">
@@ -82,10 +82,10 @@
 <div>
 <h2>Envie sua foto</h2>
 <p>Tem uma foto bonita de uma cachoeira, igreja, pico ou praça de Cachoeiras de Macacu? Ela pode aparecer no mapa, com o seu nome nos créditos.</p>
-<p><a class="bt" data-envio href="mailto:atlasmacacu@gmail.com" target="_blank" rel="noopener">Enviar foto</a></p>
+<p><button class="bt" type="button" data-enviar="">Enviar foto</button></p>
 </div>
 <ol>
-<li>Envie a foto e diga qual é o lugar.</li>
+<li>Escolha o lugar e a foto (do celular ou do computador).</li>
 <li>A equipe do Atlas confere e escolhe as fotos.</li>
 <li>A foto entra no card do lugar com o seu nome (e seu Instagram, se quiser).</li>
 </ol>
@@ -122,9 +122,36 @@
 <div><p><b>Tem uma foto melhor?</b><br/><a href="#envie">Envie a sua</a>: ela aparece no mapa com o seu nome nos créditos.</p></div>
 </div>
 </footer>
+<dialog class="pat-dlg" id="envioDlg" aria-labelledby="envTit">
+<button class="pat-fechar" id="envFechar" type="button" aria-label="Fechar">×</button>
+<form id="envForm" novalidate>
+<h2 id="envTit">Enviar foto</h2>
+<p class="pat-nota">A equipe do Atlas confere cada foto. Aprovada, ela aparece no mapa com o seu nome.</p>
+<label for="envLugar">Lugar</label>
+<select id="envLugar" required></select>
+<label for="envArquivo">Foto</label>
+<input accept="image/*" id="envArquivo" type="file"/>
+<img alt="Prévia da foto escolhida" class="pat-previa" hidden id="envPrevia"/>
+<label for="envNome">Seu nome (aparece nos créditos)</label>
+<input autocomplete="name" id="envNome" maxlength="60" type="text"/>
+<label for="envInsta">Instagram (opcional, aparece nos créditos)</label>
+<input autocomplete="off" id="envInsta" maxlength="40" placeholder="@seuperfil" type="text"/>
+<label for="envContato">E-mail ou WhatsApp (opcional, só para a equipe falar com você)</label>
+<input id="envContato" maxlength="80" type="text"/>
+<label class="pat-check"><input id="envAutorizo" type="checkbox"/> <span>A foto é minha e autorizo o Atlas Macacu a publicá-la no site e em materiais educativos, sempre com o meu nome nos créditos.</span></label>
+<p aria-live="polite" class="pat-erro" id="envErro"></p>
+<button class="bt" id="envEnviar" type="submit">Enviar foto</button>
+</form>
+<div hidden id="envOk">
+<h2>Foto enviada. Obrigado!</h2>
+<p>Assim que a equipe aprovar, ela aparece no card do lugar com o seu nome.</p>
+<button class="bt" id="envFechar2" type="button">Voltar ao mapa</button>
+</div>
+</dialog>
 <div aria-live="polite" class="aviso" id="aviso" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="patrimonios.js"></script>
+<script src="patrimonios.js?v=2"></script>
+<script src="envio.js?v=1" type="module"></script>
 </body>
 </html>
