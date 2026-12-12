@@ -111,3 +111,44 @@ Abra `index.html?teste` para jogar direto, sem ir para o ranking.
 - A mancha de esgoto agora é pintada na própria água do rio, descendo a correnteza e clareando com a distância (sem as faixas transparentes por cima do terreno). Ao fechar o cano, a mancha some aos poucos.
 - Retiradas as faixas marrons semitransparentes que cobriam os rios dos núcleos (eram elas os "retângulos picotados") e a faixa amarela do agrotóxico no Guapiaçu: as duas sujeiras agora são pintadas na própria água.
 - Marcador de missão: em vez da coluna laranja de 70 m que cruzava a tela, um feixe curto com degradê e um anel pulsando no chão.
+
+## Editor (dezembro de 2026)
+Endereço: `.../editor.html`. O editor abre o mapa 3D (Expedição) ou os formulários com prévia (Travessia) e salva tudo sozinho.
+
+**Quem pode o quê**
+- Donos: joaogaspar1409@gmail.com e atlasmacacu@gmail.com. Os dois editam e gerenciam a equipe (botão 👥 Equipe).
+- Só **atlasmacacu@gmail.com aprova e publica**. As outras pessoas com permissão de publicar clicam em “Enviar para aprovação”, e o pedido fica aguardando no 🕘 Histórico.
+- Quem não está na lista não consegue ler nem salvar nada. Isso é bloqueado pelas regras do Firebase (`firestore.rules`), não só pela tela.
+
+**Como funciona o salvamento**
+- Existe **um único rascunho compartilhado** por jogo, salvo automaticamente cerca de 2 s depois de cada mudança. Há também uma cópia de segurança neste computador, caso a internet caia.
+- **Histórico:** até 40 versões. As mais antigas são apagadas sozinhas, mas os pedidos pendentes e a versão publicada nunca são apagados. Uma versão automática é criada a cada 20 min de trabalho.
+- **Ctrl+Z / Ctrl+Y** desfazem e refazem. “Restaurar no rascunho” volta a qualquer versão do histórico.
+- O jogo baixa **só o que foi publicado**: um pacote pequeno, apenas com as diferenças (normalmente poucos KB). Rascunhos e histórico nunca chegam aos jogadores. Se a internet falhar, o jogo usa a última cópia guardada no aparelho ou roda sem as edições.
+
+**▶ Testar:** abre o jogo com o rascunho numa moldura de celular (em pé ou deitado), tablet ou PC, sem publicar nada e sem ir para o ranking.
+
+**Configuração (uma vez, no console do Firebase, projeto atlasmacacu-d2fd3)**
+1. Authentication → Começar → Método de login → **Google** → Ativar → e-mail de suporte atlasmacacu@gmail.com → Salvar.
+2. Authentication → Configurações → **Domínios autorizados** → Adicionar `atlasmacacu.com.br` (e `www.atlasmacacu.com.br`).
+3. Firestore Database → **Regras** → apague tudo, cole o conteúdo de `firestore.rules` → Publicar. Este arquivo já inclui as regras dos rankings dos quatro jogos.
+
+**Expedição: ferramentas do editor** (Selecionar, Casas, Árvores, Ruas, Rios, Modelos 3D, Textos e missões, Cores e texturas)
+- Selecionar: clique em casa, árvore, rua, placa, modelo ou pino (ponto do jogo); arraste para mover; Delete apaga; Ctrl+D duplica.
+- Casas: colocar, pincel (constrói um bairro) e apagar. Tem tipo, tamanho, giro (ou alinhado à rua) e cores.
+- Árvores: uma a uma, pincel com densidade e apagar. Tem tamanho e cor.
+- Ruas: desenhar ponto a ponto (encaixa nas ruas existentes) e editar o traçado. Tem largura, cor e asfalto ou terra.
+- Rios: pintar ou apagar água (rio principal/lago ou afluente). O personagem nada onde houver água.
+- Modelos 3D: enviar .glb (até 15 MB), colocar no mapa, ajustar altura (1 ≈ uma casa), giro e elevação. Também dá para substituir todas as árvores ou casas por um modelo.
+- Textos e missões: todas as cartas, falas, desafios e perguntas de cada capítulo, as placas das localidades e as imagens das cartas.
+- Cores e texturas: paredes, telhados, árvores, ruas e água.
+- Arquivos novos: `editor.html`, `js/editor.js`, `js/edicao.js` (aplica o pacote publicado), `js/edicao-nuvem.js` (Firebase), `js/edicao3d.js` (modelos e texturas), `css/editor.css`, `mapa/GLTFLoader.js`, `mapa/BufferGeometryUtils.js`.
+
+## 12/12 · Tela do jogo no editor (📐)
+- Nova ferramenta **📐 Tela do jogo**. Escolha Celular ou Computador e o tamanho da tela; o jogo abre parado, com todos os elementos à mostra (mini mapa, placar, botões, missão, avisos, dica, informação do rio, termômetro, joystick e botões de ação).
+- Arraste cada caixa para mudar o lugar, puxe o quadradinho do canto para mudar o tamanho, ou esconda o elemento só naquele aparelho. Caixas vermelhas indicam sobreposição.
+- Celular e computador têm arrumações separadas. A posição é guardada em relação à borda mais próxima, então funciona em telas de tamanhos diferentes.
+- O jogo aplica o que for publicado (`hud` no pacote de edição; regras geradas por `EDICAO.aplicarHud`).
+- Correção: os botões do topo (missões, som, pausa) desciam 10 px e encostavam no mini mapa e no placar; a informação do rio no celular cobria a dica de controle.
+- A prévia de celular no editor agora simula toque (layout e joystick de celular) e nunca abre em tela cheia.
+- Arquivo novo: `js/hud-editor.js` (camada de arrastar e redimensionar, usada também pela Travessia).

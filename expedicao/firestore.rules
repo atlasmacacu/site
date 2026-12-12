@@ -68,5 +68,50 @@ service cloud.firestore {
         && request.resource.data.data == request.time;
       allow update, delete: if false;
     }
+      // ===================== EDITOR DOS JOGOS (Expedição Macacu e Travessia de Macacu) =====================
+    // Login obrigatório com conta Google. Donos fixos; demais pessoas pela lista edicao_acl/equipe.
+    // Só atlasmacacu@gmail.com aprova (escreve) o que vai para os jogos.
+    function emailOk() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string; }
+    function meuEmail() { return request.auth.token.email.lower(); }
+    function dono() { return emailOk() && meuEmail() in ['joaogaspar1409@gmail.com', 'atlasmacacu@gmail.com']; }
+    function aprovador() { return emailOk() && meuEmail() == 'atlasmacacu@gmail.com'; }
+    function papelEquipe() {
+      return exists(/databases/$(database)/documents/edicao_acl/equipe)
+        ? get(/databases/$(database)/documents/edicao_acl/equipe).data.get('papeis', {}).get(meuEmail(), '') : '';
+    }
+    function podeEditar() { return dono() || (emailOk() && papelEquipe() in ['editar', 'publicar']); }
+    function podePedir() { return dono() || (emailOk() && papelEquipe() == 'publicar'); }
+    function jogoOk(j) { return j in ['expedicao', 'travessia']; }
+
+    match /edicao_acl/{id} {
+      allow read: if emailOk();
+      allow write: if dono() && id == 'equipe';
+    }
+    // rascunho compartilhado (e suas partes "{jogo}~N")
+    match /edicao_rascunho/{id} {
+      allow read, write: if podeEditar() && jogoOk(id.split('~')[0]);
+    }
+    // histórico: qualquer editor cria versões comuns; pedidos de publicação só quem pode pedir;
+    // aprovar/recusar só a conta aprovadora; pedidos pendentes não podem ser apagados
+    match /edicao_versoes/{id} {
+      allow read: if podeEditar();
+      allow create: if podeEditar() && jogoOk(id.split('~')[0])
+        && (request.resource.data.get('pedido', '') == '' || (request.resource.data.pedido == 'pendente' && podePedir()))
+        && request.resource.data.get('publicada', false) == false;
+      allow update: if aprovador();
+      allow delete: if podeEditar() && resource.data.get('pedido', '') != 'pendente';
+    }
+    // o que os jogos baixam: leitura pública, escrita só da conta aprovadora
+    match /edicao_publicado/{id} {
+      allow read: if true;
+      allow write: if aprovador() && jogoOk(id.split('~')[0]);
+    }
+    // imagens, texturas e modelos 3D: leitura pública (os jogos precisam), envio pela equipe
+    match /edicao_assets/{id} {
+      allow read: if true;
+      allow create: if podeEditar();
+      allow update: if false;
+      allow delete: if aprovador();
+    }
   }
 }

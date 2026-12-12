@@ -234,7 +234,7 @@ body.cap3 .f3{display:revert}
 #ov-escolha .retorno{min-height:1.2em}
 @media (max-height:520px){ #ov-escolha .jan-tit{font-size:17px} .ec-txt{font-size:12.5px;margin-bottom:6px} #ov-escolha .opcoes button{padding:7px 10px;font-size:12.5px} }
 /* seletor de camadas */
-.hud-botoes{position:relative}
+.hud-botoes{position:relative;top:0;right:auto}
 .camadas-menu{position:absolute;top:48px;right:0;z-index:6;background:#fff;border:2px solid var(--tinta);box-shadow:4px 4px 0 var(--laranja);display:flex;flex-direction:column;min-width:150px;padding:6px}
 .camadas-menu b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 4px 6px;color:var(--laranja)}
 .camadas-menu button{width:auto!important;height:auto!important;text-align:left;padding:7px 9px!important;font:800 13px Montserrat!important;border:0!important;border-top:1px solid #e6dcc0!important;background:#fff}
@@ -291,3 +291,9 @@ body.cap3 .f3{display:revert}
   #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-trocar:not(.oculto)) .aviso-jogo, #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-visao:not(.oculto)) .aviso-jogo, #tela-jogo:has(#t-visao:not(.oculto)):has(#t-trocar:not(.oculto)) .aviso-jogo{max-width:calc(100% - 186px - 282px)}
   #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-trocar:not(.oculto)):has(#t-visao:not(.oculto)) .objetivo, #tela-jogo:has(#t-ajuda:not(.oculto)):has(#t-trocar:not(.oculto)):has(#t-visao:not(.oculto)) .aviso-jogo{max-width:calc(100% - 186px - 362px)}
 }
+/* editor da tela do jogo (?hudedit=1): esconde janelas para arrumar os elementos */
+body.hud-edit #dialogo, body.hud-edit .sobre, body.hud-edit .cartaov, body.hud-edit .girar { display: none !important; }
+/* editor da tela do jogo (?hudedit=1): esconde janelas para arrumar os elementos */
+body.hud-edit #dialogo, body.hud-edit .sobre, body.hud-edit .cartaov, body.hud-edit .girar { display: none !important; }
+/* 12/12 · celular: informação do rio à esquerda, embaixo do "Onde estou?", para não cobrir a dica de controle */
+@media (pointer:coarse) and (max-height:500px){ #tela-jogo .rio-info{left:12px!important;right:auto!important;top:50px!important;bottom:auto!important;max-width:220px} }
