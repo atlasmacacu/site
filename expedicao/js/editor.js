@@ -90,7 +90,7 @@ async function iniciar() {
   window.EDICAO_ATUAL = E;
   $("#ed-carga-txt").textContent = "Montando o mapa 3D (pode levar alguns segundos)…";
   const pronto = new Promise(r => window.__motorPronto = r);
-  await import("./jogo.js?v=39");
+  await import("./jogo.js?v=43");
   M = await pronto;
   X3 = await import("./edicao3d.js?v=1");
   ultimoTxt = JSON.stringify(montarPacote());
@@ -207,6 +207,7 @@ function quadro(dt) {
   CAM.x = Math.max(0, Math.min(M.DW, CAM.x)); CAM.z = Math.max(0, Math.min(M.DH, CAM.z));
   posicionarCam();
   if (Math.hypot(CAM.x - CAM.ultPov.x, CAM.z - CAM.ultPov.z) > Math.max(30, CAM.d * 0.4)) repovoar();
+  if (M.atualizarHD) M.atualizarHD(CAM.x, CAM.z); if (M.moverSol) M.moverSol(CAM.x, CAM.z);
   for (const l of M.ROT) l.s.visible = Math.hypot(l.x - CAM.x, l.y - CAM.z) < CAM.d * 4;
   atualizarPinos(); atualizarMarcador(dt);
 }

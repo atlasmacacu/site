@@ -52,12 +52,12 @@
             <div class="corpo">
               <label for="nome">Seu nome</label>
               <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Ex.: Ana Clara">
-              <label for="turma">Turma ou escola (opcional)</label>
-              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: 7º ano – E.M. Elias Faraht">
+              <label for="turma">Grupo (opcional)</label>
+              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: família, amigos, escola ou turma">
               <label>Modo de jogo</label>
               <div class="dificuldades niveis" id="niveis">
-                <button type="button" data-n="1" aria-pressed="true"><b>Fácil</b><span>perguntas do 6º e 7º ano · 5 vidas</span></button>
-                <button type="button" data-n="2" aria-pressed="false"><b>Difícil</b><span>perguntas do 8º ano ao Ensino Médio · 3 vidas · pontos ×1,5</span></button>
+                <button type="button" data-n="1" aria-pressed="true"><b>Modo fácil</b><span>perguntas mais simples · 5 vidas</span></button>
+                <button type="button" data-n="2" aria-pressed="false"><b>Modo difícil</b><span>perguntas mais desafiadoras · 3 vidas · pontos ×1,5</span></button>
               </div>
               <label>Aparelho</label>
               <div class="dificuldades niveis" id="perfis">
@@ -284,6 +284,7 @@
         <h2>Melhores expedições</h2>
         <div class="corpo" id="ranking-pagina"></div>
       </div>
+      <div class="caixa ranking-caixa" data-recordes="expedicao"></div>
       <div class="acoes"><button class="botao" id="btn-rank-voltar">Voltar</button></div>
     </main>
     <footer class="rodape"><span class="tit">ATLAS MACACU</span><span class="num">JOGO</span></footer>
@@ -291,17 +292,20 @@
 </section>
 
 <script src="js/config.js?v=1"></script>
-<script src="js/fase1.js?v=13"></script>
+<script src="js/fase1.js?v=14"></script>
 <script src="js/fase2.js?v=8"></script>
-<script src="js/fase3.js?v=3"></script>
+<script src="js/fase3.js?v=4"></script>
 <script src="js/fase4.js?v=5"></script>
 <script src="js/edicao.js?v=2"></script>
 <script type="module">
+  // conta e "Quem está jogando?" do site (não carrega no editor nem nas prévias)
+  const _q = new URLSearchParams(location.search);
+  if (!["editor", "previa", "hudedit"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=3").catch(() => {}); import("../assets/js/recordes.js?v=2").catch(() => {}); }
   // o jogo aplica a edição publicada (se houver) antes de começar; o editor (editor.html) usa o rascunho
   (async () => {
     if (new URLSearchParams(location.search).has("editor")) { await import("./js/editor.js?v=2"); return; }
     try { await EDICAO.prepararJogo("expedicao"); } catch (e) { console.warn(e); }
-    await import("./js/jogo.js?v=39");
+    await import("./js/jogo.js?v=43");
   })();
 </script>
 </body>

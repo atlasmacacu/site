@@ -255,8 +255,8 @@ window.FASE = {
    "pagina": "84 e 85",
    "foto": "img/pt_andre.jpg",
    "legenda": "Pedra da Lagoinha e Morro do André, na Serra do Subaio. Fonte: wikimapia.org. Atlas Macacu, p. 85.",
-   "x": 224,
-   "y": 238
+   "x": 221.7,
+   "y": 244.9
   },
   {
    "tipo": "patrimonio",
@@ -275,8 +275,8 @@ window.FASE = {
    "pagina": "84 e 85",
    "foto": "img/pt_farao.jpg",
    "legenda": "Pedra do Faraó. Fonte: PitBull Aventura. Atlas Macacu, p. 85.",
-   "x": 916.0,
-   "y": 292.0
+   "x": 954.0,
+   "y": 319.0
   },
   {
    "tipo": "patrimonio",

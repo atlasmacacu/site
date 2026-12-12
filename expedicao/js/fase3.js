@@ -942,8 +942,8 @@ window.FASE3 = {
   },
   {
    "nome": "Morro do André e Pedra da Lagoinha",
-   "x": 224.0,
-   "y": 238.0,
+   "x": 221.7,
+   "y": 244.9,
    "txt": "Na Serra do Subaio: Morro do André (1.320 m) e Pedra da Lagoinha (1.420 m), esculpidos no granito da Suíte Cordeiro. Ficam no divisor das nascentes do Guapiaçu.",
    "pagina": "84 e 85",
    "foto": "img/pt_andre.jpg",
@@ -951,8 +951,8 @@ window.FASE3 = {
   },
   {
    "nome": "Pedra do Faraó",
-   "x": 916.0,
-   "y": 292.0,
+   "x": 954.0,
+   "y": 319.0,
    "txt": "Com 1.719 m, é um afloramento dos gnaisses do Grupo São Fidélis, as rochas mais antigas do município (630 a 615 Ma).",
    "pagina": "84 e 85",
    "foto": "img/pt_farao.jpg",

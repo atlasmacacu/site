@@ -152,3 +152,19 @@ Endereço: `.../editor.html`. O editor abre o mapa 3D (Expedição) ou os formul
 - Correção: os botões do topo (missões, som, pausa) desciam 10 px e encostavam no mini mapa e no placar; a informação do rio no celular cobria a dica de controle.
 - A prévia de celular no editor agora simula toque (layout e joystick de celular) e nunca abre em tela cheia.
 - Arquivo novo: `js/hud-editor.js` (camada de arrastar e redimensionar, usada também pela Travessia).
+
+## 12/12 (noite) · mapa mais fiel e mais bonito
+- **Pedras:** reconstruídas como grupos de blocos com paredões, estrias claras e escuras no granito e mata no topo.
+  - **Pedra do Colégio:** bloco alto e domo mais baixo, como na foto do autor. Ganhou a placa do Monumento Natural na entrada da trilha (ponto do shapefile de atrativos).
+  - **Pedra do Faraó:** corrigida em cerca de 2,5 km. Agora fica no topônimo do IBGE e no afloramento rochoso do mapa de uso; a carta e o geossítio foram junto.
+  - **Pico do André:** novo, no afloramento rochoso a oeste.
+- **Chão em alta resolução:** perto do jogador o jogo carrega blocos de 64 unidades com 5 m por pixel (`mapa/hd/`, 177 blocos, ~7,6 MB). Eles juntam a textura do jogo e o detalhe real do satélite (copas da mata, talhões, quadras). Longe do jogador continua a textura geral.
+- **Sombras** do sol nas árvores, casas, pedras e placas, mais leves no celular. `?sombras=0` desliga.
+- **Casas** com telhado de quatro águas, beiral, porta e janelas. **Árvores** com copa em três volumes, mais escura embaixo.
+- **Shapefiles novos:**
+  - 1.762 unidades (~70 km) de estradas rurais que faltavam (estradas municipais, outras estradas, arruamento do IBGE);
+  - eucaliptais em fileiras (silvicultura do INEA, 1.719 árvores);
+  - 26 nomes de serras e morros (topônimos), flutuando sobre o relevo.
+- Scripts de geração: `/tmp/hd/tiles.py` (blocos) e `/tmp/vet/extras.py` (estradas, eucaliptos, topônimos).
+- Chuva: a área acompanha o zoom; de longe, chove na tela inteira (gotas mais longas e numerosas).
+- 12/12 (desempenho): blocos do chão enviados um por vez para a placa de vídeo (sem engasgo ao andar); sombras mais leves (atualizadas a cada 2 quadros), desligadas por padrão no modo celular e desligadas sozinhas se o computador ficar abaixo de ~38 quadros/s (`?sombras=1` força ligar; `?sombras=0` desliga); árvores com metade dos triângulos; menos gotas de chuva.
