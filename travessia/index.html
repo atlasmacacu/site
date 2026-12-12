@@ -50,8 +50,8 @@
             <div class="corpo">
               <label for="nome">Seu nome</label>
               <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Ex.: Ana Clara">
-              <label for="turma">Turma ou escola (opcional)</label>
-              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: 7º ano – E.M. Elias Faraht">
+              <label for="turma">Grupo (opcional)</label>
+              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: família, amigos, escola ou turma">
               <div class="acoes">
                 <button class="botao" id="btn-jogar">Começar a travessia</button>
                 <button class="botao secundario" id="btn-ranking">Ver ranking</button>
@@ -203,6 +203,7 @@
         <h2>Melhores travessias</h2>
         <div class="corpo" id="ranking-pagina"></div>
       </div>
+      <div class="caixa ranking-caixa" data-recordes="travessia"></div>
       <div class="acoes"><button class="botao" id="btn-rank-voltar">Voltar</button></div>
     </main>
     <footer class="rodape"><span class="tit">ATLAS MACACU</span><span class="num">JOGO</span></footer>
@@ -214,8 +215,11 @@
 <script src="js/ajustes.js?v=2"></script>
 <script src="js/edicao.js?v=2"></script>
 <script type="module">
+  // conta e "Quem está jogando?" do site (não carrega no editor nem nas prévias)
+  const _q = new URLSearchParams(location.search);
+  if (!["editor", "previa", "hudedit"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=3").catch(() => {}); import("../assets/js/recordes.js?v=2").catch(() => {}); }
   // aplica a edição publicada pelo editor (se houver) antes de começar
-  (async () => { try { await EDICAO.prepararJogo("travessia"); } catch (e) { console.warn(e); } await import("./js/jogo.js?v=15"); })();
+  (async () => { try { await EDICAO.prepararJogo("travessia"); } catch (e) { console.warn(e); } await import("./js/jogo.js?v=16"); })();
 </script>
 </body>
 </html>
