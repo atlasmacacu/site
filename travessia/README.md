@@ -25,3 +25,38 @@ Jogo de corrida pelo município de Cachoeiras de Macacu, em 7 fases (mais uma fa
 Os personagens agora usam as animações recortadas dos vídeos dos novos personagens do Atlas Macacu:
 - `img/p_<personagem>.webp` e `img/p_<personagem>.json`: folha de quadros com as animações `corre`, `pulo`, `parado` e, na Lontrilha, `abaixado`.
 - `js/personagens.js` desenha essas animações. Se alguma imagem não carregar, o jogo volta a usar o desenho em vetor.
+
+## Editor (dezembro de 2026)
+Endereço: `.../editor.html`. O editor abre o mapa 3D (Expedição) ou os formulários com prévia (Travessia) e salva tudo sozinho.
+
+**Quem pode o quê**
+- Donos: joaogaspar1409@gmail.com e atlasmacacu@gmail.com. Os dois editam e gerenciam a equipe (botão 👥 Equipe).
+- Só **atlasmacacu@gmail.com aprova e publica**. As outras pessoas com permissão de publicar clicam em “Enviar para aprovação”, e o pedido fica aguardando no 🕘 Histórico.
+- Quem não está na lista não consegue ler nem salvar nada. Isso é bloqueado pelas regras do Firebase (`firestore.rules`), não só pela tela.
+
+**Como funciona o salvamento**
+- Existe **um único rascunho compartilhado** por jogo, salvo automaticamente cerca de 2 s depois de cada mudança. Há também uma cópia de segurança neste computador, caso a internet caia.
+- **Histórico:** até 40 versões. As mais antigas são apagadas sozinhas, mas os pedidos pendentes e a versão publicada nunca são apagados. Uma versão automática é criada a cada 20 min de trabalho.
+- **Ctrl+Z / Ctrl+Y** desfazem e refazem. “Restaurar no rascunho” volta a qualquer versão do histórico.
+- O jogo baixa **só o que foi publicado**: um pacote pequeno, apenas com as diferenças (normalmente poucos KB). Rascunhos e histórico nunca chegam aos jogadores. Se a internet falhar, o jogo usa a última cópia guardada no aparelho ou roda sem as edições.
+
+**▶ Testar:** abre o jogo com o rascunho numa moldura de celular (em pé ou deitado), tablet ou PC, sem publicar nada e sem ir para o ranking.
+
+**Configuração (uma vez, no console do Firebase, projeto atlasmacacu-d2fd3)**
+1. Authentication → Começar → Método de login → **Google** → Ativar → e-mail de suporte atlasmacacu@gmail.com → Salvar.
+2. Authentication → Configurações → **Domínios autorizados** → Adicionar `atlasmacacu.com.br` (e `www.atlasmacacu.com.br`).
+3. Firestore Database → **Regras** → apague tudo, cole o conteúdo de `firestore.rules` → Publicar. Este arquivo já inclui as regras dos rankings dos quatro jogos.
+
+**Travessia: o que o editor muda**
+- Cada fase e fase extra: nome, subtítulo, abertura, imagem e legenda, item coletado, cartas e perguntas (com a alternativa correta e a explicação).
+- Personagens: nome e apresentação.
+- Dificuldade (vidas, velocidade, espaço entre obstáculos, pontos) e comprimento das fases.
+- Obstáculos de cada fase (com troca no meio do caminho) e tamanho de cada obstáculo.
+- Cores dos cenários (céu, serras, chão e grama).
+- A prévia à direita atualiza sozinha, em celular deitado, celular em pé ou PC.
+- Arquivos novos: `editor.html`, `js/editor-travessia.js`, `js/ajustes.js` (valores que antes ficavam dentro do jogo.js), `js/edicao.js`, `js/edicao-nuvem.js`, `css/editor.css`.
+
+## 12/12 · Tela do jogo no editor (📐)
+- Seção **📐 Tela do jogo**: na prévia, arraste e redimensione o placar desenhado (vidas, pontos, tempo, cartas, progresso), os botões de som e pausa e, no celular, os botões de pular e abaixar.
+- O placar desenhado vale para todos os aparelhos (`AJUSTES.hud`); os botões têm posição própria no celular e no computador (`AJUSTES.telaHTML`). Dá para esconder a faixa escura, mudar sua altura e a largura da barra de progresso.
+- A prévia de celular simula toque e nunca abre em tela cheia.

@@ -15,14 +15,11 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const W = 960, H = 540, CHAO = 438, PX = 210;
-const LEN = CFG.comprimentoFase || 14000;
-const DIFS = {
-  facil: { vidas: 5, vel: 0.86, gap: 1.3, mult: 1, nome: "Fácil" },
-  normal: { vidas: 4, vel: 1, gap: 1.05, mult: 1.2, nome: "Normal" },
-  dificil: { vidas: 3, vel: 1.15, gap: 0.9, mult: 1.5, nome: "Difícil" }
-};
+const AJ = window.AJUSTES || {};
+const LEN = AJ.comprimentoFase || CFG.comprimentoFase || 14000;
+const DIFS = AJ.dificuldades;
 const params = new URLSearchParams(location.search);
-const TESTE = params.has("fase");               // ?fase=N começa direto numa fase (não vai para o ranking)
+const TESTE = params.has("fase") || params.has("previa");             // ?fase=N começa direto numa fase (não vai para o ranking)
 
 /* ---------- utilidades ---------- */
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -111,62 +108,17 @@ function iniciarFase() {
   $("in-sub").textContent = F.subtitulo;
   $("in-tit").textContent = F.nome;
   $("in-txt").textContent = F.intro;
-  $("in-foto").src = F.foto; $("in-foto").alt = F.legenda;
+  window.EDICAO ? EDICAO.img($("in-foto"), F.foto) : ($("in-foto").src = F.foto); $("in-foto").alt = F.legenda;
   $("in-leg").textContent = F.legenda;
   mostrarSobre("ov-intro"); modo = "intro";
 }
 
 /* ---------- geração do percurso de cada fase ---------- */
-const TIPOS = {
-  trator:     { w: 112, h: 74, tipo: "chao" },
-  carroca:    { w: 96, h: 58, tipo: "chao" },
-  agrotoxico: { w: 120, h: 70, tipo: "ar", alt: 62 },
-  brejo:      { w: 150, tipo: "buraco" },
-  vagao:      { w: 150, h: 84, tipo: "chao" },
-  dormentes:  { w: 64, h: 34, tipo: "chao" },
-  cancela:    { w: 26, h: 30, tipo: "ar", alt: 60, barra: true },
-  carro:      { w: 124, h: 56, tipo: "chao", vx: 110 },
-  bicicleta:  { w: 64, h: 54, tipo: "chao", vx: 170 },
-  moto:       { w: 84, h: 54, tipo: "chao", vx: 150 },
-  quebramola: { w: 74, h: 20, tipo: "chao" },
-  buraco:     { w: 96, tipo: "buraco" },
-  tronco:     { w: 116, h: 32, tipo: "chao", vx: 40 },
-  pedra:      { w: 72, h: 46, tipo: "chao" },
-  galho:      { w: 140, h: 40, tipo: "ar", alt: 62 },
-  palete:     { w: 74, h: 52, tipo: "chao" },
-  galoes:     { w: 66, h: 62, tipo: "chao" },
-  caminhao:   { w: 186, h: 86, tipo: "chao" },
-  empilhadeira: { w: 92, h: 78, tipo: "chao", vx: 50 },
-  placa:      { w: 28, h: 30, tipo: "ar", alt: 60, barra: true },
-  riacho:     { w: 124, tipo: "buraco" },
-  rolante:    { w: 56, h: 56, tipo: "chao", vx: 230, rola: true },
-  enxurrada:  { w: 140, h: 42, tipo: "chao", vx: 90 },
-  fenda:      { w: 112, tipo: "buraco" },
-  rocha:      { w: 82, h: 66, tipo: "chao" },
-  // fases extras
-  raiz:       { w: 92, h: 28, tipo: "chao" },
-  poco:       { w: 130, tipo: "buraco" },
-  matacao:    { w: 74, h: 66, tipo: "chao", cai: true },
-  lixo:       { w: 86, h: 42, tipo: "chao", vx: 30 },
-  onda:       { w: 150, h: 46, tipo: "chao", vx: 120 },
-  magma:      { w: 120, tipo: "buraco" },
-  jato:       { w: 54, h: 175, tipo: "chao", periodo: 2.4, dur: 0.9 }
-};
+const TIPOS = AJ.obstaculos;
 function tiposDaFase(id, frac) {
-  switch (id) {
-    case "lavouras": return ["trator", "carroca", "carroca", "agrotoxico", "brejo", "trator"];
-    case "ferrovia": return frac < 0.5 ? ["vagao", "dormentes", "cancela", "vagao", "dormentes"] : ["carro", "bicicleta", "bicicleta", "carro", "buraco"];
-    case "japuiba": return ["moto", "quebramola", "buraco", "carroca", "moto"];
-    case "rio": return ["tronco", "pedra", "galho", "tronco", "pedra"];
-    case "industria": return frac < 0.5 ? ["caminhao", "empilhadeira", "placa", "palete", "galoes"] : ["galoes", "galoes", "palete", "empilhadeira", "placa"];
-    case "cachoeiras": return frac < 0.38 ? ["carro", "carro", "placa", "buraco"] : ["pedra", "riacho", "tronco", "galho", "riacho"];
-    case "serra": return ["rolante", "enxurrada", "galho", "rocha", "fenda", "rolante"];
-    case "x_lontrilha": return ["raiz", "pedra", "poco", "galho", "raiz", "poco", "rocha"];
-    case "x_litosfera": return ["matacao", "fenda", "rocha", "matacao", "rolante", "fenda"];
-    case "x_hidrosfera": return ["tronco", "lixo", "onda", "galho", "lixo", "pedra"];
-    case "x_pirosfera": return ["jato", "magma", "rocha", "jato", "magma", "pedra"];
-  }
-  return ["pedra"];
+  const o = (AJ.obstaculosPorFase || {})[id]; if (!o) return ["pedra"];
+  const l = (o.fim && o.fim.length && frac >= (o.troca ?? 0.5)) ? o.fim : o.inicio;
+  const ok = (l || []).filter(n => TIPOS[n]); return ok.length ? ok : ["pedra"];
 }
 function gerarFase(F, D) {
   if (F.voo) return gerarVoo(F, D);
@@ -479,20 +431,7 @@ $("btn-seguir").onclick = () => {
 /* =====================================================================
    DESENHO
    ===================================================================== */
-const TEMAS = {
-  lavouras:   { ceu: ["#69b9e8", "#bfe6f5", "#fff4d6"], serra: ["#6f9fb0", "#5b8a6a"], chao: "#a8643a", grama: "#6fa63a" },
-  ferrovia:   { ceu: ["#5fb2e6", "#b7e2f4", "#fdf3da"], serra: ["#7aa3b5", "#62906f"], chao: "#8d8478", grama: "#78a845" },
-  japuiba:    { ceu: ["#58a9e0", "#a9dcf2", "#fde9c8"], serra: ["#7f9fb8", "#5d8a68"], chao: "#7d7d7d", grama: "#74a443" },
-  rio:        { ceu: ["#4fa3dc", "#9fd6ef", "#f6f0d0"], serra: ["#6e9bb0", "#4f845d"], chao: "#3c8fc4", grama: "#3f8a3e" },
-  industria:  { ceu: ["#73b0d8", "#c3e0ee", "#f2ead8"], serra: ["#89a7b8", "#6a917a"], chao: "#5f6266", grama: "#7a9e4a" },
-  cachoeiras: { ceu: ["#3f98d6", "#94d0ee", "#e8f6e0"], serra: ["#5f8ea8", "#3f7a4c"], chao: "#7a5a3a", grama: "#4f9a3a" },
-  serra:      { ceu: ["#2f6fb2", "#7fb5e0", "#ffd9a8"], serra: ["#58708c", "#3f5f50"], chao: "#7b7b78", grama: "#6f9a4a" },
-  x_lontrilha:  { ceu: ["#3c9a8a", "#9fdcc8", "#eef8e0"], serra: ["#4f8a7a", "#2f6a44"], chao: "#7a5a3a", grama: "#3f8a35" },
-  x_litosfera:  { ceu: ["#d98a4a", "#f2c48a", "#fbe8c8"], serra: ["#a8704a", "#7a5034"], chao: "#8a5f3c", grama: "#9a7a4a" },
-  x_hidrosfera: { ceu: ["#4d6478", "#8ea4b4", "#c8d6de"], serra: ["#5a7484", "#3f6a54"], chao: "#3c8fc4", grama: "#3f8a3e" },
-  x_pirosfera:  { ceu: ["#2a0f12", "#6e1f14", "#e0582a"], serra: ["#3a1a18", "#24100e"], chao: "#2e2422", grama: "#4a2a22" },
-  x_atmosfera:  { ceu: ["#2a7fd0", "#8ccaf2", "#eaf6ff"], serra: ["#7a9ab8", "#5a8a7a"], chao: "#4f8a4a", grama: "#5fa04a" }
-};
+const TEMAS = AJ.cores;
 
 function desenhar() {
   const F = FASES[G.fase], T = TEMAS[F.id];
@@ -1272,19 +1211,24 @@ function barco(F) {
 
 /* ---------- HUD ---------- */
 function hud(F) {
+  const HD = AJ.hud || {}, c = k => HD[k] || {};
+  const em = (k, x0, y0, fn) => { const o = c(k); if (o.oc) return; ctx.save(); ctx.translate(o.x ?? x0, o.y ?? y0); const s = o.s || 1; ctx.scale(s, s); fn(o); ctx.restore(); };
   // faixa superior
-  ctx.fillStyle = "rgba(29,29,27,.78)"; ctx.fillRect(0, 0, W, 44);
-  for (let i = 0; i < G.maxVidas; i++) coracao(22 + i * 26, 22, i < G.vidas);
-  texto(Math.floor(G.pontos).toLocaleString("pt-BR") + " pts", 22 + G.maxVidas * 26 + 10, 22, 17, "#ffd166", "left", 900, false);
-  texto("⏱ " + fmtTempo(G.tempo), 360, 22, 15, "#fff", "left", 700, false);
+  if (!c("faixa").oc) { ctx.fillStyle = "rgba(29,29,27,.78)"; ctx.fillRect(0, 0, W, c("faixa").alt || 44); }
+  em("vidas", 22, 22, () => { for (let i = 0; i < G.maxVidas; i++) coracao(i * 26, 0, i < G.vidas); });
+  const v = c("vidas"), xPontos = (v.x ?? 22) + G.maxVidas * 26 * (v.s || 1) - 12 * (v.s || 1) + 22;
+  em("pontos", xPontos, 22, () => texto(Math.floor(G.pontos).toLocaleString("pt-BR") + " pts", 0, 0, 17, "#ffd166", "left", 900, false));
+  em("tempo", 360, 22, () => texto("⏱ " + fmtTempo(G.tempo), 0, 0, 15, "#fff", "left", 700, false));
   // cartas da fase
-  for (let i = 0; i < 3; i++) { ctx.fillStyle = G.cartas[G.fase][i] ? "#e0782f" : "rgba(255,255,255,.25)"; rr(470 + i * 20, 11, 15, 22, 2); ctx.fill(); }
+  em("cartas", 470, 11, () => { for (let i = 0; i < 3; i++) { ctx.fillStyle = G.cartas[G.fase][i] ? "#e0782f" : "rgba(255,255,255,.25)"; rr(i * 20, 0, 15, 22, 2); ctx.fill(); } });
   // progresso da fase
-  const fr = clamp(G.dist / LEN, 0, 1);
-  texto(F.extra ? `Extra · ${F.nome}` : `${G.fase + 1}/${FASES.length} · ${F.nome}`, 548, 15, 11, F.extra ? "#ffd166" : "#fff", "left", 800, false);
-  ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(548, 26, 290, 8);
-  ctx.fillStyle = "#89ac58"; ctx.fillRect(548, 26, 290 * fr, 8);
-  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(548 + 290 * fr, 30, 6, 0, 7); ctx.fill();
+  em("progresso", 548, 15, o => {
+    const fr = clamp(G.dist / LEN, 0, 1), L = o.larg || 290;
+    texto(F.extra ? `Extra · ${F.nome}` : `${G.fase + 1}/${FASES.length} · ${F.nome}`, 0, 0, 11, F.extra ? "#ffd166" : "#fff", "left", 800, false);
+    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(0, 11, L, 8);
+    ctx.fillStyle = "#89ac58"; ctx.fillRect(0, 11, L * fr, 8);
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(L * fr, 15, 6, 0, 7); ctx.fill();
+  });
 }
 function coracao(x, y, cheio) {
   ctx.save(); ctx.translate(x, y); ctx.scale(0.9, 0.9);
@@ -1389,7 +1333,6 @@ async function fimDeJogo(venceu) {
     try {
       const r = await salvar({ nome: $("nome").value.trim().slice(0, 30), turma: $("turma").value.trim().slice(0, 30), pontos: pontosFinais,
         tempo: Math.round(G.tempo * 10) / 10, fases: G.fasesFeitas, cartas: nCartas, personagem: personagem.id, dificuldade: dif });
-      window.AtlasRecordes?.salvar('travessia', 'geral', pontosFinais).catch(e => console.warn(e));
       meuId = r.id; $("fim-salvo").textContent = r.online ? "Resultado salvo no ranking." : "Resultado salvo no ranking deste computador.";
     } catch (e) { console.error(e); $("fim-salvo").textContent = "Não foi possível salvar no ranking agora."; }
   }
@@ -1415,6 +1358,8 @@ try {
 let pSalvo = null; try { pSalvo = localStorage.getItem("travessia_pers"); } catch {}
 escolherPersonagem(pSalvo || "lontrilha");
 if (params.get("pers")) escolherPersonagem(params.get("pers"));
-if (TESTE) { const n = clamp(parseInt(params.get("fase"), 10) - 1 || 0, 0, TOTAL - 1); jogar(n); }
+if (params.has("fase")) { const n = clamp(parseInt(params.get("fase"), 10) - 1 || 0, 0, TOTAL - 1); jogar(n); }
 // para testes automatizados
 window.__travessia = { get G() { return G; }, get modo() { return modo; }, pular, abaixar, comecarCorrida };
+// ?hudedit=1: o editor abre a fase parada, sem janelas, para arrumar o placar e os botões
+if (params.has("hudedit")) { document.body.classList.add("hud-edit"); const t = setInterval(() => { if (G && modo) { clearInterval(t); window.__hudPronto = true; } }, 200); }
