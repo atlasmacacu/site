@@ -68,6 +68,20 @@ service cloud.firestore {
         && request.resource.data.data == request.time;
       allow update, delete: if false;
     }
+    // Ranking do "Quem está poluindo?"
+    match /ranking_qep/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','pontos','papel','venceu','modo','jogadores','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 30
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 20000
+        && request.resource.data.papel in ['guardiao','sabotador']
+        && request.resource.data.venceu is bool
+        && request.resource.data.modo in ['impresso','digital']
+        && request.resource.data.jogadores is int && request.resource.data.jogadores >= 1 && request.resource.data.jogadores <= 10
+        && request.resource.data.data == request.time;
+      allow update, delete: if false;
+    }
       // ---------- Contas e jogadores ("Quem está jogando?") ----------
     // Resultado de ranking pode levar o jogador (uid + jogador). Se levar, tem de ser da conta conectada.
     function contaOk() {
@@ -217,7 +231,7 @@ service cloud.firestore {
     }
     function podeEditar() { return dono() || (emailOk() && papelEquipe() in ['editar', 'publicar']); }
     function podePedir() { return dono() || (emailOk() && papelEquipe() == 'publicar'); }
-    function jogoOk(j) { return j in ['expedicao', 'travessia']; }
+    function jogoOk(j) { return j in ['expedicao', 'travessia', 'quemestapoluindo']; }
 
     match /edicao_acl/{id} {
       allow read: if emailOk();

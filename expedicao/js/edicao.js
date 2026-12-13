@@ -59,7 +59,7 @@
 
   // ---------- aplicar o pacote ----------
   const FASES = { 1: "FASE", 2: "FASE2", 3: "FASE3", 4: "FASE4" };
-  const RAIZES = ["PERSONAGENS", "FASES", "FASES_EXTRAS", "AJUSTES"];   // Travessia: o que o editor pode mudar
+  const RAIZES = ["PERSONAGENS", "FASES", "FASES_EXTRAS", "AJUSTES", "QEP"];   // Travessia e Quem está poluindo?: o que o editor pode mudar
   function aplicarFases(E, onde = window) {
     if (!E) return;
     if (E.fases) for (const n in E.fases) { const F = onde[FASES[n]]; if (F) aplicarOps(F, E.fases[n]); }
