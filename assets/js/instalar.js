@@ -80,7 +80,7 @@
 .ai-cx h2{margin:0;font:800 19px/1.15 Montserrat,system-ui,sans-serif}.ai-cx header small{color:#4b5a51}
 .ai-faixa{height:5px;background:linear-gradient(90deg,#de824c 0 25%,#6da7d3 0 50%,#89ad52 0 75%,#c9b247 0)}
 .ai-co{padding:6px 18px 18px}.ai-co p{margin:8px 0}
-.ai-passos{margin:8px 0;padding:0;list-style:none;counter-reset:p}
+.ai-passos{margin:8px 0;padding:0;list-style:none;counter-reset:p}.ai-passos[start="2"]{counter-reset:p 1}
 .ai-passos li{counter-increment:p;display:flex;gap:10px;align-items:center;margin:8px 0}
 .ai-passos li:before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:#14231b;color:#fff;display:grid;place-items:center;font:800 13px Montserrat,sans-serif}
 .ai-passos svg{vertical-align:-5px}
@@ -130,15 +130,16 @@
     const nome = esc(info.titulo);
     let corpo;
     if (NO_APP_ATLAS) {
-      // Dentro do app do Atlas o navegador não deixa instalar outro app: abre o jogo no navegador.
+      // Dentro do app do Atlas o navegador não deixa instalar outro app. Tocar num link do site também
+      // volta para o app do Atlas (o celular "captura" os endereços dele), então o caminho é colar o link no navegador.
       const alvo = new URL(URL_JOGO); alvo.searchParams.set('instalar', '1');
-      const intent = `intent://${alvo.host}${alvo.pathname}${alvo.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(alvo.href)};end`;
       corpo = `<p>Você está jogando dentro do app do Atlas Macacu, e pode continuar por aqui. Para ter este jogo como um app separado, com ícone próprio, ele precisa ser aberto no navegador:</p>
-        ${ANDROID ? `<div class="ai-acoes"><a class="pri" href="${intent}">${ICON_BAIXAR} Abrir no Chrome para instalar</a></div>
-          <p style="font-size:13px;color:#4b5a51">No Chrome, toque em <b>Instalar</b>. Se o Chrome não abrir, copie o link abaixo e cole no navegador.</p>`
-        : IOS ? `<ol class="ai-passos"><li><span>Toque em <b>Copiar link</b> abaixo</span></li><li><span>Abra o <b>Safari</b> e cole o link na barra de endereço</span></li><li><span>No Safari: <b>Compartilhar</b> ${ICON_COMP} › <b>Adicionar à Tela de Início</b></span></li></ol>`
-        : `<ol class="ai-passos"><li><span>Toque em <b>Copiar link</b> abaixo</span></li><li><span>Cole o link numa aba do Chrome ou do Edge</span></li><li><span>Clique em <b>Instalar</b> no jogo ou na barra de endereço</span></li></ol>`}
-        <div class="ai-acoes"><button type="button" data-a="copiar" data-url="${esc(alvo.href)}">Copiar link</button></div>`;
+        <div class="ai-acoes"><button class="pri" type="button" data-a="copiar" data-url="${esc(alvo.href)}">1. Copiar o link do jogo</button></div>
+        <ol class="ai-passos" start="2">
+          <li><span>Abra o ${IOS ? '<b>Safari</b>' : ANDROID ? '<b>Chrome</b> (o navegador, não o app do Atlas)' : '<b>Chrome</b> ou o <b>Edge</b>'}</span></li>
+          <li><span>Toque na barra de endereço, <b>cole o link</b> e abra</span></li>
+          <li><span>${IOS ? `Toque em <b>Compartilhar</b> ${ICON_COMP} › <b>Adicionar à Tela de Início</b>` : 'Toque em <b>Instalar</b> no jogo'}</span></li></ol>
+        <p style="font-size:13px;color:#4b5a51">Precisa ser colado na barra de endereço: se você tocar num link, o celular abre o app do Atlas de novo.</p>`;
     } else if (DENTRO_DE_APP) {
       corpo = `<p>Você abriu o jogo dentro de outro aplicativo. Para instalar, abra no navegador:</p>
         <ol class="ai-passos"><li><span>Toque nos três pontinhos ${ICON_MENU} ou no ícone de compartilhar</span></li><li><span>Escolha <b>Abrir no navegador</b> (Chrome ou Safari)</span></li><li><span>No navegador, toque em <b>Instalar</b> de novo</span></li></ol>`;
