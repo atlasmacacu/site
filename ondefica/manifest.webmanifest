@@ -35,6 +35,11 @@
       "purpose": "maskable"
     }
   ],
-  "related_applications": [],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://www.atlasmacacu.com.br/ondefica/manifest.webmanifest"
+    }
+  ],
   "prefer_related_applications": false
 }

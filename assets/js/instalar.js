@@ -47,7 +47,8 @@
   const NO_APP_ATLAS = EM_APP && !INSTALADO;                                                     // está dentro do app do Atlas
 
   let info = {titulo: document.title.split('|')[0].trim(), curto: '', divulgar: 'sim'};
-  let pedido = null;   // evento beforeinstallprompt (Android/Chrome/Edge)
+  let pedido = null;
+  let jaInstalado = false;   // o celular avisa se o app deste jogo já está instalado (Android/Chrome)   // evento beforeinstallprompt (Android/Chrome/Edge)
 
   /* ---------- cabeçalho do app (só se o jogo ainda não tiver) ---------- */
   function cabecalho() {
@@ -121,7 +122,7 @@
   }
   function atualiza() {
     if (!bt) return;
-    const ver = !INSTALADO && podeInstalar() && !fechadoRecente() && naTelaInicial() && !document.querySelector('.ai-fundo');
+    const ver = !INSTALADO && !jaInstalado && podeInstalar() && !fechadoRecente() && naTelaInicial() && !document.querySelector('.ai-fundo');
     bt.classList.toggle('on', ver);
   }
 
@@ -129,17 +130,22 @@
   function painel() {
     const nome = esc(info.titulo);
     let corpo;
-    if (NO_APP_ATLAS) {
+    if (jaInstalado) {
+      corpo = `<p class="ai-ok">Este jogo já está instalado no seu aparelho.</p>
+        <p>Procure o ícone <b>${esc(info.curto || info.titulo)}</b> na tela de aplicativos (onde ficam todos os apps). Se quiser, segure o ícone e arraste para a tela inicial.</p>`;
+    } else if (NO_APP_ATLAS) {
       // Dentro do app do Atlas o navegador não deixa instalar outro app. Tocar num link do site também
       // volta para o app do Atlas (o celular "captura" os endereços dele), então o caminho é colar o link no navegador.
       const alvo = new URL(URL_JOGO); alvo.searchParams.set('instalar', '1');
       corpo = `<p>Você está jogando dentro do app do Atlas Macacu, e pode continuar por aqui. Para ter este jogo como um app separado, com ícone próprio, ele precisa ser aberto no navegador:</p>
-        <div class="ai-acoes"><button class="pri" type="button" data-a="copiar" data-url="${esc(alvo.href)}">1. Copiar o link do jogo</button></div>
+        ${ANDROID ? `<div class="ai-acoes"><a class="pri" href="intent://${alvo.host}${alvo.pathname}${alvo.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(alvo.href)};end">${ICON_BAIXAR} Abrir no Chrome para instalar</a></div>
+          <p style="font-size:13px;color:#4b5a51">No Chrome, toque em <b>Instalar</b>. Se voltar para o app do Atlas, use o plano B: copie o link, abra o Chrome e cole na barra de endereço.</p>
+          <div class="ai-acoes"><button type="button" data-a="copiar" data-url="${esc(alvo.href)}">Copiar link (plano B)</button></div>`
+        : `<div class="ai-acoes"><button class="pri" type="button" data-a="copiar" data-url="${esc(alvo.href)}">1. Copiar o link do jogo</button></div>
         <ol class="ai-passos" start="2">
-          <li><span>Abra o ${IOS ? '<b>Safari</b>' : ANDROID ? '<b>Chrome</b> (o navegador, não o app do Atlas)' : '<b>Chrome</b> ou o <b>Edge</b>'}</span></li>
+          <li><span>Abra o ${IOS ? '<b>Safari</b>' : '<b>Chrome</b> ou o <b>Edge</b>'}</span></li>
           <li><span>Toque na barra de endereço, <b>cole o link</b> e abra</span></li>
-          <li><span>${IOS ? `Toque em <b>Compartilhar</b> ${ICON_COMP} › <b>Adicionar à Tela de Início</b>` : 'Toque em <b>Instalar</b> no jogo'}</span></li></ol>
-        <p style="font-size:13px;color:#4b5a51">Precisa ser colado na barra de endereço: se você tocar num link, o celular abre o app do Atlas de novo.</p>`;
+          <li><span>${IOS ? `Toque em <b>Compartilhar</b> ${ICON_COMP} › <b>Adicionar à Tela de Início</b>` : 'Clique em <b>Instalar</b> no jogo'}</span></li></ol>`}`;
     } else if (DENTRO_DE_APP) {
       corpo = `<p>Você abriu o jogo dentro de outro aplicativo. Para instalar, abra no navegador:</p>
         <ol class="ai-passos"><li><span>Toque nos três pontinhos ${ICON_MENU} ou no ícone de compartilhar</span></li><li><span>Escolha <b>Abrir no navegador</b> (Chrome ou Safari)</span></li><li><span>No navegador, toque em <b>Instalar</b> de novo</span></li></ol>`;
@@ -208,6 +214,9 @@
       const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
     }
     if (INSTALADO) document.documentElement.classList.add('modo-app');
+    try {
+      if (navigator.getInstalledRelatedApps) jaInstalado = (await navigator.getInstalledRelatedApps()).some(a => a.platform === 'webapp');
+    } catch (_) {}
     botao();
     // vindo do botão "Instalar" da página de jogos (jogar/): abre o painel direto
     if (!INSTALADO && new URLSearchParams(location.search).get('instalar') === '1') setTimeout(painel, pedido ? 0 : 1200);
