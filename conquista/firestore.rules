@@ -173,6 +173,7 @@ service cloud.firestore {
     match /recordes_ondefica/{rid} { allow read: if true; allow create, update: if recordeOk('ondefica', rid) && request.resource.data.pontos <= (resource == null ? 0 : resource.data.pontos) + 10; allow delete: if equipe(); }
     match /recordes_travessia/{rid} { allow read: if true; allow create, update: if recordeOk('travessia', rid); allow delete: if equipe(); }
     match /recordes_expedicao/{rid} { allow read: if true; allow create, update: if recordeOk('expedicao', rid); allow delete: if equipe(); }
+    match /recordes_trilha/{rid} { allow read: if true; allow create, update: if recordeOk('trilha', rid); allow delete: if equipe(); }
  
     // Certificados do curso: qualquer um confere pelo código; só a equipe lista
     match /certificados/{cod} {
