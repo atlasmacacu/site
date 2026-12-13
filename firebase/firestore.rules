@@ -17,7 +17,8 @@ service cloud.firestore {
         && request.resource.data.tempo >= request.resource.data.total * 1.0
         && request.resource.data.tempo < 7200
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     // Ranking do jogo de palavras do Atlas (uma palavra por dia)
     match /ranking_palavras/{id} {
@@ -33,7 +34,8 @@ service cloud.firestore {
         && request.resource.data.tempo is number
         && request.resource.data.tempo > 0 && request.resource.data.tempo < 86400
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     // Ranking da Travessia de Macacu
     match /ranking_travessia/{id} {
@@ -49,7 +51,8 @@ service cloud.firestore {
         && request.resource.data.personagem in ['lontrilha','litosfera','hidrosfera','pirosfera','atmosfera']
         && request.resource.data.dificuldade in ['facil','normal','dificil']
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
       // Ranking da Expedição Macacu
     match /ranking_expedicao/{id} {
@@ -66,7 +69,8 @@ service cloud.firestore {
         && request.resource.data.cartas is int && request.resource.data.cartas >= 0 && request.resource.data.cartas <= 100
         && (!('nivel' in request.resource.data) || (request.resource.data.nivel is int && request.resource.data.nivel >= 1 && request.resource.data.nivel <= 2))
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     // Ranking do "Quem está poluindo?"
     match /ranking_qep/{id} {
@@ -80,7 +84,8 @@ service cloud.firestore {
         && request.resource.data.modo in ['impresso','digital']
         && request.resource.data.jogadores is int && request.resource.data.jogadores >= 1 && request.resource.data.jogadores <= 10
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     match /ranking_conquista/{id} {
       allow read: if true;
@@ -95,7 +100,8 @@ service cloud.firestore {
         && request.resource.data.acertos is int && request.resource.data.acertos >= 0 && request.resource.data.acertos <= 99
         && request.resource.data.temporada is string && request.resource.data.temporada.size() <= 10
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
       // ---------- Contas e jogadores ("Quem está jogando?") ----------
     // Resultado de ranking pode levar o jogador (uid + jogador). Se levar, tem de ser da conta conectada.

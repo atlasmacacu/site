@@ -4,46 +4,137 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#14231b">
 <title>Painel da equipe · Atlas Macacu</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&amp;display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="../assets/app/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&amp;display=swap" rel="stylesheet"/>
 <link href="../assets/css/site.css" rel="stylesheet"/>
 <style>
-.pn{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
-.pn h1{font-size:32px;margin-bottom:6px}
-.pn .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px;color:var(--ink2)}
+[hidden]{display:none!important}
+.pn{max-width:1150px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.pn h1{font-size:clamp(26px,5vw,34px);margin:6px 0}
+.pn h2{font-size:21px;margin:34px 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pn h2 small{font:600 13px "Nunito Sans",sans-serif;color:var(--ink2)}
+.pn .sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
+.pn .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px;color:var(--ink2)}
 .pn .bt,.pn .bt-sec{border:0;cursor:pointer}
-.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:0 0 28px}
-.num{background:var(--bg2);border-radius:10px;padding:16px 18px;border-top:5px solid var(--c,var(--verde))}
-.num b{display:block;font:800 40px/1 Montserrat,sans-serif;margin:4px 0 6px}
-.num span{font:700 14px Montserrat,sans-serif}
-.num small{display:block;color:var(--ink2);font-size:13px;margin-top:4px}
-.pn h2{font-size:22px;margin:28px 0 10px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha)}
+.pn .mini{font:700 13px Montserrat,sans-serif;padding:7px 12px;border-radius:8px;border:1px solid var(--linha);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+.pn .mini.perigo{border-color:#b4412b;color:#b4412b}
+.topo-pn{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px}
+.faixa4{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--laranja) 0 25%,var(--azul) 0 50%,var(--verde) 0 75%,var(--ouro) 0);margin:10px 0 18px}
+/* pendências */
+.alertas{display:grid;gap:10px}
+.alerta{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--bg2);border-left:7px solid var(--c,var(--verde))}
+.alerta b{font-family:Montserrat,sans-serif}.alerta .tx{flex:1;min-width:0}.alerta .tx small{display:block;color:var(--ink2)}
+.alerta .n{font:900 28px/1 Montserrat,sans-serif;min-width:44px;text-align:center}
+/* números */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.num{background:var(--bg2);border-radius:12px;padding:14px 16px;border-top:5px solid var(--c,var(--verde))}
+.num b{display:block;font:900 34px/1 Montserrat,sans-serif;margin:6px 0 4px}
+.num span{font:700 13px Montserrat,sans-serif}
+.num small{display:block;color:var(--ink2);font-size:12.5px}
+/* gráfico */
+.graf{display:flex;align-items:flex-end;gap:4px;height:170px;padding:10px 4px 0;border-bottom:2px solid var(--linha)}
+.graf div{flex:1;background:var(--verde);border-radius:5px 5px 0 0;position:relative;min-height:2px}
+.graf div.hoje{background:var(--laranja)}
+.graf div span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:700 11px Montserrat,sans-serif;color:var(--ink2)}
+.graf-dias{display:flex;gap:4px;padding:4px 4px 0}.graf-dias span{flex:1;text-align:center;font-size:10.5px;color:var(--ink2)}
+/* tabelas: no celular rolam de lado */
+.rola{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--linha);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linha);vertical-align:middle}
+th{font:700 12.5px Montserrat,sans-serif;color:var(--ink2);background:var(--bg2)}
+tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.jogo-nome{display:flex;align-items:center;gap:10px;font-weight:700}.jogo-nome img{width:34px;height:34px;border-radius:9px}
+.tag{display:inline-block;font:800 11px Montserrat,sans-serif;padding:3px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em}
+.tag.sim{background:#dcefd0;color:#2f5a1f}.tag.nao{background:#f3e7c3;color:#6b5512}.tag.parado{background:#f6d9d2;color:#8a2f1d}
+.suspeito td{background:#fdecea}
+.suspeito .nm::after{content:"  nome suspeito";font:800 10.5px Montserrat,sans-serif;color:#b4412b;text-transform:uppercase}
 .erro{color:#b4412b}
-.nota{color:var(--ink2);font-size:14px}
+.nota{color:var(--ink2);font-size:13.5px}
+.sel{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.sel button{font:700 13px Montserrat,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid var(--linha);background:var(--bg);color:var(--ink);cursor:pointer}
+.sel button.on{background:var(--mata,#14231b);color:#fff;border-color:transparent}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,46%),1fr));gap:10px}
+.atalhos a{display:block;padding:14px 16px;border-radius:12px;border:1px solid var(--linha);text-decoration:none;color:var(--ink);background:var(--bg)}
+.atalhos a b{display:block;font-family:Montserrat,sans-serif}.atalhos a small{color:var(--ink2)}
+.atalhos a:hover{border-color:var(--verde)}
+details.guia{border:1px solid var(--linha);border-radius:12px;padding:12px 16px;margin:8px 0;background:var(--bg)}
+details.guia summary{cursor:pointer;font:700 15px Montserrat,sans-serif}
+details.guia ol,details.guia ul{margin:8px 0 2px;padding-left:20px}details.guia li{margin:4px 0}
+code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
+@media (max-width:600px){.alerta{flex-wrap:wrap}.alerta .mini{margin-left:56px}}
 </style>
 </head>
 <body>
 <main class="pn">
-<p><a href="../">‹ Site do Atlas</a> · <a href="../patrimonios/equipe.html">Fotos recebidas</a></p>
+<div class="topo-pn"><a href="../">‹ Site do Atlas</a><a href="../jogar/">Página de jogos</a><a href="../jogar/divulgar.html">Divulgação</a><a href="../patrimonios/equipe.html">Fotos recebidas</a></div>
 <h1>Painel da equipe</h1>
+<div class="faixa4"></div>
 <p class="linha"><span id="quem">Entre com a conta Google da equipe.</span>
 <button class="bt" id="entrar" type="button">Entrar com Google</button>
 <button class="bt-sec" hidden id="sair" type="button">Sair</button>
 <button class="bt-sec" hidden id="atualizar" type="button">Atualizar números</button></p>
 <p class="erro" id="erro"></p>
+
 <div id="conteudo" hidden>
+  <h2>Precisa da sua atenção</h2>
+  <div class="alertas" id="alertas"><p class="nota">Verificando…</p></div>
+
+  <h2>Números gerais <small id="hora"></small></h2>
   <div class="nums" id="nums"></div>
+
+  <h2>Partidas por dia <small>últimos 14 dias, todos os jogos com ranking</small></h2>
+  <div class="graf" id="graf"></div><div class="graf-dias" id="grafDias"></div>
+
+  <h2>Jogos <small>partidas salvas nos rankings</small></h2>
+  <p class="sub">“Parado” = nenhuma partida nos últimos 7 dias. A Trilha das Esferas só guarda o recorde de cada jogador (sem lista de partidas).</p>
+  <div class="rola"><table><thead><tr><th>Jogo</th><th>Situação</th><th class="r">Hoje</th><th class="r">7 dias</th><th class="r">Total</th><th>Última partida</th><th class="r">No ranking geral</th><th></th></tr></thead><tbody id="jogos"></tbody></table></div>
+
+  <h2>Moderação dos rankings</h2>
+  <p class="sub">Confira os nomes que aparecem para o público. Nomes com palavrões ou ofensas ficam marcados em vermelho. <b>Remover</b> apaga a linha do ranking (o jogador continua podendo jogar).</p>
+  <div class="sel" id="selRank"></div>
+  <div class="rola"><table><thead><tr><th>#</th><th>Nome</th><th>Grupo</th><th class="r">Pontos</th><th class="r">Partidas</th><th>Atualizado</th><th></th></tr></thead><tbody id="rank"></tbody></table></div>
+
+  <h2>Últimas partidas <small>todos os jogos</small></h2>
+  <p class="sub">Para remover uma partida daqui, as regras do Firebase precisam estar publicadas na versão nova (veja “Regras do Firebase” no fim da página).</p>
+  <div class="rola"><table><thead><tr><th>Quando</th><th>Jogo</th><th>Nome</th><th>Grupo</th><th>Resultado</th><th></th></tr></thead><tbody id="recentes"></tbody></table></div>
+
   <h2>Jogadores por grupo</h2>
-  <table><thead><tr><th>Grupo</th><th class="r">Jogadores</th><th class="r">Equipes ou turmas</th></tr></thead><tbody id="escolas"></tbody></table>
+  <div class="rola"><table><thead><tr><th>Grupo</th><th class="r">Jogadores</th><th class="r">Equipes ou turmas</th><th class="r">Novos em 7 dias</th></tr></thead><tbody id="escolas"></tbody></table></div>
+
   <h2>Professores</h2>
-  <p class="nota">Quem pede acesso na Área do professor do curso. Professor aprovado vê gabaritos e soluções dos desafios.</p>
-  <table><thead><tr><th>Nome</th><th>Onde ensina</th><th>Disciplina</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="profs"></tbody></table>
-  <h2>Partidas nos rankings</h2>
-  <table><thead><tr><th>Jogo</th><th class="r">Partidas salvas</th><th class="r">Com login</th><th class="r">No ranking geral</th></tr></thead><tbody id="jogos"></tbody></table>
-  <p class="nota" style="margin-top:20px">Contas = e-mails Google que já entraram nos jogos (uma conta usada por várias pessoas pode ter muitos jogadores). Jogadores = perfis criados em "Quem está jogando?". Visitas ao site e aos jogos ficam no Google Analytics.</p>
+  <p class="sub">Quem pede acesso na Área do professor do curso. Professor aprovado vê gabaritos e soluções dos desafios.</p>
+  <div class="rola"><table><thead><tr><th>Nome</th><th>Onde ensina</th><th>Disciplina</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="profs"></tbody></table></div>
+
+  <h2>Atalhos da equipe</h2>
+  <div class="atalhos">
+    <a href="https://docs.google.com/spreadsheets/d/1VfZHRYkJQJPEjWkD_7kjpJ-8lBQYmmBeMjtz2dVuE4w/edit" target="_blank" rel="noopener"><b>Planilha do site</b><small>textos, mapas, eventos, aba “jogos”</small></a>
+    <a href="https://github.com/atlasmacacu/site" target="_blank" rel="noopener"><b>GitHub do site</b><small>arquivos do site e dos jogos</small></a>
+    <a href="https://console.firebase.google.com/project/atlasmacacu-d2fd3/firestore/rules" target="_blank" rel="noopener"><b>Regras do Firebase</b><small>publicar regras, lista da equipe</small></a>
+    <a href="https://analytics.google.com/" target="_blank" rel="noopener"><b>Google Analytics</b><small>visitas, instalações do app (evento app_instalado)</small></a>
+    <a href="../patrimonios/equipe.html"><b>Fotos recebidas</b><small>aprovar fotos dos patrimônios</small></a>
+    <a href="../jogar/divulgar.html"><b>Divulgação</b><small>QR codes, cartazes e textos prontos</small></a>
+    <a href="../expedicao/editor.html"><b>Editor da Expedição</b><small>mapa, textos e modelos</small></a>
+    <a href="../travessia/editor.html"><b>Editor da Travessia</b><small>fases e textos</small></a>
+    <a href="../quemestapoluindo/editor.html"><b>Editor do Quem está poluindo?</b><small>tarefas e mapa</small></a>
+    <a href="../app/"><b>App do Atlas</b><small>endereço para instalar: atlasmacacu.com.br/app</small></a>
+  </div>
+
+  <h2>Guias rápidos</h2>
+  <details class="guia"><summary>Lançar ou esconder um jogo</summary><ol>
+    <li>No GitHub, arquivo <code>data/apps.json</code>: <code>"divulgar": "sim"</code> mostra o jogo na página de jogos e no Google; <code>"nao"</code> esconde (o jogo continua funcionando para quem tem o link).</li>
+    <li>Na planilha, aba <b>jogos</b>: uma linha por card do site (título, endereço, descrição, etiquetas, cor e imagem).</li>
+    <li>Material de divulgação do jogo: <a href="../jogar/divulgar.html">jogar/divulgar.html</a>.</li></ol></details>
+  <details class="guia"><summary>Incluir alguém na equipe (acesso a este painel)</summary><ol>
+    <li>Abra as <a href="https://console.firebase.google.com/project/atlasmacacu-d2fd3/firestore/rules" target="_blank" rel="noopener">regras do Firebase</a>.</li>
+    <li>Procure <code>function equipe()</code> e acrescente o e-mail Google da pessoa na lista entre colchetes.</li>
+    <li>Clique em <b>Publicar</b>. Guarde a mesma mudança no arquivo <code>firebase/firestore.rules</code> do GitHub.</li></ol></details>
+  <details class="guia"><summary>Endereços para divulgar</summary><ul>
+    <li>Sempre <b>www.atlasmacacu.com.br/</b>nome-do-jogo (ex.: <code>atlasmacacu.com.br/ondefica</code>). O endereço do github.io guarda outro login no aparelho.</li>
+    <li>App do Atlas: <b>atlasmacacu.com.br/app</b>. Todos os jogos: <b>atlasmacacu.com.br/jogar</b>.</li></ul></details>
+  <details class="guia"><summary>Regras do Firebase</summary><p class="nota">As regras ficam no GitHub em <code>firebase/firestore.rules</code>. Sempre que esse arquivo mudar, copie o conteúdo inteiro para o console do Firebase e clique em Publicar. A versão de dez/2026 permite à equipe remover partidas com nomes impróprios (seção “Últimas partidas”).</p></details>
 </div>
 </main>
 <script type="module">
@@ -62,8 +153,38 @@ const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firesto
 const app = initializeApp(FB), auth = A.getAuth(app), db = F.getFirestore(app);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const fmt = n => Number(n).toLocaleString('pt-BR');
-const JOGOS = [['Onde fica?', 'ranking_localidades', 'recordes_ondefica'], ['Palavra do Atlas', 'ranking_palavras', 'placar_palavras'], ['Travessia de Macacu', 'ranking_travessia', 'recordes_travessia'], ['Expedição Geográfica', 'ranking_expedicao', 'recordes_expedicao']];
+const fmt = n => n === null || n === undefined ? '–' : Number(n).toLocaleString('pt-BR');
+const ts = d => F.Timestamp.fromDate(d);
+const quando = t => {
+  if (!t?.seconds) return '–';
+  const s = Date.now() / 1000 - t.seconds;
+  if (s < 3600) return `há ${Math.max(1, Math.round(s / 60))} min`;
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
+  if (s < 86400 * 30) return `há ${Math.round(s / 86400)} dia${s < 86400 * 1.5 ? '' : 's'}`;
+  return new Date(t.seconds * 1000).toLocaleDateString('pt-BR');
+};
+
+// id, nome, coleção de partidas, coleção do ranking geral, como mostrar o resultado de uma partida
+const JOGOS = [
+  {id: 'ondefica', nome: 'Onde fica?', col: 'ranking_localidades', geral: 'recordes_ondefica', res: d => `${d.acertos}/${d.total} · ${Math.round(d.tempo)} s · ${d.escala}`},
+  {id: 'palavras', nome: 'Palavras do Atlas', col: 'ranking_palavras', geral: 'placar_palavras', res: d => d.acertou ? `acertou em ${d.tentativas}` : 'não acertou'},
+  {id: 'travessia', nome: 'Travessia de Macacu', col: 'ranking_travessia', geral: 'recordes_travessia', res: d => `${fmt(d.pontos)} pts · ${d.fases} fases`},
+  {id: 'expedicao', nome: 'Expedição Macacu', col: 'ranking_expedicao', geral: 'recordes_expedicao', res: d => `${fmt(d.pontos)} pts · cap. ${d.capitulo}`},
+  {id: 'quemestapoluindo', nome: 'Quem está poluindo?', col: 'ranking_qep', geral: '', res: d => `${d.papel === 'sabotador' ? 'Sabotador' : 'Guardião'} · ${d.venceu ? 'venceu' : 'perdeu'} · ${fmt(d.pontos)} pts`},
+  {id: 'trilhadasesferas', nome: 'Trilha das Esferas', col: '', geral: 'recordes_trilha', res: () => ''},
+  {id: 'conquista', nome: 'Conquista de Macacu', col: 'ranking_conquista', geral: '', res: d => `${esc(d.equipe || '')} · ${d.venceu ? 'venceu' : 'jogou'} · ${d.modo}`}
+];
+
+// Nomes impróprios (comparação sem acento e sem maiúsculas). Para acrescentar uma palavra, coloque na lista.
+// PALAVRAS: aparecem em qualquer parte do nome. CURTAS: só como palavra inteira (evita marcar "computador", "Carolina"...).
+const PALAVRAS = ['porra', 'caralho', 'merda', 'putinha', 'putaria', 'viado', 'buceta', 'boceta', 'xoxota', 'piroca', 'cacete', 'bosta', 'arrombad', 'vagabund', 'otario', 'babaca', 'idiota', 'imbecil', 'retardad', 'cuzao', 'foder', 'fodase', 'nazista', 'hitler', 'sapatao', 'traveco', 'prostitut', 'vagina'];
+const CURTAS = ['cu', 'kct', 'krl', 'crl', 'fdp', 'pqp', 'vsf', 'tnc', 'puta', 'puto', 'rola', 'foda', 'corno', 'sexo', 'transa', 'bicha', 'veado', 'macaco', 'macaca', 'penis', 'nazi'];
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[0@]/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5|\$/g, 's');
+const suspeito = (...t) => { const s = norm(t.join(' ')); const so = s.replace(/[^a-z]/g, ''); return PALAVRAS.some(p => so.includes(p)) || s.split(/[^a-z]+/).some(w => CURTAS.includes(w)); };
+
+let APPS = [];
+try { APPS = await (await fetch('../data/apps.json', {cache: 'no-cache'})).json(); } catch (e) {}
+const divulgado = id => { const a = APPS.find(x => x.id === id); return a ? !/^n/i.test(String(a.divulgar)) : false; };
 
 $('#entrar').onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(e => $('#erro').textContent = 'Não foi possível entrar: ' + e.message);
 $('#sair').onclick = () => A.signOut(auth);
@@ -75,16 +196,146 @@ A.onAuthStateChanged(auth, u => {
 });
 
 const conta = async q => { try { return (await F.getCountFromServer(q)).data().count; } catch (e) { console.warn(e); return null; } };
+const desde = (col, d) => conta(F.query(F.collection(db, col), F.where('data', '>=', ts(d))));
+
+/* ---------- professores ---------- */
+let profsPend = 0;
 async function profs() {
   try {
     const s = await F.getDocs(F.collection(db, 'professores'));
     const l = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.status === 'pendente' ? 0 : 1) - (b.status === 'pendente' ? 0 : 1));
-    $('#profs').innerHTML = l.length ? l.map(p => `<tr data-p="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${esc(p.instituicao)}</td><td>${esc(p.disciplina)}</td><td>${esc(p.email)}</td><td>${p.status === 'aprovado' ? 'Aprovado' : 'Pendente'}</td>
-      <td>${p.status === 'aprovado' ? '<button class="bt-sec" data-tira type="button">Tirar acesso</button>' : '<button class="bt" data-ok type="button">Aprovar</button> <button class="bt-sec" data-tira type="button">Recusar</button>'}</td></tr>`).join('')
+    profsPend = l.filter(p => p.status !== 'aprovado').length;
+    $('#profs').innerHTML = l.length ? l.map(p => `<tr data-p="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${esc(p.instituicao)}</td><td>${esc(p.disciplina)}</td><td>${esc(p.email)}</td><td>${p.status === 'aprovado' ? '<span class="tag sim">Aprovado</span>' : '<span class="tag nao">Pendente</span>'}</td>
+      <td>${p.status === 'aprovado' ? '<button class="mini" data-tira type="button">Tirar acesso</button>' : '<button class="mini" data-ok type="button">Aprovar</button> <button class="mini perigo" data-tira type="button">Recusar</button>'}</td></tr>`).join('')
       : '<tr><td colspan="6">Nenhum pedido ainda.</td></tr>';
   } catch (e) { $('#profs').innerHTML = '<tr><td colspan="6">Não foi possível carregar (publique as regras novas do Firebase).</td></tr>'; }
 }
+
+/* ---------- moderação: ranking geral ---------- */
+let rankAtual = JOGOS.find(j => j.geral);
+function selRank() {
+  $('#selRank').innerHTML = JOGOS.filter(j => j.geral).map(j => `<button type="button" data-rank="${j.id}" class="${j === rankAtual ? 'on' : ''}">${esc(j.nome)}</button>`).join('');
+}
+async function rank() {
+  selRank();
+  $('#rank').innerHTML = '<tr><td colspan="7">Carregando…</td></tr>';
+  try {
+    const s = await F.getDocs(F.query(F.collection(db, rankAtual.geral), F.orderBy('pontos', 'desc'), F.limit(50)));
+    $('#rank').innerHTML = s.docs.map((d, i) => { const x = d.data(); const sus = suspeito(x.apelido, x.escola, x.turma);
+      return `<tr class="${sus ? 'suspeito' : ''}" data-geral="${esc(rankAtual.geral)}" data-id="${esc(d.id)}"><td>${i + 1}</td><td class="nm">${esc(x.apelido)}</td><td>${esc([x.escola, x.turma].filter(Boolean).join(' · ')) || '–'}</td><td class="r">${fmt(x.pontos)}</td><td class="r">${fmt(x.partidas)}</td><td>${quando(x.atualizado)}</td><td><button class="mini perigo" data-del type="button">Remover</button></td></tr>`; }).join('') || '<tr><td colspan="7">Ninguém no ranking ainda.</td></tr>';
+  } catch (e) { $('#rank').innerHTML = `<tr><td colspan="7">Não foi possível carregar: ${esc(e.message)}</td></tr>`; }
+}
+
+/* ---------- carregamento ---------- */
+async function carrega() {
+  $('#nums').innerHTML = '<p class="nota">Contando…</p>';
+  $('#hora').textContent = 'atualizado às ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+  try {
+    const hoje0 = new Date(); hoje0.setHours(0, 0, 0, 0);
+    const d7 = new Date(Date.now() - 7 * 864e5);
+    const [contas, jogs, certs, pend] = await Promise.all([
+      conta(F.collection(db, 'contas')),
+      F.getDocs(F.collectionGroup(db, 'jogadores')),
+      conta(F.collection(db, 'certificados')),
+      conta(F.query(F.collection(db, 'fotos_enviadas'), F.where('status', '==', 'pendente')))
+    ]);
+    if (contas === null) throw new Error('permissão');
+    const js = jogs.docs.map(d => d.data());
+    const semana = Date.now() / 1000 - 7 * 86400;
+    const novos = js.filter(j => (j.criado?.seconds || 0) > semana).length;
+    const livres = js.filter(j => !j.escola).length;
+    const nomesRuins = js.filter(j => suspeito(j.apelido, j.escola, j.turma));
+    let pub = 0;
+    try { const ix = await F.getDoc(F.doc(db, 'fotos_publicadas', 'indice')); if (ix.exists()) pub = Object.values(ix.data().itens || {}).reduce((s, x) => s + Object.keys(x || {}).length, 0); } catch (e) {}
+
+    // jogos: hoje, 7 dias, total, última partida, ranking geral
+    const linhas = await Promise.all(JOGOS.map(async j => {
+      const [hoje, sete, tot, ult, ger] = await Promise.all([
+        j.col ? desde(j.col, hoje0) : null, j.col ? desde(j.col, d7) : null, j.col ? conta(F.collection(db, j.col)) : null,
+        j.col ? F.getDocs(F.query(F.collection(db, j.col), F.orderBy('data', 'desc'), F.limit(8))).catch(() => null) : null,
+        j.geral ? conta(F.collection(db, j.geral)) : null]);
+      return {j, hoje, sete, tot, ult, ger};
+    }));
+    const partHoje = linhas.reduce((s, l) => s + (l.hoje || 0), 0), part7 = linhas.reduce((s, l) => s + (l.sete || 0), 0);
+
+    $('#nums').innerHTML = [
+      ['Partidas hoje', partHoje, `${fmt(part7)} nos últimos 7 dias`, 'var(--laranja)'],
+      ['Jogadores', js.length, `${fmt(novos)} novos nos últimos 7 dias`, 'var(--verde)'],
+      ['Contas Google', contas, 'e-mails que já entraram nos jogos', 'var(--azul)'],
+      ['Em grupos', js.length - livres, `${fmt(livres)} jogam por conta própria`, 'var(--ouro)'],
+      ['Fotos publicadas', pub, `${fmt(pend ?? 0)} esperando aprovação`, 'var(--lima)'],
+      ['Certificados', certs ?? 0, 'curso Programando com o Atlas', 'var(--azul)']
+    ].map(([t, n, s, c]) => `<div class="num" style="--c:${c}"><span>${t}</span><b>${fmt(n)}</b><small>${s}</small></div>`).join('');
+
+    $('#jogos').innerHTML = linhas.map(({j, hoje, sete, tot, ult, ger}) => {
+      const u = ult?.docs?.[0]?.data()?.data;
+      const parado = j.col && sete === 0;
+      const sit = !divulgado(j.id) ? '<span class="tag nao">Escondido</span>' : parado ? '<span class="tag parado">Parado</span>' : '<span class="tag sim">No ar</span>';
+      return `<tr><td><div class="jogo-nome"><img src="../assets/app/jogos/${j.id}-192.png" alt="">${esc(j.nome)}</div></td><td>${sit}</td><td class="r">${fmt(hoje)}</td><td class="r">${fmt(sete)}</td><td class="r">${fmt(tot)}</td><td>${j.col ? quando(u) : '–'}</td><td class="r">${fmt(ger)}</td><td><a class="mini" href="../${j.id}/" target="_blank" rel="noopener">Abrir</a></td></tr>`;
+    }).join('');
+
+    // últimas partidas (todas os jogos juntos)
+    const rec = [];
+    linhas.forEach(({j, ult}) => ult?.docs?.forEach(d => rec.push({j, id: d.id, x: d.data()})));
+    rec.sort((a, b) => (b.x.data?.seconds || 0) - (a.x.data?.seconds || 0));
+    const recSus = rec.filter(r => suspeito(r.x.nome, r.x.turma)).length;
+    $('#recentes').innerHTML = rec.slice(0, 25).map(({j, id, x}) => `<tr class="${suspeito(x.nome, x.turma) ? 'suspeito' : ''}" data-col="${j.col}" data-id="${esc(id)}"><td>${quando(x.data)}</td><td>${esc(j.nome)}</td><td class="nm">${esc(x.nome)}</td><td>${esc(x.turma) || '–'}</td><td>${(() => { try { return j.res(x); } catch (e) { return ''; } })()}</td><td><button class="mini perigo" data-del type="button">Remover</button></td></tr>`).join('') || '<tr><td colspan="6">Nenhuma partida ainda.</td></tr>';
+
+    // gráfico 14 dias
+    const dias = [...Array(14)].map((_, i) => { const d = new Date(hoje0); d.setDate(d.getDate() - 13 + i); return d; });
+    const cols = JOGOS.filter(j => j.col).map(j => j.col);
+    const porDia = await Promise.all(dias.map(async (d, i) => {
+      const fim = new Date(d); fim.setDate(fim.getDate() + 1);
+      const n = await Promise.all(cols.map(c => conta(F.query(F.collection(db, c), F.where('data', '>=', ts(d)), F.where('data', '<', ts(fim))))));
+      return n.reduce((s, v) => s + (v || 0), 0);
+    }));
+    const max = Math.max(1, ...porDia);
+    $('#graf').innerHTML = porDia.map((n, i) => `<div class="${i === 13 ? 'hoje' : ''}" style="height:${Math.round(n / max * 100)}%" title="${dias[i].toLocaleDateString('pt-BR')}: ${n} partidas"><span>${n || ''}</span></div>`).join('');
+    $('#grafDias').innerHTML = dias.map((d, i) => `<span>${i === 13 ? 'hoje' : d.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'})}</span>`).join('');
+
+    // por grupo
+    const g = {};
+    js.forEach(j => { const k = j.escola || 'Por conta própria'; const x = (g[k] = g[k] || {n: 0, t: new Set(), novos: 0}); x.n++; if (j.turma) x.t.add(j.turma); if ((j.criado?.seconds || 0) > semana) x.novos++; });
+    $('#escolas').innerHTML = Object.entries(g).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${fmt(v.n)}</td><td class="r">${v.t.size || '–'}</td><td class="r">${v.novos || '–'}</td></tr>`).join('') || '<tr><td colspan="4">Nenhum jogador ainda.</td></tr>';
+
+    await profs();
+    await rank();
+    const rankSus = document.querySelectorAll('#rank .suspeito').length;
+
+    // pendências
+    const al = [];
+    if (pend) al.push(['var(--lima)', pend, 'fotos esperando aprovação', 'enviadas pelo público na página Patrimônios', '<a class="mini" href="../patrimonios/equipe.html">Ver fotos</a>']);
+    if (profsPend) al.push(['var(--azul)', profsPend, 'pedidos de acesso de professor', 'aprovar ou recusar na seção Professores', '<a class="mini" href="#profs">Ver pedidos</a>']);
+    if (recSus + rankSus) al.push(['#b4412b', recSus + rankSus, 'nomes suspeitos nos rankings', 'marcados em vermelho nas seções de moderação', '<a class="mini" href="#rank">Conferir</a>']);
+    if (nomesRuins.length) al.push(['#b4412b', nomesRuins.length, 'jogadores com nome suspeito', nomesRuins.slice(0, 4).map(j => esc(j.apelido)).join(', ') + (nomesRuins.length > 4 ? '…' : '') + ' (só o dono da conta apaga o jogador; remova dos rankings)', '']);
+    const parados = linhas.filter(l => l.j.col && divulgado(l.j.id) && l.sete === 0).map(l => l.j.nome);
+    if (parados.length) al.push(['var(--ouro)', parados.length, 'jogos sem partidas em 7 dias', esc(parados.join(', ')) + ': vale divulgar de novo', '<a class="mini" href="../jogar/divulgar.html">Divulgação</a>']);
+    $('#alertas').innerHTML = al.length ? al.map(([c, n, t, s, b]) => `<div class="alerta" style="--c:${c}"><div class="n">${fmt(n)}</div><div class="tx"><b>${t}</b><small>${s}</small></div>${b}</div>`).join('')
+      : '<div class="alerta"><div class="n">✓</div><div class="tx"><b>Tudo em dia</b><small>Nenhuma foto, pedido ou nome esperando a equipe.</small></div></div>';
+  } catch (e) {
+    console.error(e);
+    $('#nums').innerHTML = ''; $('#alertas').innerHTML = '';
+    $('#erro').textContent = /permiss/i.test(e.message + e.code) ? 'Esta conta não está na lista da equipe, ou as regras novas do Firebase ainda não foram publicadas.' : 'Erro ao carregar: ' + e.message;
+  }
+}
+
+/* ---------- cliques ---------- */
 document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-rank]');
+  if (b) { rankAtual = JOGOS.find(j => j.id === b.dataset.rank); return rank(); }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const tr = del.closest('tr'); const nome = tr.querySelector('.nm')?.textContent || '';
+    if (!confirm(`Remover "${nome}" deste ranking?`)) return;
+    try {
+      await F.deleteDoc(F.doc(db, tr.dataset.geral || tr.dataset.col, tr.dataset.id));
+      tr.remove();
+    } catch (err) {
+      $('#erro').textContent = /permiss/i.test(err.message + err.code) ? 'Sem permissão para remover. Publique a versão nova das regras do Firebase (arquivo firebase/firestore.rules do GitHub).' : 'Não foi possível remover: ' + err.message;
+      $('#erro').scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+    return;
+  }
   const tr = e.target.closest('[data-p]'); if (!tr) return;
   try {
     if (e.target.closest('[data-ok]')) await F.updateDoc(F.doc(db, 'professores', tr.dataset.p), {status: 'aprovado'});
@@ -93,49 +344,6 @@ document.addEventListener('click', async e => {
     profs();
   } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
 });
-async function carrega() {
-  $('#nums').innerHTML = '<p class="nota">Contando…</p>';
-  try {
-    const certs = await conta(F.collection(db, 'certificados'));
-    const [contas, jogs, placar, pend] = await Promise.all([
-      conta(F.collection(db, 'contas')),
-      F.getDocs(F.collectionGroup(db, 'jogadores')),
-      conta(F.collection(db, 'placar_palavras')),
-      conta(F.query(F.collection(db, 'fotos_enviadas'), F.where('status', '==', 'pendente')))
-    ]);
-    if (contas === null) throw new Error('permissão');
-    const js = jogs.docs.map(d => d.data());
-    const semana = Date.now() / 1000 - 7 * 86400;
-    const novos = js.filter(j => (j.criado?.seconds || 0) > semana).length;
-    const livres = js.filter(j => !j.escola).length;
-    let pub = 0;
-    try { const ix = await F.getDoc(F.doc(db, 'fotos_publicadas', 'indice')); if (ix.exists()) pub = Object.values(ix.data().itens || {}).reduce((s, x) => s + Object.keys(x || {}).length, 0); } catch (e) {}
-    $('#nums').innerHTML = [
-      ['Contas Google', contas, 'e-mails que já entraram nos jogos', 'var(--azul)'],
-      ['Jogadores', js.length, `${fmt(novos)} novos nos últimos 7 dias`, 'var(--verde)'],
-      ['Em grupos', js.length - livres, `${fmt(livres)} jogam por conta própria`, 'var(--laranja)'],
-      ['No ranking geral do Palavras', placar ?? 0, 'jogadores com pontos somados', 'var(--ouro)'],
-      ['Fotos publicadas', pub, `${fmt(pend ?? 0)} esperando aprovação`, 'var(--lima)'],
-      ['Certificados emitidos', certs ?? 0, 'curso Programando com o Atlas', 'var(--laranja)']
-    ].map(([t, n, s, c]) => `<div class="num" style="--c:${c}"><span>${t}</span><b>${fmt(n)}</b><small>${s}</small></div>`).join('');
-    // por escola
-    const g = {};
-    js.forEach(j => { const k = j.escola || 'Por conta própria'; (g[k] = g[k] || {n: 0, t: new Set()}).n++; if (j.turma) g[k].t.add(j.turma); });
-    $('#escolas').innerHTML = Object.entries(g).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${fmt(v.n)}</td><td class="r">${v.t.size || '–'}</td></tr>`).join('') || '<tr><td colspan="3">Nenhum jogador ainda.</td></tr>';
-    // jogos
-    const linhas = await Promise.all(JOGOS.map(async ([nome, col, rec]) => {
-      const [tot, log, ger] = await Promise.all([conta(F.collection(db, col)), conta(F.query(F.collection(db, col), F.where('uid', '>', ''))), conta(F.collection(db, rec))]);
-      const n = v => v === null ? '–' : fmt(v);
-      return `<tr><td>${nome}</td><td class="r">${n(tot)}</td><td class="r">${n(log)}</td><td class="r">${n(ger)}</td></tr>`;
-    }));
-    $('#jogos').innerHTML = linhas.join('');
-    profs();
-  } catch (e) {
-    console.error(e);
-    $('#nums').innerHTML = '';
-    $('#erro').textContent = /permiss/i.test(e.message + e.code) ? 'Esta conta não está na lista da equipe, ou as regras novas do Firebase ainda não foram publicadas.' : 'Erro ao carregar: ' + e.message;
-  }
-}
 </script>
 </body>
 </html>

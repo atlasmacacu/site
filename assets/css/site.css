@@ -164,7 +164,9 @@ button{cursor:pointer}
 .jogo .bt{align-self:flex-start;margin-top:auto}
 .instalar-jogos{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px 20px;border:1px solid var(--linha);border-left:8px solid var(--verde);border-radius:var(--r);background:var(--bg2);color:var(--ink);text-decoration:none}
 .instalar-jogos:hover{border-color:var(--verde)}
-.instalar-jogos .ics{display:flex;flex:none}.instalar-jogos .ics img{width:44px;height:44px;border-radius:11px;margin-right:-8px;box-shadow:0 0 0 2px var(--bg2)}
+.instalar-jogos .ics{display:flex;flex:none}.instalar-jogos .ics img{width:40px;height:40px;border-radius:10px;margin-right:-10px;box-shadow:0 0 0 2px var(--bg2)}
+.instalar-jogos>span:last-child{flex:1;min-width:0}
+@media (max-width:720px){.instalar-jogos{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}.instalar-jogos .ics img{width:36px;height:36px;margin-right:-9px}}
 .instalar-jogos b{font-family:Montserrat,sans-serif}
 
 /* projeto, equipe, eventos, faq */
