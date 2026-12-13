@@ -31,6 +31,7 @@ kbd{border:1px solid #999;border-bottom-width:3px;padding:0 5px;font-size:12px;b
 .lobby-jog .j{border:2px solid var(--tinta);padding:4px;display:grid;justify-items:center;text-align:center;font-weight:800;font-size:12px;line-height:1.15;position:relative}
 .lobby-jog .j canvas{width:72px;height:90px}
 .lobby-jog .j .cor{position:absolute;left:0;right:0;bottom:0;height:5px}
+.lobby-jog .j .troca-atlas{border:2px solid var(--tinta);background:#fff;font:800 10px Montserrat;padding:3px 6px;margin:2px 0 6px;cursor:pointer;box-shadow:2px 2px 0 #e07a2e}
 .lobby-jog .j em{font-style:normal;font-weight:600;color:var(--cinza);font-size:10px}
 @media (max-width:720px){.lobby-corpo{grid-template-columns:1fr}.lobby-topo b{font-size:34px}}
 

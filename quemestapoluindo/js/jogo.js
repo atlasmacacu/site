@@ -74,6 +74,7 @@ function montarMenu() {
   desenharMenu();
 }
 function desenharMenu() { $("pers").querySelectorAll("button").forEach(b => retratoCv(b.querySelector("canvas"), b.dataset.id, null)); retratoCv($("qm-pers-cv"), EU.avatar, null); $("qm-pers-nome").textContent = M.NOMES[EU.avatar]; }
+function marcarModoAtlas() { document.querySelectorAll("#modo-atlas button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === EU.atlas)); }
 document.querySelectorAll("#modo-atlas button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.m === EU.atlas); b.onclick = () => { EU.atlas = b.dataset.m; document.querySelectorAll("#modo-atlas button").forEach(x => x.setAttribute("aria-pressed", x === b)); guardarPref(); }; });
 document.querySelectorAll("#perfis button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.p === M.PERFIL); b.onclick = () => { try { localStorage.setItem("qep_perfil", b.dataset.p); } catch {} if (b.dataset.p !== M.PERFIL) location.reload(); }; });
 function lerNome() {
@@ -160,13 +161,21 @@ async function vigiarAnfitriao() {
 }
 function msgAnf(k, txt) { if (k === S.k) toast(txt); else S.rede.push(`${S.P}/msgs/${k}`, { txt, t: S.rede.agora() }); }
 
+// no lobby, o Atlas mostrado segue a regra da sala; se cada um escolhe, o próprio jogador troca tocando no seu cartão
+function rotuloAtlas(k, j) {
+  const fixo = S.cfg && S.cfg.atlas !== "livre", m = fixo ? S.cfg.atlas : j.atlas, txt = m === "digital" ? "💻 Atlas digital" : "📖 Atlas impresso";
+  if (j.bot) return `<em>🤖 Jogador do computador</em>`;
+  if (k === S.k && !fixo) return `<button type="button" class="troca-atlas" title="Trocar como você vai consultar o Atlas">${txt} ⇄</button>`;
+  return `<em>${txt}${fixo ? " (regra da sala)" : ""}</em>`;
+}
 function desenharLobby() {
   if (!S.info || S.E && S.E.fase !== "lobby") return;
   const ks = Object.keys(S.jog).sort((a, b) => (S.jog[a].t || 0) - (S.jog[b].t || 0)), host = ehHost();
   $("lobby-n").textContent = `(${ks.length}/10)`;
   $("lobby-tipo").textContent = S.local ? "Partida neste aparelho, com jogadores do computador." : S.info.aberta ? "Sala aberta: aparece na lista de salas abertas." : "Sala privada: passe o código para quem vai jogar.";
   const el = $("lobby-jog"); el.innerHTML = "";
-  ks.forEach((k, i) => { const j = S.jog[k], d = document.createElement("div"); d.className = "j"; d.innerHTML = `<canvas width="120" height="150"></canvas><span>${esc(j.nome)}${k === S.info.host ? " 👑" : ""}</span><em>${j.atlas === "digital" ? "💻 Atlas digital" : "📖 Atlas impresso"}</em><i class="cor" style="background:${corCss(CORES[i % 10])}"></i>`; el.appendChild(d); retratoCv(d.querySelector("canvas"), j.avatar, j.acess); });
+  ks.forEach((k, i) => { const j = S.jog[k], d = document.createElement("div"); d.className = "j"; d.innerHTML = `<canvas width="120" height="150"></canvas><span>${esc(j.nome)}${k === S.info.host ? " 👑" : ""}</span>${rotuloAtlas(k, j)}<i class="cor" style="background:${corCss(CORES[i % 10])}"></i>`; el.appendChild(d); retratoCv(d.querySelector("canvas"), j.avatar, j.acess);
+    const tb = d.querySelector(".troca-atlas"); if (tb) tb.onclick = () => { EU.atlas = EU.atlas === "digital" ? "impresso" : "digital"; guardarPref(); marcarModoAtlas(); S.rede.update(`${S.P}/jogadores/${S.k}`, { atlas: EU.atlas }); }; });
   $("lobby-bots").classList.toggle("oculto", !host);
   for (const id of ["cfg-sab", "cfg-tar", "cfg-disc", "cfg-rev", "cfg-atlas", "cfg-chat"]) $(id).disabled = !host;
   $("cfg-sab").value = S.cfg.sab; $("cfg-tar").value = S.cfg.ntarefas; $("cfg-disc").value = S.cfg.discussao; $("cfg-rev").value = S.cfg.revelar ? "1" : "0"; $("cfg-atlas").value = S.cfg.atlas; $("cfg-chat").value = S.cfg.chatLivre ? "1" : "0";

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../expedicao/css/style.css?v=5">
-<link rel="stylesheet" href="css/qep.css?v=3">
+<link rel="stylesheet" href="css/qep.css?v=4">
 </head>
 <body>
 
@@ -162,7 +162,7 @@
   if (!["editor", "previa", "teste"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=3").catch(() => {}); }
   (async () => {
     try { await EDICAO.prepararJogo("quemestapoluindo"); } catch (e) { console.warn(e); }
-    await import("./js/jogo.js?v=2");
+    await import("./js/jogo.js?v=3");
   })();
 </script>
 </body>
