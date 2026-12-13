@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Conquista de Macacu | Atlas Macacu</title>
-<!-- Página provisória: substitua este arquivo pelo index.html do jogo e mantenha o bloco "App do jogo" no <head>. -->
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14231b;color:#e8efe9;font:17px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-img.ic{width:132px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.4)}h1{font:800 30px Montserrat,sans-serif;margin:18px 0 6px}a{color:#bfe39a}
-.f{height:6px;width:180px;margin:16px auto;background:linear-gradient(90deg,#de824c 0 25%,#6da7d3 0 50%,#89ad52 0 75%,#c9b247 0);border-radius:3px}</style>
+<meta name="description" content="Jogo de estratégia por equipes do Atlas Macacu: conquiste as localidades de Cachoeiras de Macacu resolvendo desafios do Atlas e cuidando do Equilíbrio do Município.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Caveat:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cq.css?v=1">
 
 <!-- App do jogo: instalar com ícone próprio e prévia do link (ver data/apps.json) -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -33,6 +33,127 @@ img.ic{width:132px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.4)}h1{f
 <!-- /App do jogo -->
 </head>
 <body>
-<main><img class="ic" src="../assets/app/jogos/conquista-512.png" alt=""><h1>Conquista de Macacu</h1><div class="f"></div><p>Em breve, um novo jogo do Atlas Macacu.</p><p><a href="../">Conheça o Atlas Macacu</a></p></main>
+
+<!-- ================= MESA DO CARTÓGRAFO (menu) ================= -->
+<section id="tela-mesa" class="mesa">
+  <div class="mesa-luz" aria-hidden="true"></div>
+  <div class="ficha" id="ficha">
+    <span class="ficha-furo" aria-hidden="true"></span>
+    <label for="nome">Seu nome</label><input type="text" id="nome" maxlength="20" autocomplete="off" placeholder="Seu nome">
+    <label for="turma">Turma ou grupo</label><input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: 7º ano B">
+  </div>
+
+  <button class="obj caderno" id="b-caderno" type="button"><span class="caderno-capa"><span class="caderno-espiral" aria-hidden="true"></span><b>Caderno de campo</b><small>Como jogar</small></span></button>
+  <button class="obj passaporte-obj" id="b-passaporte" type="button"><span class="pp-capa"><small>Atlas Macacu</small><b>Passaporte<br>de Macacu</b><span class="pp-brasao" aria-hidden="true"></span><em id="pp-cont">0 de 61 carimbos</em></span></button>
+
+  <div class="atlas" id="atlas">
+    <div class="atlas-capa" aria-hidden="true"></div>
+    <div class="pag esq">
+      <small class="pag-sobre">Atlas Macacu apresenta</small>
+      <h1>Conquista<br><span>de Macacu</span></h1>
+      <p class="pag-lema">Quem conhece o município, conquista o município.</p>
+      <p class="pag-meta" id="pag-meta">61 localidades · 5 equipes · 1 Equilíbrio</p>
+      <svg class="rosa" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#6b4a2c" stroke-width="1.4"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="24" stroke-dasharray="2 3"/></g><path d="M50 8l6 36-6 6-6-6z" fill="#6b4a2c"/><path d="M50 92l-6-36 6-6 6 6z" fill="#c9b48e" stroke="#6b4a2c"/><path d="M8 50l36-6 6 6-6 6z" fill="#c9b48e" stroke="#6b4a2c"/><path d="M92 50l-36 6-6-6 6-6z" fill="#c9b48e" stroke="#6b4a2c"/><text x="50" y="7" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="9" fill="#6b4a2c">N</text></svg>
+    </div>
+    <div class="pag dir"><svg id="mapa-papel" class="mapa-papel" viewBox="0 0 1000 980" aria-hidden="true"></svg></div>
+    <canvas id="mapa" class="maquete" aria-label="Maquete de Cachoeiras de Macacu"></canvas>
+    <nav class="fitas" aria-label="Jogar">
+      <button class="fita f1" id="b-online" type="button"><span>Jogar online</span><small>salas com código</small></button>
+      <button class="fita f2" id="b-turma" type="button"><span>Jogar na turma</span><small>projetor + tablets</small></button>
+      <button class="fita f3" id="b-treino" type="button"><span>Treinar</span><small>contra o computador</small></button>
+    </nav>
+    <div class="folha-sub" id="sub-online" hidden>
+      <h3>Jogar online</h3>
+      <button class="bt-tinta" id="b-criar" type="button">Criar uma sala</button>
+      <div class="sub-cod"><input id="cod" maxlength="5" autocomplete="off" placeholder="CÓDIGO" aria-label="Código da sala"><button class="bt-tinta" id="b-entrar" type="button">Entrar</button></div>
+      <button class="bt-link" data-voltar type="button">Voltar</button>
+    </div>
+    <div class="folha-sub" id="sub-treino" hidden>
+      <h3>Treinar contra o computador</h3>
+      <p>Sua equipe contra equipes do computador, neste aparelho.</p>
+      <div class="sub-escolha" id="treino-n"><button type="button" data-n="1">1 rival</button><button type="button" data-n="2" class="sel">2 rivais</button><button type="button" data-n="3">3 rivais</button><button type="button" data-n="4">4 rivais</button></div>
+      <button class="bt-tinta" id="b-treinar" type="button">Começar</button>
+      <button class="bt-link" data-voltar type="button">Voltar</button>
+    </div>
+  </div>
+
+  <button class="obj bussola-obj" id="b-ajustes" type="button" aria-label="Ajustes"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="latao" cx=".35" cy=".3"><stop offset="0" stop-color="#f1d58a"/><stop offset=".6" stop-color="#b8892f"/><stop offset="1" stop-color="#6e4d16"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#latao)"/><circle cx="50" cy="50" r="37" fill="#f4ead2" stroke="#6e4d16" stroke-width="2"/><g stroke="#6e4d16" stroke-width="1.2">
+    <path d="M50 16v6M50 78v6M16 50h6M78 50h6"/></g><path d="M50 22l7 28-7 28-7-28z" fill="#c0392b"/><path d="M50 50l7 0-7 28-7-28z" fill="#3a2616"/><circle cx="50" cy="50" r="3.4" fill="#6e4d16"/></svg><b>Ajustes</b></button>
+  <button class="obj cortica" id="b-cortica" type="button">
+    <span class="recorte r1"><i class="tacha" aria-hidden="true"></i><small>Quadro de avisos</small><b>Liga das turmas</b><em id="liga-tempo">Temporada</em></span>
+    <span class="recorte r2"><i class="tacha" aria-hidden="true"></i><small>Desafio do dia</small><b id="dia-nome">—</b><em id="dia-estado">vale carimbo dourado</em></span>
+  </button>
+  <p id="msg-mesa" class="msg-mesa" role="status"></p>
+  <div class="carga-mesa" id="carga-mesa"><i id="carga-barra"></i><span id="carga-txt">preparando a maquete</span></div>
+</section>
+
+<!-- ================= SALA (escolha das equipes) ================= -->
+<section id="tela-sala" class="sala" hidden>
+  <header class="sala-topo">
+    <button class="bt-voltar" id="sala-sair" type="button" aria-label="Sair da sala"></button>
+    <div class="sala-cod"><small id="sala-tipo">Código da sala</small><b id="sala-cod">-----</b></div>
+    <p class="sala-aviso" id="sala-aviso">Escolha uma equipe tocando no estandarte.</p>
+    <button class="bt-principal" id="sala-comecar" type="button" hidden>Começar</button>
+  </header>
+  <div class="estandartes" id="estandartes"></div>
+  <aside class="sala-cfg" id="sala-cfg">
+    <h4>Partida</h4>
+    <label>Rodadas <select id="cfg-rodadas"><option value="6">6 (rápida)</option><option value="8">8</option><option value="10" selected>10</option><option value="12">12 (longa)</option></select></label>
+    <label>Tempo para planejar <select id="cfg-tplano"><option value="40">40 s</option><option value="50" selected>50 s</option><option value="70">70 s</option><option value="90">90 s</option></select></label>
+    <label>Tempo dos desafios <select id="cfg-tdes"><option value="25">25 s</option><option value="35" selected>35 s</option><option value="50">50 s</option></select></label>
+    <div class="cfg-atlas" id="cfg-atlas" role="group" aria-label="Atlas"><span>Atlas</span><button type="button" data-a="impresso">Impresso</button><button type="button" data-a="digital">Digital</button></div>
+    <p class="cfg-nota" id="cfg-nota"></p>
+  </aside>
+</section>
+
+<!-- ================= PARTIDA ================= -->
+<section id="tela-jogo" class="jogo" hidden>
+  <div id="rotulos" class="rotulos" aria-hidden="true"></div>
+  <header class="hud-topo">
+    <div class="hud-rod"><b id="h-rod">Rodada 1</b><span id="h-fase">Planejar</span><i class="h-tempo"><i id="h-tempo"></i></i></div>
+    <div class="hud-equil" id="hud-equil"><span>Equilíbrio do Município</span><div class="barra"><i id="h-equil"></i><em class="limite" title="Abaixo daqui, crises"></em></div><b id="h-equil-n">70</b></div>
+    <div class="hud-eq" id="h-eq"></div>
+  </header>
+  <aside class="placar" id="placar"></aside>
+  <div class="hud-papel" id="h-papel"></div>
+  <div class="painel" id="painel" hidden></div>
+  <div class="plano" id="plano"></div>
+  <nav class="hud-bts" id="hud-bts">
+    <button type="button" id="b-geral" aria-label="Ver o município inteiro"></button>
+    <button type="button" id="b-neg" aria-label="Negociar"></button>
+    <button type="button" id="b-missao" aria-label="Missão secreta"></button>
+    <button type="button" id="b-som" aria-label="Música"></button>
+    <button type="button" id="b-sair" aria-label="Sair da partida"></button>
+  </nav>
+  <div class="aviso-toque" id="aviso-toque" hidden></div>
+  <div class="ov" id="ov-desafio" hidden></div>
+  <div class="ov" id="ov-resultado" hidden></div>
+  <div class="ov" id="ov-evento" hidden></div>
+  <div class="ov" id="ov-crise" hidden></div>
+  <div class="ov" id="ov-neg" hidden></div>
+  <div class="ov" id="ov-missao" hidden></div>
+  <div class="ov" id="ov-fim" hidden></div>
+  <div class="ov" id="ov-relatorio" hidden></div>
+</section>
+
+<!-- ================= JANELAS DA MESA ================= -->
+<div class="ov" id="ov-passaporte" hidden></div>
+<div class="ov" id="ov-caderno" hidden></div>
+<div class="ov" id="ov-cortica" hidden></div>
+<div class="ov" id="ov-ajustes" hidden></div>
+<div class="ov" id="ov-dia" hidden></div>
+<div class="ov ov-pagina" id="ov-pagina" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="gire" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><b>Gire o celular</b><small>A Conquista de Macacu é jogada com o celular deitado.</small></div>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/localidades.js?v=1"></script>
+<script src="js/tematicos.js?v=1"></script>
+<script src="js/desafios.js?v=1"></script>
+<script type="module">
+  const p = new URLSearchParams(location.search);
+  if (!p.has("teste")) { try { await import("../assets/js/conta.js"); } catch (e) { console.warn("conta", e); } }
+  await import("./js/jogo.js?v=1");
+</script>
 </body>
 </html>

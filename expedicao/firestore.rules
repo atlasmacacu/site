@@ -82,6 +82,21 @@ service cloud.firestore {
         && request.resource.data.data == request.time;
       allow update, delete: if false;
     }
+    match /ranking_conquista/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','equipe','pontos','venceu','modo','equipes','acertos','temporada','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 30
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.equipe is string && request.resource.data.equipe.size() <= 24
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 200
+        && request.resource.data.venceu is bool
+        && request.resource.data.modo in ['online','turma','treino']
+        && request.resource.data.equipes is int && request.resource.data.equipes >= 1 && request.resource.data.equipes <= 5
+        && request.resource.data.acertos is int && request.resource.data.acertos >= 0 && request.resource.data.acertos <= 99
+        && request.resource.data.temporada is string && request.resource.data.temporada.size() <= 10
+        && request.resource.data.data == request.time;
+      allow update, delete: if false;
+    }
       // ---------- Contas e jogadores ("Quem está jogando?") ----------
     // Resultado de ranking pode levar o jogador (uid + jogador). Se levar, tem de ser da conta conectada.
     function contaOk() {
@@ -103,6 +118,10 @@ service cloud.firestore {
           && request.resource.data.pin is string && (request.resource.data.pin.size() == 0 || request.resource.data.pin.size() == 64);
         // progresso no curso Programando com o Atlas
         match /curso/{doc} {
+          allow read, write: if request.auth != null && request.auth.uid == uid;
+        }
+        // passaporte do Conquista de Macacu
+        match /conquista/{doc} {
           allow read, write: if request.auth != null && request.auth.uid == uid;
         }
       }
