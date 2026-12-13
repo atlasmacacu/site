@@ -70,5 +70,11 @@
         }
       ]
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://www.atlasmacacu.com.br/manifest.webmanifest"
+    }
   ]
 }

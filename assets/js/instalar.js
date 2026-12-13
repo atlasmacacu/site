@@ -19,7 +19,12 @@
   const eu = document.currentScript;
   const JOGO = eu?.dataset.jogo || location.pathname.split('/').filter(Boolean).pop() || '';
   const RAIZ = new URL('../../', eu?.src || location.href).href;           // raiz do site
-  const URL_JOGO = new URL('./', location.href).href.split('?')[0];
+  // data-jogo="app": botão do APP DO ATLAS (site inteiro), instalado a partir de /app/
+  const ATLAS = JOGO === 'app';
+  const NA_RAIZ = ATLAS && !/\/app\/?$/.test(location.pathname);   // no site comum: o botão leva para /app/
+  const URL_JOGO = ATLAS ? RAIZ + 'app/' : new URL('./', location.href).href.split('?')[0];
+  const ICONE = ATLAS ? RAIZ + 'assets/app/icone-192.png' : `${RAIZ}assets/app/jogos/${JOGO}-192.png`;
+  const OQUE = ATLAS ? 'o app do Atlas' : 'o jogo';
   const CHAVE_FECHADO = 'atlas_instalar_fechado_' + JOGO;
 
   // Onde o botão aparece em cada jogo (tela inicial). Jogos novos: aparece no canto inferior esquerdo.
@@ -28,7 +33,8 @@
     palavras: {menu: '', pos: 'be', dentro: '.subtitulo'},
     travessia: {menu: '#tela-inicio', pos: 'be'},
     expedicao: {menu: '#tela-inicio', pos: 'be'},
-    quemestapoluindo: {menu: '#tela-menu', pos: 'bd'}
+    quemestapoluindo: {menu: '#tela-menu', pos: 'bd'},
+    app: {menu: '', pos: 'be', so: () => /^#?(inicio)?$/.test(location.hash)}   // site: só na página inicial
   };
   const CONF = TELAS[JOGO] || {menu: '', pos: 'be'};
 
@@ -43,7 +49,7 @@
   const CHAVE_APP = 'atlas_app_inicio';
   if (EM_APP && new URLSearchParams(location.search).get('origem') === 'app') { try { sessionStorage.setItem(CHAVE_APP, location.pathname); } catch (_) {} }
   let inicioApp = ''; try { inicioApp = sessionStorage.getItem(CHAVE_APP) || ''; } catch (_) {}
-  const INSTALADO = EM_APP && !!JOGO && inicioApp.replace(/\/+$/, '').endsWith('/' + JOGO);   // está no app deste jogo
+  const INSTALADO = ATLAS ? EM_APP : EM_APP && !!JOGO && inicioApp.replace(/\/+$/, '').endsWith('/' + JOGO);   // está no app deste jogo
   const NO_APP_ATLAS = EM_APP && !INSTALADO;                                                     // está dentro do app do Atlas
 
   let info = {titulo: document.title.split('|')[0].trim(), curto: '', divulgar: 'sim'};
@@ -52,6 +58,7 @@
 
   /* ---------- cabeçalho do app (só se o jogo ainda não tiver) ---------- */
   function cabecalho() {
+    if (ATLAS) return;
     const h = document.head, add = (tag, attrs) => { const e = document.createElement(tag); Object.assign(e, attrs); h.appendChild(e); };
     const ic = `${RAIZ}assets/app/jogos/${JOGO}`;
     if (!h.querySelector('link[rel=manifest]')) add('link', {rel: 'manifest', href: 'manifest.webmanifest'});
@@ -104,9 +111,10 @@
     bt = document.createElement('button');
     bt.type = 'button'; bt.className = 'ai-bt ai-' + CONF.pos;
     bt.setAttribute('aria-label', 'Instalar o jogo ' + info.titulo + ' como aplicativo');
-    bt.innerHTML = `<img src="${RAIZ}assets/app/jogos/${JOGO}-192.png" alt="">Instalar<span class="ai-x" role="button" aria-label="Esconder">×</span>`;
+    bt.innerHTML = `<img src="${ICONE}" alt="">${ATLAS ? 'Instalar o app' : 'Instalar'}<span class="ai-x" role="button" aria-label="Esconder">×</span>`;
     bt.onclick = e => {
       if (e.target.closest('.ai-x')) { e.stopPropagation(); try { localStorage.setItem(CHAVE_FECHADO, Date.now()); } catch (_) {} bt.classList.remove('on'); return; }
+      if (NA_RAIZ) { location.href = RAIZ + 'app/?instalar=1'; return; }
       painel();
     };
     const alvo = CONF.dentro && document.querySelector(CONF.dentro);
@@ -114,8 +122,9 @@
     setInterval(atualiza, 700); atualiza();
   }
   function fechadoRecente() { try { return Date.now() - Number(localStorage.getItem(CHAVE_FECHADO) || 0) < 7 * 864e5; } catch (_) { return false; } }
-  function podeInstalar() { return !!pedido || IOS || ANDROID || MAC_SAFARI || DENTRO_DE_APP || NO_APP_ATLAS; }
+  function podeInstalar() { return !!pedido || NA_RAIZ || IOS || ANDROID || MAC_SAFARI || DENTRO_DE_APP || NO_APP_ATLAS; }
   function naTelaInicial() {
+    if (CONF.so && !CONF.so()) return false;
     if (!CONF.menu) return true;
     const m = document.querySelector(CONF.menu);
     return !!m && m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden' && !m.classList.contains('oculto');
@@ -131,7 +140,7 @@
     const nome = esc(info.titulo);
     let corpo;
     if (jaInstalado) {
-      corpo = `<p class="ai-ok">Este jogo já está instalado no seu aparelho.</p>
+      corpo = `<p class="ai-ok">${ATLAS ? 'O app do Atlas' : 'Este jogo'} já está instalado no seu aparelho.</p>
         <p>Procure o ícone <b>${esc(info.curto || info.titulo)}</b> na tela de aplicativos (onde ficam todos os apps). Se quiser, segure o ícone e arraste para a tela inicial.</p>`;
     } else if (NO_APP_ATLAS) {
       // Dentro do app do Atlas o navegador não deixa instalar outro app. Tocar num link do site também
@@ -150,11 +159,11 @@
       corpo = `<p>Você abriu o jogo dentro de outro aplicativo. Para instalar, abra no navegador:</p>
         <ol class="ai-passos"><li><span>Toque nos três pontinhos ${ICON_MENU} ou no ícone de compartilhar</span></li><li><span>Escolha <b>Abrir no navegador</b> (Chrome ou Safari)</span></li><li><span>No navegador, toque em <b>Instalar</b> de novo</span></li></ol>`;
     } else if (pedido) {
-      corpo = `<p>O jogo fica na tela do seu aparelho com ícone próprio e abre em tela cheia, como os outros jogos. Seu jogador e o ranking continuam os mesmos.</p>
+      corpo = `<p>${ATLAS ? 'O Atlas fica na área de aplicativos do seu aparelho, com leitura, mapas e jogos num ícone só.' : 'O jogo fica na área de aplicativos do seu aparelho com ícone próprio e abre em tela cheia, como os outros jogos. Seu jogador e o ranking continuam os mesmos.'}</p>
         <div class="ai-acoes"><button class="pri" type="button" data-a="instalar">${ICON_BAIXAR} Instalar ${nome}</button></div>`;
     } else if (IOS) {
       corpo = `<p>No iPhone e no iPad (Safari ou Chrome):</p>
-        <ol class="ai-passos"><li><span>Toque em <b>Compartilhar</b> ${ICON_COMP} na barra do navegador</span></li><li><span>Role e toque em <b>Adicionar à Tela de Início</b> ${ICON_MAIS}</span></li><li><span>Toque em <b>Adicionar</b>. O ícone do jogo aparece na tela inicial.</span></li></ol>
+        <ol class="ai-passos"><li><span>Toque em <b>Compartilhar</b> ${ICON_COMP} na barra do navegador</span></li><li><span>Role e toque em <b>Adicionar à Tela de Início</b> ${ICON_MAIS}</span></li><li><span>Toque em <b>Adicionar</b>. O ícone aparece na tela inicial.</span></li></ol>
         <p style="font-size:13px;color:#4b5a51">Na primeira vez que abrir pelo ícone, escolha o jogador de novo. Os pontos continuam no mesmo ranking.</p>`;
     } else if (ANDROID) {
       // Sem o convite automático do Chrome: normalmente é porque o jogo foi aberto por dentro de outro app
@@ -171,13 +180,13 @@
     f.className = 'ai-fundo';
     f.innerHTML = `<div class="ai-cx" role="dialog" aria-modal="true" aria-labelledby="ai-t">
       <div class="ai-faixa"></div>
-      <header><img src="${RAIZ}assets/app/jogos/${JOGO}-192.png" alt=""><div><h2 id="ai-t">${nome}</h2><small>Jogo gratuito do Atlas Macacu</small></div></header>
-      <div class="ai-co">${NO_APP_ATLAS ? '' : '<p style="margin-top:0;font-size:14px;color:#4b5a51">Instalar é opcional: o jogo funciona direto aqui no navegador. Instale só se quiser o ícone na tela.</p>'}${corpo}
-        <div class="ai-acoes"><button type="button" data-a="compartilhar">Compartilhar o jogo</button></div>
-        <a class="ai-atlas" href="${RAIZ}?origem=${encodeURIComponent(JOGO)}" target="_blank" rel="noopener">
+      <header><img src="${ICONE}" alt=""><div><h2 id="ai-t">${nome}</h2><small>${ATLAS ? 'Atlas, mapas e jogos de Cachoeiras de Macacu' : 'Jogo gratuito do Atlas Macacu'}</small></div></header>
+      <div class="ai-co">${NO_APP_ATLAS ? '' : `<p style="margin-top:0;font-size:14px;color:#4b5a51">Instalar é opcional: ${OQUE} funciona direto aqui no navegador. Instale só se quiser o ícone na tela.</p>`}${corpo}
+        <div class="ai-acoes"><button type="button" data-a="compartilhar">${ATLAS ? 'Compartilhar o Atlas' : 'Compartilhar o jogo'}</button></div>
+        ${ATLAS ? '' : `<a class="ai-atlas" href="${RAIZ}?origem=${encodeURIComponent(JOGO)}" target="_blank" rel="noopener">
           <img src="${RAIZ}assets/img/logo-escuro.png" alt="Atlas Macacu">
-          <div><b>Conheça o Atlas Macacu</b><br><span>Leia o Atlas, veja os mapas de Cachoeiras de Macacu e outros jogos.</span></div></a>
-        <button class="ai-fechar" type="button" data-a="fechar">${NO_APP_ATLAS ? 'Continuar jogando aqui' : 'Continuar jogando no navegador'}</button>
+          <div><b>Conheça o Atlas Macacu</b><br><span>Leia o Atlas, veja os mapas de Cachoeiras de Macacu e outros jogos.</span></div></a>`}
+        <button class="ai-fechar" type="button" data-a="fechar">${ATLAS ? 'Continuar no navegador' : NO_APP_ATLAS ? 'Continuar jogando aqui' : 'Continuar jogando no navegador'}</button>
       </div></div>`;
     document.body.appendChild(f);
     atualiza();
@@ -190,7 +199,7 @@
         pedido.prompt();
         const r = await pedido.userChoice.catch(() => null);
         pedido = null;
-        if (r && r.outcome === 'accepted') { f.querySelector('.ai-co').insertAdjacentHTML('afterbegin', '<p class="ai-ok">Pronto! O jogo está na sua tela inicial.</p>'); f.querySelector('[data-a=instalar]')?.remove(); }
+        if (r && r.outcome === 'accepted') { f.querySelector('.ai-co').insertAdjacentHTML('afterbegin', `<p class="ai-ok">Pronto! ${ATLAS ? 'O Atlas' : 'O jogo'} está na área de aplicativos do seu aparelho.</p>`); f.querySelector('[data-a=instalar]')?.remove(); }
       }
       if (a === 'compartilhar') compartilhar(e.target.closest('button'));
       if (a === 'copiar') { const b = e.target.closest('button'); try { await navigator.clipboard.writeText(b.dataset.url); b.textContent = 'Link copiado!'; } catch (_) { prompt('Copie o link:', b.dataset.url); } }
@@ -198,7 +207,7 @@
     f.querySelector('button')?.focus();
   }
   async function compartilhar(b) {
-    const dados = {title: info.titulo + ' · Atlas Macacu', text: (info.chamada || 'Jogue ' + info.titulo + ', um jogo do Atlas Macacu.') + ' ', url: URL_JOGO};
+    const dados = ATLAS ? {title: 'Atlas Macacu', text: 'Leia o Atlas, veja os mapas e jogue com Cachoeiras de Macacu. ', url: RAIZ} : {title: info.titulo + ' · Atlas Macacu', text: (info.chamada || 'Jogue ' + info.titulo + ', um jogo do Atlas Macacu.') + ' ', url: URL_JOGO};
     try {
       if (navigator.share) { await navigator.share(dados); return; }
       await navigator.clipboard.writeText(URL_JOGO);
@@ -215,6 +224,7 @@
     try {
       const l = await (await fetch(RAIZ + 'data/apps.json')).json();
       const a = l.find(x => x.id === JOGO); if (a) info = {...info, ...a};
+      if (ATLAS) info = {...info, titulo: 'Atlas Macacu', curto: 'Atlas Macacu', divulgar: 'sim'};
     } catch (_) {}
     if (String(info.divulgar).toLowerCase().startsWith('n') && !document.querySelector('meta[name=robots]')) {
       const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
@@ -225,7 +235,7 @@
     } catch (_) {}
     botao();
     // vindo do botão "Instalar" da página de jogos (jogar/): abre o painel direto
-    if (!INSTALADO && new URLSearchParams(location.search).get('instalar') === '1') setTimeout(painel, pedido ? 0 : 1200);
+    if (!INSTALADO && !NA_RAIZ && new URLSearchParams(location.search).get('instalar') === '1') setTimeout(painel, pedido ? 0 : 1200);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
 })();
