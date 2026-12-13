@@ -6,6 +6,7 @@
  *   - Onde fica?: melhor número de acertos em cada escala (até 4 × 10 = 40).
  *   - Expedição: melhor pontuação em cada capítulo.
  *   - Travessia: melhor pontuação.
+ *   - Trilha das Esferas: soma dos recordes de todas as fases (pontos ÷ 10).
  * Precisa do login ("Quem está jogando?"). Coleções: recordes_{jogo}/{uid}_{jogador}.
  *
  * Uso: <div class="caixa ranking-caixa" data-recordes="travessia"></div> na tela de ranking
@@ -24,6 +25,7 @@ const JOGOS = {
   ondefica: {titulo: 'Ranking geral · Onde fica?', soma: true, regra: 'Todos os acertos somados, de todas as partidas e escalas (Cachoeiras, RJ, Brasil e Mundo). Quanto mais você joga, mais acumula.', unidade: 'acertos',
     partes: {cachoeiras: 'Cachoeiras', rj: 'RJ', brasil: 'Brasil', mundo: 'Mundo'}},
   travessia: {titulo: 'Ranking geral · recordes', regra: 'O melhor resultado de cada jogador, de todas as vezes que jogou.', unidade: 'pontos', partes: {geral: ''}},
+  trilha: {titulo: 'Ranking geral · Trilha das Esferas', regra: 'Soma do seu recorde em cada fase (pontos ÷ 10). Vencer mais fases e melhorar recordes faz subir.', unidade: 'pontos', partes: {geral: ''}},
   expedicao: {titulo: 'Ranking geral · recordes', regra: 'Soma do seu recorde em cada capítulo. Jogar todos os capítulos conta mais.', unidade: 'pontos',
     partes: {c1: 'Cap. 1', c2: 'Cap. 2', c3: 'Cap. 3', c4: 'Cap. 4'}}
 };

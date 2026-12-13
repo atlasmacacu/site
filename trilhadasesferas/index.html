@@ -2,15 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trilha das Esferas | Atlas Macacu</title>
-<!-- Página provisória: substitua este arquivo pelo index.html do jogo e mantenha o bloco "App do jogo" no <head>. -->
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14231b;color:#e8efe9;font:17px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-img.ic{width:132px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.4)}h1{font:800 30px Montserrat,sans-serif;margin:18px 0 6px}a{color:#bfe39a}
-.f{height:6px;width:180px;margin:16px auto;background:linear-gradient(90deg,#de824c 0 25%,#6da7d3 0 50%,#89ad52 0 75%,#c9b247 0);border-radius:3px}</style>
-
+<meta name="claude:search" content="Jogo de combinar três peças iguais, no estilo Candy Crush, com gotas, pedrinhas, folhas, magmas, nuvens e goiabas. O jogador avança por uma trilha de 120 fases em regiões de Cachoeiras de Macacu, cumpre objetivos como limpar lama, retirar lixo, apagar fogo e plantar mudas, e ganha cartões do Atlas Macacu. Visual colorido sobre fundo verde-escuro, com os personagens Lontrilha e geoesferas.">
+<meta name="description" content="Jogo do Atlas Macacu: combine gotas, pedrinhas, folhas, magmas, nuvens e goiabas e atravesse Cachoeiras de Macacu fase a fase.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=1">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
 <!-- App do jogo: instalar com ícone próprio e prévia do link (ver data/apps.json) -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14231b">
@@ -23,7 +23,7 @@ img.ic{width:132px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.4)}h1{f
 <meta property="og:site_name" content="Atlas Macacu">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Trilha das Esferas · jogo do Atlas Macacu">
-<meta property="og:description" content="Conheça as geoesferas de Cachoeiras de Macacu. Jogue no celular ou no computador, sem baixar nada.">
+<meta property="og:description" content="Combine as peças e atravesse Cachoeiras de Macacu em 120 fases. Jogue no celular ou no computador, sem baixar nada.">
 <meta property="og:url" content="https://www.atlasmacacu.com.br/trilhadasesferas/">
 <meta property="og:image" content="https://www.atlasmacacu.com.br/assets/app/jogos/trilhadasesferas-og.jpg">
 <meta property="og:image:width" content="1200">
@@ -33,6 +33,69 @@ img.ic{width:132px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.4)}h1{f
 <!-- /App do jogo -->
 </head>
 <body>
-<main><img class="ic" src="../assets/app/jogos/trilhadasesferas-512.png" alt=""><h1>Trilha das Esferas</h1><div class="f"></div><p>Em breve, um novo jogo do Atlas Macacu.</p><p><a href="../">Conheça o Atlas Macacu</a></p></main>
+
+<!-- ============ TRILHA ============ -->
+<div id="tela-trilha">
+  <header class="topo">
+    <div class="aba">Jogo · Trilha das Esferas</div>
+    <div class="marca"><a href="../">Atlas Macacu</a></div>
+  </header>
+  <div class="capa">
+    <h1>Trilha das <b>Esferas</b></h1>
+    <p>Combine as peças e atravesse Cachoeiras de Macacu, da baixada aos Três Picos.</p>
+    <div class="stats">
+      <span title="Estrelas">★ <b id="st-estrelas">0</b></span>
+      <span title="Cartões do Atlas">🃏 <b id="st-cartoes">0</b></span>
+      <span title="Dias seguidos no Desafio do dia">🔥 <b id="st-seq">0</b></span>
+      <button id="b-som" class="redondo" title="Som">🔊</button>
+    </div>
+    <p class="bau">🎁 Próximo baú em <b id="st-bau">15</b> estrelas</p>
+    <button id="b-desafio" class="desafio">⚡ Desafio do dia</button>
+    <div class="menu-trilha">
+      <button id="b-album">Álbum</button>
+      <button id="b-ranking">Ranking</button>
+      <button id="b-ajuda">Como jogar</button>
+    </div>
+    <div class="jogador-caixa">
+      <label for="nome">Quem está jogando?</label>
+      <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Sem login: o progresso fica só neste aparelho" readonly>
+    </div>
+  </div>
+  <main id="trilha" class="trilha"></main>
+  <footer class="rodape">
+    <span>Personagens Lontrilha e geoesferas: produzidos pela estudante Ana Beatriz (PIBIC-EM), a partir das fontes oficiais citadas no Atlas.</span>
+    <span>Cartões: textos do Atlas Macacu.</span>
+  </footer>
+</div>
+
+<!-- ============ JOGO ============ -->
+<div id="tela-jogo" hidden>
+  <div class="hud">
+    <button id="b-sair" class="redondo" title="Sair">✕</button>
+    <div class="hud-fase"><small id="regiao-fase"></small><b id="nome-fase"></b></div>
+    <div class="hud-jog"><b id="jogadas">0</b><small>jogadas</small></div>
+  </div>
+  <div class="placar">
+    <div class="pontos"><b id="pontos">0</b><small>pontos</small></div>
+    <div class="barra-est"><div class="barra"><i id="barra"></i></div><div id="marcas" class="marcas"></div></div>
+  </div>
+  <div id="metas" class="metas"></div>
+  <div id="palco" class="palco"><canvas id="quadro"></canvas></div>
+  <div class="impulsos">
+    <button data-impulso="pa" title="Pá: tira uma peça ou obstáculo">⛏️<span>Pá</span><i>0</i></button>
+    <button data-impulso="troca" title="Mão da Lontrilha: troca livre">🤚<span>Troca livre</span><i>0</i></button>
+    <button data-impulso="mochila" title="Mochila: +5 jogadas quando acabarem">🎒<span>+5 jogadas</span><i>0</i></button>
+  </div>
+  <p id="aviso-impulso" class="aviso-impulso"></p>
+</div>
+
+<div id="modal" class="modal" hidden></div>
+
+<script src="../palavras/js/palavras.js"></script>
+<script src="js/fases.js?v=1"></script>
+<script src="js/jogadas.js?v=1"></script>
+<script src="js/jogo.js?v=1"></script>
+<script type="module" src="../assets/js/conta.js?v=3"></script>
+<script type="module" src="../assets/js/recordes.js?v=2"></script>
 </body>
 </html>
