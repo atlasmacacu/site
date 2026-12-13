@@ -22,5 +22,37 @@
     "tags": "Corrida por fases · perguntas",
     "cor": "laranja",
     "imagem": "assets/jogos/travessia.webp"
+  },
+  {
+    "titulo": "Expedição Macacu",
+    "url": "expedicao/",
+    "descricao": "Explore o relevo de Cachoeiras de Macacu em 3D com a Lontrilha, encontre os heróis das geoesferas e cumpra os desafios de cada capítulo: Hidrosfera, Atmosfera, Litosfera e Pirosfera.",
+    "tags": "Mapa 3D · 4 capítulos · ranking",
+    "cor": "lima",
+    "imagem": "assets/jogos/expedicao.webp"
+  },
+  {
+    "titulo": "Quem está poluindo?",
+    "url": "quemestapoluindo/",
+    "descricao": "Jogo em grupo no mapa 3D do município: cuide de Cachoeiras de Macacu junto com os outros jogadores e descubra quem está poluindo. Online, com jogadores do computador ou em treino.",
+    "tags": "Em grupo · online · investigação",
+    "cor": "laranja",
+    "imagem": "assets/jogos/quemestapoluindo.webp"
+  },
+  {
+    "titulo": "Trilha das Esferas",
+    "url": "trilhadasesferas/",
+    "descricao": "Combine 3 peças iguais (gotas, pedrinhas, folhas, goiabas...) e avance pela trilha de Cachoeiras de Macacu, da baixada aos Três Picos, ganhando cartões do Atlas pelo caminho.",
+    "tags": "Combinar peças · fases · desafio do dia",
+    "cor": "azul",
+    "imagem": "assets/jogos/trilhadasesferas.webp"
+  },
+  {
+    "titulo": "Conquista de Macacu",
+    "url": "conquista/",
+    "descricao": "Equipes disputam as 61 localidades do município respondendo a desafios com o Atlas, impresso ou digital. Jogue online, em grupo no mesmo aparelho ou contra o computador.",
+    "tags": "Equipes · 61 localidades · Atlas impresso ou digital",
+    "cor": "ouro",
+    "imagem": "assets/jogos/conquista.webp"
   }
 ]

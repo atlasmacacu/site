@@ -36,7 +36,7 @@
     "descricao": "Explore o relevo de Cachoeiras de Macacu em 3D com a Lontrilha e os personagens das geoesferas.",
     "chamada": "Explore Cachoeiras de Macacu em 3D com a Lontrilha.",
     "cor": "#1f3d1a",
-    "divulgar": "nao",
+    "divulgar": "sim",
     "orientacao": "any"
   },
   {
@@ -46,7 +46,7 @@
     "descricao": "Jogo em grupo no mapa 3D de Cachoeiras de Macacu: os Guardiões cuidam do município e tentam descobrir quem está poluindo.",
     "chamada": "Cuide do município e descubra quem está poluindo.",
     "cor": "#2a1a14",
-    "divulgar": "nao",
+    "divulgar": "sim",
     "orientacao": "landscape"
   },
   {
@@ -56,7 +56,7 @@
     "descricao": "Combine gotas, pedrinhas, folhas, magmas, nuvens e goiabas e atravesse Cachoeiras de Macacu em 120 fases, com Desafio do dia e cartões do Atlas.",
     "chamada": "Combine as peças e atravesse Cachoeiras de Macacu.",
     "cor": "#14231b",
-    "divulgar": "nao",
+    "divulgar": "sim",
     "orientacao": "any"
   },
   {
@@ -66,7 +66,7 @@
     "descricao": "Equipes disputam as localidades de Cachoeiras de Macacu respondendo com o Atlas, impresso ou digital.",
     "chamada": "Conquiste as localidades de Cachoeiras de Macacu com o Atlas.",
     "cor": "#14231b",
-    "divulgar": "nao",
+    "divulgar": "sim",
     "orientacao": "any"
   }
 ]
