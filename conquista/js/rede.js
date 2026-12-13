@@ -72,15 +72,14 @@ async function conectarFirebase(cfg) {
   const DB = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-database.js`);
   const a = app.getApps().length ? app.getApp() : app.initializeApp(cfg);
   const auth = AU.getAuth(a), db = DB.getDatabase(a, cfg.databaseURL);
-  // usuário: a conta Google do "Quem está jogando?" (site) ou, sem conta ativa, um login anônimo.
-  // Espera a conta do site se apresentar (até 5 s) para não criar um login anônimo por engano.
+  // usuário: só a conta Google do "Quem está jogando?" (site). Não há login anônimo.
   for (let i = 0; i < 25 && !window.AtlasConta; i++) await new Promise(r => setTimeout(r, 200));
   const u = await new Promise((res, rej) => {
     let feito = false;
     const un = AU.onAuthStateChanged(auth, async us => {
       if (feito) return;
       if (us) { feito = true; un(); return res(us); }
-      if (!(window.AtlasConta && window.AtlasConta.ativa)) { try { const r = await AU.signInAnonymously(auth); feito = true; un(); res(r.user); } catch (e) { feito = true; un(); rej(e); } }
+      feito = true; un(); rej(new Error("Para jogar online, entre com sua conta em \"Quem está jogando?\"."));
     });
   });
   let desvio = 0; DB.onValue(DB.ref(db, ".info/serverTimeOffset"), s => { desvio = s.val() || 0; });
