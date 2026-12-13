@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Expedição Macacu · Atlas Macacu",
+  "short_name": "Expedição",
+  "description": "Explore o relevo de Cachoeiras de Macacu em 3D com a Lontrilha e os personagens das geoesferas.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?origem=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f3d1a",
+  "theme_color": "#1f3d1a",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../assets/app/jogos/expedicao-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/expedicao-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/expedicao-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

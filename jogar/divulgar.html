@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Divulgação dos jogos · equipe do Atlas Macacu</title>
+<link rel="icon" type="image/png" href="../assets/app/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2ee;color:#16211b;font:16px/1.5 "Nunito Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.15}
+.barra{background:#14231b;color:#e8efe9;padding:20px max(4vw,16px)}
+.barra h1{font-size:26px;font-weight:900}.barra p{margin:6px 0 0;max-width:820px}
+.barra a{color:#bfe39a}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+.ctl label{display:flex;gap:6px;align-items:center;font-weight:700}
+.ctl button{font:700 14px Montserrat,sans-serif;padding:10px 16px;border-radius:8px;border:0;background:#c9b247;color:#14231b;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 50px;display:grid;gap:22px}
+.jogo{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.jogo .topo{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:18px}
+.jogo .topo img.ic{width:96px;height:96px;border-radius:22px}
+.jogo h2{font-size:22px;font-weight:900}.jogo .url{font:700 15px Montserrat,sans-serif;color:#2f6b3f}
+.jogo .qr{width:120px;height:120px}
+.tag{display:inline-block;font:800 11px Montserrat,sans-serif;text-transform:uppercase;background:#c9b247;padding:3px 8px;border-radius:5px;margin-left:8px;vertical-align:middle}
+.textos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;padding:0 18px 14px}
+.textos div{background:#f5f7f5;border-radius:10px;padding:12px}
+.textos h3{font-size:14px;margin-bottom:6px}
+.textos pre{white-space:pre-wrap;font:14px/1.45 "Nunito Sans",sans-serif;margin:0 0 8px}
+.textos button,.baixar a{font:700 13px Montserrat,sans-serif;padding:7px 12px;border-radius:7px;border:1px solid #14231b;background:#fff;color:#14231b;cursor:pointer;text-decoration:none;display:inline-block}
+.baixar{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 18px}
+.faixa4{height:6px;background:linear-gradient(90deg,#de824c 0 25%,#6da7d3 0 50%,#89ad52 0 75%,#c9b247 0)}
+/* cartaz para imprimir: 2 por folha A4 */
+.cartazes{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}
+  .barra,main{display:none}
+  .cartazes{display:block}
+  .cartaz{height:136mm;border:1.5mm solid #14231b;border-radius:6mm;padding:8mm;margin:0 0 5mm;display:grid;grid-template-columns:1fr 62mm;gap:8mm;align-items:center;break-inside:avoid;position:relative;overflow:hidden}
+  .cartaz .ic{width:34mm;height:34mm;border-radius:8mm}
+  .cartaz small{font:700 9pt Montserrat;letter-spacing:.1em;text-transform:uppercase;color:#4b5a51}
+  .cartaz h2{font:900 34pt/1.05 Montserrat,sans-serif;margin:3mm 0}
+  .cartaz p{font:16pt/1.35 "Nunito Sans",sans-serif;margin:0 0 5mm}
+  .cartaz .passo{font:700 13pt/1.5 Montserrat,sans-serif}
+  .cartaz .qr{width:62mm;height:62mm}
+  .cartaz .url{font:800 13pt Montserrat,sans-serif;text-align:center;margin-top:2mm}
+  .cartaz .logo{position:absolute;right:8mm;top:7mm;width:28mm}
+  .cartaz .f{position:absolute;left:0;right:0;bottom:0;height:3mm;background:linear-gradient(90deg,#de824c 0 25%,#6da7d3 0 50%,#89ad52 0 75%,#c9b247 0);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cartaz *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="barra">
+  <h1>Divulgação dos jogos</h1>
+  <p>Página da equipe (não aparece no menu nem nas buscas). Para cada jogo: link curto, QR code, ícone, imagem de prévia e textos prontos para WhatsApp e Instagram. O botão <b>Imprimir cartazes</b> gera folhas A4 com o QR code, para colar na escola, no Atlas impresso ou em eventos.</p>
+  <div class="ctl">
+    <label><input type="checkbox" id="todos"> Mostrar também os jogos ainda não divulgados</label>
+    <button type="button" onclick="print()">Imprimir cartazes</button>
+    <a href="./?equipe=1">Ver a página de jogos como equipe</a>
+  </div>
+</div>
+<div class="faixa4"></div>
+<main id="lista"></main>
+<div class="cartazes" id="cartazes"></div>
+<script>
+(async () => {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const apps = await (await fetch('../data/apps.json')).json();
+  const nao = a => /^n/i.test(String(a.divulgar));
+  const curto = id => 'atlasmacacu.com.br/' + id;
+  const link = id => 'https://www.atlasmacacu.com.br/' + id + '/';
+  const textos = a => ({
+    'WhatsApp': `*${a.titulo}*, um jogo do Atlas Macacu!\n${a.chamada}\n\nJogue grátis no celular ou no computador, sem baixar nada:\n${link(a.id)}\n\nGostou? Toque em "Instalar" e o jogo fica na sua tela com ícone próprio.`,
+    'Instagram (legenda)': `${a.titulo} | Jogo do Atlas Macacu\n\n${a.descricao}\n\nJogue grátis: ${curto(a.id)} (link na bio)\nNo celular, toque em "Instalar" e o jogo vira um app na sua tela.\n\n#AtlasMacacu #CachoeirasDeMacacu #Geografia #JogosEducativos`
+  });
+  const ag = (ver) => {
+    const l = apps.filter(a => ver || !nao(a));
+    document.getElementById('lista').innerHTML = l.map(a => `
+      <section class="jogo">
+        <div class="topo"><img class="ic" src="../assets/app/jogos/${a.id}-512.png" alt="">
+          <div><h2>${esc(a.titulo)}${nao(a) ? '<span class="tag">não divulgado</span>' : ''}</h2><div class="url">${curto(a.id)}</div><div>${esc(a.chamada)}</div></div>
+          <img class="qr" src="../assets/app/jogos/${a.id}-qr.svg" alt="QR code"></div>
+        <div class="textos">${Object.entries(textos(a)).map(([t, x]) => `<div><h3>${t}</h3><pre>${esc(x)}</pre><button type="button" data-copia="${esc(x)}">Copiar texto</button></div>`).join('')}</div>
+        <div class="baixar">
+          <a href="../assets/app/jogos/${a.id}-512.png" download="${a.id}-icone.png">Ícone (512 px)</a>
+          <a href="../assets/app/jogos/${a.id}-og.jpg" download="${a.id}-divulgacao.jpg">Imagem para redes (1200×630)</a>
+          <a href="../assets/app/jogos/${a.id}-qr.png" download="${a.id}-qrcode.png">QR code (PNG)</a>
+          <a href="../assets/app/jogos/${a.id}-qr.svg" download="${a.id}-qrcode.svg">QR code (SVG, para gráfica)</a>
+          <a href="../${a.id}/" target="_blank" rel="noopener">Abrir o jogo</a>
+        </div>
+      </section>`).join('');
+    document.getElementById('cartazes').innerHTML = l.map(a => `
+      <div class="cartaz"><img class="logo" src="../assets/img/logo-escuro.png" alt="">
+        <div><img class="ic" src="../assets/app/jogos/${a.id}-512.png" alt=""><br><small>Jogo do Atlas Macacu</small><h2>${esc(a.titulo)}</h2><p>${esc(a.chamada)}</p>
+          <div class="passo">1. Aponte a câmera do celular para o código<br>2. Jogue na hora, grátis<br>3. Toque em “Instalar” para ter o ícone na tela</div></div>
+        <div><img class="qr" src="../assets/app/jogos/${a.id}-qr.svg" alt=""><div class="url">${curto(a.id)}</div></div><div class="f"></div></div>`).join('');
+  };
+  document.getElementById('todos').onchange = e => ag(e.target.checked);
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-copia]'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copia); b.textContent = 'Copiado!'; setTimeout(() => b.textContent = 'Copiar texto', 1500); } catch (_) {}
+  });
+  ag(false);
+})();
+</script>
+</body>
+</html>

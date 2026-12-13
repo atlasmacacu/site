@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Onde fica? · Atlas Macacu",
+  "short_name": "Onde fica?",
+  "description": "Receba o nome de um lugar e uma dica e encontre no mapa: localidades de Cachoeiras de Macacu, municípios do RJ, estados do Brasil e países do mundo.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?origem=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2f6690",
+  "theme_color": "#2f6690",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../assets/app/jogos/ondefica-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/ondefica-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/ondefica-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

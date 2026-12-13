@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Trilha das Esferas · Atlas Macacu",
+  "short_name": "Trilha",
+  "description": "Siga a trilha com a Hidrosfera, a Litosfera, a Atmosfera e a Pirosfera e conheça as geoesferas de Cachoeiras de Macacu.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?origem=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14231b",
+  "theme_color": "#14231b",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../assets/app/jogos/trilhadasesferas-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/trilhadasesferas-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/trilhadasesferas-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

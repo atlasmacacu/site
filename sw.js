@@ -5,6 +5,7 @@
  *   se a internet falhar ou demorar, usa a última cópia guardada no aparelho.
  *   Por isso as atualizações do site e da planilha aparecem no app sem nada a fazer.
  * - Imagens e mapas: guardados no aparelho na primeira vez que são vistos.
+ * - Jogos instalados (cada pasta tem o próprio manifest): usam este mesmo service worker.
  * - PDFs, ranking (Firebase) e estatísticas: sempre direto da internet.
  *
  * Só é preciso mudar a VERSAO abaixo se quiser forçar todos a apagar as cópias antigas.
@@ -94,6 +95,12 @@ self.addEventListener('fetch', e => {
   }
   // Fontes do Google: guardadas no aparelho.
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(guardadoPrimeiro(req));
+    return;
+  }
+  // Bibliotecas do Firebase (endereço com número da versão, nunca mudam): guardadas no aparelho,
+  // para os jogos instalados abrirem mesmo sem internet. O ranking em si continua sempre online.
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
     e.respondWith(guardadoPrimeiro(req));
     return;
   }

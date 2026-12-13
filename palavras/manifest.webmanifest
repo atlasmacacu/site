@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Palavras do Atlas · Atlas Macacu",
+  "short_name": "Palavras",
+  "description": "Uma palavra secreta por dia sobre Cachoeiras de Macacu, com um cartão para saber mais no Atlas.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?origem=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14231b",
+  "theme_color": "#14231b",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../assets/app/jogos/palavras-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/palavras-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/palavras-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

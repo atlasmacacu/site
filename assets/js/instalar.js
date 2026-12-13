@@ -1,0 +1,197 @@
+/* Atlas Macacu — instalar cada jogo como um aplicativo (com ícone próprio)
+ *
+ * Uso (uma linha no <head> do jogo):
+ *   <script src="../assets/js/instalar.js" data-jogo="ondefica" defer></script>
+ *
+ * O que faz, sem mexer no jogo, no login nem no ranking:
+ *  - Mostra um botão discreto "Instalar" na tela inicial do jogo.
+ *    Android/Chrome/Edge: instala com um toque. iPhone/iPad: mostra o passo a passo
+ *    (Compartilhar › Adicionar à Tela de Início). Dentro do Instagram/Facebook: pede para abrir no navegador.
+ *  - No mesmo painel: compartilhar o link do jogo e um convite para conhecer o Atlas Macacu.
+ *  - Se faltar no jogo, coloca o manifest, o ícone e o modo app (útil para jogos novos).
+ *  - Jogos com "divulgar": "nao" em data/apps.json ficam fora das buscas do Google (noindex).
+ *    Para lançar um jogo, basta trocar para "sim" e, se quiser, colocar o card na aba "jogos".
+ *
+ * O jogo instalado abre o mesmo endereço do site (www.atlasmacacu.com.br/<jogo>/),
+ * então usa o mesmo login "Quem está jogando?" e os mesmos rankings online.
+ */
+(() => {
+  const eu = document.currentScript;
+  const JOGO = eu?.dataset.jogo || location.pathname.split('/').filter(Boolean).pop() || '';
+  const RAIZ = new URL('../../', eu?.src || location.href).href;           // raiz do site
+  const URL_JOGO = new URL('./', location.href).href.split('?')[0];
+  const CHAVE_FECHADO = 'atlas_instalar_fechado_' + JOGO;
+
+  // Onde o botão aparece em cada jogo (tela inicial). Jogos novos: aparece no canto inferior esquerdo.
+  const TELAS = {
+    ondefica: {menu: '#tela-inicio', pos: 'be'},
+    palavras: {menu: '', pos: 'be', dentro: '.subtitulo'},
+    travessia: {menu: '#tela-inicio', pos: 'be'},
+    expedicao: {menu: '#tela-inicio', pos: 'be'},
+    quemestapoluindo: {menu: '#tela-menu', pos: 'bd'}
+  };
+  const CONF = TELAS[JOGO] || {menu: '', pos: 'be'};
+
+  const ua = navigator.userAgent;
+  const IOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const ANDROID = /Android/.test(ua);
+  const MAC_SAFARI = !IOS && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+  const DENTRO_DE_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|LinkedInApp|Snapchat/i.test(ua);
+  const INSTALADO = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+
+  let info = {titulo: document.title.split('|')[0].trim(), curto: '', divulgar: 'sim'};
+  let pedido = null;   // evento beforeinstallprompt (Android/Chrome/Edge)
+
+  /* ---------- cabeçalho do app (só se o jogo ainda não tiver) ---------- */
+  function cabecalho() {
+    const h = document.head, add = (tag, attrs) => { const e = document.createElement(tag); Object.assign(e, attrs); h.appendChild(e); };
+    const ic = `${RAIZ}assets/app/jogos/${JOGO}`;
+    if (!h.querySelector('link[rel=manifest]')) add('link', {rel: 'manifest', href: 'manifest.webmanifest'});
+    if (!h.querySelector('link[rel=apple-touch-icon]')) add('link', {rel: 'apple-touch-icon', href: ic + '-apple.png'});
+    if (!h.querySelector('link[rel=icon]')) add('link', {rel: 'icon', type: 'image/png', href: ic + '-favicon.png'});
+    if (!h.querySelector('meta[name=apple-mobile-web-app-capable]')) { const m = document.createElement('meta'); m.name = 'apple-mobile-web-app-capable'; m.content = 'yes'; h.appendChild(m); }
+  }
+  function servico() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.getRegistration(RAIZ).then(r => { if (!r) navigator.serviceWorker.register(RAIZ + 'sw.js', {scope: RAIZ}).catch(() => {}); }).catch(() => {});
+  }
+
+  /* ---------- visual ---------- */
+  const CSS = `
+.ai-bt{position:fixed;z-index:2147483000;display:none;align-items:center;gap:8px;padding:9px 14px 9px 10px;border:0;border-radius:999px;background:#14231b;color:#fff;font:700 14px/1 Montserrat,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ai-bt.on{display:flex}.ai-bt img{width:28px;height:28px;border-radius:7px}
+.ai-bt:focus-visible{outline:3px solid #6da7d3;outline-offset:2px}
+.ai-be{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
+.ai-bd{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+.ai-dentro{position:static;margin:4px 0 14px;box-shadow:none}
+.ai-x{margin-left:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:15px;line-height:1}
+.ai-fundo{position:fixed;inset:0;z-index:2147483001;background:rgba(10,18,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media (min-width:640px){.ai-fundo{align-items:center}}
+.ai-cx{width:min(440px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:#16211b;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:15px/1.5 "Nunito Sans",system-ui,sans-serif}
+.ai-cx header{display:flex;gap:14px;align-items:center;padding:18px 18px 10px}
+.ai-cx header img{width:64px;height:64px;border-radius:15px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ai-cx h2{margin:0;font:800 19px/1.15 Montserrat,system-ui,sans-serif}.ai-cx header small{color:#4b5a51}
+.ai-faixa{height:5px;background:linear-gradient(90deg,#de824c 0 25%,#6da7d3 0 50%,#89ad52 0 75%,#c9b247 0)}
+.ai-co{padding:6px 18px 18px}.ai-co p{margin:8px 0}
+.ai-passos{margin:8px 0;padding:0;list-style:none;counter-reset:p}
+.ai-passos li{counter-increment:p;display:flex;gap:10px;align-items:center;margin:8px 0}
+.ai-passos li:before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:#14231b;color:#fff;display:grid;place-items:center;font:800 13px Montserrat,sans-serif}
+.ai-passos svg{vertical-align:-5px}
+.ai-acoes{display:grid;gap:8px;margin-top:12px}
+.ai-acoes button,.ai-acoes a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:10px;border:1px solid #d5ddd7;background:#fff;color:#16211b;font:700 15px Montserrat,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.ai-acoes .pri{background:#14231b;color:#fff;border-color:#14231b}
+.ai-atlas{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px;border-radius:10px;background:#eef2ee;color:#16211b;text-decoration:none}
+.ai-atlas img{width:74px;height:auto;flex:none}.ai-atlas b{font-family:Montserrat,sans-serif}.ai-atlas span{font-size:13px;color:#4b5a51}
+.ai-fechar{display:block;margin:12px auto 0;background:none;border:0;color:#4b5a51;font:600 14px Montserrat,sans-serif;padding:8px 14px;cursor:pointer}
+.ai-ok{color:#2f6b3f;font-weight:700}`;
+  const ICON_COMP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2a6fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const ICON_MAIS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16211b" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  const ICON_MENU = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#16211b"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  const ICON_BAIXAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+  let bt;
+  function botao() {
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    bt = document.createElement('button');
+    bt.type = 'button'; bt.className = 'ai-bt ai-' + CONF.pos;
+    bt.setAttribute('aria-label', 'Instalar o jogo ' + info.titulo + ' como aplicativo');
+    bt.innerHTML = `<img src="${RAIZ}assets/app/jogos/${JOGO}-192.png" alt="">Instalar<span class="ai-x" role="button" aria-label="Esconder">×</span>`;
+    bt.onclick = e => {
+      if (e.target.closest('.ai-x')) { e.stopPropagation(); try { localStorage.setItem(CHAVE_FECHADO, Date.now()); } catch (_) {} bt.classList.remove('on'); return; }
+      painel();
+    };
+    const alvo = CONF.dentro && document.querySelector(CONF.dentro);
+    if (alvo) { bt.classList.add('ai-dentro'); alvo.after(bt); } else document.body.appendChild(bt);
+    setInterval(atualiza, 700); atualiza();
+  }
+  function fechadoRecente() { try { return Date.now() - Number(localStorage.getItem(CHAVE_FECHADO) || 0) < 7 * 864e5; } catch (_) { return false; } }
+  function podeInstalar() { return !!pedido || IOS || ANDROID || MAC_SAFARI || DENTRO_DE_APP; }
+  function naTelaInicial() {
+    if (!CONF.menu) return true;
+    const m = document.querySelector(CONF.menu);
+    return !!m && m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden' && !m.classList.contains('oculto');
+  }
+  function atualiza() {
+    if (!bt) return;
+    const ver = !INSTALADO && podeInstalar() && !fechadoRecente() && naTelaInicial() && !document.querySelector('.ai-fundo');
+    bt.classList.toggle('on', ver);
+  }
+
+  /* ---------- painel ---------- */
+  function painel() {
+    const nome = esc(info.titulo);
+    let corpo;
+    if (DENTRO_DE_APP) {
+      corpo = `<p>Você abriu o jogo dentro de outro aplicativo. Para instalar, abra no navegador:</p>
+        <ol class="ai-passos"><li><span>Toque nos três pontinhos ${ICON_MENU} ou no ícone de compartilhar</span></li><li><span>Escolha <b>Abrir no navegador</b> (Chrome ou Safari)</span></li><li><span>No navegador, toque em <b>Instalar</b> de novo</span></li></ol>`;
+    } else if (pedido) {
+      corpo = `<p>O jogo fica na tela do seu aparelho com ícone próprio e abre em tela cheia, como os outros jogos. Seu jogador e o ranking continuam os mesmos.</p>
+        <div class="ai-acoes"><button class="pri" type="button" data-a="instalar">${ICON_BAIXAR} Instalar ${nome}</button></div>`;
+    } else if (IOS) {
+      corpo = `<p>No iPhone e no iPad (Safari ou Chrome):</p>
+        <ol class="ai-passos"><li><span>Toque em <b>Compartilhar</b> ${ICON_COMP} na barra do navegador</span></li><li><span>Role e toque em <b>Adicionar à Tela de Início</b> ${ICON_MAIS}</span></li><li><span>Toque em <b>Adicionar</b>. O ícone do jogo aparece na tela inicial.</span></li></ol>
+        <p style="font-size:13px;color:#4b5a51">Na primeira vez que abrir pelo ícone, escolha o jogador de novo. Os pontos continuam no mesmo ranking.</p>`;
+    } else if (MAC_SAFARI) {
+      corpo = `<ol class="ai-passos"><li><span>No menu do Safari, clique em <b>Arquivo</b></span></li><li><span>Escolha <b>Adicionar ao Dock</b></span></li></ol>`;
+    } else {
+      corpo = `<ol class="ai-passos"><li><span>Abra o menu do navegador ${ICON_MENU}</span></li><li><span>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></span></li><li><span>Confirme. O ícone do jogo aparece junto dos seus aplicativos.</span></li></ol>`;
+    }
+    const f = document.createElement('div');
+    f.className = 'ai-fundo';
+    f.innerHTML = `<div class="ai-cx" role="dialog" aria-modal="true" aria-labelledby="ai-t">
+      <div class="ai-faixa"></div>
+      <header><img src="${RAIZ}assets/app/jogos/${JOGO}-192.png" alt=""><div><h2 id="ai-t">${nome}</h2><small>Jogo gratuito do Atlas Macacu</small></div></header>
+      <div class="ai-co">${corpo}
+        <div class="ai-acoes"><button type="button" data-a="compartilhar">Compartilhar o jogo</button></div>
+        <a class="ai-atlas" href="${RAIZ}?origem=${encodeURIComponent(JOGO)}" target="_blank" rel="noopener">
+          <img src="${RAIZ}assets/img/logo-escuro.png" alt="Atlas Macacu">
+          <div><b>Conheça o Atlas Macacu</b><br><span>Leia o Atlas, veja os mapas de Cachoeiras de Macacu e outros jogos.</span></div></a>
+        <button class="ai-fechar" type="button" data-a="fechar">Agora não</button>
+      </div></div>`;
+    document.body.appendChild(f);
+    atualiza();
+    const fecha = () => { f.remove(); atualiza(); };
+    f.addEventListener('click', async e => {
+      if (e.target === f) return fecha();
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'fechar') fecha();
+      if (a === 'instalar' && pedido) {
+        pedido.prompt();
+        const r = await pedido.userChoice.catch(() => null);
+        pedido = null;
+        if (r && r.outcome === 'accepted') { f.querySelector('.ai-co').insertAdjacentHTML('afterbegin', '<p class="ai-ok">Pronto! O jogo está na sua tela inicial.</p>'); f.querySelector('[data-a=instalar]')?.remove(); }
+      }
+      if (a === 'compartilhar') compartilhar(e.target.closest('button'));
+    });
+    f.querySelector('button')?.focus();
+  }
+  async function compartilhar(b) {
+    const dados = {title: info.titulo + ' · Atlas Macacu', text: (info.chamada || 'Jogue ' + info.titulo + ', um jogo do Atlas Macacu.') + ' ', url: URL_JOGO};
+    try {
+      if (navigator.share) { await navigator.share(dados); return; }
+      await navigator.clipboard.writeText(URL_JOGO);
+      b.textContent = 'Link copiado!';
+    } catch (_) { /* cancelado */ }
+  }
+
+  /* ---------- início ---------- */
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; atualiza(); });
+  addEventListener('appinstalled', () => { pedido = null; bt?.classList.remove('on'); });
+
+  async function inicia() {
+    cabecalho(); servico();
+    try {
+      const l = await (await fetch(RAIZ + 'data/apps.json')).json();
+      const a = l.find(x => x.id === JOGO); if (a) info = {...info, ...a};
+    } catch (_) {}
+    if (String(info.divulgar).toLowerCase().startsWith('n') && !document.querySelector('meta[name=robots]')) {
+      const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
+    }
+    if (INSTALADO) document.documentElement.classList.add('modo-app');
+    botao();
+    // vindo do botão "Instalar" da página de jogos (jogar/): abre o painel direto
+    if (!INSTALADO && new URLSearchParams(location.search).get('instalar') === '1') setTimeout(painel, pedido ? 0 : 1200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
+})();

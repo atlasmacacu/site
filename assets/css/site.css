@@ -162,6 +162,10 @@ button{cursor:pointer}
 .jogo p{margin:0;font-size:16px}
 .jogo small{color:var(--ink2)}
 .jogo .bt{align-self:flex-start;margin-top:auto}
+.instalar-jogos{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px 20px;border:1px solid var(--linha);border-left:8px solid var(--verde);border-radius:var(--r);background:var(--bg2);color:var(--ink);text-decoration:none}
+.instalar-jogos:hover{border-color:var(--verde)}
+.instalar-jogos .ics{display:flex;flex:none}.instalar-jogos .ics img{width:44px;height:44px;border-radius:11px;margin-right:-8px;box-shadow:0 0 0 2px var(--bg2)}
+.instalar-jogos b{font-family:Montserrat,sans-serif}
 
 /* projeto, equipe, eventos, faq */
 .pibic{background:var(--bg2);border-radius:var(--r);padding:clamp(20px,3vw,36px);margin-bottom:40px;border-top:6px solid var(--lima)}

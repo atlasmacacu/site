@@ -216,6 +216,10 @@ function renderJogos() {
   $('#listaJogos').innerHTML = S.jogos.map(j => `<a class="jogo" href="${esc(j.url)}" target="_blank" rel="noopener" style="--c:${cor[j.cor] || 'var(--verde)'}">
     <img src="${esc(img(j.imagem))}" alt="Tela do jogo ${esc(j.titulo)}" loading="lazy" width="1200" height="800">
     <div><small>${esc(j.tags)}</small><h2>${esc(j.titulo)}</h2><p>${esc(j.descricao)}</p><span class="bt">Jogar</span></div></a>`).join('');
+  // convite para instalar os jogos como aplicativo (página jogar/)
+  if (!$('#instalarJogos')) $('#listaJogos').insertAdjacentHTML('afterend', `<a id="instalarJogos" class="instalar-jogos" href="jogar/">
+    <span class="ics">${['ondefica', 'palavras', 'travessia'].map(i => `<img src="assets/app/jogos/${i}-192.png" alt="" width="44" height="44" loading="lazy">`).join('')}</span>
+    <span><b>Instale os jogos no celular</b><br>Cada jogo ganha o seu ícone e abre como aplicativo, com o mesmo ranking do site.</span></a>`);
 }
 
 function renderAtividades() {

@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Conquista de Macacu · Atlas Macacu",
+  "short_name": "Conquista",
+  "description": "Equipes disputam as localidades de Cachoeiras de Macacu respondendo com o Atlas, impresso ou digital.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?origem=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14231b",
+  "theme_color": "#14231b",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../assets/app/jogos/conquista-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/conquista-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app/jogos/conquista-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

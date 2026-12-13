@@ -65,6 +65,15 @@ Colunas `id, titulo, link, cor, mostrar, ordem`. `mostrar = nao` esconde o item 
 - Fotos enviadas pelo público ficam pendentes no Firebase. A equipe aprova em `patrimonios/equipe.html` (login Google).
 - Regras do Firebase de todos os jogos e das fotos: `firebase/firestore.rules` (colar em Firebase › Firestore › Regras › Publicar).
 
+## Jogos como aplicativo (ícone próprio) e divulgação
+- Cada jogo tem o seu `manifest.webmanifest` na própria pasta e ícones em `assets/app/jogos/` (192, 512, apple, favicon, imagem de prévia `-og.jpg` e QR code). Instalado, o jogo abre o mesmo endereço do site: mesmo login, mesmos rankings.
+- `assets/js/instalar.js` (uma linha no `<head>` de cada jogo) mostra o botão **Instalar** na tela inicial: Android/Chrome/Edge instalam com um toque; iPhone/iPad recebem o passo a passo; dentro do Instagram/Facebook pede para abrir no navegador. O painel também tem **Compartilhar** e o convite para conhecer o Atlas.
+- `data/apps.json`: nome, nome curto (embaixo do ícone), descrição, chamada e `divulgar` (sim/nao) de cada jogo. Com `nao`, o jogo funciona e pode ser instalado por quem tem o link, mas não aparece na página `jogar/` e fica fora das buscas. **Para lançar um jogo:** troque para `sim` (e, se quiser, coloque o card na aba `jogos`).
+- `jogar/`: página para divulgar (todos os jogos lançados, com Jogar, Instalar e QR code). `jogar/?equipe=1` mostra também os não divulgados.
+- `jogar/divulgar.html` (equipe): textos prontos para WhatsApp e Instagram, downloads (ícone, imagem para redes, QR code) e cartazes A4 para imprimir.
+- Jogo novo: crie a pasta, copie o bloco `<!-- App do jogo -->` do `<head>` de outro jogo trocando o nome da pasta, crie o `manifest.webmanifest` e os ícones, e acrescente o jogo em `data/apps.json`. `trilhadasesferas/` e `conquista/` já estão prontas com página provisória: é só trocar o `index.html` pelo do jogo, mantendo o bloco.
+- Divulgue sempre o endereço `www.atlasmacacu.com.br/<jogo>` (o `atlasmacacu.github.io/site/...` é outro endereço para o navegador e teria outro login salvo).
+
 ## Conta e "Quem está jogando?" (jogos)
 - `assets/js/conta.js`, carregado pelos 4 jogos. Login com Google uma vez por aparelho e vários jogadores por conta (apelido, avatar, escola/turma opcional, senha de 4 números opcional).
 - Ligar para todos: `data/config.json` › `"conta": {"ativa": true}`. Testar antes: abra um jogo com `?conta=1` no fim do endereço (`?conta=0` desliga o teste).

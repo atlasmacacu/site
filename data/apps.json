@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ondefica",
+    "titulo": "Onde fica?",
+    "curto": "Onde fica?",
+    "descricao": "Receba o nome de um lugar e uma dica e encontre no mapa: localidades de Cachoeiras de Macacu, municípios do RJ, estados do Brasil e países do mundo.",
+    "chamada": "Você sabe onde fica cada lugar de Cachoeiras de Macacu?",
+    "cor": "#2f6690",
+    "divulgar": "sim",
+    "orientacao": "any"
+  },
+  {
+    "id": "palavras",
+    "titulo": "Palavras do Atlas",
+    "curto": "Palavras",
+    "descricao": "Uma palavra secreta por dia sobre Cachoeiras de Macacu, com um cartão para saber mais no Atlas.",
+    "chamada": "Descubra a palavra do dia sobre Cachoeiras de Macacu.",
+    "cor": "#14231b",
+    "divulgar": "sim",
+    "orientacao": "any"
+  },
+  {
+    "id": "travessia",
+    "titulo": "Travessia de Macacu",
+    "curto": "Travessia",
+    "descricao": "Atravesse o município fase a fase, da baixada à serra, e responda às perguntas dos postos com o que está no Atlas.",
+    "chamada": "Atravesse Cachoeiras de Macacu da baixada até o ponto mais alto.",
+    "cor": "#8c4420",
+    "divulgar": "sim",
+    "orientacao": "any"
+  },
+  {
+    "id": "expedicao",
+    "titulo": "Expedição Macacu",
+    "curto": "Expedição",
+    "descricao": "Explore o relevo de Cachoeiras de Macacu em 3D com a Lontrilha e os personagens das geoesferas.",
+    "chamada": "Explore Cachoeiras de Macacu em 3D com a Lontrilha.",
+    "cor": "#1f3d1a",
+    "divulgar": "nao",
+    "orientacao": "any"
+  },
+  {
+    "id": "quemestapoluindo",
+    "titulo": "Quem está poluindo?",
+    "curto": "Quem polui?",
+    "descricao": "Jogo em grupo no mapa 3D de Cachoeiras de Macacu: os Guardiões cuidam do município e tentam descobrir quem está poluindo.",
+    "chamada": "Cuide do município e descubra quem está poluindo.",
+    "cor": "#2a1a14",
+    "divulgar": "nao",
+    "orientacao": "landscape"
+  },
+  {
+    "id": "trilhadasesferas",
+    "titulo": "Trilha das Esferas",
+    "curto": "Trilha",
+    "descricao": "Siga a trilha com a Hidrosfera, a Litosfera, a Atmosfera e a Pirosfera e conheça as geoesferas de Cachoeiras de Macacu.",
+    "chamada": "Conheça as geoesferas de Cachoeiras de Macacu.",
+    "cor": "#14231b",
+    "divulgar": "nao",
+    "orientacao": "any"
+  },
+  {
+    "id": "conquista",
+    "titulo": "Conquista de Macacu",
+    "curto": "Conquista",
+    "descricao": "Equipes disputam as localidades de Cachoeiras de Macacu respondendo com o Atlas, impresso ou digital.",
+    "chamada": "Conquiste as localidades de Cachoeiras de Macacu com o Atlas.",
+    "cor": "#14231b",
+    "divulgar": "nao",
+    "orientacao": "any"
+  }
+]
