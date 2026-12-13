@@ -37,7 +37,14 @@
   const ANDROID = /Android/.test(ua);
   const MAC_SAFARI = !IOS && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
   const DENTRO_DE_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|LinkedInApp|Snapchat/i.test(ua);
-  const INSTALADO = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  const EM_APP = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  // Em modo app, descobre QUAL app abriu: o do próprio jogo ou o app geral do Atlas Macacu.
+  // Cada app abre pelo seu endereço inicial com ?origem=app; a janela guarda de onde começou.
+  const CHAVE_APP = 'atlas_app_inicio';
+  if (EM_APP && new URLSearchParams(location.search).get('origem') === 'app') { try { sessionStorage.setItem(CHAVE_APP, location.pathname); } catch (_) {} }
+  let inicioApp = ''; try { inicioApp = sessionStorage.getItem(CHAVE_APP) || ''; } catch (_) {}
+  const INSTALADO = EM_APP && !!JOGO && inicioApp.replace(/\/+$/, '').endsWith('/' + JOGO);   // está no app deste jogo
+  const NO_APP_ATLAS = EM_APP && !INSTALADO;                                                     // está dentro do app do Atlas
 
   let info = {titulo: document.title.split('|')[0].trim(), curto: '', divulgar: 'sim'};
   let pedido = null;   // evento beforeinstallprompt (Android/Chrome/Edge)
@@ -106,7 +113,7 @@
     setInterval(atualiza, 700); atualiza();
   }
   function fechadoRecente() { try { return Date.now() - Number(localStorage.getItem(CHAVE_FECHADO) || 0) < 7 * 864e5; } catch (_) { return false; } }
-  function podeInstalar() { return !!pedido || IOS || ANDROID || MAC_SAFARI || DENTRO_DE_APP; }
+  function podeInstalar() { return !!pedido || IOS || ANDROID || MAC_SAFARI || DENTRO_DE_APP || NO_APP_ATLAS; }
   function naTelaInicial() {
     if (!CONF.menu) return true;
     const m = document.querySelector(CONF.menu);
@@ -122,7 +129,17 @@
   function painel() {
     const nome = esc(info.titulo);
     let corpo;
-    if (DENTRO_DE_APP) {
+    if (NO_APP_ATLAS) {
+      // Dentro do app do Atlas o navegador não deixa instalar outro app: abre o jogo no navegador.
+      const alvo = new URL(URL_JOGO); alvo.searchParams.set('instalar', '1');
+      const intent = `intent://${alvo.host}${alvo.pathname}${alvo.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(alvo.href)};end`;
+      corpo = `<p>Você está jogando dentro do app do Atlas Macacu, e pode continuar por aqui. Para ter este jogo como um app separado, com ícone próprio, ele precisa ser aberto no navegador:</p>
+        ${ANDROID ? `<div class="ai-acoes"><a class="pri" href="${intent}">${ICON_BAIXAR} Abrir no Chrome para instalar</a></div>
+          <p style="font-size:13px;color:#4b5a51">No Chrome, toque em <b>Instalar</b>. Se o Chrome não abrir, copie o link abaixo e cole no navegador.</p>`
+        : IOS ? `<ol class="ai-passos"><li><span>Toque em <b>Copiar link</b> abaixo</span></li><li><span>Abra o <b>Safari</b> e cole o link na barra de endereço</span></li><li><span>No Safari: <b>Compartilhar</b> ${ICON_COMP} › <b>Adicionar à Tela de Início</b></span></li></ol>`
+        : `<ol class="ai-passos"><li><span>Toque em <b>Copiar link</b> abaixo</span></li><li><span>Cole o link numa aba do Chrome ou do Edge</span></li><li><span>Clique em <b>Instalar</b> no jogo ou na barra de endereço</span></li></ol>`}
+        <div class="ai-acoes"><button type="button" data-a="copiar" data-url="${esc(alvo.href)}">Copiar link</button></div>`;
+    } else if (DENTRO_DE_APP) {
       corpo = `<p>Você abriu o jogo dentro de outro aplicativo. Para instalar, abra no navegador:</p>
         <ol class="ai-passos"><li><span>Toque nos três pontinhos ${ICON_MENU} ou no ícone de compartilhar</span></li><li><span>Escolha <b>Abrir no navegador</b> (Chrome ou Safari)</span></li><li><span>No navegador, toque em <b>Instalar</b> de novo</span></li></ol>`;
     } else if (pedido) {
@@ -142,12 +159,12 @@
     f.innerHTML = `<div class="ai-cx" role="dialog" aria-modal="true" aria-labelledby="ai-t">
       <div class="ai-faixa"></div>
       <header><img src="${RAIZ}assets/app/jogos/${JOGO}-192.png" alt=""><div><h2 id="ai-t">${nome}</h2><small>Jogo gratuito do Atlas Macacu</small></div></header>
-      <div class="ai-co"><p style="margin-top:0;font-size:14px;color:#4b5a51">Instalar é opcional: o jogo funciona direto aqui no navegador. Instale só se quiser o ícone na tela.</p>${corpo}
+      <div class="ai-co">${NO_APP_ATLAS ? '' : '<p style="margin-top:0;font-size:14px;color:#4b5a51">Instalar é opcional: o jogo funciona direto aqui no navegador. Instale só se quiser o ícone na tela.</p>'}${corpo}
         <div class="ai-acoes"><button type="button" data-a="compartilhar">Compartilhar o jogo</button></div>
         <a class="ai-atlas" href="${RAIZ}?origem=${encodeURIComponent(JOGO)}" target="_blank" rel="noopener">
           <img src="${RAIZ}assets/img/logo-escuro.png" alt="Atlas Macacu">
           <div><b>Conheça o Atlas Macacu</b><br><span>Leia o Atlas, veja os mapas de Cachoeiras de Macacu e outros jogos.</span></div></a>
-        <button class="ai-fechar" type="button" data-a="fechar">Continuar jogando no navegador</button>
+        <button class="ai-fechar" type="button" data-a="fechar">${NO_APP_ATLAS ? 'Continuar jogando aqui' : 'Continuar jogando no navegador'}</button>
       </div></div>`;
     document.body.appendChild(f);
     atualiza();
@@ -163,6 +180,7 @@
         if (r && r.outcome === 'accepted') { f.querySelector('.ai-co').insertAdjacentHTML('afterbegin', '<p class="ai-ok">Pronto! O jogo está na sua tela inicial.</p>'); f.querySelector('[data-a=instalar]')?.remove(); }
       }
       if (a === 'compartilhar') compartilhar(e.target.closest('button'));
+      if (a === 'copiar') { const b = e.target.closest('button'); try { await navigator.clipboard.writeText(b.dataset.url); b.textContent = 'Link copiado!'; } catch (_) { prompt('Copie o link:', b.dataset.url); } }
     });
     f.querySelector('button')?.focus();
   }
