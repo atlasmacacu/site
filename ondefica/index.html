@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Onde fica? – Jogo de mapas | Atlas Macacu</title>
-<meta name="description" content="Jogo do Atlas Macacu: encontre no mapa localidades de Cachoeiras de Macacu, municípios do RJ, estados do Brasil e países do mundo.">
+<meta name="description" content="Jogo do Atlas Macacu: encontre no mapa localidades de Cachoeiras de Macacu, municípios do RJ e de todos os estados, estados do Brasil, países do mundo e de cada continente.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))</script>
 
 
@@ -68,6 +68,7 @@
               <b>Mundo</b>
             </button>
           </div>
+          <div class="sub-escala oculto" id="sub-escala"></div>
         </div>
         <div class="caixa">
           <h2>Como jogar</h2>
@@ -118,6 +119,7 @@
         <button type="button" role="tab" data-escala="brasil">Estados do Brasil</button>
         <button type="button" role="tab" data-escala="mundo">Países do mundo</button>
       </div>
+      <select id="rank-sub" class="rank-sub oculto" aria-label="Recorte do ranking"></select>
       <div class="caixa ranking-caixa">
         <h2 id="rank-pag-tit">Melhores jogadores</h2>
         <div class="corpo" id="ranking-pagina"><p class="vazio">Carregando…</p></div>
@@ -205,7 +207,8 @@
 <script src="js/config.js"></script>
 <script src="js/dicas.js"></script>
 <script src="js/dicas-escalas.js?v=4"></script>
-<script src="js/jogo.js?v=4" type="module"></script>
+<script src="js/escalas/indice.js?v=1"></script>
+<script src="js/jogo.js?v=5" type="module"></script>
 <script type="module" src="../assets/js/conta.js?v=3"></script>
 <script type="module" src="../assets/js/recordes.js?v=2"></script>
 </body>

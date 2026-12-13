@@ -8,13 +8,17 @@ O jogador escolhe uma escala, recebe um nome e uma dica, e precisa clicar no lug
 | Estado do Rio de Janeiro | 92 municípios e estados vizinhos |
 | Brasil | 26 estados e o Distrito Federal, e países vizinhos |
 | Mundo | 161 países (os muito pequenos e os territórios ficaram de fora) |
+| Brasil › Municípios de um estado | Os municípios de cada um dos 26 estados (o RJ usa a escala própria). Dicas automáticas: mesorregião, limites, litoral, divisa, fronteira, capital e tamanho |
+| Mundo › Continentes | África (49 países), América (27), Ásia (42), Europa (37) e Oceania (14, com os pequenos países insulares marcados com um círculo) |
 
-Dá para abrir o jogo já numa escala: `.../index.html?escala=rj` (ou `cachoeiras`, `brasil`, `mundo`).
+As escalas novas ficam **dentro** dos botões Brasil e Mundo: ao tocar neles aparece "Escolha o recorte". Assim o menu continua com os mesmos quatro botões, e Cachoeiras de Macacu segue em destaque.
+
+Dá para abrir o jogo já numa escala: `.../index.html?escala=rj` (ou `cachoeiras`, `brasil`, `mundo`, `uf-sp`, `uf-mg`… e `cont-africa`, `cont-america`, `cont-asia`, `cont-europa`, `cont-oceania`).
 
 ## Arquivos
 - `index.html`: a página do jogo.
 - `css/style.css`: o visual, inspirado no Atlas Macacu.
-- `js/escalas/*.js`: os mapas de cada escala. Cada um só é baixado quando a escala é escolhida.
+- `js/escalas/*.js`: os mapas de cada escala. Cada um só é baixado quando a escala é escolhida. `uf-xx.js` (estados) traz também as dicas dos municípios; `indice.js` lista os estados e continentes do menu.
 - `js/dicas.js`: dicas das localidades de Cachoeiras de Macacu.
 - `js/dicas-escalas.js`: dicas dos municípios do RJ, dos estados e dos países. **Para mudar uma dica, edite só o texto entre aspas.**
 - `js/config.js`: número de rodadas e configuração do ranking online.
@@ -37,4 +41,4 @@ As partidas ficam na coleção `ranking_localidades`, cada uma com o campo `esca
 - Termos usados nas dicas: localidades e municípios fazem **limite**, estados fazem **divisa**, países fazem **fronteira**.
 
 ## Fontes
-Localidades: CIGEO/SEPLAGH – Prefeitura de Cachoeiras de Macacu (Lei nº 2.428/2019). Rios: base hidrográfica municipal. Rodovias: malha rodoviária estadual. Municípios e estados: IBGE, Malha Municipal 2025. Países: Natural Earth (domínio público). Dicas das localidades: Atlas Macacu (2022) e livro didático municipal.
+Localidades: CIGEO/SEPLAGH – Prefeitura de Cachoeiras de Macacu (Lei nº 2.428/2019). Rios: base hidrográfica municipal. Rodovias: malha rodoviária estadual. Municípios e estados: IBGE, Malha Municipal 2025 (RJ e Brasil) e Malha Municipal Digital pela API de malhas do IBGE (demais estados; Boa Esperança do Norte, MT, criado em 2024, ainda não aparece). Mesorregiões: IBGE. Países e continentes: Natural Earth (domínio público). Dicas das localidades: Atlas Macacu (2022) e livro didático municipal.

@@ -41,6 +41,33 @@ const ESCALAS = {
   }
 };
 const ORDEM = ["cachoeiras", "rj", "brasil", "mundo"];
+/* ---------- escalas extras: continentes e municípios de cada estado ----------
+   Ficam dentro dos botões "Brasil" e "Mundo" para o menu continuar simples. */
+const IND = window.ONDEFICA_INDICE || { continentes: [], estados: [] };
+const CONT_TXT = { "cont-africa": "da África", "cont-america": "da América", "cont-asia": "da Ásia", "cont-europa": "da Europa", "cont-oceania": "da Oceania" };
+IND.continentes.forEach(c => {
+  ESCALAS[c.key] = {
+    nome: c.nome, menu: `Países ${CONT_TXT[c.key]}`, aba: `Geografia · Países ${CONT_TXT[c.key]}`, grupo: "mundo", total: c.n,
+    item: "país", itens: "países", artigo: "o", dicas: DX.mundo || {},
+    zoomMax: 14, margem: 20, mar: true, kmBar: true,
+    apresenta: n => `São ${n} países ${CONT_TXT[c.key]} para encontrar no mapa. Você conhece este continente?`,
+    msgs: [`Perfeito! Você conhece muito bem o mapa ${CONT_TXT[c.key]}.`, "Muito bom! Falta pouco para dominar este continente.",
+      "Bom começo! Jogue de novo e conheça mais países.", "Que tal estudar o mapa do continente com calma e tentar de novo?"]
+  };
+});
+const DE_UF = n => (/^(Acre|Amapá|Amazonas|Ceará|Espírito Santo|Maranhão|Pará|Paraná|Piauí|Rio Grande do Norte|Rio Grande do Sul|Tocantins)$/.test(n) ? "do " : /^(Bahia|Paraíba)$/.test(n) ? "da " : "de ") + n;
+IND.estados.forEach(u => {
+  ESCALAS[u.key] = {
+    nome: u.nome, menu: `Municípios ${DE_UF(u.nome)}`, aba: `Geografia · Municípios ${DE_UF(u.nome)}`, grupo: "brasil", total: u.n,
+    item: "município", itens: "municípios", artigo: "o", dicas: {},
+    zoomMax: u.n > 300 ? 16 : 10, margem: 30, mar: true, kmBar: true,
+    apresenta: n => `O estado ${DE_UF(u.nome)} tem ${n} municípios. Você sabe onde fica cada um?`,
+    msgs: [`Perfeito! Você conhece muito bem o mapa ${DE_UF(u.nome)}.`, "Muito bom! Você já conhece boa parte do estado.",
+      "Bom começo! Jogue de novo e conheça mais municípios.", "Que tal olhar o mapa do estado com calma e tentar de novo?"]
+  };
+});
+ESCALAS.rj.grupo = "brasil"; ESCALAS.brasil.grupo = "brasil"; ESCALAS.mundo.grupo = "mundo";
+const tipo = k => k.startsWith("uf-") ? "uf" : k.startsWith("cont-") ? "cont" : k;
 let escala = "cachoeiras", E = ESCALAS[escala], D = null, N = 10;
 
 /* ---------- utilidades ---------- */
@@ -88,7 +115,7 @@ function desenharMapa() {
   svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   svg.setAttribute("aria-label", `Mapa: ${D.sub} – ${D.titulo}`);
-  $("quadro-mapa").className = "quadro-mapa escala-" + escala;
+  $("quadro-mapa").className = "quadro-mapa escala-" + ({ uf: "rj", cont: "brasil" }[tipo(escala)] || escala);
   const k = D.W / 1000; // tamanho de letra proporcional ao mapa
 
   if (D.esfera) { // mapa-múndi
@@ -108,6 +135,10 @@ function desenharMapa() {
     const t = el("text", { x: D.marLab[0], y: D.marLab[1], class: "rot-mar", "text-anchor": "middle", "font-size": 17 * k }, svg);
     t.textContent = D.mar;
   }
+  (D.mares || []).forEach(m => {
+    const t = el("text", { x: m.lab[0], y: m.lab[1], class: "rot-mar", "text-anchor": "middle", "font-size": 15 * k }, svg);
+    t.textContent = m.nome;
+  });
   const gLoc = el("g", {}, svg);
   D.itens.forEach(l => {
     const id = String(l.id);
@@ -177,7 +208,8 @@ function montarPainel() {
     it.push(["background:#fff;border:2px solid #1d1d1b", "Limite municipal"]);
     it.push(["lin rio", "Rio principal"], ["lin rod", "Rodovia pavimentada"], ["lin rod terra", "Rodovia sem pavimento"]);
   }
-  if (escala === "rj") it.push(["background:#fff;border:2px solid #1d1d1b", "Divisa estadual"]);
+  if (escala === "rj" || tipo(escala) === "uf") it.push(["background:#fff;border:2px solid #1d1d1b", "Divisa estadual"]);
+  if (tipo(escala) === "cont") it.push(["background:#fff;border:2px solid #1d1d1b", "Contorno do continente"], ["background:#ebece4", "Outros países e territórios"]);
   if (escala === "brasil") it.push(["background:#fff;border:2px solid #1d1d1b", "Fronteira do Brasil"]);
   if (escala === "mundo") it.push(["background:#dcdcd4", "Território não incluído no jogo"]);
   $("legenda").innerHTML = it.map(([st, t]) => st.startsWith("lin")
@@ -271,9 +303,10 @@ function atualizarEscala() {
   const r = svg.getBoundingClientRect();
   if (!r.width) return;
   const pxPorKm = D.km * Math.min(r.width / vb.w, r.height / vb.h);
-  const opcoes = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+  const opcoes = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000];
   let km = opcoes[0];
   for (const o of opcoes) if (o * pxPorKm <= 130) km = o;
+  if (km * pxPorKm < 60) { const maior = opcoes.find(o => o * pxPorKm >= 60); if (maior) km = maior; }
   const larg = (km * pxPorKm).toFixed(0);
   const n = v => String(v).replace(".", ",");
   $("escala").innerHTML = `<div class="barra" style="width:${larg}px"><span></span><span></span><span></span><span></span></div>
@@ -285,8 +318,10 @@ window.addEventListener("resize", atualizarEscala);
 function marcarEscala(key) {
   escala = key; E = ESCALAS[key];
   try { localStorage.setItem("atlasmacacu_escala", key); } catch {}
-  document.querySelectorAll("#escolha-escala button").forEach(b => b.setAttribute("aria-pressed", b.dataset.escala === key));
-  const total = { cachoeiras: 61, rj: 92, brasil: 27, mundo: 161 }[key];
+  const grupo = E.grupo === "brasil" && key !== "rj" ? "brasil" : E.grupo === "mundo" ? "mundo" : key;
+  document.querySelectorAll("#escolha-escala button").forEach(b => b.setAttribute("aria-pressed", b.dataset.escala === grupo));
+  montarSub(key, grupo);
+  const total = { cachoeiras: 61, rj: 92, brasil: 27, mundo: 161 }[key] || E.total;
   $("subtitulo").textContent = E.apresenta(total);
   $("t-item").textContent = `o nome de ${E.artigo === "a" ? "uma" : "um"} ${E.item}`;
   $("t-certa").textContent = `${E.artigo === "a" ? "a" : "o"} ${E.item} ${E.artigo === "a" ? "certa" : "certo"}`;
@@ -295,7 +330,38 @@ function marcarEscala(key) {
 }
 $("escolha-escala").addEventListener("click", e => {
   const b = e.target.closest("button[data-escala]");
-  if (b) marcarEscala(b.dataset.escala);
+  if (!b) return;
+  const g = b.dataset.escala;
+  // tocar de novo em Brasil/Mundo mantém a subescolha; tocar pela primeira vez abre a escala principal
+  if (ESCALAS[escala].grupo === g && escala !== "rj" && g !== "cachoeiras") return;
+  marcarEscala(g);
+});
+/* subescolhas: aparecem só dentro de Brasil e de Mundo */
+function montarSub(key, grupo) {
+  const box = $("sub-escala");
+  if (grupo === "mundo") {
+    box.innerHTML = `<span class="sub-tit">Escolha o recorte</span><div class="chips">` +
+      [["mundo", "Mundo inteiro"], ...IND.continentes.map(c => [c.key, c.nome])]
+        .map(([k, n]) => `<button type="button" data-sub="${k}" aria-pressed="${k === key}">${esc(n)}</button>`).join("") + `</div>`;
+  } else if (grupo === "brasil") {
+    const est = [...IND.estados, { key: "rj", nome: "Rio de Janeiro", sigla: "RJ" }].sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
+    const ufSel = key.startsWith("uf-") || key === "rj";
+    box.innerHTML = `<span class="sub-tit">Escolha o recorte</span><div class="chips">
+      <button type="button" data-sub="brasil" aria-pressed="${key === "brasil"}">Estados do Brasil</button>
+      <button type="button" data-sub="${ufSel ? key : "uf"}" aria-pressed="${ufSel}">Municípios de um estado</button></div>
+      <select id="sel-uf" class="${ufSel ? "" : "oculto"}" aria-label="Estado">
+        ${est.map(u => `<option value="${u.key}" ${u.key === key ? "selected" : ""}>${esc(u.nome)} (${u.sigla})</option>`).join("")}</select>`;
+    const sel = $("sel-uf");
+    sel.onchange = () => marcarEscala(sel.value);
+  } else { box.innerHTML = ""; }
+  box.classList.toggle("oculto", !box.innerHTML);
+}
+$("sub-escala").addEventListener("click", e => {
+  const b = e.target.closest("button[data-sub]");
+  if (!b) return;
+  let k = b.dataset.sub;
+  if (k === "uf") { const sel = $("sel-uf"); k = sel ? sel.value : "uf-sp"; if (!ESCALAS[k] || k === "rj") k = "uf-sp"; }
+  marcarEscala(k);
 });
 
 /* ---------- sorteio sem repetir ----------
@@ -356,7 +422,7 @@ function proxima() {
   $("p-rodada").textContent = `${rodada + 1}/${N}`;
   $("p-acertos").textContent = acertos;
   $("q-nome").textContent = l.nome;
-  $("q-dica").textContent = E.dicas[l.nome] || "";
+  $("q-dica").textContent = E.dicas[l.nome] || (D.dicas || {})[l.nome] || "";
   $("q-retorno").textContent = ""; $("q-retorno").className = "retorno";
 }
 
@@ -404,7 +470,8 @@ async function terminar() {
   let meuId = null;
   try {
     const r = await salvar({ nome: jogador.nome, turma: jogador.turma, acertos, total: N, tempo, escala });
-    window.AtlasRecordes?.salvar('ondefica', escala, acertos).catch(e => console.warn(e));
+    const parteRec = tipo(escala) === "uf" ? "brasil" : tipo(escala) === "cont" ? "mundo" : escala;
+    window.AtlasRecordes?.salvar('ondefica', parteRec, acertos).catch(e => console.warn(e));
     meuId = r.id;
     $("r-salvo").textContent = r.online ? "Resultado salvo no ranking." : "Resultado salvo no ranking deste computador.";
   } catch (e) {
@@ -432,10 +499,19 @@ async function mostrarRanking(alvo, esc_, meuId, limite = 15) {
 let abaRanking = "cachoeiras";
 function abrirRanking(key) {
   abaRanking = key;
-  document.querySelectorAll("#abas-ranking button").forEach(b => b.setAttribute("aria-selected", b.dataset.escala === key));
+  const g = ESCALAS[key].grupo === "brasil" && key !== "rj" ? "brasil" : ESCALAS[key].grupo === "mundo" ? "mundo" : key;
+  document.querySelectorAll("#abas-ranking button").forEach(b => b.setAttribute("aria-selected", b.dataset.escala === g));
+  const sel = $("rank-sub");
+  if (g === "brasil" || g === "mundo") {
+    const ops = g === "mundo" ? [["mundo", "Mundo inteiro"], ...IND.continentes.map(c => [c.key, c.nome])]
+      : [["brasil", "Estados do Brasil"], ...IND.estados.map(u => [u.key, "Municípios " + DE_UF(u.nome)])];
+    sel.innerHTML = ops.map(([k, n]) => `<option value="${k}" ${k === key ? "selected" : ""}>${esc(n)}</option>`).join("");
+    sel.classList.remove("oculto");
+  } else sel.classList.add("oculto");
   $("rank-pag-tit").textContent = "Melhores jogadores · " + ESCALAS[key].menu;
   mostrarRanking("ranking-pagina", key, null, 30);
 }
+$("rank-sub").onchange = e => abrirRanking(e.target.value);
 $("abas-ranking").addEventListener("click", e => {
   const b = e.target.closest("button[data-escala]");
   if (b) abrirRanking(b.dataset.escala);
