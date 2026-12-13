@@ -70,7 +70,7 @@ async function prepararMesa() {
   $("cod").addEventListener("keydown", e => { if (e.key === "Enter") entrarSala($("cod").value); });
   $("treino-n").querySelectorAll("button").forEach(b => b.onclick = () => { $("treino-n").querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b)); });
   $("b-treinar").onclick = () => criarSala("treino", +($("treino-n").querySelector(".sel")?.dataset.n || 2));
-  $("b-caderno").onclick = mostrarCaderno; $("b-passaporte").onclick = mostrarPassaporte; $("b-cortica").onclick = mostrarCortica; $("b-ajustes").onclick = mostrarAjustes;
+  $("b-caderno").onclick = mostrarCaderno; $("b-passaporte").onclick = () => mostrarPassaporte(); $("b-cortica").onclick = mostrarCortica; $("b-ajustes").onclick = mostrarAjustes;
   const dia = PP.localidadeDoDia(); $("dia-nome").textContent = dia.nome; $("liga-tempo").textContent = RK.temporada().nome;
   const pp = await PP.carregar(); atualizarContPassaporte(pp);
   if (pp.dias?.[PP.hoje()]) $("dia-estado").textContent = "feito hoje";
@@ -95,6 +95,7 @@ function mostrarCaderno() {
   </div></div>`);
 }
 async function mostrarPassaporte(destacar = []) {
+  if (!Array.isArray(destacar)) destacar = [];
   const pp = await PP.carregar(), prog = PP.progresso(pp);
   const tit = prog.map(t => `<span class="titulo ${t.ok ? "ok" : ""}">${esc(t.nome)}<small>${t.feitos} de ${t.total}</small></span>`).join("");
   const selos = [...L()].sort((a, b) => a.nome.localeCompare(b.nome)).map(l => { const s = pp.selos[l.nome]; return s ? `<div class="selo ${destacar.includes(l.nome) ? "novo" : ""}" title="${esc(l.nome)}">${carimbo(l, { data: s.d, dourado: s.dourado, sufixo: "p" })}</div>` : `<div class="selo vazio"><span>${esc(l.nome)}</span></div>`; }).join("");
