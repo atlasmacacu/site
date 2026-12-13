@@ -11,83 +11,58 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../expedicao/css/style.css?v=5">
-<link rel="stylesheet" href="css/qep.css?v=1">
+<link rel="stylesheet" href="css/qep.css?v=3">
 </head>
 <body>
 
-<!-- ============ MENU ============ -->
-<section id="tela-menu" class="tela menu">
-  <div class="faixa"></div>
-  <div class="pagina">
-    <header class="topo">
-      <div class="aba">Jogo · Quem está poluindo?</div>
-      <div class="marca"><a href="https://www.atlasmacacu.com.br/">Atlas Macacu</a></div>
-    </header>
-    <main class="conteudo">
-      <h1 class="titulo">Quem está <b>poluindo?</b></h1>
-      <p class="subtitulo">Um grupo de Guardiões cuida de Cachoeiras de Macacu com tarefas ambientais em lugares reais do município. Mas há um Sabotador escondido entre eles, poluindo os rios, provocando queimadas e isolando quem anda sozinho. Façam as tarefas ou descubram quem é o Sabotador nas reuniões!</p>
-      <div class="grade-inicio">
-        <div>
-          <div class="caixa">
-            <h2>Quem está jogando?</h2>
-            <div class="corpo">
-              <label for="nome">Seu nome</label>
-              <input type="text" id="nome" maxlength="20" autocomplete="off" placeholder="Ex.: Ana Clara">
-              <label for="turma">Grupo (opcional)</label>
-              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: família, amigos, escola ou turma">
-              <label>Personagem</label>
-              <div class="personagens qep-pers" id="pers"></div>
-              <div class="qep-acess oculto" id="acess"></div>
-              <p class="aviso">Cada jogador ganha uma cor própria (anel no chão e faixa no nome). Novas versões dos personagens estão a caminho.</p>
-            </div>
-          </div>
-          <div class="caixa">
-            <h2>Jogar</h2>
-            <div class="corpo">
-              <label>Como você vai consultar o Atlas?</label>
-              <div class="dificuldades niveis" id="modo-atlas">
-                <button type="button" data-m="impresso" aria-pressed="true"><b>📖 Atlas impresso</b><span>as Tarefas do Atlas indicam a página</span></button>
-                <button type="button" data-m="digital" aria-pressed="false"><b>💻 Atlas digital</b><span>botão “Abrir no Atlas” mostra a página</span></button>
-              </div>
-              <label>Aparelho</label>
-              <div class="dificuldades niveis" id="perfis">
-                <button type="button" data-p="celular" aria-pressed="false"><b>Celular ou tablet</b><span>mais leve</span></button>
-                <button type="button" data-p="pc" aria-pressed="false"><b>Computador</b><span>mais detalhes e sombras</span></button>
-              </div>
-              <div class="qep-jogar">
-                <button class="botao" id="btn-criar">Criar sala privada</button>
-                <div class="qep-codigo"><input type="text" id="cod" maxlength="6" autocomplete="off" placeholder="Código" aria-label="Código da sala"><button class="botao secundario" id="btn-entrar">Entrar</button></div>
-                <button class="botao secundario" id="btn-abertas">Salas abertas</button>
-                <button class="botao laranja" id="btn-bots">Jogar com o computador</button>
-                <button class="botao secundario" id="btn-treino">Modo treino (sozinho)</button>
-              </div>
-              <p class="aviso" id="msg-menu"></p>
-              <p class="aviso" id="carga">Preparando o mapa 3D do município…</p><div class="barra-carga"><i id="barra-carga"></i></div>
-            </div>
-          </div>
-        </div>
-        <aside>
-          <div class="caixa">
-            <h2>Como jogar</h2>
-            <div class="corpo regras">
-              <p><b>Guardiões</b> (a maioria): andem pelo mapa e completem as tarefas. Cada tarefa enche a barra verde. Algumas são <b>Tarefas do Atlas</b>: a resposta está no livro e vale mais.</p>
-              <p><b>Sabotador</b> (1 por sala; 2 com 8 ou mais jogadores): causa sabotagens, isola quem está sozinho e finge fazer tarefas. O papel é secreto.</p>
-              <p><b>Reuniões</b>: aperte o botão de emergência na Base (Sede) ou reporte uma sabotagem ou um Guardião isolado. Conversem com frases prontas e votem.</p>
-              <p><b>Crises</b>: a queimada na mata e o alagamento têm cronômetro. Se não forem resolvidos a tempo, o Sabotador vence.</p>
-              <p>Teclado: <kbd>W A S D</kbd> ou setas para andar, <kbd>Espaço</kbd> para usar, <kbd>R</kbd> reportar. No tablet: joystick e botões na tela.</p>
-              <p><button class="botao secundario" id="btn-ranking">Ver ranking</button></p>
-            </div>
-          </div>
-          <div class="caixa">
-            <h2>Créditos</h2>
-            <div class="corpo"><p class="aviso">Personagens Lontrilha e geoesferas produzidos pela estudante Ana Beatriz (PIBIC-EM), a partir das fontes oficiais citadas no Atlas. Informações das tarefas, sabotagens e cards: Atlas Macacu. Mapa 3D da Expedição Geográfica.</p></div>
-          </div>
-        </aside>
-      </div>
-    </main>
-    <footer class="rodape"><span class="tit">ATLAS MACACU</span><span class="num">JOGO</span></footer>
-  </div>
+<!-- ============ MENU (inspirado na tela inicial do Among Us, no estilo do Atlas) ============ -->
+<section id="tela-menu" class="qm">
+  <canvas id="qm-fundo" aria-hidden="true"></canvas>
+  <header class="qm-topo">
+    <div class="qm-quem"><label for="nome">Seu nome</label><input type="text" id="nome" maxlength="20" autocomplete="off" placeholder="Seu nome"><label for="turma">Grupo (opcional)</label><input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Família, amigos, escola ou turma"></div>
+    <div class="qm-icones"><button id="qm-mus" title="Música">🎵</button><button id="btn-ranking" title="Ranking">🏆</button><button id="qm-ajustes" title="Ajustes">⚙️</button><button id="qm-como" title="Como jogar">❓</button></div>
+  </header>
+  <main class="qm-centro">
+    <div class="qm-logo"><small>Atlas Macacu</small><h1>Quem está <b>poluindo?</b></h1><i></i></div>
+    <nav class="qm-botoes" id="qm-principal">
+      <button class="qm-b" id="qm-online"><span>🌐</span><b>Online</b><small>salas com amigos, família ou turma</small></button>
+      <button class="qm-b" id="btn-bots"><span>🤖</span><b>Com o computador</b><small>neste aparelho, com jogadores do computador</small></button>
+      <button class="qm-b" id="btn-treino"><span>🎯</span><b>Treino</b><small>sozinho, sem Sabotador, para conhecer o mapa</small></button>
+    </nav>
+    <nav class="qm-botoes oculto" id="qm-sub">
+      <button class="qm-b" id="btn-criar"><span>➕</span><b>Criar sala privada</b><small>você recebe um código para passar adiante</small></button>
+      <div class="qm-cod"><input type="text" id="cod" maxlength="6" autocomplete="off" placeholder="CÓDIGO" aria-label="Código da sala"><button class="qm-b curto" id="btn-entrar"><b>Entrar</b></button></div>
+      <button class="qm-b" id="btn-abertas"><span>🔎</span><b>Salas abertas</b><small>jogar com quem estiver disponível</small></button>
+      <button class="qm-voltar" id="qm-voltar">‹ Voltar</button>
+    </nav>
+    <div class="qm-opcoes">
+      <button class="qm-pers" id="qm-pers"><canvas id="qm-pers-cv" width="96" height="120"></canvas><span><small>Personagem</small><b id="qm-pers-nome">Lontrilha</b></span><em>trocar ›</em></button>
+      <div class="qm-atlas" id="modo-atlas"><small>Como vai consultar o Atlas?</small><div><button type="button" data-m="impresso" aria-pressed="true">📖 Impresso</button><button type="button" data-m="digital" aria-pressed="false">💻 Digital</button></div></div>
+    </div>
+    <p id="msg-menu"></p>
+    <div class="qm-carga"><span id="carga">Preparando o mapa 3D do município…</span><div class="barra-carga"><i id="barra-carga"></i></div></div>
+  </main>
+  <footer class="qm-cred">Personagens Lontrilha e geoesferas: estudante Ana Beatriz (PIBIC-EM), a partir das fontes oficiais citadas no Atlas · Conteúdo: Atlas Macacu</footer>
+  <div class="qm-acess oculto" id="acess"></div>
 </section>
+<!-- personagem -->
+<div id="ov-pers" class="ov oculto"><div class="qep-cartao larga"><h2>Escolha o personagem</h2><div class="pers-grande"><canvas id="pers-grande" width="320" height="400"></canvas><div class="personagens qep-pers" id="pers"></div></div><p class="aviso">Cada jogador também ganha uma cor própria na sala (anel no chão e faixa no nome).</p><div class="acoes"><button class="botao" id="pers-ok">Pronto</button></div></div></div>
+<!-- ajustes -->
+<div id="ov-ajustes" class="ov oculto"><div class="qep-cartao"><h2>Ajustes</h2><label>Aparelho</label><div class="dificuldades niveis" id="perfis">
+  <button type="button" data-p="celular" aria-pressed="false"><b>Celular ou tablet</b><span>mais leve</span></button>
+  <button type="button" data-p="pc" aria-pressed="false"><b>Computador</b><span>mais detalhes e sombras</span></button></div>
+  <label>Som</label><p><button class="botao secundario" id="aj-mus">🎵 Música: ligada</button></p>
+  <div class="acoes"><button class="botao" id="aj-ok">Fechar</button></div></div></div>
+<!-- como jogar -->
+<div id="ov-como" class="ov oculto"><div class="qep-cartao larga como"><h2>Como jogar</h2>
+  <div class="como-g">
+    <div><b>🛡️ Guardiões</b><p>São a maioria. Andem pelo mapa e completem as tarefas: cada uma enche a barra verde. As <b>Tarefas do Atlas</b> (📖) têm a resposta no livro e valem o dobro.</p></div>
+    <div><b>☠️ Sabotador</b><p>Um por sala (dois com 8 ou mais jogadores). Polui o município, provoca crises, isola quem anda sozinho e finge fazer tarefas. O papel é secreto.</p></div>
+    <div><b>🔥 Crises</b><p>A queimada na mata e o alagamento têm cronômetro. Se não forem resolvidos a tempo, o Sabotador vence. A queimada precisa de 2 Guardiões juntos.</p></div>
+    <div><b>📣 Reuniões</b><p>Aperte o 🔔 na Base (Sede) ou reporte uma sabotagem ou o rádio 📻 de um Guardião isolado. Conversem com frases prontas e votem.</p></div>
+    <div><b>🏆 Como vencer</b><p>Guardiões: completar a barra de tarefas ou expulsar o Sabotador. Sabotador: poluição em 100%, crise sem solução ou poucos Guardiões ativos.</p></div>
+    <div><b>🎮 Controles</b><p>Teclado: W A S D ou setas, Espaço para usar, R para reportar, T para trilha. No tablet: joystick e botões na tela.</p></div>
+  </div><div class="acoes"><button class="botao" id="como-ok">Entendi!</button></div></div></div>
 
 <!-- ============ SALAS ABERTAS ============ -->
 <section id="tela-abertas" class="tela qep-painel oculto">
@@ -129,7 +104,7 @@
     <div id="papel-tag"></div>
     <div id="lista-tar" class="h-lista"></div>
     <div id="mini"><canvas id="mini-cv" width="360" height="352"></canvas></div>
-    <div class="h-zoom"><button id="z-mais" aria-label="Aproximar">＋</button><button id="z-menos" aria-label="Afastar">－</button></div>
+    <div class="h-zoom"><button id="z-mais" aria-label="Aproximar">＋</button><button id="z-menos" aria-label="Afastar">－</button><button id="z-mus" aria-label="Música">🎵</button></div>
     <div id="aviso"></div>
     <div id="joy"><i></i></div>
     <div class="h-acoes">
@@ -187,7 +162,7 @@
   if (!["editor", "previa", "teste"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=3").catch(() => {}); }
   (async () => {
     try { await EDICAO.prepararJogo("quemestapoluindo"); } catch (e) { console.warn(e); }
-    await import("./js/jogo.js?v=1");
+    await import("./js/jogo.js?v=2");
   })();
 </script>
 </body>

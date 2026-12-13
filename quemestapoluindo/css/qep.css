@@ -161,3 +161,59 @@ kbd{border:1px solid #999;border-bottom-width:3px;padding:0 5px;font-size:12px;b
 .atlas-v header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:3px solid var(--tinta);background:var(--ocre-claro)}
 .atlas-img{flex:1;overflow:auto;background:#555;touch-action:pan-x pan-y pinch-zoom}
 .atlas-img img{display:block;width:100%;height:auto}
+
+/* ===== Menu inicial (inspirado no Among Us, com a identidade do Atlas) ===== */
+.qm{position:fixed;inset:0;overflow:auto;color:#fff;background:#0f1d17 url(../../expedicao/mapa/textura.jpg) center/cover;display:flex;flex-direction:column;animation:qmPan 120s linear infinite alternate}
+.qm::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(15,29,23,.55),rgba(8,16,12,.92) 75%);pointer-events:none}
+@keyframes qmPan{from{background-position:30% 40%;background-size:180%}to{background-position:70% 60%;background-size:200%}}
+#qm-fundo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.qm>*:not(canvas){position:relative;z-index:1}
+.qm-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 18px}
+.qm-quem{display:grid;gap:4px;width:min(300px,60vw);color:#1d1d1b}
+.qm-quem label{color:#f6dcc5;font:800 11px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:0}
+.qm-quem input{border:3px solid #1d1d1b;padding:8px 10px;font:700 15px Montserrat,sans-serif;margin:0 0 4px;box-shadow:3px 3px 0 #e0782f;width:100%}
+.qm-quem .ac-ficha{margin:0;box-shadow:4px 4px 0 #e0782f;border:3px solid #1d1d1b}
+.qm-icones{display:flex;gap:8px}
+.qm-icones button{width:48px;height:48px;border:3px solid #1d1d1b;background:#fff;font-size:22px;cursor:pointer;box-shadow:3px 3px 0 #e0782f}
+.qm-icones button.off{opacity:.45}
+.qm-centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:10px 16px 24px}
+.qm-logo{text-align:center;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.qm-logo small{display:inline-block;background:#f6dcc5;color:#1d1d1b;font:800 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:4px 12px;border:2px solid #1d1d1b}
+.qm-logo h1{margin:8px 0 0;font:900 clamp(38px,7vw,78px)/.95 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#fff;-webkit-text-stroke:7px #1d1d1b;paint-order:stroke fill;text-shadow:6px 6px 0 #1d1d1b}
+.qm-logo h1 b{display:block;color:#e0782f}
+.qm-logo i{display:block;height:8px;margin:12px auto 0;width:min(420px,70vw);background:linear-gradient(90deg,#89ac58,#6da7d3 50%,#e0782f);border:2px solid #1d1d1b}
+.qm-botoes{display:grid;gap:12px;width:min(440px,92vw)}
+.qm-b{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;background:#fff;color:#1d1d1b;border:4px solid #1d1d1b;box-shadow:6px 6px 0 #e0782f;padding:10px 16px;cursor:pointer;min-height:68px;transition:transform .08s,box-shadow .08s;font-family:Montserrat,sans-serif}
+.qm-b span{grid-row:1/3;font-size:32px;line-height:1}
+.qm-b b{font:900 22px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.qm-b small{font:600 12px Montserrat,sans-serif;color:#555}
+.qm-b:hover,.qm-b:focus-visible{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #e0782f;outline:none;background:#fdf3e6}
+.qm-b:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #e0782f}
+.qm-b.curto{grid-template-columns:1fr;min-height:0;text-align:center;padding:8px 18px}
+.qm-cod{display:grid;grid-template-columns:1fr auto;gap:10px}
+.qm-cod input{border:4px solid #1d1d1b;box-shadow:6px 6px 0 #6da7d3;font:900 26px Montserrat,sans-serif;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:8px;min-width:0}
+.qm-voltar{background:none;border:0;color:#f6dcc5;font:800 15px Montserrat,sans-serif;cursor:pointer;justify-self:start;padding:6px 2px}
+.qm-opcoes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:min(640px,94vw)}
+.qm-pers{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:3px solid #1d1d1b;box-shadow:4px 4px 0 #89ac58;padding:4px 12px 4px 4px;cursor:pointer;color:#1d1d1b;font-family:Montserrat,sans-serif;text-align:left}
+.qm-pers canvas{width:48px;height:60px}
+.qm-pers small{display:block;font:700 10px Montserrat;text-transform:uppercase;color:#666}.qm-pers b{font:900 15px Montserrat}
+.qm-pers em{font:700 12px Montserrat;color:#e0782f;font-style:normal;margin-left:6px}
+.qm-atlas{background:rgba(255,255,255,.95);border:3px solid #1d1d1b;box-shadow:4px 4px 0 #6da7d3;padding:6px 8px;color:#1d1d1b}
+.qm-atlas small{display:block;font:700 10px Montserrat;text-transform:uppercase;color:#666;margin-bottom:4px}
+.qm-atlas div{display:flex;gap:6px}
+.qm-atlas button{border:2px solid #1d1d1b;background:#fff;font:800 13px Montserrat;padding:6px 10px;cursor:pointer}
+.qm-atlas button[aria-pressed="true"]{background:#1d1d1b;color:#fff}
+#msg-menu{margin:0;min-height:1.2em;color:#ffd0b0;font:700 14px Montserrat;text-align:center;max-width:90vw}
+.qm-carga{width:min(440px,92vw);font:600 12px Montserrat;color:#ddd;text-align:center}
+.qm-carga.pronta{display:none}
+.qm-cred{font:600 11px Montserrat;color:rgba(255,255,255,.7);text-align:center;padding:0 16px 12px}
+.pers-grande{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center}
+.pers-grande canvas{width:200px;height:250px;background:radial-gradient(circle at 50% 70%,#eef5e6,#cfe0a8);border:3px solid #1d1d1b}
+@media (max-width:640px){.pers-grande{grid-template-columns:1fr}.pers-grande canvas{justify-self:center;width:150px;height:188px}.qm-b b{font-size:18px}.qm-logo h1{-webkit-text-stroke:5px #1d1d1b;text-shadow:3px 3px 0 #1d1d1b}}
+@media (max-height:560px){.qm-quem{grid-template-columns:1fr 1fr;width:min(460px,60vw)}.qm-quem label,.qm-logo small{display:none}.qm-logo i{margin-top:6px;height:5px}.qm-icones button{width:40px;height:40px;font-size:18px}.qm-centro{gap:8px;padding-top:0}.qm-logo h1{font-size:30px;-webkit-text-stroke:5px #1d1d1b}.qm-b{min-height:52px;padding:6px 12px}.qm-b small{display:none}.qm-topo{padding:8px 12px}.qm-quem input{padding:5px 8px}}
+.como-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.como-g>div{border:2px solid #1d1d1b;padding:10px 12px;background:#fdf8ee}.como-g b{font-size:16px}.como-g p{margin:6px 0 0;font-size:14px}
+@media (prefers-reduced-motion:reduce){.qm{animation:none}}
+.qep-painel{background:#0f1d17 url(../../expedicao/mapa/textura.jpg) center/180%}
+.qep-painel::before{content:"";position:fixed;inset:0;background:rgba(8,16,12,.78);pointer-events:none}
+.qep-painel>.qep-cartao{position:relative;border-width:4px;box-shadow:10px 10px 0 #e0782f}

@@ -1,9 +1,10 @@
 // ===== QUEM ESTÁ POLUINDO? (cliente: menus, mapa, jogadores, tarefas, reuniões e relatório) =====
-import * as M from "./motor.js";
+import * as M from "./motor.js?v=2";
 import * as Rede from "./rede.js";
 import { Anfitriao, PADRAO, R_VISAO, R_NEBLINA, R_USO, R_ISOLAR, tarefaPorId, locMaisPerto } from "./regras.js";
 import { MINIJOGOS, perguntaAtlas } from "./tarefas.js";
 import { salvar, listar } from "./ranking.js";
+import * as Mus from "./musica.js";
 const THREE = M.THREE, Q = window.QEP;
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -31,10 +32,20 @@ const PREF = (() => { try { return JSON.parse(localStorage.getItem("qep_pref") |
 const EU = { nome: "", turma: "", avatar: PREF.avatar || "lontrilha", acess: "nenhum", atlas: PREF.atlas || "impresso" };
 function guardarPref() { try { localStorage.setItem("qep_pref", JSON.stringify({ avatar: EU.avatar, acess: EU.acess, atlas: EU.atlas, nome: $("nome").value })); } catch {} }
 if (PREF.nome && !$("nome").value) $("nome").value = PREF.nome;
+// canvas nítido: a tela interna acompanha o tamanho real na página e a densidade de pixels do aparelho
+function nitido(cv, lw, lh) {
+  if (!cv.dataset.lw) { cv.dataset.lw = lw || cv.width; cv.dataset.lh = lh || cv.height; }
+  const W = +cv.dataset.lw, H = +cv.dataset.lh, css = cv.clientWidth || W;
+  const R = Math.min(3, Math.max(1, (devicePixelRatio || 1) * css / W));
+  const bw = Math.round(W * R), bh = Math.round(H * R);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, bw, bh); c.setTransform(R, 0, 0, R, 0, 0);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; return { c, W, H };
+}
 function retratoCv(cv, id, acess, t = 0, anim = "frente") {
-  acess = null;   // acessórios desenhados desligados: virão como novas versões dos personagens
-  const c = cv.getContext("2d"); c.clearRect(0, 0, cv.width, cv.height); const h = cv.height * 0.86;
-  M.desenharSprite(c, id, anim, t, cv.width / 2, cv.height - 4, h);
+  acess = null;   // sem acessórios: cada jogador se diferencia pelo anel colorido e pelo nome
+  const { c, W: cw, H: chh } = nitido(cv); const h = chh * 0.86;
+  M.desenharSprite(c, id, anim, t, cw / 2, chh - 4, h);
   if (acess && acess !== "nenhum" && M.FOLHA[id]) {
     const F = M.FOLHA[id], a = F.meta.anims[anim], q = a.q[0], k = h / F.meta.altura, cab = F.cabeca[anim] && F.cabeca[anim][0];
     const topo = cab ? cab[0] : 4, cx = cab ? cab[1] : q[2] / 2, x = cv.width / 2 + (cx - a.ax) * k, yTopo = cv.height - 4 - (a.ay - topo) * k;
@@ -62,7 +73,7 @@ function montarMenu() {
   }
   desenharMenu();
 }
-function desenharMenu() { $("pers").querySelectorAll("button").forEach(b => retratoCv(b.querySelector("canvas"), b.dataset.id, b.dataset.id === EU.avatar ? EU.acess : null)); }
+function desenharMenu() { $("pers").querySelectorAll("button").forEach(b => retratoCv(b.querySelector("canvas"), b.dataset.id, null)); retratoCv($("qm-pers-cv"), EU.avatar, null); $("qm-pers-nome").textContent = M.NOMES[EU.avatar]; }
 document.querySelectorAll("#modo-atlas button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.m === EU.atlas); b.onclick = () => { EU.atlas = b.dataset.m; document.querySelectorAll("#modo-atlas button").forEach(x => x.setAttribute("aria-pressed", x === b)); guardarPref(); }; });
 document.querySelectorAll("#perfis button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.p === M.PERFIL); b.onclick = () => { try { localStorage.setItem("qep_perfil", b.dataset.p); } catch {} if (b.dataset.p !== M.PERFIL) location.reload(); }; });
 function lerNome() {
@@ -500,7 +511,7 @@ function mostrarResultado() {
   const j = r.sai ? S.jog[r.sai] : null;
   $("res-t").textContent = j ? `${j.nome} saiu da expedição` : "Ninguém saiu";
   $("res-txt").textContent = j ? (r.era ? (r.era === "sabotador" ? `${j.nome} ERA o Sabotador!` : `${j.nome} não era o Sabotador.`) : "O papel não foi revelado.") : "Empate ou votação pulada.";
-  const cv = $("res-cv"); if (j) retratoCv(cv, j.avatar, j.acess, 0, "frente"); else cv.getContext("2d").clearRect(0, 0, 240, 300);
+  const cv = $("res-cv"); if (j) retratoCv(cv, j.avatar, j.acess, 0, "frente"); else nitido(cv);
   $("ov-res").classList.remove("oculto");
 }
 
@@ -593,11 +604,47 @@ function laco(agora) {
     desenharJogadores(t); animarSab(dt, t);
     M.desenhar(G.eu, G.dist, 0, dt); neblinaCena();
     vinheta(); atualizarHud(t); desenharMini(t);
-  } else if (!$("tela-menu").classList.contains("oculto") && mapaPronto && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) desenharMenuAnim(t);
+  } else if (!$("tela-menu").classList.contains("oculto") && mapaPronto) { desenharDesfile(t, dt); if (Math.floor(t * 8) !== Math.floor((t - dt) * 8)) desenharMenuAnim(t); }
+  climaMusica();
   requestAnimationFrame(laco);
 }
 requestAnimationFrame(laco);
-function desenharMenuAnim(t) { $("pers").querySelectorAll("button").forEach(b => retratoCv(b.querySelector("canvas"), b.dataset.id, b.dataset.id === EU.avatar ? EU.acess : null, b.dataset.id === EU.avatar ? t : 0)); }
+function desenharMenuAnim(t) {
+  if (!$("ov-pers").classList.contains("oculto")) { $("pers").querySelectorAll("button").forEach(b => retratoCv(b.querySelector("canvas"), b.dataset.id, null, b.dataset.id === EU.avatar ? t : 0)); const { c, W, H } = nitido($("pers-grande")); M.desenharSprite(c, EU.avatar, ["frente", "lado", "costas"][Math.floor(t / 3) % 3], t, W / 2, H - 10, H * 0.8); }
+}
+// desfile dos personagens no fundo do menu (como os tripulantes flutuando no Among Us)
+const DESFILE = Object.keys(M.NOMES).map((id, i) => ({ id, x: i * 0.22, v: 0.035 + (i % 3) * 0.012, s: 0.8 + (i % 2) * 0.35, y: [0.86, 0.93, 0.8, 0.9, 0.84][i] }));
+function desenharDesfile(t, dt) {
+  const cv = $("qm-fundo"), W = innerWidth, H = innerHeight, R = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * R) || cv.height !== Math.round(H * R)) { cv.width = Math.round(W * R); cv.height = Math.round(H * R); }
+  const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(R, 0, 0, R, 0, 0); c.imageSmoothingQuality = "high";
+  for (const d of DESFILE) { d.x += d.v * dt; if (d.x > 1.15) d.x = -0.15; const h = Math.min(160, H * 0.18) * d.s, x = d.x * W, y = d.y * H;
+    c.globalAlpha = 0.9; c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(x, y, h * 0.25, h * 0.05, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+    M.desenharSprite(c, d.id, "lado", t * (0.9 + d.v * 4), x, y, h); }
+}
+
+/* ================================================================== MÚSICA */
+let fimTocado = false;
+function climaMusica() {
+  const E = S.E;
+  if (!G.ativo || !E) { fimTocado = false; Mus.clima("menu"); if (Mus.MUS.on && !Mus.MUS.tmr && Mus.MUS.ac) Mus.ligar(); return; }
+  if (E.fase === "fim") { if (!fimTocado) { fimTocado = true; const euSab = (E.papeisFim || {})[S.k] === "sabotador"; Mus.vinheta((E.vencedor === "sabotador") === euSab); } return; }
+  fimTocado = false; if (Mus.MUS.on && !Mus.MUS.tmr && Mus.MUS.ac) Mus.ligar();
+  if (E.fase === "reuniao" || E.fase === "resultado") Mus.clima("reuniao");
+  else if (Object.values(E.sab || {}).some(o => Q.sabotagens[o.tipo].crise)) Mus.clima("crise");
+  else Mus.clima(E.fase === "papeis" ? "menu" : "jogo");
+}
+function botoesMusica() { for (const id of ["qm-mus", "z-mus"]) $(id).classList.toggle("off", !Mus.MUS.on); $("aj-mus").textContent = `🎵 Música: ${Mus.MUS.on ? "ligada" : "desligada"}`; }
+const alternarMusica = () => { Mus.alternar(); botoesMusica(); };
+$("qm-mus").onclick = alternarMusica; $("aj-mus").onclick = alternarMusica; $("z-mus").onclick = alternarMusica; botoesMusica();
+addEventListener("pointerdown", () => { if (Mus.MUS.on && !Mus.MUS.tmr) Mus.ligar(); }, { once: false, passive: true });
+
+/* ================================================================== MENU NOVO */
+$("qm-online").onclick = () => { $("qm-principal").classList.add("oculto"); $("qm-sub").classList.remove("oculto"); $("msg-menu").textContent = ""; };
+$("qm-voltar").onclick = () => { $("qm-sub").classList.add("oculto"); $("qm-principal").classList.remove("oculto"); $("msg-menu").textContent = ""; };
+$("qm-pers").onclick = () => $("ov-pers").classList.remove("oculto"); $("pers-ok").onclick = () => { $("ov-pers").classList.add("oculto"); desenharMenu(); };
+$("qm-ajustes").onclick = () => $("ov-ajustes").classList.remove("oculto"); $("aj-ok").onclick = () => $("ov-ajustes").classList.add("oculto");
+$("qm-como").onclick = () => $("ov-como").classList.remove("oculto"); $("como-ok").onclick = () => $("ov-como").classList.add("oculto");
 
 /* ================================================================== BOTÕES DO MENU */
 $("btn-criar").onclick = () => criarSala({});
@@ -632,7 +679,7 @@ addEventListener("atlasjogador", () => { const j = window.AtlasConta?.jogador?.(
 (async () => {
   try {
     await M.carregarMapa($("c3d"), (pct, et) => { $("barra-carga").style.width = pct + "%"; $("carga").textContent = pct < 100 ? `Preparando o mapa 3D do município… ${pct}%` : "Mapa 3D pronto."; });
-    mapaPronto = true; montarMenu(); $("carga").textContent = "Mapa 3D pronto.";
+    mapaPronto = true; montarMenu(); $("carga").textContent = "Mapa 3D pronto."; setTimeout(() => document.querySelector(".qm-carga").classList.add("pronta"), 1200);
     window.__qep = { S, G, M, EU };
     if (prm.has("auto")) { $("nome").value = $("nome").value || "Teste"; const a = prm.get("auto"); if (a === "treino") criarSala({ local: true, treino: true }); else criarSala({ local: true, bots: +a || 5 }); }
   } catch (e) { console.error(e); $("carga").textContent = "Não foi possível carregar o mapa 3D: " + e.message; }

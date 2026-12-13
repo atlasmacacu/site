@@ -5,6 +5,7 @@ import * as THREE from "../../expedicao/mapa/three.module.min.js";
 export { THREE };
 
 const BASE = new URL("../../expedicao/", import.meta.url).href;
+const BASE_QEP = new URL("../", import.meta.url).href;
 const prm = new URLSearchParams(location.search);
 export const TESTE = prm.has("teste");
 
@@ -32,8 +33,8 @@ function progresso(etapa) {
   const pct = Math.min(100, Math.round(((tot ? 0.7 * lido / tot : 0) + 0.3 * Math.min(1, CARGA.feitos / CARGA.etapas)) * 100));
   if (pct >= CARGA.pct) CARGA.pct = pct; if (CARGA.cb) CARGA.cb(CARGA.pct, etapa);
 }
-async function baixar(rel, tam) {
-  const url = BASE + rel, chave = rel.split("?")[0]; CARGA.tam[chave] = tam || 1e5;
+async function baixar(rel, tam, base = BASE) {
+  const url = base + rel, chave = rel.split("?")[0]; CARGA.tam[chave] = tam || 1e5;
   const r = await fetch(url); if (!r.ok) throw new Error(rel + " " + r.status);
   if (!r.body || !r.body.getReader) { const b = await r.blob(); CARGA.lido[chave] = CARGA.tam[chave]; progresso(); return b; }
   const rd = r.body.getReader(), partes = []; let n = 0;
@@ -413,8 +414,9 @@ const FPS = { lado: 11, frente: 10, costas: 10, comemora: 12, acena: 12, pulo: 1
 export const ALTURA = 2.6;
 async function carregarFolhas() {
   await Promise.all(Object.keys(NOMES).map(async id => {
-    const meta = JSON.parse(await (await baixar(`img/${id}.json?v=3`, 3e4)).text());
-    const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=3`, 8e5)); await img.decode().catch(() => {});
+    // folhas em alta resolução (256 px de altura) próprias deste jogo
+    const meta = JSON.parse(await (await baixar(`img/${id}.json?v=4`, 3e4, BASE_QEP)).text());
+    const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=4`, 8e5, BASE_QEP)); await img.decode().catch(() => {});
     FOLHA[id] = { meta, img, cabeca: medirCabecas(meta, img) };
   }));
 }
@@ -506,7 +508,7 @@ export function desenharAcessorio(c, id, x, y, k) {
 // boneco de um jogador: sprite do personagem + acessório + anel colorido + nome
 export function criarBoneco(id, acess, cor, nome) {
   const F = FOLHA[id] || FOLHA.lontrilha; const meta = F.meta;
-  const tex = new THREE.Texture(F.img); tex.needsUpdate = true; tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = new THREE.Texture(F.img); tex.needsUpdate = true; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.08, fog: false, depthTest: false, depthWrite: false });
   const spr = new THREE.Sprite(mat); spr.renderOrder = 20; cena.add(spr);
   const ac = ACESSORIOS[acess] && acess !== "nenhum" ? new THREE.Sprite(new THREE.SpriteMaterial({ map: texAcessorio(acess), transparent: true, depthTest: false, depthWrite: false, fog: false })) : null;
@@ -531,7 +533,8 @@ export function criarBoneco(id, acess, cor, nome) {
       const nada = id !== "atmosfera" && aguaP(x, z) === 4, y = chaoP(x, z) + (id === "atmosfera" ? 0.45 + Math.sin(t * 2.4 + x) * 0.2 : 0) - (nada ? 0.7 : 0);
       spr.position.set(x, y, z); this.x = x; this.z = z;
       anel.position.set(x, chaoP(x, z) + 0.08, z);
-      rot.position.set(x, y + h * k * (an === "frente" || an === "costas" ? 0.98 : 1) + 0.35, z);
+      // nome acima da cabeça, medido no plano da tela (o sprite é um painel virado para a câmera)
+      rot.position.set(x, y, z); rot.center.set(0.5, -(h * k * (id === "atmosfera" ? 0.9 : 1) + 0.12) / rot.scale.y);
       if (ac) {
         const tipo = ACESSORIOS[acess].tipo, cab = F.cabeca[an] && F.cabeca[an][i % F.cabeca[an].length];
         const topo = cab ? cab[0] : 4, cx = cab ? cab[1] : w / 2;
