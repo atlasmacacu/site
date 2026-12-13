@@ -142,12 +142,12 @@
     f.innerHTML = `<div class="ai-cx" role="dialog" aria-modal="true" aria-labelledby="ai-t">
       <div class="ai-faixa"></div>
       <header><img src="${RAIZ}assets/app/jogos/${JOGO}-192.png" alt=""><div><h2 id="ai-t">${nome}</h2><small>Jogo gratuito do Atlas Macacu</small></div></header>
-      <div class="ai-co">${corpo}
+      <div class="ai-co"><p style="margin-top:0;font-size:14px;color:#4b5a51">Instalar é opcional: o jogo funciona direto aqui no navegador. Instale só se quiser o ícone na tela.</p>${corpo}
         <div class="ai-acoes"><button type="button" data-a="compartilhar">Compartilhar o jogo</button></div>
         <a class="ai-atlas" href="${RAIZ}?origem=${encodeURIComponent(JOGO)}" target="_blank" rel="noopener">
           <img src="${RAIZ}assets/img/logo-escuro.png" alt="Atlas Macacu">
           <div><b>Conheça o Atlas Macacu</b><br><span>Leia o Atlas, veja os mapas de Cachoeiras de Macacu e outros jogos.</span></div></a>
-        <button class="ai-fechar" type="button" data-a="fechar">Agora não</button>
+        <button class="ai-fechar" type="button" data-a="fechar">Continuar jogando no navegador</button>
       </div></div>`;
     document.body.appendChild(f);
     atualiza();
