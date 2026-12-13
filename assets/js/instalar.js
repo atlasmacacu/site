@@ -156,6 +156,12 @@
       corpo = `<p>No iPhone e no iPad (Safari ou Chrome):</p>
         <ol class="ai-passos"><li><span>Toque em <b>Compartilhar</b> ${ICON_COMP} na barra do navegador</span></li><li><span>Role e toque em <b>Adicionar à Tela de Início</b> ${ICON_MAIS}</span></li><li><span>Toque em <b>Adicionar</b>. O ícone do jogo aparece na tela inicial.</span></li></ol>
         <p style="font-size:13px;color:#4b5a51">Na primeira vez que abrir pelo ícone, escolha o jogador de novo. Os pontos continuam no mesmo ranking.</p>`;
+    } else if (ANDROID) {
+      // Sem o convite automático do Chrome: normalmente é porque o jogo foi aberto por dentro de outro app
+      // (app do Atlas, WhatsApp...). O botão abre o jogo no Chrome, onde a instalação aparece.
+      const alvo = new URL(URL_JOGO); alvo.searchParams.set('instalar', '1');
+      corpo = `<div class="ai-acoes"><a class="pri" href="intent://${alvo.host}${alvo.pathname}${alvo.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(alvo.href)};end">${ICON_BAIXAR} Abrir no Chrome para instalar</a></div>
+        <p style="font-size:13px;color:#4b5a51">No Chrome, toque em <b>Instalar</b>. Se já estiver no Chrome: menu ${ICON_MENU} › <b>Instalar app</b>.</p>`;
     } else if (MAC_SAFARI) {
       corpo = `<ol class="ai-passos"><li><span>No menu do Safari, clique em <b>Arquivo</b></span></li><li><span>Escolha <b>Adicionar ao Dock</b></span></li></ol>`;
     } else {

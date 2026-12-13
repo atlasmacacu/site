@@ -18,7 +18,7 @@ const LIMITE_IMAGENS = 400;
 const ESPERA_REDE_MS = 4000;
 
 const ESSENCIAIS = [
-  '', 'index.html', 'offline.html', 'manifest.webmanifest',
+  '', 'index.html', 'app/', 'offline.html', 'manifest.webmanifest',
   'assets/css/site.css', 'assets/js/site.js',
   'assets/img/logo-escuro.png', 'assets/img/logo-branco.png',
   'assets/app/icone-192.png', 'assets/app/favicon.png',

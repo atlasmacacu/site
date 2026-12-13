@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Atlas Macacu</title>
+<meta name="theme-color" content="#14231b">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../assets/app/favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/apple-touch-icon.png">
+<!--
+  Endereço do APP do Atlas Macacu (o que fica instalado no celular).
+
+  Por que existe: o celular considera que tudo o que está "dentro" do app instalado pertence a ele.
+  Quando o app do Atlas abria pela raiz do site, ele cobria também as pastas dos jogos, e o Android
+  não deixava instalar cada jogo como um app separado. Agora o app do Atlas abre por /app/ e os
+  jogos (ondefica/, palavras/, travessia/...) ficam livres para virar apps com ícone próprio.
+
+  Esta página NÃO é uma cópia do site: ela carrega o index.html da raiz, então qualquer mudança no
+  site (ou na planilha) aparece aqui sozinha. Não é preciso editar este arquivo.
+-->
+<style>body{margin:0;background:#14231b}</style>
+</head>
+<body>
+<script>
+(async () => {
+  // links internos (#mapas, #jogos...) e o endereço continuam em /app/
+  const fixa = u => (typeof u === 'string' && u.startsWith('#')) ? location.pathname + location.search + u : u;
+  for (const f of ['pushState', 'replaceState']) {
+    const orig = history[f].bind(history);
+    history[f] = (s, t, u) => orig(s, t, fixa(u));
+  }
+  try {
+    let html = await (await fetch('../index.html', {cache: 'no-cache'})).text();
+    // (o document.write apaga os "ouvintes" antigos, então o dos links vai junto com a página)
+    const links = `<script>document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented || a.target) return;
+      const h = a.getAttribute('href'); if (h === '#') return;
+      e.preventDefault();
+      if (location.hash === h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h;
+    });<\/script>`;
+    html = html.replace(/<head>/i, '<head><base href="../">' + links)
+               .replace(/<link rel="manifest"[^>]*>/i, '<link rel="manifest" href="manifest.webmanifest">');
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    location.replace('../offline.html');
+  }
+})();
+</script>
+</body>
+</html>
