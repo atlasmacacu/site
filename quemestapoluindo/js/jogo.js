@@ -1,5 +1,5 @@
 // ===== QUEM ESTÁ POLUINDO? (cliente: menus, mapa, jogadores, tarefas, reuniões e relatório) =====
-import * as M from "./motor.js?v=2";
+import * as M from "./motor.js?v=3";
 import * as Rede from "./rede.js";
 import { Anfitriao, PADRAO, R_VISAO, R_NEBLINA, R_USO, R_ISOLAR, tarefaPorId, locMaisPerto } from "./regras.js";
 import { MINIJOGOS, perguntaAtlas } from "./tarefas.js";
@@ -317,7 +317,7 @@ function atualizarTarefas() {
   if (!S.papel) return; const el = $("lista-tar"), feitas = S.papel.feitas || {}, sab = souSab();
   const n = S.papel.tarefas.filter(t => feitas[t.id] || G.feitasLocal.has(t.id)).length;
   el.innerHTML = `<h4>${G.listaFechada ? "▸ " : "▾ "}${sab ? "Tarefas de fachada (não contam)" : `Suas tarefas (${n}/${S.papel.tarefas.length})`}</h4><ul>${S.papel.tarefas.map(t => { const T = tarefaPorId(t.id); if (!T) return ""; const ok = feitas[t.id] || G.feitasLocal.has(t.id); return `<li class="${ok ? "ok" : ""}">${ESF_ICONE[T.esfera]} <span>${esc(T.nome)}${t.atlas ? " 📖" : ""} <small>· ${esc(T.lugar)}</small></span></li>`; }).join("")}</ul>`;
-  if (G.listaFechada === undefined) G.listaFechada = matchMedia("(max-height:560px)").matches;
+  if (G.listaFechada === undefined) G.listaFechada = matchMedia("(max-height:560px), (max-width:560px)").matches;
   el.classList.toggle("fechada", G.listaFechada); el.querySelector("h4").onclick = () => { G.listaFechada = !G.listaFechada; atualizarTarefas(); };
   const tag = $("papel-tag"); tag.className = sab ? "sab" : fantasma() ? "iso" : ""; tag.textContent = S.cfg.treino ? "Treino" : fora() ? "Fora da expedição" : isolado() ? "Isolado (sem rádio)" : sab ? "☠ Sabotador" : "Guardião";
 }
@@ -331,10 +331,19 @@ addEventListener("keydown", e => {
   if (e.key === " ") { e.preventDefault(); $("a-usar").click(); } if (e.key.toLowerCase() === "r") $("a-reportar").click(); if (e.key.toLowerCase() === "q" && souSab()) $("a-isolar").click(); if (e.key.toLowerCase() === "t") $("a-atalho").click();
 });
 addEventListener("keyup", e => { tecla[e.key.toLowerCase()] = false; });
-const joy = { on: false, x: 0, y: 0 }, ej = $("joy"), bj = ej.querySelector("i");
-const mj = e => { const r = ej.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; bj.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
-ej.onpointerdown = e => { joy.on = true; ej.setPointerCapture(e.pointerId); mj(e); }; ej.onpointermove = e => { if (joy.on) mj(e); };
-ej.onpointerup = ej.onpointercancel = () => { joy.on = false; joy.x = joy.y = 0; bj.style.transform = ""; };
+// joystick flutuante: no celular, tocar em qualquer ponto livre da metade esquerda da tela faz o controle aparecer ali
+const joy = { on: false, x: 0, y: 0, id: null, cx: 0, cy: 0 }, ej = $("joy"), bj = ej.querySelector("i"), zj = $("joy-zona");
+const raioJoy = () => ej.offsetWidth / 2 || 56;
+const mj = e => { const R = raioJoy(); let dx = (e.clientX - joy.cx) / R, dy = (e.clientY - joy.cy) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; bj.style.transform = `translate(${dx * R * 0.62}px,${dy * R * 0.62}px)`; };
+function iniciarJoy(e, flutuante) {
+  if (joy.on) return; joy.on = true; joy.id = e.pointerId; e.preventDefault();
+  if (flutuante) { const R = raioJoy(), r = $("tela-jogo").getBoundingClientRect(); ej.style.left = (e.clientX - r.left - R) + "px"; ej.style.top = (e.clientY - r.top - R) + "px"; ej.style.bottom = "auto"; }
+  const b = ej.getBoundingClientRect(); joy.cx = b.left + b.width / 2; joy.cy = b.top + b.height / 2;
+  ej.classList.add("ativo"); (flutuante ? zj : ej).setPointerCapture(e.pointerId); mj(e);
+}
+function soltarJoy(e) { if (!joy.on || (e && e.pointerId !== joy.id)) return; joy.on = false; joy.x = joy.y = 0; bj.style.transform = ""; ej.classList.remove("ativo"); ej.style.left = ej.style.top = ej.style.bottom = ""; }
+ej.onpointerdown = e => iniciarJoy(e, false); zj.onpointerdown = e => iniciarJoy(e, true);
+for (const el of [ej, zj]) { el.onpointermove = e => { if (joy.on && e.pointerId === joy.id) mj(e); }; el.onpointerup = el.onpointercancel = soltarJoy; }
 $("z-mais").onclick = () => G.dist = Math.max(14, G.dist / 1.25); $("z-menos").onclick = () => G.dist = Math.min(70, G.dist * 1.25);
 $("c3d").addEventListener("wheel", e => { G.dist = Math.max(14, Math.min(70, G.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
 $("mini").onclick = () => $("mini").classList.toggle("grande");
@@ -649,6 +658,13 @@ $("qm-mus").onclick = alternarMusica; $("aj-mus").onclick = alternarMusica; $("z
 addEventListener("pointerdown", () => { if (Mus.MUS.on && !Mus.MUS.tmr) Mus.ligar(); }, { once: false, passive: true });
 
 /* ================================================================== MENU NOVO */
+// no celular: tela cheia e travar na horizontal ao primeiro toque nos botões do menu (onde o navegador permitir)
+function telaCheiaHorizontal() {
+  if (!matchMedia("(pointer:coarse)").matches || document.fullscreenElement) return;
+  const el = document.documentElement; const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : null;
+  if (p && p.then) p.then(() => screen.orientation?.lock?.("landscape")).catch(() => {});
+}
+document.querySelectorAll(".qm-b").forEach(b => b.addEventListener("click", telaCheiaHorizontal));
 $("qm-online").onclick = () => { $("qm-principal").classList.add("oculto"); $("qm-sub").classList.remove("oculto"); $("msg-menu").textContent = ""; };
 $("qm-voltar").onclick = () => { $("qm-sub").classList.add("oculto"); $("qm-principal").classList.remove("oculto"); $("msg-menu").textContent = ""; };
 $("qm-pers").onclick = () => $("ov-pers").classList.remove("oculto"); $("pers-ok").onclick = () => { $("ov-pers").classList.add("oculto"); desenharMenu(); };

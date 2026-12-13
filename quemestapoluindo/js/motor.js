@@ -415,8 +415,8 @@ export const ALTURA = 2.6;
 async function carregarFolhas() {
   await Promise.all(Object.keys(NOMES).map(async id => {
     // folhas em alta resolução (256 px de altura) próprias deste jogo
-    const meta = JSON.parse(await (await baixar(`img/${id}.json?v=4`, 3e4, BASE_QEP)).text());
-    const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=4`, 8e5, BASE_QEP)); await img.decode().catch(() => {});
+    const meta = JSON.parse(await (await baixar(`img/${id}.json?v=5`, 3e4, BASE_QEP)).text());
+    const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=5`, 8e5, BASE_QEP)); await img.decode().catch(() => {});
     FOLHA[id] = { meta, img, cabeca: medirCabecas(meta, img) };
   }));
 }
