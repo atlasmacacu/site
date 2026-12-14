@@ -258,7 +258,7 @@ service cloud.firestore {
       allow write: if equipe();
     }
 
-    // ===================== EDITOR DOS JOGOS (Expedição Macacu e Travessia de Macacu) =====================
+    // ===================== EDITOR DOS JOGOS (Expedição Macacu, Travessia de Macacu, Quem está poluindo? e Corre, Lontrilha!) =====================
     // Login obrigatório com conta Google. Donos fixos; demais pessoas pela lista edicao_acl/equipe.
     // Só atlasmacacu@gmail.com aprova (escreve) o que vai para os jogos.
     function emailOk() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string; }
@@ -271,7 +271,7 @@ service cloud.firestore {
     }
     function podeEditar() { return dono() || (emailOk() && papelEquipe() in ['editar', 'publicar']); }
     function podePedir() { return dono() || (emailOk() && papelEquipe() == 'publicar'); }
-    function jogoOk(j) { return j in ['expedicao', 'travessia', 'quemestapoluindo']; }
+    function jogoOk(j) { return j in ['expedicao', 'travessia', 'quemestapoluindo', 'corre']; }
 
     match /edicao_acl/{id} {
       allow read: if emailOk();

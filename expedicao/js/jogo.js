@@ -2489,8 +2489,8 @@ addEventListener("keydown", e => {
   if (modo === "pausa" && (k === "p" || k === "escape")) return alternarPausa();
   if (modo !== "jogo") return;
   tecla[k] = true;
-  if (k === "+" || k === "=") G.dist = Math.max(14, G.dist * 0.85);
-  if (k === "-") G.dist = Math.min(220, G.dist * 1.18);
+  if (k === "+" || k === "=") G.dist = Math.max(10, G.dist * 0.85);
+  if (k === "-") G.dist = Math.min(260, G.dist * 1.18);
   if (k === "r" && !e.repeat) mudarExagero();
   if (k === "t" && !e.repeat) trocar();
   if (k === "p" || k === "escape") alternarPausa();
@@ -2499,18 +2499,21 @@ addEventListener("keydown", e => {
   if (k === " " && !e.repeat) acao(true);
 });
 addEventListener("keyup", e => { const k = e.key.toLowerCase(); tecla[k] = false; if (k === " ") acao(false); });
-addEventListener("wheel", e => { if (G && modo === "jogo") G.dist = Math.min(220, Math.max(14, G.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
+addEventListener("wheel", e => { if (G && modo === "jogo") G.dist = Math.min(260, Math.max(10, G.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
 // joystick
 const joy = { on: false, x: 0, y: 0 }, ej = $("joy"), bj = ej.querySelector("i");
 const mj = e => { const r = ej.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; bj.style.transform = `translate(${dx * 44}px,${dy * 44}px)`; };
 ej.addEventListener("pointerdown", e => { joy.on = true; try { ej.setPointerCapture(e.pointerId); } catch {} mj(e); });
 ej.addEventListener("pointermove", e => joy.on && mj(e));
 ["pointerup", "pointercancel"].forEach(v => ej.addEventListener(v, () => { joy.on = false; joy.x = joy.y = 0; bj.style.transform = ""; }));
-// arrastar a tela gira a câmera (e aproxima, na vertical)
-const arr = { id: null, x: 0, y: 0 };
-$("c3d").addEventListener("pointerdown", e => { if (modo !== "jogo") return; arr.id = e.pointerId; arr.x = arr.x0 = e.clientX; arr.y = arr.y0 = e.clientY; arr.t0 = performance.now(); try { $("c3d").setPointerCapture(e.pointerId); } catch {} });
+// arrastar a tela gira a câmera (na horizontal) e inclina (na vertical), como no editor; dois dedos (pinça) aproximam
+const arr = { id: null, x: 0, y: 0 }, dedos = new Map(); let pinca = 0;
+const distDedos = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+$("c3d").addEventListener("pointerdown", e => { if (modo !== "jogo") return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (dedos.size === 2) { pinca = distDedos(); arr.id = null; return; } arr.id = e.pointerId; arr.x = arr.x0 = e.clientX; arr.y = arr.y0 = e.clientY; arr.t0 = performance.now(); try { $("c3d").setPointerCapture(e.pointerId); } catch {} });
+$("c3d").addEventListener("pointermove", e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (dedos.size === 2 && G && pinca) { const d = distDedos(); G.dist = Math.min(260, Math.max(10, G.dist * pinca / Math.max(1, d))); pinca = d; } });
+["pointerup", "pointercancel"].forEach(v => $("c3d").addEventListener(v, e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = 0; }));
 $("c3d").addEventListener("pointerup", e => { if (arr.id === e.pointerId && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 10 && performance.now() - arr.t0 < 500) tocarCena(e.clientX, e.clientY); });
-$("c3d").addEventListener("pointermove", e => { if (arr.id !== e.pointerId || !G) return; G.yaw -= (e.clientX - arr.x) * 0.006; G.dist = Math.min(220, Math.max(14, G.dist * (1 + (e.clientY - arr.y) * 0.004))); arr.x = e.clientX; arr.y = e.clientY; });
+$("c3d").addEventListener("pointermove", e => { if (arr.id !== e.pointerId || !G || dedos.size > 1) return; G.yaw -= (e.clientX - arr.x) * 0.006; G.pitch = Math.max(0.2, Math.min(1.45, (G.pitch ?? 0.95) + (e.clientY - arr.y) * 0.005)); arr.x = e.clientX; arr.y = e.clientY; });
 ["pointerup", "pointercancel"].forEach(v => $("c3d").addEventListener(v, () => setTimeout(() => arr.id = null, 0)));
 const ba = $("t-acao");
 ba.addEventListener("pointerdown", e => { e.preventDefault(); acao(true); });
@@ -3061,13 +3064,13 @@ function fecharMissoes() { $("ov-missoes").classList.add("oculto"); if (modo ===
 const vtmp = new THREE.Vector3();
 function desenhar() {
   if (G && G.p) { atualizarHD(G.p.x, G.p.z); moverSol(G.p.x, G.p.z); }
-  const p = G.p, hy = G.voo ? G.voo.y : G.para ? G.para.y : chao(p.x, p.z), pitch = 0.95;
+  const p = G.p, hy = G.voo ? G.voo.y : G.para ? G.para.y : chao(p.x, p.z), pitch = G.pitch ?? 0.95;
   posicionarPersonagem(p); if (G.seg) posicionarPersonagem(G.seg); if (G.seg2) posicionarPersonagem(G.seg2); if (G.seg3) posicionarPersonagem(G.seg3); if (G.seg4) posicionarPersonagem(G.seg4);
   if (G.heroiVisivel && !G.heroiNoTime && G.heroi) { const h = G.heroi; h.tj += 0.016; posicionarPersonagem(h); }
   cam.position.set(p.x + Math.sin(G.yaw) * Math.cos(pitch) * G.dist, hy + Math.sin(pitch) * G.dist, p.z + Math.cos(G.yaw) * Math.cos(pitch) * G.dist);
   const cc = chao(cam.position.x, cam.position.z) + 6; if (cam.position.y < cc) cam.position.y = cc;
   cam.lookAt(p.x, hy + 1.2, p.z);
-  cena.fog.near = G.dist * 2.5; cena.fog.far = G.dist * 2.5 + 320;
+  cena.fog.near = G.dist * 2.5; cena.fog.far = G.dist * 2.5 + 320 + (0.95 - Math.min(0.95, pitch)) * 400;
   const ob = objetivo(); G.obj = ob;
   if (ob.alvo) {
     const dx = ob.alvo[0] - p.x, dz = ob.alvo[1] - p.z, d = Math.hypot(dx, dz); ob.dist = d;

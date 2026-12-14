@@ -15,13 +15,19 @@ SV.nivel = { ...PADRAO_SAVE.nivel, ...SV.nivel };
 const salvar = () => { try { localStorage.setItem("corre_save", JSON.stringify(SV)); } catch {} };
 
 /* ================================================================= CONTEÚDO */
-const FATOS = [...window.CR_MACACU.map((f, i) => ({ id: "m" + i, t: f.t, p: f.p, g: "Cachoeiras de Macacu" })), ...window.CR_RJ.map((t, i) => ({ id: "r" + i, t, g: "Estado do Rio" })), ...window.CR_BR.map((t, i) => ({ id: "b" + i, t, g: "Brasil" }))];
-const PALAVRAS = ["MACACU", "GOIABA", "SERRA", "TRILHA", "LONTRA", "ATLAS", "JAPUIBA", "NASCENTE", "MATA", "PAPUCAIA", "CASCATA", "GUAPIACU"];
+const C = window.CORRE, TEMAS_ID = ["macacu", "rj", "brasil"];
+const corHex = (c, p) => { const n = parseInt(String(c || "").replace("#", ""), 16); return isNaN(n) ? p : n; };
+for (const t of TEMAS_ID) { const T = M.TEMAS[t], E = (C.temas || {})[t] || {}; if (E.nome) T.nome = E.nome; if (Array.isArray(E.ceu) && E.ceu.length === 3) T.ceu = E.ceu; T.chao = corHex(E.chao, T.chao); T.serra = corHex(E.serra, T.serra); }
+const LETRA = { m: "macacu", r: "rj", b: "brasil" };
+const FATOS = Object.entries(LETRA).flatMap(([l, t]) => ((C.fichas[t] || {}).lista || []).filter(f => f && f.t).map((f, i) => ({ id: l + i, t: f.t, p: f.p || "", g: C.fichas[t].nome || M.TEMAS[t].nome })));
+const GRUPOS = TEMAS_ID.map(t => (C.fichas[t] || {}).nome || M.TEMAS[t].nome);
+const PALAVRAS = (C.palavras || []).map(p => String(p).toUpperCase().normalize("NFD").replace(/[^A-Z]/g, "")).filter(p => p.length >= 3 && p.length <= 12);
+if (!PALAVRAS.length) PALAVRAS.push("MACACU");
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const palavraDia = () => { let h = 0; for (const c of hoje()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALAVRAS[h % PALAVRAS.length]; };
-if (SV.palavra.dia !== hoje()) { SV.palavra = { dia: hoje(), letras: 0, feita: false }; salvar(); }
-const BAIRROS_RIO = ["Centro", "Lapa", "Santa Teresa", "Copacabana", "Ipanema", "Leblon", "Botafogo", "Urca", "Tijuca", "Maracanã", "São Cristóvão", "Madureira", "Barra da Tijuca", "Jardim Botânico"];
-const LUGARES_BR = ["Amazônia", "Cerrado", "Caatinga", "Pantanal", "Pampa", "Mata Atlântica", "Brasília", "Foz do Iguaçu", "Chapada Diamantina", "Lençóis Maranhenses", "Rio São Francisco", "Pico da Neblina"];
+if (SV.palavra.dia !== hoje() || SV.palavra.letras > palavraDia().length) { SV.palavra = { dia: hoje(), letras: 0, feita: false }; salvar(); }
+const IT = C.itens, RT = C.ritmo, faixa2 = (a, p) => Array.isArray(a) && a.length === 2 ? rnd(+a[0], +a[1]) : p;
+const listaPlacas = t => ((C.placas[t] || {}).lista || []).map(p => p.n).filter(Boolean);
 // missões em conjuntos de 3: completar o conjunto aumenta o multiplicador
 const TIPOS_M = {
   goiabas: { t: n => `Pegue ${n} goiabas`, base: 60 }, goiabasC: { t: n => `Pegue ${n} goiabas numa corrida`, base: 80, corrida: true },
@@ -33,7 +39,7 @@ const TIPOS_M = {
 const ORDEM_M = [["goiabas", "pulos", "rolos"], ["dist", "poderes", "placas"], ["goiabasC", "vagoes", "desvios"], ["fichas", "pontos", "voo"], ["goiabas", "placas", "rolos"], ["dist", "vagoes", "pulos"], ["pontos", "poderes", "fichas"], ["goiabasC", "desvios", "voo"]];
 function missoesAtuais() { const c = SV.conjunto, lista = ORDEM_M[c % ORDEM_M.length], f = 1 + Math.floor(c / ORDEM_M.length) * 0.8 + (c % ORDEM_M.length) * 0.25; return lista.map(k => ({ k, n: Math.round(TIPOS_M[k].base * f / (TIPOS_M[k].base >= 100 ? 10 : 1)) * (TIPOS_M[k].base >= 100 ? 10 : 1), corrida: !!TIPOS_M[k].corrida })); }
 const PODERES = { botas: { nome: "Botas de trilha", txt: "Pulos bem mais altos", cor: "#d6452f" }, cesto: { nome: "Cesto de goiabas", txt: "Puxa as goiabas para você", cor: "#b98b4a" }, dobro: { nome: "Estrela do Atlas", txt: "Pontos em dobro", cor: "#e7a90f" }, nuvem: { nome: "Nuvem voadora", txt: "Uma nuvem te leva pelos ares", cor: "#5aa9e6" } };
-const duracao = p => (p === "nuvem" ? 7 : 10) + SV.nivel[p] * 2.5;
+const duracao = p => (+IT.duracao[p] || 8) + SV.nivel[p] * (+IT.porNivel || 0);
 
 /* ================================================================= CENA */
 const canvas = $("cena");
@@ -90,13 +96,18 @@ const goiabaGeo = M.goiabaGeo(), folhaGeo = M.folhaGeo(), goiabaMat = M.goiabaMa
 const MAXG = 420, gInst = new THREE.InstancedMesh(goiabaGeo, goiabaMat, MAXG), fInst = new THREE.InstancedMesh(folhaGeo, folhaMat, MAXG);
 gInst.frustumCulled = fInst.frustumCulled = false; cena.add(gInst, fInst);
 const goiabas = []; // {x,y,z,viva,voando}
+let D0 = 0; // distância de partida (a prévia do editor pode começar no Rio ou no Brasil)
 function limparMundo() {
   for (const arr of [blocos, obst, cenario, coletas, cachoeiras]) { for (const o of arr) cena.remove(o.mesh || o); arr.length = 0; }
-  goiabas.length = 0; zBloco = 120; zGerado = -40; zCenario = 110; proxPoder = 380; proxFicha = 650; proxLetra = 260; proxPlaca = 220; proxCachoeira = 60; proxEstacao = 700;
-  aplicarTema("macacu"); P.locIdx = 0; filaLoc = [...window.CR_LOC].sort(() => Math.random() - 0.5);
+  goiabas.length = 0; zBloco = 120 - D0; zGerado = -40 - D0; zCenario = 110 - D0; proxPoder = D0 + 380; proxFicha = D0 + 650; proxLetra = D0 + 260; proxPlaca = D0 + 220; proxCachoeira = D0 + 60; proxEstacao = D0 + 700;
+  proxPainel = D0 + (PRV.painel != null ? 70 : 150); painelIdx = 0;
+  aplicarTema(temaDaDistancia(D0)); P.locIdx = 0; filaLoc = listaPlacas("macacu").sort(() => Math.random() - 0.5);
 }
+let proxPainel = 150, painelIdx = 0, livre = null;
+// opções da prévia do editor: ?previa=1&auto=1&inicio=2600&obst=ID&painel=N&imortal=1
+const PRV = { on: PRM.has("previa"), auto: PRM.has("auto"), inicio: +PRM.get("inicio") || 0, obst: PRM.get("obst"), painel: PRM.has("painel") ? +PRM.get("painel") : null, imortal: PRM.has("imortal") };
 let filaLoc = [];
-function temaDaDistancia(d) { return d < 2500 ? "macacu" : d < 6000 ? "rj" : "brasil"; }
+function temaDaDistancia(d) { return d < RT.distRJ ? "macacu" : d < RT.distBrasil ? "rj" : "brasil"; }
 function gerarBlocos(zAte) {
   while (zBloco > zAte) { const t = temaDaDistancia(-zBloco); const b = M.blocoPista(t); b.position.z = zBloco; cena.add(b); blocos.push({ mesh: b, z: zBloco }); zBloco -= 20; }
 }
@@ -107,39 +118,54 @@ function addColeta(tipo, faixa, z, extra = {}) {
   mesh.position.set(FAIXAS[faixa], 1.1 + (extra.y || 0), z); cena.add(mesh); coletas.push({ mesh, tipo, faixa, z, ...extra });
 }
 // padrões de obstáculos (cada fileira deixa pelo menos uma passagem)
+const OBS = (C.obstaculos || []).filter(o => o && o.ativo !== false);
+function catalogo(acao, t) { if (PRV.obst) return (C.obstaculos || []).filter(o => o && o.id === PRV.obst && o.acao === acao); return OBS.filter(o => o.acao === acao && (!o.temas || !o.temas.length || o.temas.includes(t)) && (+o.peso || 0) > 0); }
+function sorteiaObs(l) { let tot = l.reduce((a, o) => a + (+o.peso || 1), 0), r = Math.random() * tot; for (const o of l) { r -= (+o.peso || 1); if (r <= 0) return o; } return l[l.length - 1]; }
+function criaObs(def) { if (!def) return M.cerca(tema); return def.modelo === "cerca" || def.modelo === "cavalete" ? M.cerca(tema, def.modelo) : def.modelo === "porteira" ? M.porteira() : M.obstaculoEditor(def); }
+function escolhePadrao(t, d) {
+  const ok = { pular: catalogo("pular", t).length > 0, rolar: catalogo("rolar", t).length > 0, desviar: catalogo("desviar", t).length > 0, vagoes: true, trem: d > 250, misto: catalogo("pular", t).length > 0 && catalogo("rolar", t).length > 0 };
+  if (PRV.obst) { const o = OBS.find(x => x.id === PRV.obst); if (o) return o.acao; }
+  const P_ = Object.entries(C.padroes || {}).filter(([k, w]) => ok[k] && +w > 0); if (!P_.length) return "vagoes";
+  let r = Math.random() * P_.reduce((a, [, w]) => a + +w, 0); for (const [k, w] of P_) { r -= +w; if (r <= 0) return k; } return P_[0][0];
+}
 function gerarPadroes(zAte) {
   while (zGerado > zAte) {
-    const d = -zGerado, dif = Math.min(1, d / 4000), z = zGerado;
-    const r = Math.random(); let usado = 22 - dif * 6;
-    if (d < 60) { linhaGoiabas(1, z, 10); zGerado -= 24; continue; }
-    if (r < 0.22) { // cercas para pular
-      const fx = [0, 1, 2].filter(() => Math.random() < 0.55 + dif * 0.25); if (!fx.length) fx.push(Math.floor(Math.random() * 3));
-      for (const f of fx) { addObst(M.cerca(tema), f, z); linhaGoiabas(f, z + 3.2, 5, (i, n) => Math.sin(i / (n - 1) * Math.PI) * 2.0); }
+    const d = -zGerado, dif = Math.min(1, (d - D0 * 0.5) / Math.max(500, RT.dificuldadeAte)), z = zGerado, t = temaDaDistancia(d);
+    let usado = 22 - dif * 6;
+    if (d < D0 + 60) { linhaGoiabas(1, z, 10); zGerado -= 24; continue; }
+    const pad = escolhePadrao(t, d);
+    if (pad === "pular") { // obstáculos para pular
+      const fx = [0, 1, 2].filter(() => Math.random() < 0.55 + dif * 0.25); if (!fx.length) fx.push(Math.floor(Math.random() * 3)); if (fx.length === 3 && Math.random() < 0.3) fx.pop();
+      for (const f of fx) { const o = addObst(criaObs(sorteiaObs(catalogo("pular", t))), f, z); linhaGoiabas(f, z + 3.2, 5, (i, n) => Math.sin(i / (n - 1) * Math.PI) * 2.0); }
       const livre = [0, 1, 2].find(f => !fx.includes(f)); if (livre != null) linhaGoiabas(livre, z + 4, 6);
-    } else if (r < 0.40) { // porteiras para rolar
+    } else if (pad === "rolar") { // obstáculos para rolar por baixo
       const fx = [0, 1, 2].filter(() => Math.random() < 0.5 + dif * 0.3); if (!fx.length) fx.push(1);
-      for (const f of fx) addObst(M.porteira(), f, z);
+      for (const f of fx) addObst(criaObs(sorteiaObs(catalogo("rolar", t))), f, z);
       linhaGoiabas(fx[0], z + 5, 4);
-    } else if (r < 0.70) { // vagões parados, um com rampa
+    } else if (pad === "desviar") { // bloqueios: trocar de faixa (ou subir, se der)
+      const fs = [0, 1, 2].sort(() => Math.random() - 0.5), n = Math.random() < 0.3 + dif * 0.4 ? 2 : 1; let maior = 2;
+      for (let i = 0; i < n; i++) { const o = addObst(criaObs(sorteiaObs(catalogo("desviar", t))), fs[i], z - (i ? rnd(0, 4) : 0)); maior = Math.max(maior, o.len || 2); }
+      linhaGoiabas(fs[2], z + 2, 7); usado = Math.max(usado, maior + 12 - dif * 4);
+    } else if (pad === "vagoes") { // vagões parados, um com rampa
       const len = Math.round(rnd(10, 18)), fs = [0, 1, 2].sort(() => Math.random() - 0.5), n = Math.random() < 0.35 + dif * 0.3 ? 2 : 1;
       for (let i = 0; i < n; i++) { const f = fs[i], zz = z - (i ? rnd(0, 6) : 0); addObst(M.vagao(len, false), f, zz);
         if (i === 0 && Math.random() < 0.6) { const rp = addObst(M.rampa(5), f, zz + 5); rp.liga = true; linhaGoiabas(f, zz - 1, Math.floor(len / 1.6), () => 2.9); } }
       linhaGoiabas(fs[2], z + 2, 8);
       usado = len + 14 - dif * 4;
-    } else if (r < 0.82 && d > 250) { // trem vindo na contramão
+    } else if (pad === "trem") { // trem vindo na contramão
       const f = Math.floor(Math.random() * 3), o = addObst(M.vagao(Math.round(rnd(12, 20)), true), f, z - 40); o.v = 9 + dif * 8;
       linhaGoiabas((f + 1 + Math.floor(Math.random() * 2)) % 3, z + 2, 10);
       usado = 26;
-    } else { // misto: cerca + porteira + vagão
+    } else { // misto: pular + rolar + bloqueio
       const fs = [0, 1, 2].sort(() => Math.random() - 0.5);
-      addObst(M.cerca(tema), fs[0], z); addObst(M.porteira(), fs[1], z - 0.5);
-      if (Math.random() < 0.5 + dif * 0.3) addObst(M.vagao(10, false), fs[2], z + 2); else linhaGoiabas(fs[2], z + 4, 7);
+      addObst(criaObs(sorteiaObs(catalogo("pular", t))), fs[0], z); addObst(criaObs(sorteiaObs(catalogo("rolar", t))), fs[1], z - 0.5);
+      if (Math.random() < 0.5 + dif * 0.3) { const bl = catalogo("desviar", t); addObst(bl.length && Math.random() < 0.5 ? criaObs(sorteiaObs(bl)) : M.vagao(10, false), fs[2], z + 2); } else linhaGoiabas(fs[2], z + 4, 7);
     }
     // itens
-    if (d > proxPoder) { proxPoder = d + rnd(420, 700); const pd = pega(["botas", "cesto", "dobro", "nuvem", "botas", "cesto", "dobro"]); addColeta("poder", Math.floor(Math.random() * 3), z + 10, { poder: pd, y: 0.2 }); }
-    if (d > proxFicha) { proxFicha = d + rnd(700, 1100); addColeta("ficha", Math.floor(Math.random() * 3), z + 12, { y: 0.4 }); }
-    if (!SV.palavra.feita && d > proxLetra) { proxLetra = d + rnd(380, 600); const pal = palavraDia(); addColeta("letra", Math.floor(Math.random() * 3), z + 8, { letra: pal[SV.palavra.letras], y: 0.5 }); }
-    if (d > 1200 && Math.random() < 0.03) addColeta("boia", Math.floor(Math.random() * 3), z + 9, { y: 0.2 });
+    if (d > proxPoder) { proxPoder = d + faixa2(IT.poderCada, 560); const pd = pega(["botas", "cesto", "dobro", "nuvem", "botas", "cesto", "dobro"]); addColeta("poder", Math.floor(Math.random() * 3), z + 10, { poder: pd, y: 0.2 }); }
+    if (FATOS.length && d > proxFicha) { proxFicha = d + faixa2(IT.fichaCada, 900); addColeta("ficha", Math.floor(Math.random() * 3), z + 12, { y: 0.4 }); }
+    if (!SV.palavra.feita && !PRV.on && d > proxLetra) { proxLetra = d + faixa2(IT.letraCada, 490); const pal = palavraDia(); addColeta("letra", Math.floor(Math.random() * 3), z + 8, { letra: pal[SV.palavra.letras], y: 0.5 }); }
+    if (d > 1200 && Math.random() < (+IT.chanceBoia || 0) / 100) addColeta("boia", Math.floor(Math.random() * 3), z + 9, { y: 0.2 });
     zGerado -= usado;
   }
 }
@@ -148,27 +174,36 @@ function gerarCenario(zAte) {
     const d = -zCenario, t = temaDaDistancia(d);
     for (const s of [-1, 1]) {
       if (s < 0 && t === "macacu" && Math.random() < 0.55) continue; // margem do rio
+      if (livre && s === livre.lado && zCenario > livre.ate) continue; // espaço livre em volta do painel
       const x = s * rnd(6.5, 24) - (s < 0 && t === "macacu" ? 12 : 0);
       let o;
-      if (t === "macacu") o = Math.random() < 0.18 ? M.casa() : M.arvore(pega(["mata", "mata", "goiabeira", "bananeira", "mata"]));
-      else if (t === "rj") o = Math.random() < 0.45 ? M.predio() : M.arvore(pega(["palmeira", "mata", "palmeira"]));
+      const CE = C.cenario || {};
+      if (t === "macacu") o = Math.random() < (+CE.casas || 0) / 100 ? M.casa() : M.arvore(pega(["mata", "mata", "goiabeira", "bananeira", "mata"]));
+      else if (t === "rj") o = Math.random() < (+CE.predios || 0) / 100 ? M.predio() : M.arvore(pega(["palmeira", "mata", "palmeira"]));
       else o = M.arvore(pega(["ipe", "ipe", "cacto", "palmeira", "mata"]));
       if (s < 0 && t === "macacu") { o.position.set(-rnd(18.5, 30), 0, zCenario); } else o.position.set(Math.abs(x) < 6.5 ? s * 7 : x, 0, zCenario);
       if (o.position.x > 0 && o.position.x < 9 && t === "rj") o.position.x = 10;
       cena.add(o); cenario.push({ mesh: o, z: zCenario });
     }
-    if (t === "macacu" && Math.random() < 0.08) { const p = M.pedra(); p.position.set(-rnd(8.5, 9.5), 0, zCenario); cena.add(p); cenario.push({ mesh: p, z: zCenario }); }
-    if (t === "macacu" && d > proxCachoeira) { proxCachoeira = d + rnd(260, 420); const c = M.cachoeira(); c.position.set(rnd(26, 34), 0, zCenario); c.rotation.y = -Math.PI / 2 + 0.3; cena.add(c); cenario.push({ mesh: c, z: zCenario }); cachoeiras.push(c); }
-    if (t === "macacu" && d > proxEstacao) { proxEstacao = d + rnd(900, 1400); const e = M.estacao(pega(["Cachoeiras", "Japuíba", "Papucaia"])); e.position.set(6.8, 0, zCenario); cena.add(e); cenario.push({ mesh: e, z: zCenario }); }
-    if (t === "macacu" && Math.random() < 0.012) { const ig = M.igreja(); ig.position.set(rnd(14, 20), 0, zCenario); ig.rotation.y = -Math.PI / 2; cena.add(ig); cenario.push({ mesh: ig, z: zCenario }); }
+    const CE = C.cenario || {};
+    if (t === "macacu" && Math.random() < (+CE.pedras || 0) / 100) { const p = M.pedra(); p.position.set(-rnd(8.5, 9.5), 0, zCenario); cena.add(p); cenario.push({ mesh: p, z: zCenario }); }
+    if (t === "macacu" && d > proxCachoeira) { proxCachoeira = d + faixa2(CE.cachoeiraCada, 340); const c = M.cachoeira(); c.position.set(rnd(26, 34), 0, zCenario); c.rotation.y = -Math.PI / 2 + 0.3; cena.add(c); cenario.push({ mesh: c, z: zCenario }); cachoeiras.push(c); }
+    if (t === "macacu" && (CE.estacoes || []).length && d > proxEstacao) { proxEstacao = d + faixa2(CE.estacaoCada, 1150); const e = M.estacao(pega(CE.estacoes)); e.position.set(6.8, 0, zCenario); cena.add(e); cenario.push({ mesh: e, z: zCenario }); }
+    if (t === "macacu" && Math.random() < (+CE.igreja || 0) / 100) { const ig = M.igreja(); ig.position.set(rnd(14, 20), 0, zCenario); ig.rotation.y = -Math.PI / 2; cena.add(ig); cenario.push({ mesh: ig, z: zCenario }); }
+    // painéis informativos fora dos trilhos
+    if (d > proxPainel) { const PN = (C.paineis || {}).lista || [], ok = PN.map((p, i) => [p, i]).filter(([p]) => p && p.ativo !== false && (p.tema === "todos" || p.tema === t));
+      const escolha = PRV.painel != null ? [PN[PRV.painel], PRV.painel] : ok.length ? ok[painelIdx++ % ok.length] : null;
+      proxPainel = d + (PRV.painel != null ? 90 : faixa2((C.paineis || {}).cada, 420));
+      if (escolha && escolha[0]) { const lado = t === "macacu" || painelIdx % 2 ? 1 : -1, pn = M.painel(escolha[0]); pn.position.set(lado * 7.4, 0, zCenario); pn.rotation.y = -lado * 0.6;
+        for (let k = cenario.length - 1; k >= 0; k--) { const o = cenario[k]; if (Math.abs(o.z - zCenario) < 9 && Math.sign(o.mesh.position.x) === lado && Math.abs(o.mesh.position.x) < 16) { cena.remove(o.mesh); cenario.splice(k, 1); } }
+        livre = { lado, ate: zCenario - 9 }; cena.add(pn); cenario.push({ mesh: pn, z: zCenario }); } }
     zCenario -= rnd(5, 8);
   }
 }
 function placaLocal(z) {
   const d = -z, t = temaDaDistancia(d); let nome, sub, fato;
-  if (t === "macacu") { const l = filaLoc[P.locIdx++ % filaLoc.length]; nome = l.n; sub = "Cachoeiras de Macacu"; fato = { titulo: l.n, txt: l.d, fonte: "Atlas Macacu" }; }
-  else if (t === "rj") { nome = pega(BAIRROS_RIO); sub = "Cidade do Rio de Janeiro"; fato = { titulo: "Estado do Rio", txt: pega(window.CR_RJ) }; }
-  else { nome = pega(LUGARES_BR); sub = "Brasil"; fato = { titulo: "Brasil", txt: pega(window.CR_BR) }; }
+  const lista = t === "macacu" ? filaLoc : listaPlacas(t); if (!lista.length) return;
+  nome = t === "macacu" ? lista[P.locIdx++ % lista.length] : pega(lista); sub = (C.placas[t] || {}).sub || M.TEMAS[t].nome; fato = null;
   const p = M.placa(nome, sub); p.position.set(5.6, 0, z); p.rotation.y = -0.25; cena.add(p); cenario.push({ mesh: p, z });
   coletas.push({ mesh: new THREE.Object3D(), tipo: "placa", z, faixa: -1, fato });
 }
@@ -195,8 +230,8 @@ const P = { faixa: 1, x: 0, y: 0, vy: 0, z: 0, rolando: 0, noAr: false, chao: 0,
 let estado = "carregando", tJogo = 0, tIntro = 0, ondaDist = 30;
 function novaCorrida() {
   limparMundo();
-  Object.assign(P, { fichasNovas: 0, faixa: 1, x: 0, y: 0, vy: 0, z: 0, rolando: 0, noAr: false, chao: 0, tropeco: -99, invencivel: 0, dist: 0, pontos: 0, goiabas: 0, v: 12, poder: {}, boia: 0, cont: { goiabasC: 0, dist: 0, pontos: 0 }, sobreVagao: false, continuou: 0, animAcao: null });
-  gerarBlocos(-200); gerarCenario(-180); gerarPadroes(-180);
+  Object.assign(P, { fichasNovas: 0, faixa: 1, x: 0, y: 0, vy: 0, z: -D0, rolando: 0, noAr: false, chao: 0, tropeco: -99, invencivel: 0, dist: D0, pontos: 0, goiabas: 0, v: RT.velInicial, poder: {}, boia: 0, cont: { goiabasC: 0, dist: 0, pontos: 0 }, sobreVagao: false, continuou: 0, animAcao: null });
+  gerarBlocos(-200 - D0); gerarCenario(-180 - D0); gerarPadroes(-180 - D0);
   ondaDist = 60; onda.scale.y = 0.26; onda.visible = false; aguaNivel = 0; SPR.espelho = false; if (nuvemSpr) nuvemSpr.visible = false;
 }
 function iniciarCorrida(curta) {
@@ -208,7 +243,7 @@ function iniciarCorrida(curta) {
 }
 function comecarFuga() {
   estado = "correndo"; $("alerta").classList.remove("on"); $("pular-intro").hidden = true; SOM.musica("corrida"); SPR.anim = "correr"; ondaDist = 32; // a água aparece atrás e vai ficando para trás
-  if (!SV.introVista) { SV.introVista = true; salvar(); dica("Deslize para os lados, para cima e para baixo!", 3200); }
+  if (!SV.introVista) { SV.introVista = true; salvar(); dica(C.textos.dicaInicio, 3200); }
 }
 
 /* ================================================================= ENTRADA */
@@ -243,7 +278,7 @@ function superficie(x, z) { // altura do chão onde a Lontrilha está (vagões e
   return { h, vag };
 }
 function colisoes(xAnt) {
-  if (P.invencivel > 0) return;
+  if (P.invencivel > 0 || PRV.imortal) return;
   for (const o of obst) {
     const ox = FAIXAS[o.faixa], dx = Math.abs(ox - P.x); if (dx > 1.0 + LARG) continue;
     const z0 = o.z + (o.tipo === "vagao" ? 0.2 : 0.35), z1 = o.z - (o.len || o.comp || 0.4) - 0.2; if (P.z > z0 || P.z < z1) continue;
@@ -296,7 +331,7 @@ function mostrarFato(f, ms = 4600) {
 function coletar(c) {
   if (c.tipo === "poder") { P.poder[c.poder] = duracao(c.poder); SOM.fx.poder(); dica(PODERES[c.poder].nome + "!", 1400); conta("poderes"); if (c.poder === "nuvem") { conta("voo"); P.vy = 0; nuvemTrilha(); } }
   else if (c.tipo === "ficha") { SOM.fx.ficha(); conta("fichas"); const novas = FATOS.filter(f => !SV.fichas.includes(f.id)); const f = novas.length ? pega(novas) : pega(FATOS); const nova = !SV.fichas.includes(f.id); if (nova) { SV.fichas.push(f.id); P.fichasNovas = (P.fichasNovas || 0) + 1; } salvar(); dica(nova ? "Ficha nova no álbum!" : "+1 ficha do Atlas", 1100); }
-  else if (c.tipo === "letra") { SOM.fx.letra(); SV.palavra.letras++; const pal = palavraDia(); if (SV.palavra.letras >= pal.length) { SV.palavra.feita = true; SV.goiabas += 1500; dica(`Palavra do dia completa: ${pal}! +1.500 goiabas`, 3000); } else dica(`${pal.slice(0, SV.palavra.letras)}${"_".repeat(pal.length - SV.palavra.letras)}`, 1400); salvar(); }
+  else if (c.tipo === "letra") { SOM.fx.letra(); SV.palavra.letras++; const pal = palavraDia(); if (SV.palavra.letras >= pal.length) { SV.palavra.feita = true; SV.goiabas += +IT.bonusPalavra || 0; dica(`Palavra do dia completa: ${pal}! +${fmt(+IT.bonusPalavra || 0)} goiabas`, 3000); } else dica(`${pal.slice(0, SV.palavra.letras)}${"_".repeat(pal.length - SV.palavra.letras)}`, 1400); salvar(); }
   else if (c.tipo === "boia") { SV.boias = Math.min(9, SV.boias + 1); salvar(); SOM.fx.boia(); dica("+1 boia salva-vidas (toque duas vezes para usar)", 2000); }
   else if (c.tipo === "placa") { conta("placas"); }
 }
@@ -324,7 +359,7 @@ function atualizarIntro(dt) {
   if (tIntro > 3.7 + SPR.meta.susto.q.length / 12 + 0.1) comecarFuga();
 }
 function atualizarCorrida(dt) {
-  const v0 = 12 + 15 * (1 - Math.exp(-P.dist / 2600)); P.v = v0;
+  const v0 = RT.velInicial + (RT.velMax - RT.velInicial) * (1 - Math.exp(-P.dist / Math.max(300, RT.aceleracao))); P.v = v0;
   const dz = P.v * dt; P.z -= dz; P.dist += dz;
   const mult = SV.mult * (P.poder.dobro ? 2 : 1); P.pontos += dz * mult;
   // faixa
@@ -356,7 +391,7 @@ function atualizarCorrida(dt) {
     if (c.tipo === "placa") { if (P.z < c.z) { coletas.splice(coletas.indexOf(c), 1); coletar(c); } continue; }
     if (Math.abs(c.z - P.z) < 1.1 && Math.abs(FAIXAS[c.faixa] - P.x) < 1.0 && P.y < 4.5) { cena.remove(c.mesh); coletas.splice(coletas.indexOf(c), 1); coletar(c); }
   }
-  if (-P.z > proxPlaca) { proxPlaca = -P.z + rnd(380, 520); placaLocal(P.z - 70); }
+  if (-P.z > proxPlaca) { proxPlaca = -P.z + faixa2((C.placas || {}).cada, 450); placaLocal(P.z - 70); }
   // tema
   const t = temaDaDistancia(P.dist + 60); if (t !== tema) { aplicarTema(t); dica(M.TEMAS[t].nome, 1400); }
   // geração e limpeza
@@ -428,7 +463,7 @@ function pausar() {
   else if (estado === "pausa") { esconder("tela-pausa"); let n = 3; $("contagem").hidden = false; $("contagem").textContent = n; const iv = setInterval(() => { n--; if (n <= 0) { clearInterval(iv); $("contagem").hidden = true; estado = "correndo"; SOM.musica("corrida"); } else $("contagem").textContent = n; }, 600); }
 }
 function oferecerContinuar() {
-  const custo = 300 * Math.pow(2, P.continuou);
+  const custo = (+IT.continuar || 300) * Math.pow(2, P.continuou);
   if (SV.goiabas + P.goiabas < custo || P.continuou >= 3) return fimCorrida();
   $("cont-custo").textContent = fmt(custo); mostrar("tela-continuar");
   let t = 5; $("cont-tempo").textContent = t; clearInterval(oferecerContinuar.iv);
@@ -469,17 +504,17 @@ function atualizarMenu() {
 function janela(id, html) { const o = $(id); o.innerHTML = `<div class="jan">${html}<button class="fechar" type="button" data-f>Fechar</button></div>`; o.hidden = false; o.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { o.hidden = true; atualizarMenu(); }); o.onclick = e => { if (e.target === o) { o.hidden = true; atualizarMenu(); } }; return o; }
 function telaMissoes() { janela("jan", `<h2>Missões</h2><p>Conjunto ${SV.conjunto + 1} · multiplicador atual <b>x${SV.mult}</b></p><ul class="missoes">${htmlMissoes()}</ul>`); }
 function telaLoja() {
-  const custo = n => [500, 1000, 2000, 4000, 8000][n] ?? null;
-  const linhas = Object.entries(PODERES).map(([k, p]) => { const n = SV.nivel[k], c = custo(n); return `<div class="loja-item" style="--c:${p.cor}"><div><b>${esc(p.nome)}</b><small>${esc(p.txt)} · ${duracao(k)} s</small><span class="niveis">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? "ok" : ""}"></i>`).join("")}</span></div><button type="button" data-up="${k}" ${c == null || SV.goiabas < c ? "disabled" : ""}>${c == null ? "Máximo" : fmt(c)}</button></div>`; }).join("");
+  const custo = n => (IT.precosLoja || [])[n] ?? null;
+  const linhas = Object.entries(PODERES).map(([k, p]) => { const n = SV.nivel[k], c = custo(n); return `<div class="loja-item" style="--c:${p.cor}"><div><b>${esc(p.nome)}</b><small>${esc(p.txt)} · ${duracao(k)} s</small><span class="niveis">${(IT.precosLoja || []).map((_, i) => `<i class="${i < n ? "ok" : ""}"></i>`).join("")}</span></div><button type="button" data-up="${k}" ${c == null || SV.goiabas < c ? "disabled" : ""}>${c == null ? "Máximo" : fmt(c)}</button></div>`; }).join("");
   const o = janela("jan", `<h2>Loja</h2><p class="saldo"><span class="ic-goiaba"></span> ${fmt(SV.goiabas)} goiabas</p>
-    <div class="loja-item" style="--c:#e8452f"><div><b>Boia salva-vidas</b><small>Toque duas vezes na tela para usar: protege de uma batida. Você tem ${SV.boias}.</small></div><button type="button" id="b-boia" ${SV.goiabas < 300 || SV.boias >= 9 ? "disabled" : ""}>300</button></div>
+    <div class="loja-item" style="--c:#e8452f"><div><b>Boia salva-vidas</b><small>Toque duas vezes na tela para usar: protege de uma batida. Você tem ${SV.boias}.</small></div><button type="button" id="b-boia" ${SV.goiabas < +IT.precoBoia || SV.boias >= 9 ? "disabled" : ""}>${fmt(+IT.precoBoia)}</button></div>
     ${linhas}
     <h3>Personagens</h3><div class="pers"><div class="p ok"><img src="../expedicao/img/lontrilha_menu.webp" alt=""><b>Lontrilha</b></div>${["hidrosfera", "atmosfera", "litosfera", "pirosfera"].map(p => `<div class="p"><img src="../expedicao/img/${p}_menu.webp" alt=""><b>Em breve</b></div>`).join("")}</div>`);
   o.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const k = b.dataset.up, c = custo(SV.nivel[k]); if (c != null && SV.goiabas >= c) { SV.goiabas -= c; SV.nivel[k]++; salvar(); SOM.fx.poder(); telaLoja(); } });
-  $("b-boia").onclick = () => { if (SV.goiabas >= 300 && SV.boias < 9) { SV.goiabas -= 300; SV.boias++; salvar(); SOM.fx.boia(); telaLoja(); } };
+  $("b-boia").onclick = () => { if (SV.goiabas >= +IT.precoBoia && SV.boias < 9) { SV.goiabas -= +IT.precoBoia; SV.boias++; salvar(); SOM.fx.boia(); telaLoja(); } };
 }
 function telaAlbum() {
-  const grupos = ["Cachoeiras de Macacu", "Estado do Rio", "Brasil"];
+  const grupos = GRUPOS;
   janela("jan", `<h2>Álbum de fichas</h2><p>${SV.fichas.length} de ${FATOS.length} fichas. Pegue as fichas do Atlas durante a corrida.</p>${grupos.map(g => { const fs = FATOS.filter(f => f.g === g), ok = fs.filter(f => SV.fichas.includes(f.id)); return `<h3>${g} <small class="cont-album">${ok.length}/${fs.length}</small></h3><div class="album">${ok.map(f => `<div class="ficha ok"><span>${esc(f.t)}</span>${f.p ? `<small>Atlas Macacu, p. ${f.p}</small>` : ""}</div>`).join("")}</div><div class="fechadas">${fs.filter(f => !SV.fichas.includes(f.id)).map(() => `<i>?</i>`).join("")}</div>`; }).join("")}`);
 }
 async function telaRanking() {
@@ -502,7 +537,16 @@ function lerConta() { const j = window.AtlasConta?.jogador?.(); if (j && j.apeli
 addEventListener("atlasjogador", lerConta);
 
 /* ================================================================= INÍCIO */
+function aplicarTextos() {
+  const T = C.textos || {}, q = s => document.querySelector(s);
+  if (T.subtitulo) q(".logo p").textContent = T.subtitulo;
+  if (T.alertaTitulo) q(".al-topo").lastChild.textContent = " " + T.alertaTitulo;
+  if (T.alertaTexto) q("#alerta b").textContent = T.alertaTexto;
+  if (T.alertaDetalhe) q("#alerta p").textContent = T.alertaDetalhe;
+  if (T.pego) q("#tela-continuar h2").textContent = T.pego;
+}
 async function iniciar() {
+  try { aplicarTextos(); } catch (e) { console.warn(e); }
   ajustar(); aplicarTema("macacu");
   const barra = $("carga-barra");
   try { await carregarSprites(p => barra.style.width = Math.round(p * 100) + "%"); }
@@ -517,6 +561,7 @@ async function iniciar() {
   $("b-boia-hud").onclick = usarBoia;
   document.addEventListener("pointerdown", () => { SOM.ligar(); if (estado === "menu") SOM.musica("menu"); }, { once: true });
   requestAnimationFrame(quadro);
+  if (PRV.auto) { D0 = Math.max(0, PRV.inicio); SV.introVista = true; iniciarCorrida(true); }
 }
 iniciar();
 window.__corre = { R, passo(n) { for (let i = 0; i < n && estado === "correndo"; i++) atualizarCorrida(1 / 60); }, P, SV, get estado() { return estado; }, iniciarCorrida, gesto, M, cena, obst, coletas, goiabas };

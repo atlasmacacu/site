@@ -103,9 +103,9 @@
                 <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas: andar · <kbd>Shift</kbd> correr</li>
                 <li><kbd>Espaço</kbd> ação: pular, fechar canos, fincar a placa, instalar, acionar sirenes; com a Hidrosfera, segure para o jato d'água; com a Atmosfera, plane do alto</li>
                 <li><kbd>T</kbd> trocar de personagem · <kbd>H</kbd> chamar a ajuda dos heróis dos capítulos anteriores · <kbd>C</kbd> camadas do mapa (cap. 3) · <kbd>V</kbd> Visão de calor da Pirosfera (cap. 4)</li>
-                <li><kbd>Q</kbd>/<kbd>E</kbd> girar a câmera · roda do mouse: zoom · <kbd>R</kbd> relevo exagerado</li>
+                <li><kbd>Q</kbd>/<kbd>E</kbd> girar a câmera · arrastar a tela: girar e inclinar · roda do mouse ou pinça: zoom · <kbd>R</kbd> relevo exagerado</li>
                 <li><kbd>Tab</kbd> missões · <kbd>P</kbd> pausar · <kbd>M</kbd> som</li>
-                <li>No celular: deite o aparelho. Controle à esquerda, botões à direita; arraste a tela para girar a câmera.</li>
+                <li>No celular: deite o aparelho. Controle à esquerda, botões à direita; arraste a tela para girar e inclinar a câmera; use dois dedos para aproximar.</li>
               </ul>
               <ol class="regras">
                 <li>Siga a <b>seta laranja</b>. As <b>cartas</b> abrem as <b>gotas</b> (capítulo 1) e as <b>nuvenzinhas</b> (capítulo 2), que trazem as perguntas.</li>
@@ -326,7 +326,7 @@
   (async () => {
     if (new URLSearchParams(location.search).has("editor")) { await import("./js/editor.js?v=2"); return; }
     try { await EDICAO.prepararJogo("expedicao"); } catch (e) { console.warn(e); }
-    await import("./js/jogo.js?v=43");
+    await import("./js/jogo.js?v=44");
   })();
 </script>
 </body>

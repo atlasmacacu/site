@@ -60,9 +60,9 @@ function calcadaoMat() {
 
 // ---------------- obstáculos ----------------
 // cada obstáculo: { mesh, tipo, faixa, z0, z1, h, base, movel }
-export function cerca(tema) { // pular por cima
+export function cerca(tema, qual) { // pular por cima
   const g = new THREE.Group();
-  if (Math.random() < 0.5) { for (const x of [-0.85, 0.85]) g.add(caixa(0.16, 1.0, 0.16, 0xffffff, x, 0.5, 0)); for (let i = 0; i < 6; i++) { g.add(caixa(0.34, 0.3, 0.14, i % 2 ? 0xffffff : 0xe8302a, -0.85 + i * 0.34, 0.8, 0)); g.add(caixa(0.34, 0.22, 0.14, i % 2 ? 0xe8302a : 0xffffff, -0.85 + i * 0.34, 0.4, 0)); } }
+  if (qual === "cerca" || (qual !== "cavalete" && Math.random() < 0.5)) { for (const x of [-0.85, 0.85]) g.add(caixa(0.16, 1.0, 0.16, 0xffffff, x, 0.5, 0)); for (let i = 0; i < 6; i++) { g.add(caixa(0.34, 0.3, 0.14, i % 2 ? 0xffffff : 0xe8302a, -0.85 + i * 0.34, 0.8, 0)); g.add(caixa(0.34, 0.22, 0.14, i % 2 ? 0xe8302a : 0xffffff, -0.85 + i * 0.34, 0.4, 0)); } }
   else { for (const x of [-0.8, 0.8]) { g.add(caixa(0.12, 1.0, 0.5, 0xff8a1f, x, 0.5, 0)); } for (let i = 0; i < 5; i++) g.add(caixa(0.4, 0.34, 0.12, i % 2 ? 0x1d2b36 : 0xffd23f, -0.8 + i * 0.4, 0.82, 0.06)); }
   return { mesh: g, tipo: "baixo", h: 1.0, comp: 0.5 };
 }
@@ -198,5 +198,85 @@ export function serra(cor, tema) {
     const co = new THREE.Mesh(GC("ConeGeometry", 34, 80, 7), new THREE.MeshBasicMaterial({ color: 0x557a6a, fog: false })); co.position.set(-60, 30, -295); g.add(co);
     const cr = new THREE.Group(); cr.add(caixa(1.6, 9, 1.4, 0xf2f2f2, 0, 0, 0)); cr.add(caixa(9, 1.4, 1.2, 0xf2f2f2, 0, 2.4, 0)); cr.children.forEach(m => m.material = new THREE.MeshBasicMaterial({ color: 0xf2f2f2, fog: false })); cr.position.set(-60, 74, -294); g.add(cr);
   }
+  return g;
+}
+
+// ---------------- obstáculos criados no editor ----------------
+// def: { acao: "pular" | "rolar" | "desviar", forma, cor1, cor2, largura, altura, profundidade, listras, texto, imagem }
+const cl = (v, a, b) => Math.max(a, Math.min(b, +v || a));
+const corN = c => typeof c === "number" ? c : parseInt(String(c || "#888888").replace("#", ""), 16);
+function texto3d(txt, w, h, fundo, frente) { // plaquinha com texto
+  const t = texM("tx" + txt + fundo + frente, 256, 96, (x, W, H) => { x.fillStyle = fundo; x.fillRect(0, 0, W, H); x.fillStyle = frente; let f = 64; x.font = `900 ${f}px Nunito, sans-serif`; while (x.measureText(txt).width > W - 20 && f > 20) { f -= 4; x.font = `900 ${f}px Nunito, sans-serif`; } x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, W / 2, H / 2 + 2); });
+  return new THREE.Mesh(GC("PlaneGeometry", w, h), matB("tx" + txt + fundo + frente, { map: t }));
+}
+const _imgs = {};
+function imagemPlano(src, w, h) { // imagem enviada pelo editor ("asset:ID") ou endereço
+  const mt = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true });
+  const carregar = url => new THREE.TextureLoader().load(url, t => { t.colorSpace = THREE.SRGBColorSpace; mt.map = t; mt.needsUpdate = true; });
+  if (_imgs[src]) { mt.map = _imgs[src]; } else if (String(src).startsWith("asset:") && window.EDICAO) window.EDICAO.urlAsset(String(src).slice(6)).then(u => { const t = carregar(u); _imgs[src] = t; }).catch(() => {}); else _imgs[src] = carregar(src);
+  return new THREE.Mesh(GC("PlaneGeometry", w, h), mt);
+}
+export function obstaculoEditor(d) {
+  const g = new THREE.Group(), c1 = corN(d.cor1), c2 = corN(d.cor2), W = cl(d.largura, 0.6, 2.3), acao = d.acao || "pular";
+  const forma = d.forma || "caixa", listras = !!d.listras;
+  if (acao === "rolar") { // portal: só passa rolando por baixo
+    const H = cl(d.altura, 1.9, 3.4), alto = H - 1.45;
+    for (const x of [-W / 2, W / 2]) g.add(caixa(0.18, H, 0.18, listras ? 0xffffff : c2, x, H / 2, 0));
+    if (listras) { const n = Math.max(3, Math.round(W / 0.4)); for (let i = 0; i < n; i++) g.add(caixa(W / n, alto, 0.14, i % 2 ? c2 : c1, -W / 2 + W / n * (i + 0.5), 1.45 + alto / 2, 0)); }
+    else g.add(caixa(W, alto, 0.14, c1, 0, 1.45 + alto / 2, 0));
+    if (d.imagem) { const p = imagemPlano(d.imagem, W * 0.9, alto * 0.86); p.position.set(0, 1.45 + alto / 2, 0.08); g.add(p); }
+    else if (d.texto) { const p = texto3d(String(d.texto).slice(0, 18), Math.min(W * 0.85, 1.9), Math.min(alto * 0.7, 0.6), "#ffffff", "#1d2b36"); p.position.set(0, 1.45 + alto / 2, 0.08); g.add(p); }
+    return { mesh: g, tipo: "alto", hBaixo: 1.35, comp: 0.4 };
+  }
+  if (acao === "desviar") { // bloqueia a faixa (dá para subir em cima, se pular alto)
+    const H = cl(d.altura, 1.4, 3.2), L = cl(d.profundidade, 1, 20);
+    if (forma === "veiculo") {
+      g.add(caixa(W, H - 0.45, L, c1, 0, 0.45 + (H - 0.45) / 2, -L / 2)); g.add(caixa(W + 0.04, 0.3, L, c2, 0, 1.15, -L / 2));
+      for (let z = 1; z < L - 0.8; z += 1.6) for (const s of [-1, 1]) g.add(caixa(0.04, 0.6, 1.2, 0x2f4a5e, s * (W / 2 + 0.01), H - 0.7, -z));
+      g.add(caixa(W * 0.86, 0.7, 0.05, 0x2f4a5e, 0, H - 0.75, 0.01));
+      for (const zz of [0.9, L - 0.9]) for (const s of [-0.62, 0.62]) { const r = new THREE.Mesh(GC("CylinderGeometry", 0.38, 0.38, 0.22, 10), mat(0x222222)); r.rotation.z = Math.PI / 2; r.position.set(s, 0.38, -zz); g.add(r); }
+    } else if (forma === "pedra") { for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(GC("DodecahedronGeometry", 1, 0), mat(c1)); p.scale.set(W / 2, H / 2 * (1 - i * 0.2), Math.min(L, 2.5) / 2); p.position.set((i - 1) * 0.25, H / 2 * (1 - i * 0.2), -L / 2 - (i - 1) * L / 4); g.add(p); } }
+    else g.add(caixa(W, H, L, c1, 0, H / 2, -L / 2));
+    if (listras && forma !== "veiculo") for (let i = 0; i < 4; i++) g.add(caixa(W * 1.01, H * 0.1, 0.04, c2, 0, H * (0.2 + i * 0.2), 0.01));
+    if (d.imagem) { const p = imagemPlano(d.imagem, W * 0.9, Math.min(H * 0.6, 1.4)); p.position.set(0, H * 0.55, 0.04); g.add(p); }
+    else if (d.texto) { const p = texto3d(String(d.texto).slice(0, 18), Math.min(W * 0.85, 1.8), 0.5, forma === "veiculo" ? "#1d2b36" : "#ffffff", forma === "veiculo" ? "#ffd23f" : "#1d2b36"); p.position.set(0, forma === "veiculo" ? H - 0.2 : H * 0.6, 0.04); g.add(p); }
+    return { mesh: g, tipo: "vagao", h: H, len: L, movel: false };
+  }
+  // pular
+  const H = cl(d.altura, 0.4, 1.25), P = cl(d.profundidade, 0.3, 1.2);
+  if (forma === "caixas") { const n = Math.max(2, Math.round(W / 0.62)); for (let i = 0; i < n; i++) { const w = W / n - 0.06; g.add(caixa(w, H, P, i % 2 && listras ? c2 : c1, -W / 2 + W / n * (i + 0.5), H / 2, 0)); g.add(caixa(w + 0.02, 0.08, P + 0.02, c2, -W / 2 + W / n * (i + 0.5), H - 0.08, 0)); } }
+  else if (forma === "cone") { const n = Math.max(2, Math.round(W / 0.6)); for (let i = 0; i < n; i++) { const x = -W / 2 + W / n * (i + 0.5); const k = new THREE.Mesh(GC("ConeGeometry", 0.26, H, 10), mat(c1)); k.position.set(x, H / 2, 0); g.add(k); const f = new THREE.Mesh(GC("CylinderGeometry", 0.12, 0.17, 0.12, 10), mat(c2)); f.position.set(x, H * 0.55, 0); g.add(f); } }
+  else if (forma === "tronco") { const t = new THREE.Mesh(GC("CylinderGeometry", 1, 1, 1, 12), mat(c1)); t.scale.set(H / 2, W, H / 2); t.rotation.z = Math.PI / 2; t.position.y = H / 2; g.add(t); for (const s of [-1, 1]) { const e = new THREE.Mesh(GC("CircleGeometry", 1, 12), mat(c2)); e.scale.setScalar(H / 2 * 0.85); e.rotation.y = s * Math.PI / 2; e.position.set(s * (W / 2 + 0.01), H / 2, 0); g.add(e); } }
+  else if (forma === "pedra") { for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(GC("DodecahedronGeometry", 1, 0), mat(c1)); p.scale.set(W / 4, H / 2 * (1 - i * 0.15), P / 2); p.position.set((i - 1) * W / 3, H / 2 * (1 - i * 0.15), 0); g.add(p); } }
+  else if (forma === "barreira") { for (const x of [-W / 2 + 0.1, W / 2 - 0.1]) g.add(caixa(0.14, H, 0.14, 0xffffff, x, H / 2, 0)); const n = listras ? Math.max(3, Math.round(W / 0.34)) : 1; for (let i = 0; i < n; i++) g.add(caixa(W / n, H * 0.35, 0.14, i % 2 ? c2 : c1, -W / 2 + W / n * (i + 0.5), H * 0.78, 0)); }
+  else { g.add(caixa(W, H, P, c1, 0, H / 2, 0)); if (listras) for (let i = 0; i < 3; i++) g.add(caixa(W * 1.01, H * 0.12, P * 1.01, c2, 0, H * (0.25 + i * 0.28), 0)); }
+  if (d.imagem) { const p = imagemPlano(d.imagem, W * 0.9, H * 0.8); p.position.set(0, H / 2, P / 2 + 0.03); g.add(p); }
+  else if (d.texto) { const p = texto3d(String(d.texto).slice(0, 18), Math.min(W * 0.8, 1.6), Math.min(H * 0.45, 0.42), "#ffffff", "#1d2b36"); p.position.set(0, H * 0.5, Math.max(P / 2, 0.2) + 0.04); g.add(p); }
+  return { mesh: g, tipo: "baixo", h: H, comp: Math.max(0.5, P) };
+}
+
+// ---------------- painel informativo fora dos trilhos ----------------
+function quebrar(x, txt, larg) { const out = []; for (const par of String(txt || "").split("\n")) { let l = ""; for (const p of par.split(/\s+/)) { const t = l ? l + " " + p : p; if (x.measureText(t).width > larg && l) { out.push(l); l = p; } else l = t; } out.push(l); } return out; }
+export function painel(d) {
+  const W = 1024, H = 640, cor = d.cor || "#1f8fe0", chave = "painel" + JSON.stringify([d.titulo, d.texto, d.pagina, cor, d.imagem]);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const desenhar = img => {
+    x.fillStyle = "#fffdf4"; x.fillRect(0, 0, W, H); x.fillStyle = cor; x.fillRect(0, 0, W, 150); x.fillRect(0, H - 22, W, 22);
+    x.fillStyle = "#fff"; let f = 76; x.font = `900 ${f}px Nunito, sans-serif`; while (x.measureText(d.titulo || "").width > W - 70 && f > 36) { f -= 4; x.font = `900 ${f}px Nunito, sans-serif`; }
+    x.textBaseline = "middle"; x.fillText(d.titulo || "", 36, 78);
+    let tx = 36, larg = W - 72; if (img) { const ih = 390, iw = Math.min(420, img.width / img.height * ih); x.drawImage(img, W - 36 - iw, 180, iw, ih); larg = W - 108 - iw; }
+    x.fillStyle = "#1d2b36"; let ft = 46, linhas; do { x.font = `800 ${ft}px Nunito, sans-serif`; linhas = quebrar(x, d.texto, larg); ft -= 3; } while (linhas.length * ft * 1.28 > 380 && ft > 24);
+    x.textBaseline = "top"; linhas.forEach((l, i) => x.fillText(l, tx, 186 + i * (ft + 3) * 1.28));
+    if (d.pagina) { x.font = "800 30px Nunito, sans-serif"; x.fillStyle = cor; x.fillText(`Atlas Macacu, p. ${d.pagina}`, tx, H - 74); }
+    t.needsUpdate = true;
+  };
+  const t = _tex[chave] || (_tex[chave] = new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace;
+  if (!t.userData.pronto) { t.userData.pronto = true; t.image = cv; desenhar(null);
+    if (d.imagem) { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { t.image = cv; desenhar(im); };
+      if (String(d.imagem).startsWith("asset:") && window.EDICAO) window.EDICAO.urlAsset(String(d.imagem).slice(6)).then(u => im.src = u).catch(() => {}); else im.src = d.imagem; } }
+  const g = new THREE.Group(), PW = 6.4, PH = 4.0, base = 1.3;
+  for (const s of [-1, 1]) g.add(caixa(0.16, base + PH, 0.16, 0x4b5a63, s * (PW / 2 - 0.3), (base + PH) / 2, -0.12));
+  g.add(caixa(PW + 0.2, PH + 0.2, 0.12, corN(cor), 0, base + PH / 2, -0.08));
+  const p = new THREE.Mesh(GC("PlaneGeometry", PW, PH), matB(chave, { map: t })); p.position.set(0, base + PH / 2, 0); g.add(p);
   return g;
 }

@@ -89,11 +89,13 @@
 <div id="girar" class="girar" hidden><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="4" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="46" r="2.5" fill="#fff"/><path d="M50 30a18 18 0 0 1-6 14" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M40 42l4 3 3-5" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></svg><b>Gire o celular</b><span>O Corre, Lontrilha! é jogado com o celular em pé.</span></div>
 
 <script src="js/config.js?v=1"></script>
-<script src="js/dados.js?v=1"></script>
+<script src="js/conteudo.js?v=1"></script>
+<script src="../expedicao/js/edicao.js?v=4"></script>
 <script type="module">
   const p = new URLSearchParams(location.search);
-  if (!p.has("teste")) import("../assets/js/conta.js?v=3").catch(e => console.warn("conta", e)); // conta do site (não atrasa o jogo)
-  await import("./js/jogo.js?v=2");
+  if (!["teste", "previa", "editor"].some(k => p.has(k))) import("../assets/js/conta.js?v=3").catch(e => console.warn("conta", e)); // conta do site (não atrasa o jogo)
+  try { await EDICAO.prepararJogo("corre"); } catch (e) { console.warn(e); } // aplica o que o editor publicou (ou o rascunho, na prévia)
+  await import("./js/jogo.js?v=3");
 </script>
 </body>
 </html>
