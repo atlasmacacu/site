@@ -103,6 +103,20 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
+    // Ranking do "Corre, Lontrilha!" (geral e semanal; cada partida que bate o recorde da pessoa)
+    match /ranking_corre/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','pontos','distancia','goiabas','semana','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 20
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 10000000
+        && request.resource.data.distancia is int && request.resource.data.distancia >= 0 && request.resource.data.distancia <= 1000000
+        && request.resource.data.goiabas is int && request.resource.data.goiabas >= 0 && request.resource.data.goiabas <= 100000
+        && request.resource.data.semana is string && request.resource.data.semana.size() <= 10
+        && request.resource.data.data == request.time;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
+    }
       // ---------- Contas e jogadores ("Quem está jogando?") ----------
     // Resultado de ranking pode levar o jogador (uid + jogador). Se levar, tem de ser da conta conectada.
     function contaOk() {

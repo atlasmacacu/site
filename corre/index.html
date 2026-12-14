@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="screen-orientation" content="portrait">
+<meta name="color-scheme" content="light only">
+<title>Corre, Lontrilha! | Atlas Macacu</title>
+<meta name="description" content="Fuja da tromba d'água com a Lontrilha pelos trilhos da antiga Leopoldina, pegue goiabas e fichas do Atlas e conheça Cachoeiras de Macacu, o estado do Rio e o Brasil.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/corre.css?v=2">
+<!-- App do jogo: instalar com ícone próprio e prévia do link (ver data/apps.json) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5e9c">
+<link rel="icon" type="image/png" href="../assets/app/jogos/corre-favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/jogos/corre-apple.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Corre, Lontrilha!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Atlas Macacu">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Corre, Lontrilha! · jogo do Atlas Macacu">
+<meta property="og:description" content="Fuja da tromba d'água pelos trilhos da antiga Leopoldina e conheça Cachoeiras de Macacu. Jogue no celular, sem baixar nada.">
+<meta property="og:url" content="https://www.atlasmacacu.com.br/corre/">
+<meta property="og:image" content="https://www.atlasmacacu.com.br/assets/app/jogos/corre-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../assets/js/instalar.js?v=6" data-jogo="corre" defer></script>
+<!-- /App do jogo -->
+</head>
+<body>
+<div id="jogo">
+<canvas id="cena" aria-label="Corre, Lontrilha!"></canvas>
+
+<div id="carga" class="carga"><img src="../expedicao/img/lontrilha_menu.webp" alt=""><b>Corre, Lontrilha!</b><div class="trilho"><i id="carga-barra"></i></div><span id="carga-txt">Amarrando as botas…</span></div>
+
+<!-- MENU -->
+<section id="tela-menu" class="menu" hidden>
+  <header class="m-topo">
+    <div class="stat"><span class="ic-goiaba"></span><b id="m-goiabas">0</b></div>
+    <div class="stat"><small>Recorde</small><b id="m-recorde">0</b></div>
+    <div class="stat mult"><small>Multiplicador</small><b id="m-mult">x1</b></div>
+  </header>
+  <div class="logo"><small>Atlas Macacu</small><h1>Corre,<br><span>Lontrilha!</span></h1><p>Fuja da tromba d'água pelos trilhos da antiga Leopoldina</p></div>
+  <div class="palavra"><small>Palavra do dia</small><div id="m-palavra"></div></div>
+  <button class="b-correr" id="b-correr" type="button">Toque para correr</button>
+  <nav class="m-nav">
+    <button type="button" id="b-missoes"><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Missões</button>
+    <button type="button" id="b-loja"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.4 12H6.4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/></svg>Loja</button>
+    <button type="button" id="b-ranking"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4c0 3 1.5 4.5 3.5 4.6M17 6h3c0 3-1.5 4.5-3.5 4.6M12 14v4M8.5 21h7" fill="none"/></svg>Ranking</button>
+    <button type="button" id="b-album"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="11" height="15" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v13" fill="none"/></svg>Álbum</button>
+    <button type="button" id="b-ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" fill="none"/></svg>Ajustes</button>
+  </nav>
+  <div class="boias-menu"><span class="ic-boia"></span><b id="m-boias">1</b><small>boias</small></div>
+</section>
+
+<!-- HUD -->
+<div class="agua" id="agua" aria-hidden="true"><svg viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 22 Q25 6 50 20 T100 20 T150 20 T200 20 T250 20 T300 20 T350 20 T400 20 V40 H0Z" fill="#f3efe2"/><path d="M0 30 Q25 16 50 28 T100 28 T150 28 T200 28 T250 28 T300 28 T350 28 T400 28 V40 H0Z" fill="#a98457"/></svg></div>
+<section id="hud" class="hud" hidden>
+  <button class="b-pausa" id="b-pausa" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  <div class="h-dir"><div class="h-pontos"><b id="h-pontos">0</b><em id="h-mult">x1</em></div><div class="h-goiabas"><span class="ic-goiaba"></span><b id="h-goiabas">0</b></div></div>
+  <div class="h-poderes" id="h-poderes"></div>
+  <button class="b-boia-hud" id="b-boia-hud" type="button" aria-label="Usar boia"><span class="ic-boia"></span><b id="h-boias">0</b><small>Usar boia</small></button>
+  <div class="alerta" id="alerta" role="alert"><div class="al-topo"><svg viewBox="0 0 24 24"><path d="M12 3 22 20H2z" fill="#fff"/><path d="M12 9v5" stroke="#d62d20" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="#d62d20"/></svg> ALERTA DA DEFESA CIVIL</div><b>Risco de tromba d'água no rio Macacu.</b><p>Afaste-se imediatamente das margens e procure um lugar alto e seguro.</p><small>Defesa Civil · agora</small></div>
+  <button class="pular-intro" id="pular-intro" type="button" hidden>Pular</button>
+  <div class="dica" id="dica"></div>
+  <div class="fato" id="fato"></div>
+  <div class="contagem" id="contagem" hidden>3</div>
+</section>
+
+<section id="tela-pausa" class="sobre" hidden><div class="caixa"><h2>Pausa</h2><button class="b-grande" id="p-voltar" type="button">Continuar</button><button class="b-sec" id="p-sair" type="button">Encerrar corrida</button></div></section>
+<section id="tela-continuar" class="sobre" hidden><div class="caixa"><h2>A água te pegou!</h2><p>Continuar a corrida por <span class="ic-goiaba"></span> <b id="cont-custo">300</b> goiabas?</p><div class="cont-tempo" id="cont-tempo">5</div><button class="b-grande" id="cont-sim" type="button">Continuar</button><button class="b-sec" id="cont-nao" type="button">Não, encerrar</button></div></section>
+<section id="tela-fim" class="sobre fim" hidden><div class="caixa">
+  <p class="fim-rec" id="fim-recorde">Recorde</p>
+  <div class="fim-pontos" id="fim-pontos">0</div>
+  <div class="fim-linha"><span><span class="ic-goiaba"></span> <b id="fim-goiabas">0</b></span><span><b id="fim-dist">0 m</b></span></div>
+  <div id="fim-nome" class="fim-nome" hidden><p>Escreva seu nome para entrar no ranking:</p><input id="f-nome-in" maxlength="20" placeholder="Seu nome"><input id="f-turma-in" maxlength="30" placeholder="Turma (opcional)"><button type="button" id="f-nome-ok">Salvar</button></div>
+  <button type="button" class="fim-fichas" id="fim-fichas" hidden></button>
+  <h3>Missões</h3><ul class="missoes" id="fim-missoes"></ul>
+  <button class="b-grande" id="f-de-novo" type="button">Correr de novo</button><button class="b-sec" id="f-menu" type="button">Menu</button>
+</div></section>
+<div id="jan" class="sobre janelas" hidden></div>
+
+
+</div>
+<div id="girar" class="girar" hidden><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="4" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="46" r="2.5" fill="#fff"/><path d="M50 30a18 18 0 0 1-6 14" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M40 42l4 3 3-5" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></svg><b>Gire o celular</b><span>O Corre, Lontrilha! é jogado com o celular em pé.</span></div>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/dados.js?v=1"></script>
+<script type="module">
+  const p = new URLSearchParams(location.search);
+  if (!p.has("teste")) import("../assets/js/conta.js?v=3").catch(e => console.warn("conta", e)); // conta do site (não atrasa o jogo)
+  await import("./js/jogo.js?v=2");
+</script>
+</body>
+</html>

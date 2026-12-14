@@ -54,5 +54,13 @@
     "tags": "Equipes · 61 localidades · Atlas impresso ou digital",
     "cor": "ouro",
     "imagem": "assets/jogos/conquista.webp"
+  },
+  {
+    "titulo": "Corre, Lontrilha!",
+    "url": "corre/",
+    "descricao": "Fuja da tromba d'água com a Lontrilha pelos trilhos da antiga Leopoldina. Pule, role e troque de trilho, pegue goiabas e fichas do Atlas e conheça Cachoeiras de Macacu, a cidade do Rio de Janeiro e o Brasil.",
+    "tags": "Corrida sem fim · celular em pé · ranking",
+    "cor": "azul",
+    "imagem": "assets/jogos/corre.webp"
   }
 ]

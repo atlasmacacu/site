@@ -172,7 +172,8 @@ const JOGOS = [
   {id: 'expedicao', nome: 'Expedição Macacu', col: 'ranking_expedicao', geral: 'recordes_expedicao', res: d => `${fmt(d.pontos)} pts · cap. ${d.capitulo}`},
   {id: 'quemestapoluindo', nome: 'Quem está poluindo?', col: 'ranking_qep', geral: '', res: d => `${d.papel === 'sabotador' ? 'Sabotador' : 'Guardião'} · ${d.venceu ? 'venceu' : 'perdeu'} · ${fmt(d.pontos)} pts`},
   {id: 'trilhadasesferas', nome: 'Trilha das Esferas', col: '', geral: 'recordes_trilha', res: () => ''},
-  {id: 'conquista', nome: 'Conquista de Macacu', col: 'ranking_conquista', geral: '', res: d => `${esc(d.equipe || '')} · ${d.venceu ? 'venceu' : 'jogou'} · ${d.modo}`}
+  {id: 'conquista', nome: 'Conquista de Macacu', col: 'ranking_conquista', geral: '', res: d => `${esc(d.equipe || '')} · ${d.venceu ? 'venceu' : 'jogou'} · ${d.modo}`},
+  {id: 'corre', nome: 'Corre, Lontrilha!', col: 'ranking_corre', geral: '', res: d => `${fmt(d.pontos)} pts · ${fmt(d.distancia)} m`}
 ];
 
 // Nomes impróprios (comparação sem acento e sem maiúsculas). Para acrescentar uma palavra, coloque na lista.

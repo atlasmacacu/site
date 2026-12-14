@@ -68,5 +68,15 @@
     "cor": "#14231b",
     "divulgar": "sim",
     "orientacao": "any"
+  },
+  {
+    "id": "corre",
+    "titulo": "Corre, Lontrilha!",
+    "curto": "Corre, Lontrilha!",
+    "descricao": "Fuja da tromba d'água com a Lontrilha pelos trilhos da antiga Leopoldina, pegue goiabas e fichas do Atlas e conheça Cachoeiras de Macacu, a cidade do Rio de Janeiro e o Brasil.",
+    "chamada": "Fuja da tromba d'água pelos trilhos de Cachoeiras de Macacu.",
+    "cor": "#0f5e9c",
+    "divulgar": "sim",
+    "orientacao": "portrait"
   }
 ]
