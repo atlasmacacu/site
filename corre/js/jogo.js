@@ -138,8 +138,8 @@ const goiabas = []; // {x,y,z,viva,voando}
 let D0 = 0; // distância de partida (a prévia do editor pode começar no Rio ou no Brasil)
 function limparMundo() {
   for (const arr of [blocos, obst, cenario, coletas, cachoeiras]) { for (const o of arr) cena.remove(o.mesh || o); arr.length = 0; }
-  goiabas.length = 0; trensZona.length = 0; zBloco = 120 - D0; zGerado = -40 - D0; zCenario = 110 - D0; proxPoder = D0 + 380; proxFicha = D0 + 650; proxLetra = D0 + 260; proxPlaca = D0 + 220; proxCachoeira = D0 + 60; proxEstacao = D0 + 700;
-  proxPainel = D0 + (PRV.painel != null ? 70 : 150); painelIdx = 0; zonaCen = null; usadosPainel.clear(); animados.length = 0;
+  goiabas.length = 0; trensZona.length = 0; trilhosTrem.length = 0; fimLinha = Infinity; zBloco = 120 - D0; zGerado = -40 - D0; zCenario = 110 - D0; proxPoder = D0 + 380; proxFicha = D0 + 650; proxLetra = D0 + 260; proxPlaca = D0 + 220; proxCachoeira = D0 + 60; proxEstacao = D0 + 700;
+  proxPainel = D0 + (PRV.painel != null ? 70 : 150); painelIdx = 0; zonaCen = null; usadosPainel.clear(); animados.length = 0; ocup.length = 0;
   aplicarTema(temaDaDistancia(D0)); P.locIdx = 0; filaLoc = listaPlacas("macacu").sort(() => Math.random() - 0.5);
 }
 let proxPainel = 150, painelIdx = 0, livre = null; const trensZona = [];
@@ -150,7 +150,17 @@ function temaDaDistancia(d) { return zonaDa(d).id; }
 function gerarBlocos(zAte) {
   while (zBloco > zAte) { const t = temaDaDistancia(-zBloco); const b = M.blocoFase(M.TEMAS[t]); b.position.z = zBloco; cena.add(b); blocos.push({ mesh: b, z: zBloco }); zBloco -= 20; }
 }
-function addObst(o, faixa, z) { o.mesh.position.set(FAIXAS[faixa], 0, z); cena.add(o.mesh); Object.assign(o, { faixa, z }); obst.push(o); return o; }
+// a faixa por onde passa um trem fica livre (nada parado no caminho dele), e as fileiras não se encostam
+const trilhosTrem = []; let fimLinha = Infinity;
+const extensao = o => o.len || o.comp || 0.5;
+function noCaminhoDoTrem(faixa, z, comp) { return trilhosTrem.some(t => t.f === faixa && z + 1 >= t.b && z - comp - 1 <= t.a); }
+function addObst(o, faixa, z, movel) {
+  Object.assign(o, { faixa, z });
+  if (!movel && noCaminhoDoTrem(faixa, z, extensao(o))) return o; // não entra no jogo
+  o.mesh.position.set(FAIXAS[faixa], 0, z); cena.add(o.mesh); obst.push(o);
+  if (!movel) fimLinha = Math.min(fimLinha, z - extensao(o));
+  return o;
+}
 function linhaGoiabas(faixa, z0, n, alturaFn) { for (let i = 0; i < n; i++) { if (goiabas.length >= MAXG) return; const z = z0 - i * 1.6; goiabas.push({ x: FAIXAS[faixa], y: 0.75 + (alturaFn ? alturaFn(i, n) : 0), z, viva: true }); } }
 function addColeta(tipo, faixa, z, extra = {}) {
   let mesh; if (tipo === "poder") mesh = M.iconePoder(extra.poder); else if (tipo === "ficha") mesh = M.fichaMesh(); else if (tipo === "letra") mesh = M.letraMesh(extra.letra); else if (tipo === "boia") mesh = M.iconePoder("boia");
@@ -169,6 +179,7 @@ function escolhePadrao(t, d) {
 }
 function gerarPadroes(zAte) {
   while (zGerado > zAte) {
+    if (zGerado > fimLinha - 7) zGerado = fimLinha - 7; // começa depois do fim da fileira anterior
     const d = -zGerado, dif = Math.min(1, (d - D0 * 0.5) / Math.max(500, RT.dificuldadeAte)), z = zGerado, t = temaDaDistancia(d);
     let usado = 22 - dif * 6;
     if (d < D0 + 60) { linhaGoiabas(1, z, 10); zGerado -= 24; continue; }
@@ -196,7 +207,9 @@ function gerarPadroes(zAte) {
       const v = 9 + dif * 8, len = Math.round(rnd(12, 20)), V = Math.max(RT.velInicial, P.v || RT.velInicial), z0 = z - 40, zm = z0 + v * Math.max(0, P.z - z0) / (V + v);
       const outro = trensZona.find(tz => tz.a <= zm + 12 && tz.b >= zm - len - 12);
       const f = outro ? outro.f : Math.floor(Math.random() * 3), livreF = [0, 1, 2].filter(x => x !== f)[Math.floor(Math.random() * 2)];
-      const o = addObst(M.vagao(len, true), f, z0); o.v = v; trensZona.push({ a: zm + 12, b: zm - len - 12, f });
+      const o = addObst(M.vagao(len, true), f, z0, true); o.v = v; trensZona.push({ a: zm + 12, b: zm - len - 12, f });
+      const caminho = { f, a: zm + 25, b: z0 - len - 3 }; trilhosTrem.push(caminho);
+      for (let k = obst.length - 1; k >= 0; k--) { const q = obst[k]; if (q === o || q.v || q.faixa !== f) continue; if (q.z + 1 >= caminho.b && q.z - extensao(q) - 1 <= caminho.a) { cena.remove(q.mesh); obst.splice(k, 1); } }
       for (let k = obst.length - 1; k >= 0; k--) { const q = obst[k]; if (q === o || q.faixa !== livreF) continue; const qa = q.z + 2, qb = q.z - (q.len || q.comp || 1) - 2;
         const meu = q.v ? q.z : null; if ((q.tipo === "vagao" || q.tipo === "rampa") && qa >= zm - len - 14 && qb <= zm + 14) { cena.remove(q.mesh); obst.splice(k, 1); } }
       linhaGoiabas(livreF, z + 2, 10);
@@ -224,6 +237,20 @@ function itemCenario(k, T) {
 }
 const animados = []; // parapentes e carros
 function addCen(o, x, z, ry) { o.position.set(x, o.position.y || 0, z); if (ry != null) o.rotation.y = ry; cena.add(o); cenario.push({ mesh: o, z }); return o; }
+// cada elemento do cenário ocupa o seu espaço: nada fica em cima de outra coisa
+const ocup = [], caixa3 = new THREE.Box3();
+function pegada(o) { o.updateMatrixWorld(true); caixa3.setFromObject(o); return { x0: caixa3.min.x - 0.4, x1: caixa3.max.x + 0.4, z0: caixa3.min.z - 0.4, z1: caixa3.max.z + 0.4 }; }
+const cruza = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0;
+function ocupar(o) { const p = pegada(o); ocup.push(p); return p; }
+function limiteLado(T, s) { return s > 0 ? (T.calcadao && !T.mar ? 11 : T.estrada ? 15.2 : 6.4) : (T.mar ? 17 : T.rio ? 17.8 : 6.4); }
+function colocar(o, x, z, ry, s, T) {
+  o.position.set(x, o.position.y || 0, z); if (ry != null) o.rotation.y = ry;
+  let p = pegada(o); const lim = limiteLado(T, s);
+  if (s > 0 && p.x0 < lim) { o.position.x += lim - p.x0; p = pegada(o); } if (s < 0 && p.x1 > -lim) { o.position.x -= p.x1 + lim; p = pegada(o); }
+  for (let tent = 0; tent < 2; tent++) { const outro = ocup.find(q => cruza(p, q)); if (!outro) { ocup.push(p); cena.add(o); cenario.push({ mesh: o, z }); return o; }
+    o.position.x += s > 0 ? outro.x1 - p.x0 + 0.2 : outro.x0 - p.x1 - 0.2; p = pegada(o); if (Math.abs(o.position.x) > 34) break; }
+  return null; // sem espaço: fica de fora
+}
 let zonaCen = null;
 function gerarCenario(zAte) {
   while (zCenario > zAte) {
@@ -231,14 +258,15 @@ function gerarCenario(zAte) {
     if (zonaCen !== Z) { // começo de uma fase: placa grande, estação, marco
       const ant = zonaCen; zonaCen = Z;
       if (ant || D0 > 0 || d > 30) { const sub = g === "macacu" ? "Cachoeiras de Macacu" : g === "rj" ? T.sub || "Rio de Janeiro" : "Brasil"; placaLocal(zCenario - 10, T.nome, sub); }
-      if (T.estacao) addCen(M.estacao(T.estacao), 6.8, zCenario - 40);
+      if (T.estacao) ocupar(addCen(M.estacao(T.estacao), 6.8, zCenario - 40));
       if (T.marco) { const mk = M.MARCOS[T.marco]; if (mk) { const o = mk(); const P_ = { arcos: [17, 0], estadio: [34, 0], viaduto: [0, 0], congresso: [34, Math.PI / 2], elevador: [16, 0], ponte: [34, 0], cataratas: [40, -Math.PI / 2], galpao: [12, 0], igreja: [16, -Math.PI / 2], igrejaBarroca: [16, -Math.PI / 2], palacio: [16, 0], bonde: [9.5, 0], casario: [12, 0], verOPeso: [16, 0], teatroAmazonas: [20, -Math.PI / 2] }[T.marco] || [18, 0];
         const zm = zCenario - 90; for (let k = cenario.length - 1; k >= 0; k--) { const c = cenario[k]; if (Math.abs(c.z - zm) < 30 && c.mesh.position.x > 4 && T.marco !== "viaduto") { cena.remove(c.mesh); cenario.splice(k, 1); } }
-        addCen(o, P_[0], zm, P_[1]); livre = { lado: 1, ate: zm - 35 }; } }
+        const om = addCen(o, P_[0], zm, P_[1]); if (T.marco !== "viaduto") { const pm = ocupar(om); for (let k = cenario.length - 1; k >= 0; k--) { const c = cenario[k]; if (c.mesh !== om && Math.abs(c.z - zm) < 60 && cruza(pegada(c.mesh), pm)) { cena.remove(c.mesh); cenario.splice(k, 1); } } } livre = { lado: 1, ate: zm - 35 }; } }
     }
     for (const s of [-1, 1]) {
       if (livre && s === livre.lado && zCenario > livre.ate) continue; // espaço livre em volta do painel ou do marco
-      if (s < 0 && (T.rio || T.mar) && Math.random() < 0.55) continue; // margem do rio ou do mar
+      if (s < 0 && T.mar) continue; // do lado do mar, só areia e guarda-sóis
+      if (s < 0 && T.rio && Math.random() < 0.55) continue; // margem do rio
       let k = sorteioPeso(T.itens || { mata: 40 });
       if (g === "macacu" && k === "casa" && Math.random() > ((+CE.casas || 18) / 18)) k = "mata";
       if (g === "rj" && k === "predio" && Math.random() > ((+CE.predios || 45) / 45)) k = "palmeira";
@@ -248,14 +276,14 @@ function gerarCenario(zAte) {
       if (s > 0 && T.estrada) x = rnd(16, 26); if (s > 0 && T.calcadao) x = rnd(11.5, 24);
       if (k === "plantacao" || k === "duna") x = s * rnd(14, 26); if (k === "lagoa") x = s * rnd(8, 20); if (k === "tuiuiu") x = s * rnd(7, 16);
       if (k === "casario") x = s * rnd(12, 16); if (k === "predio" && T.alto) o.scale.y = 1.6;
-      if (Math.abs(x) < 6.5) x = s * 7; addCen(o, x, zCenario, k === "casario" ? 0 : null);
+      if (Math.abs(x) < 6.5) x = s * 7; colocar(o, x, zCenario, k === "casario" ? 0 : null, s, T);
     }
-    if (T.guardaSol && Math.random() < 0.5) addCen(M.guardaSol(), -rnd(7, 15), zCenario);
-    if (T.pedras || g === "macacu") if (Math.random() < (+CE.pedras || 0) / 100 * (T.pedras || 1)) addCen(M.pedra(), -rnd(8.5, 9.5), zCenario);
+    if (T.guardaSol && Math.random() < 0.5) colocar(M.guardaSol(), -rnd(7.5, 14.5), zCenario, null, -1, { ...T, mar: false, rio: false });
+    if (T.pedras || g === "macacu") if (Math.random() < (+CE.pedras || 0) / 100 * (T.pedras || 1)) colocar(M.pedra(), -rnd(8.5, 9.5), zCenario, null, -1, { ...T, rio: false, mar: false });
     if (T.parapente && Math.random() < 0.06) { const p = M.parapente(); p.position.y = rnd(18, 32); addCen(p, rnd(-40, 40), zCenario - 40); animados.push({ mesh: p, tipo: "voa", x0: p.position.x, f: Math.random() * 6 }); }
     if (T.carros && Math.random() < 0.3) { const c = M.carro(), m = Math.random() < 0.5; addCen(c, m ? 8.6 : 12.4, zCenario, m ? 0 : Math.PI); animados.push({ mesh: c, tipo: "carro", v: m ? -rnd(9, 15) : rnd(10, 16) }); }
-    if ((T.cachoeiras || (g === "macacu" && !ZONAS.some(z => z.grupo === "macacu" && M.TEMAS[z.id].cachoeiras))) && d > proxCachoeira) { proxCachoeira = d + faixa2(CE.cachoeiraCada, 340) * (T.cachoeiras ? 0.6 : 1); const c = M.cachoeira(); c.position.set(rnd(26, 34), 0, zCenario); c.rotation.y = -Math.PI / 2 + 0.3; cena.add(c); cenario.push({ mesh: c, z: zCenario }); cachoeiras.push(c); }
-    if (g === "macacu" && Math.random() < (+CE.igreja || 0) / 100) { const ig = M.igreja(); addCen(ig, rnd(14, 20), zCenario, -Math.PI / 2); }
+    if ((T.cachoeiras || (g === "macacu" && !ZONAS.some(z => z.grupo === "macacu" && M.TEMAS[z.id].cachoeiras))) && d > proxCachoeira) { proxCachoeira = d + faixa2(CE.cachoeiraCada, 340) * (T.cachoeiras ? 0.6 : 1); const c = colocar(M.cachoeira(), rnd(26, 34), zCenario, -Math.PI / 2 + 0.3, 1, T); if (c) cachoeiras.push(c); }
+    if (g === "macacu" && Math.random() < (+CE.igreja || 0) / 100) colocar(M.igreja(), rnd(14, 20), zCenario, -Math.PI / 2, 1, T);
     // painéis informativos fora dos trilhos
     if (d > proxPainel) { const PN = (C.paineis || {}).lista || [], ok = PN.map((p, i) => [p, i]).filter(([p]) => p && p.ativo !== false && (p.tema === "todos" || p.tema === t || p.tema === g));
       const especificos = ok.filter(([p]) => p.tema === t), fila = especificos.length && !usadosPainel.has(t) ? especificos : ok;
@@ -264,7 +292,8 @@ function gerarCenario(zAte) {
       proxPainel = d + (PRV.painel != null ? 90 : faixa2((C.paineis || {}).cada, 420));
       if (escolha && escolha[0]) { const lado = T.rio || T.mar || painelIdx % 2 ? 1 : -1, pn = M.painel(escolha[0]); pn.position.set(lado * 7.4, 0, zCenario); pn.rotation.y = -lado * 0.6;
         for (let k = cenario.length - 1; k >= 0; k--) { const o = cenario[k]; if (Math.abs(o.z - zCenario) < 9 && Math.sign(o.mesh.position.x) === lado && Math.abs(o.mesh.position.x) < 16) { cena.remove(o.mesh); cenario.splice(k, 1); } }
-        livre = { lado, ate: zCenario - 9 }; cena.add(pn); cenario.push({ mesh: pn, z: zCenario }); } }
+        livre = { lado, ate: zCenario - 9 }; cena.add(pn); cenario.push({ mesh: pn, z: zCenario }); const pp = ocupar(pn);
+        for (let k = cenario.length - 1; k >= 0; k--) { const c = cenario[k]; if (c.mesh !== pn && Math.abs(c.z - zCenario) < 14 && cruza(pegada(c.mesh), pp)) { cena.remove(c.mesh); cenario.splice(k, 1); } } } }
     zCenario -= rnd(5, 8);
   }
 }
@@ -276,7 +305,8 @@ function placaLocal(z, nomeFixo, subFixo) {
     else if (g === "brasil") { if (!(T.cidades || []).length) return; nome = pega(T.cidades); sub = T.nome; }
     else return; // no Rio, uma placa por bairro (no começo de cada bairro)
   }
-  const p = M.placa(nome, sub); p.position.set(5.6, 0, z); p.rotation.y = -0.25; cena.add(p); cenario.push({ mesh: p, z });
+  const p = M.placa(nome, sub); p.position.set(5.6, 0, z); p.rotation.y = -0.25; cena.add(p); cenario.push({ mesh: p, z }); const pp = ocupar(p);
+  for (let k = cenario.length - 1; k >= 0; k--) { const c = cenario[k]; if (c.mesh !== p && Math.abs(c.z - z) < 12 && cruza(pegada(c.mesh), pp)) { cena.remove(c.mesh); cenario.splice(k, 1); } }
   coletas.push({ mesh: new THREE.Object3D(), tipo: "placa", z, faixa: -1, fato: null });
 }
 
@@ -472,6 +502,8 @@ function atualizarCorrida(dt) {
   const lim = P.z + 30;
   for (const arr of [blocos, obst, cenario, coletas]) for (let i = arr.length - 1; i >= 0; i--) if ((arr[i].z ?? 0) - (arr[i].len || 0) > lim + 20 || (arr[i].z > lim && arr !== obst) || (arr === obst && arr[i].z - arr[i].len > lim)) { cena.remove(arr[i].mesh); arr.splice(i, 1); }
   for (let i = trensZona.length - 1; i >= 0; i--) if (trensZona[i].b > lim) trensZona.splice(i, 1);
+  for (let i = trilhosTrem.length - 1; i >= 0; i--) if (trilhosTrem[i].b > lim) trilhosTrem.splice(i, 1);
+  for (let i = ocup.length - 1; i >= 0; i--) if (ocup[i].z0 > lim) ocup.splice(i, 1);
   for (let i = goiabas.length - 1; i >= 0; i--) if (goiabas[i].z > lim || !goiabas[i].viva && goiabas[i].z > P.z) goiabas.splice(i, 1);
   // onda
   const alvoOnda = tJogo - P.tropeco < 8 ? 5 : 32; ondaDist += (alvoOnda - ondaDist) * dt * (alvoOnda > ondaDist ? 0.35 : 1.5);
