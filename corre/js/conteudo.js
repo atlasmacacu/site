@@ -1,6 +1,7 @@
 // ===== CORRE, LONTRILHA! · CONTEÚDO DO JOGO =====
 // Tudo o que o editor (editor.html) pode mudar. O jogo aplica por cima disto o que a conta atlasmacacu@gmail.com publicar.
-// Fichas de Cachoeiras de Macacu: com a página do Atlas Macacu. Placas das localidades: as 61 localidades do Atlas.
+// Fichas e painéis de Cachoeiras de Macacu: com a página do Atlas Macacu. Placas das localidades: as 61 localidades do Atlas.
+// Trajeto: Papucaia → Japuíba → Sede (Cachoeiras de Macacu) → bairros da cidade do Rio → estados do Brasil.
 window.CORRE = {
  "textos": {
   "subtitulo": "Fuja da tromba d’água pelos trilhos da antiga Leopoldina",
@@ -661,95 +662,68 @@ window.CORRE = {
    "sub": "Cidade do Rio de Janeiro",
    "lista": [
     {
-     "n": "Centro"
+     "n": "Centro",
+     "marco": "centro"
     },
     {
-     "n": "Lapa"
+     "n": "Lapa",
+     "marco": "arcos"
     },
     {
-     "n": "Santa Teresa"
+     "n": "Santa Teresa",
+     "marco": "bonde"
     },
     {
-     "n": "Copacabana"
+     "n": "São Cristóvão",
+     "marco": "palacio"
     },
     {
-     "n": "Ipanema"
+     "n": "Maracanã",
+     "marco": "estadio"
     },
     {
-     "n": "Leblon"
+     "n": "Tijuca",
+     "marco": "floresta"
     },
     {
-     "n": "Botafogo"
+     "n": "Jardim Botânico",
+     "marco": "palmeiras"
     },
     {
-     "n": "Urca"
+     "n": "Botafogo",
+     "marco": "enseada"
     },
     {
-     "n": "Tijuca"
+     "n": "Urca",
+     "marco": "enseada"
     },
     {
-     "n": "Maracanã"
+     "n": "Copacabana",
+     "marco": "praia"
     },
     {
-     "n": "São Cristóvão"
+     "n": "Ipanema",
+     "marco": "praia2"
     },
     {
-     "n": "Madureira"
+     "n": "Leblon",
+     "marco": "praia2"
     },
     {
-     "n": "Barra da Tijuca"
+     "n": "Barra da Tijuca",
+     "marco": "praia"
     },
     {
-     "n": "Jardim Botânico"
-    }
-   ]
-  },
-  "brasil": {
-   "sub": "Brasil",
-   "lista": [
-    {
-     "n": "Amazônia"
-    },
-    {
-     "n": "Cerrado"
-    },
-    {
-     "n": "Caatinga"
-    },
-    {
-     "n": "Pantanal"
-    },
-    {
-     "n": "Pampa"
-    },
-    {
-     "n": "Mata Atlântica"
-    },
-    {
-     "n": "Brasília"
-    },
-    {
-     "n": "Foz do Iguaçu"
-    },
-    {
-     "n": "Chapada Diamantina"
-    },
-    {
-     "n": "Lençóis Maranhenses"
-    },
-    {
-     "n": "Rio São Francisco"
-    },
-    {
-     "n": "Pico da Neblina"
+     "n": "Madureira",
+     "marco": "viaduto"
     }
    ]
   }
  },
  "paineis": {
   "cada": [
-   320,
-   520
+   260,
+   420
   ],
   "lista": [
    {
@@ -796,6 +770,213 @@ window.CORRE = {
     "cor": "#ff8a1f",
     "imagem": "",
     "ativo": true
+   },
+   {
+    "titulo": "Colônia Agrícola de Papucaia",
+    "texto": "Em 1951, o Governo Federal criou a Colônia Agrícola de Papucaia, para aumentar o cinturão verde da capital.",
+    "pagina": "37",
+    "tema": "papucaia",
+    "cor": "#3fae49",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Estação de Papucaia",
+    "texto": "Cachoeiras chegou a ter três estações: a da Sede, a de Sant’Anna (atual Japuíba) e a de Papucaia. A única que ainda existe é a de Papucaia.",
+    "pagina": "40",
+    "tema": "papucaia",
+    "cor": "#1f8fe0",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Voo livre no Soarinho",
+    "texto": "Na rampa de voo livre da Serra do Soarinho, perto de Papucaia, há blocos de sienito, uma rocha ígnea.",
+    "pagina": "59",
+    "tema": "papucaia",
+    "cor": "#ff8a1f",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Japuíba, antiga sede",
+    "texto": "Japuíba foi sede administrativa até a década de 1920 e concentrava as principais atividades econômicas, culturais e os serviços públicos.",
+    "pagina": "36",
+    "tema": "japuiba",
+    "cor": "#1f8fe0",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Rio, trem e estrada",
+    "texto": "Em Japuíba, o rio Macacu, a ferrovia e a RJ-116 passam lado a lado.",
+    "pagina": "44",
+    "tema": "japuiba",
+    "cor": "#ff8a1f",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Oficinas da ferrovia",
+    "texto": "As oficinas e a escola técnica do SENAI, que formava trabalhadores para a ferrovia, ficavam na atual Sede.",
+    "pagina": "36",
+    "tema": "cachoeiras",
+    "cor": "#e8302a",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Arcos da Lapa",
+    "texto": "Os Arcos da Lapa foram um aqueduto: levavam água para o Centro do Rio no século XVIII.",
+    "pagina": "",
+    "tema": "rj-lapa",
+    "cor": "#1f8fe0",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Maracanã",
+    "texto": "O estádio do Maracanã foi inaugurado em 1950, para a Copa do Mundo.",
+    "pagina": "",
+    "tema": "rj-maracana",
+    "cor": "#3fae49",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Jardim Botânico",
+    "texto": "O Jardim Botânico do Rio foi criado em 1808, por D. João VI.",
+    "pagina": "",
+    "tema": "rj-jardim-botanico",
+    "cor": "#3fae49",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Copacabana",
+    "texto": "O calçadão de Copacabana tem o famoso desenho de ondas em pedras portuguesas.",
+    "pagina": "",
+    "tema": "rj-copacabana",
+    "cor": "#1f8fe0",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Minas Gerais",
+    "texto": "Ouro Preto, em Minas Gerais, é uma cidade histórica com igrejas barrocas do século XVIII. A capital do estado é Belo Horizonte.",
+    "pagina": "",
+    "tema": "br-mg",
+    "cor": "#d9a21f",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Distrito Federal",
+    "texto": "Brasília, a capital do Brasil, foi inaugurada em 1960. O Congresso Nacional fica na Praça dos Três Poderes.",
+    "pagina": "",
+    "tema": "br-df",
+    "cor": "#1f8fe0",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Bahia",
+    "texto": "Salvador foi a primeira capital do Brasil. O Elevador Lacerda liga a Cidade Baixa à Cidade Alta.",
+    "pagina": "",
+    "tema": "br-ba",
+    "cor": "#e8302a",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Pernambuco",
+    "texto": "Recife é cortada por rios e tem muitas pontes. Olinda, vizinha, é Patrimônio Mundial.",
+    "pagina": "",
+    "tema": "br-pe",
+    "cor": "#ff8a1f",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Ceará",
+    "texto": "O litoral do Ceará tem dunas, falésias e jangadas. A capital é Fortaleza.",
+    "pagina": "",
+    "tema": "br-ce",
+    "cor": "#ff8a1f",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Maranhão",
+    "texto": "Os Lençóis Maranhenses têm dunas de areia branca e lagoas formadas pela chuva. A capital é São Luís.",
+    "pagina": "",
+    "tema": "br-ma",
+    "cor": "#1f8fe0",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Pará",
+    "texto": "Belém é a capital do Pará. O Ver-o-Peso é um dos mercados mais antigos do Brasil.",
+    "pagina": "",
+    "tema": "br-pa",
+    "cor": "#3fae49",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Amazonas",
+    "texto": "O Teatro Amazonas, em Manaus, foi inaugurado em 1896, no meio da Floresta Amazônica.",
+    "pagina": "",
+    "tema": "br-am",
+    "cor": "#3fae49",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Mato Grosso",
+    "texto": "A Chapada dos Guimarães, perto de Cuiabá, tem grandes paredões de pedra.",
+    "pagina": "",
+    "tema": "br-mt",
+    "cor": "#e8302a",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Mato Grosso do Sul",
+    "texto": "O Pantanal é uma das maiores áreas alagáveis do mundo. O tuiuiú é a ave símbolo do Pantanal.",
+    "pagina": "",
+    "tema": "br-ms",
+    "cor": "#1f8fe0",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Paraná",
+    "texto": "As Cataratas do Iguaçu ficam em Foz do Iguaçu. A araucária é a árvore símbolo do Paraná.",
+    "pagina": "",
+    "tema": "br-pr",
+    "cor": "#3fae49",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Santa Catarina",
+    "texto": "Florianópolis fica numa ilha, ligada ao continente pela Ponte Hercílio Luz. Blumenau tem casas no estilo enxaimel.",
+    "pagina": "",
+    "tema": "br-sc",
+    "cor": "#1f8fe0",
+    "imagem": "",
+    "ativo": true
+   },
+   {
+    "titulo": "Rio Grande do Sul",
+    "texto": "O Pampa é o bioma dos campos abertos do Rio Grande do Sul. A capital é Porto Alegre.",
+    "pagina": "",
+    "tema": "br-rs",
+    "cor": "#3fae49",
+    "imagem": "",
+    "ativo": true
    }
   ]
  },
@@ -817,5 +998,307 @@ window.CORRE = {
   "predios": 45,
   "igreja": 1.2,
   "pedras": 8
+ },
+ "macacu": {
+  "fases": [
+   {
+    "id": "papucaia",
+    "nome": "Papucaia",
+    "ate": 850,
+    "estacao": "Papucaia"
+   },
+   {
+    "id": "japuiba",
+    "nome": "Japuíba",
+    "ate": 1700,
+    "estacao": "Japuíba"
+   },
+   {
+    "id": "cachoeiras",
+    "nome": "Cachoeiras de Macacu (Sede)",
+    "ate": 2500,
+    "estacao": "Cachoeiras"
+   }
+  ]
+ },
+ "brasil": {
+  "cada": 650,
+  "estados": [
+   {
+    "id": "mg",
+    "nome": "Minas Gerais",
+    "cidades": [
+     "Belo Horizonte",
+     "Ouro Preto",
+     "Diamantina",
+     "Tiradentes",
+     "Juiz de Fora"
+    ],
+    "ceu": [
+     "#6fb2e0",
+     "#cfe6f2",
+     "#fff1d6"
+    ],
+    "chao": "#86a94e",
+    "serra": "#5f7f5a",
+    "relevo": "serra",
+    "vegetacao": "mata",
+    "marco": "igrejaBarroca",
+    "extra": "cafezal"
+   },
+   {
+    "id": "df",
+    "nome": "Distrito Federal",
+    "cidades": [
+     "Brasília",
+     "Taguatinga",
+     "Planaltina",
+     "Ceilândia"
+    ],
+    "ceu": [
+     "#5aa6e6",
+     "#cde6f7",
+     "#fff4dc"
+    ],
+    "chao": "#b98a4e",
+    "serra": "#a07a52",
+    "relevo": "plano",
+    "vegetacao": "cerrado",
+    "marco": "congresso",
+    "extra": ""
+   },
+   {
+    "id": "ba",
+    "nome": "Bahia",
+    "cidades": [
+     "Salvador",
+     "Porto Seguro",
+     "Ilhéus",
+     "Feira de Santana",
+     "Lençóis"
+    ],
+    "ceu": [
+     "#3fa3e6",
+     "#bfe6f7",
+     "#fff0c9"
+    ],
+    "chao": "#9cbf58",
+    "serra": "#6f8f5a",
+    "relevo": "morros",
+    "vegetacao": "palmeira",
+    "marco": "elevador",
+    "extra": "casario"
+   },
+   {
+    "id": "pe",
+    "nome": "Pernambuco",
+    "cidades": [
+     "Recife",
+     "Olinda",
+     "Caruaru",
+     "Petrolina"
+    ],
+    "ceu": [
+     "#3fa3e6",
+     "#bfe6f7",
+     "#fff0c9"
+    ],
+    "chao": "#a7bf5a",
+    "serra": "#7f8f5a",
+    "relevo": "colinas",
+    "vegetacao": "palmeira",
+    "marco": "casario",
+    "extra": "ponte"
+   },
+   {
+    "id": "ce",
+    "nome": "Ceará",
+    "cidades": [
+     "Fortaleza",
+     "Sobral",
+     "Juazeiro do Norte",
+     "Aracati"
+    ],
+    "ceu": [
+     "#2f9fe6",
+     "#bfe9f7",
+     "#fff3cf"
+    ],
+    "chao": "#e8d29a",
+    "serra": "#d9c08a",
+    "relevo": "dunas",
+    "vegetacao": "cacto",
+    "marco": "",
+    "extra": "dunas"
+   },
+   {
+    "id": "ma",
+    "nome": "Maranhão",
+    "cidades": [
+     "São Luís",
+     "Barreirinhas",
+     "Alcântara",
+     "Imperatriz"
+    ],
+    "ceu": [
+     "#2f9fe6",
+     "#c9ecf7",
+     "#fffbe6"
+    ],
+    "chao": "#f4ead2",
+    "serra": "#e8dcc0",
+    "relevo": "dunas",
+    "vegetacao": "buriti",
+    "marco": "",
+    "extra": "lencois"
+   },
+   {
+    "id": "pa",
+    "nome": "Pará",
+    "cidades": [
+     "Belém",
+     "Santarém",
+     "Marabá",
+     "Soure"
+    ],
+    "ceu": [
+     "#4aa3d9",
+     "#cfe9f2",
+     "#fff1d6"
+    ],
+    "chao": "#5f9a3f",
+    "serra": "#3f6f3a",
+    "relevo": "plano",
+    "vegetacao": "floresta",
+    "marco": "verOPeso",
+    "extra": "rio"
+   },
+   {
+    "id": "am",
+    "nome": "Amazonas",
+    "cidades": [
+     "Manaus",
+     "Parintins",
+     "Tefé",
+     "Barcelos"
+    ],
+    "ceu": [
+     "#4aa3d9",
+     "#cfe9f2",
+     "#f4f7e6"
+    ],
+    "chao": "#4f8f36",
+    "serra": "#2f5f34",
+    "relevo": "plano",
+    "vegetacao": "floresta",
+    "marco": "teatroAmazonas",
+    "extra": "rio"
+   },
+   {
+    "id": "mt",
+    "nome": "Mato Grosso",
+    "cidades": [
+     "Cuiabá",
+     "Chapada dos Guimarães",
+     "Cáceres",
+     "Sinop"
+    ],
+    "ceu": [
+     "#5aa6e6",
+     "#d6ebf7",
+     "#ffe9c9"
+    ],
+    "chao": "#a9a24e",
+    "serra": "#b5663a",
+    "relevo": "chapada",
+    "vegetacao": "cerrado",
+    "marco": "",
+    "extra": "soja"
+   },
+   {
+    "id": "ms",
+    "nome": "Mato Grosso do Sul",
+    "cidades": [
+     "Campo Grande",
+     "Corumbá",
+     "Bonito",
+     "Dourados"
+    ],
+    "ceu": [
+     "#5aa6e6",
+     "#d6ebf7",
+     "#fff0d6"
+    ],
+    "chao": "#8fb85a",
+    "serra": "#6f8f5a",
+    "relevo": "plano",
+    "vegetacao": "buriti",
+    "marco": "",
+    "extra": "pantanal"
+   },
+   {
+    "id": "pr",
+    "nome": "Paraná",
+    "cidades": [
+     "Curitiba",
+     "Foz do Iguaçu",
+     "Londrina",
+     "Paranaguá"
+    ],
+    "ceu": [
+     "#6fb2e0",
+     "#d6ebf7",
+     "#f7f4e6"
+    ],
+    "chao": "#6f9f4a",
+    "serra": "#4f7f5a",
+    "relevo": "morros",
+    "vegetacao": "araucaria",
+    "marco": "cataratas",
+    "extra": ""
+   },
+   {
+    "id": "sc",
+    "nome": "Santa Catarina",
+    "cidades": [
+     "Florianópolis",
+     "Blumenau",
+     "Joinville",
+     "Chapecó"
+    ],
+    "ceu": [
+     "#6fb2e0",
+     "#d6ebf7",
+     "#f7f4e6"
+    ],
+    "chao": "#6f9f4a",
+    "serra": "#4f7f5a",
+    "relevo": "serra",
+    "vegetacao": "araucaria",
+    "marco": "ponte",
+    "extra": "enxaimel"
+   },
+   {
+    "id": "rs",
+    "nome": "Rio Grande do Sul",
+    "cidades": [
+     "Porto Alegre",
+     "Gramado",
+     "Pelotas",
+     "Santa Maria"
+    ],
+    "ceu": [
+     "#7fb7e0",
+     "#dcecf5",
+     "#f4f2ea"
+    ],
+    "chao": "#8cbf5a",
+    "serra": "#6f9f6a",
+    "relevo": "colinas",
+    "vegetacao": "campo",
+    "marco": "",
+    "extra": "pampa"
+   }
+  ]
  }
 };

@@ -116,7 +116,7 @@ const FORMAS = {
 const MODELOS_FIXOS = { cerca: "barreira listrada original", cavalete: "cavalete original", porteira: "porteira original" };
 function montarSecoes() {
   const it = (s, t) => `<div class="it" data-s="${s}"><span>${t}</span></div>`;
-  $("#ed-secoes").innerHTML = `<h4>Trajeto</h4><div class="ed-lista">${it("obstaculos", "🚧 Obstáculos")}${it("paineis", "🪧 Placas informativas")}${it("placas", "📍 Placas das localidades")}${it("cenario", "🌳 Cenário")}</div>
+  $("#ed-secoes").innerHTML = `<h4>Trajeto</h4><div class="ed-lista">${it("obstaculos", "🚧 Obstáculos")}${it("paineis", "🪧 Placas informativas")}${it("fases", "🗺️ Fases do trajeto")}${it("placas", "📍 Placas das localidades")}${it("cenario", "🌳 Cenário")}</div>
     <h4>Conteúdo</h4><div class="ed-lista">${it("fichas", "📖 Fichas do Atlas")}${it("palavras", "🔤 Palavras do dia")}${it("textos", "📝 Textos")}</div>
     <h4>Jogo</h4><div class="ed-lista">${it("ritmo", "⏱️ Ritmo e paisagens")}${it("itens", "⭐ Itens e loja")}</div>
     <h4>Publicação</h4><div class="ed-lista">${it("__historico", "🕘 Histórico e pedidos")}${papel === "dono" ? it("__equipe", "👥 Equipe") : ""}</div>`;
@@ -127,7 +127,7 @@ function marcarSecao() { raiz.querySelectorAll("#ed-secoes .it").forEach(i => i.
 function abrir(s) { fecharCampo(); ATUAL = s; marcarSecao(); redesenhar(); }
 function redesenhar() {
   const el = $("#ed-form"), s = ATUAL || "obstaculos", rolar = el.scrollTop; el.innerHTML = "";
-  ({ obstaculos: formObstaculos, paineis: formPaineis, placas: formPlacas, cenario: formCenario, fichas: formFichas, palavras: formPalavras, textos: formTextos, ritmo: formRitmo, itens: formItens, __historico: formHistorico, __equipe: formEquipe }[s] || formObstaculos)(el);
+  ({ fases: formFases, obstaculos: formObstaculos, paineis: formPaineis, placas: formPlacas, cenario: formCenario, fichas: formFichas, palavras: formPalavras, textos: formTextos, ritmo: formRitmo, itens: formItens, __historico: formHistorico, __equipe: formEquipe }[s] || formObstaculos)(el);
   el.scrollTop = rolar;
 }
 const pegar = cam => cam.reduce((a, k) => a == null ? a : a[k], TRAB);
@@ -149,7 +149,19 @@ function temasMarca(el, cam) {
   for (const [k, n] of Object.entries(TEMAS)) { const c = h(`<label class="ed-chk"><input type="checkbox"${(pegar(cam) || []).includes(k) ? " checked" : ""}> ${esc(n)}</label>`); c.querySelector("input").onchange = e => acao(() => { const a = pegar(cam) || []; definir(cam, e.target.checked ? [...new Set([...a, k])] : a.filter(x => x !== k)); }); l.appendChild(c); }
   el.appendChild(box);
 }
-function previaCom(op) { Object.assign(PV, { obst: null, painel: null }, op); recarregarPrevia(); }
+function inicioDoTema(t) {
+  const K_ = K(); if (!t || t === "todos" || t === "macacu") return 0; if (t === "rj") return K_.ritmo.distRJ + 20; if (t === "brasil") return K_.ritmo.distBrasil + 20;
+  const fs = K_.macacu.fases || [], i = fs.findIndex(f => f.id === t); if (i >= 0) return i ? +fs[i - 1].ate + 20 : 0;
+  const bs = K_.placas.rj.lista || [], j = bs.findIndex(b => "rj-" + slugE(b.n) === t); if (j >= 0) return K_.ritmo.distRJ + j * (K_.ritmo.distBrasil - K_.ritmo.distRJ) / bs.length + 20;
+  const es = K_.brasil.estados || [], k = es.findIndex(e => "br-" + e.id === t); if (k >= 0) return K_.ritmo.distBrasil + k * K_.brasil.cada + 20; return 0;
+}
+function opcoesTema() {
+  const o = { todos: "Em todo o trajeto", macacu: "Em Cachoeiras de Macacu (todas)" }; for (const f of K().macacu.fases || []) o[f.id] = "· " + f.nome;
+  o.rj = "Na cidade do Rio (todos os bairros)"; for (const b of K().placas.rj.lista || []) o["rj-" + slugE(b.n)] = "· " + b.n;
+  o.brasil = "Nos estados (todos)"; for (const e of K().brasil.estados || []) o["br-" + e.id] = "· " + e.nome; return o;
+}
+const slugE = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function previaCom(op) { Object.assign(PV, { obst: null, painel: null, inicio: null }, op); recarregarPrevia(); }
 
 /* ---------------------------------------------------------------- formulários */
 function formObstaculos(el) {
@@ -185,24 +197,47 @@ function formPaineis(el) {
   intervalo(el, ["CORRE", "paineis", "cada"], "Distância entre um painel e outro", "metros, sorteado entre os dois valores");
   lista(el, ["CORRE", "paineis", "lista"], "Painel", (box, c) => {
     const P = pegar(c), i = c[c.length - 1]; box.querySelector("b").textContent = `${P.titulo || "(sem título)"}${P.ativo === false ? " (desligado)" : ""}`;
-    const t = h(`<button title="Ver este painel na prévia">▶ Ver na prévia</button>`); t.onclick = () => previaCom({ painel: i }); box.querySelector(".ed-linha").insertBefore(t, box.querySelector(".ed-linha b").nextSibling);
+    const t = h(`<button title="Ver este painel na prévia">▶ Ver na prévia</button>`); t.onclick = () => previaCom({ painel: i, inicio: inicioDoTema(P.tema) }); box.querySelector(".ed-linha").insertBefore(t, box.querySelector(".ed-linha b").nextSibling);
     const l1 = h(`<div class="ed-linha"></div>`); txt(l1, [...c, "titulo"], "Título"); marca(l1, [...c, "ativo"], "Ligado"); box.appendChild(l1);
     txt(box, [...c, "texto"], "Texto", true, "até umas 30 palavras");
-    const l2 = h(`<div class="ed-linha" style="align-items:flex-end"></div>`); txt(l2, [...c, "pagina"], "Página do Atlas (opcional)"); sel(l2, [...c, "tema"], "Aparece em", { ...TEMAS, todos: "Em todas as paisagens" }); l2.appendChild(h(`<label style="margin:0 0 6px">Cor</label>`)); cor(l2, [...c, "cor"], "Cor da faixa"); box.appendChild(l2);
+    const l2 = h(`<div class="ed-linha" style="align-items:flex-end"></div>`); txt(l2, [...c, "pagina"], "Página do Atlas (opcional)"); sel(l2, [...c, "tema"], "Aparece em", opcoesTema()); l2.appendChild(h(`<label style="margin:0 0 6px">Cor</label>`)); cor(l2, [...c, "cor"], "Cor da faixa"); box.appendChild(l2);
     foto(box, [...c, "imagem"], "Imagem (opcional; fica à direita do texto)");
     if (P.imagem) { const b = h(`<p><button>Tirar a imagem</button></p>`); b.querySelector("button").onclick = () => { acao(() => definir([...c, "imagem"], "")); redesenhar(); }; box.appendChild(b); }
   }, () => ({ titulo: "Novo painel", texto: "", pagina: "", tema: "macacu", cor: "#1f8fe0", imagem: "", ativo: true }));
 }
+const MARCOS_RJ = { centro: "Prédios altos (Centro)", arcos: "Arcos da Lapa", bonde: "Bonde e casario (Santa Teresa)", palacio: "Palácio e parque (Quinta da Boa Vista)", estadio: "Estádio (Maracanã)", floresta: "Floresta (Tijuca)", palmeiras: "Palmeiras imperiais (Jardim Botânico)", enseada: "Enseada com o Pão de Açúcar", praia: "Praia com calçadão", praia2: "Praia com o Morro Dois Irmãos", viaduto: "Viaduto e casas (Madureira)" };
 function formPlacas(el) {
-  el.appendChild(h(`<div><h2>Placas das localidades</h2><p class="fraco">As placas verdes de estrada que passam ao lado dos trilhos. Em Cachoeiras de Macacu, uma de cada localidade, sem repetir até acabar a lista.</p></div>`));
-  intervalo(el, ["CORRE", "placas", "cada"], "Distância entre uma placa e outra", "metros");
-  for (const [t, n] of Object.entries(TEMAS)) {
-    const box = h(`<div class="ed-pergunta"><b>${esc(n)}</b></div>`); txt(box, ["CORRE", "placas", t, "sub"], "Linha de baixo da placa");
-    const area = h(`<div class="ed-campo"><label>Nomes <em>um por linha</em></label><textarea rows="8"></textarea></div>`), ta = area.querySelector("textarea");
-    ta.value = (pegar(["CORRE", "placas", t, "lista"]) || []).map(p => p.n).join("\n");
-    ta.oninput = () => editar(["CORRE", "placas", t, "lista"], ta.value.split("\n").map(s => s.trim()).filter(Boolean).map(n => ({ n }))); ta.onblur = fecharCampo;
-    box.appendChild(area); el.appendChild(box);
-  }
+  el.appendChild(h(`<div><h2>Placas das localidades</h2><p class="fraco">As placas verdes de estrada ao lado dos trilhos. Em Cachoeiras de Macacu, uma de cada localidade, sem repetir até acabar a lista. Na cidade do Rio, cada bairro é um trecho do trajeto (veja em <b>Fases do trajeto</b>). Nos estados, as placas mostram as cidades de cada estado.</p></div>`));
+  intervalo(el, ["CORRE", "placas", "cada"], "Distância entre uma placa e outra (Cachoeiras de Macacu)", "metros; nos estados, a metade");
+  const box = h(`<div class="ed-pergunta"><b>Cachoeiras de Macacu</b></div>`); txt(box, ["CORRE", "placas", "macacu", "sub"], "Linha de baixo da placa");
+  const area = h(`<div class="ed-campo"><label>Localidades <em>uma por linha</em></label><textarea rows="10"></textarea></div>`), ta = area.querySelector("textarea");
+  ta.value = (pegar(["CORRE", "placas", "macacu", "lista"]) || []).map(p => p.n).join("\n");
+  ta.oninput = () => editar(["CORRE", "placas", "macacu", "lista"], ta.value.split("\n").map(s => s.trim()).filter(Boolean).map(n => ({ n }))); ta.onblur = fecharCampo;
+  box.appendChild(area); el.appendChild(box);
+}
+function formFases(el) {
+  el.appendChild(h(`<div><h2>Fases do trajeto</h2><p class="fraco">O trajeto passa por Papucaia, Japuíba e a Sede, depois pelos bairros da cidade do Rio e por estados do Brasil, nesta ordem. Cada fase tem paisagem e elementos próprios. A distância de chegada ao Rio e ao Brasil fica em <b>Ritmo e paisagens</b>.</p></div>`));
+  el.appendChild(h(`<h4>Cachoeiras de Macacu</h4>`));
+  const nomes = { papucaia: "Papucaia: plantações da Colônia Agrícola, Serra do Soarinho e parapentes", japuiba: "Japuíba: RJ-116 com carros, rio Macacu e igreja", cachoeiras: "Sede: serra perto, cachoeiras, pedras no rio e oficinas da ferrovia" };
+  (K().macacu.fases || []).forEach((f, i) => { const b = h(`<div class="ed-pergunta"><b>${esc(nomes[f.id] || f.id)}</b></div>`), l = h(`<div class="ed-linha"></div>`); txt(l, ["CORRE", "macacu", "fases", i, "nome"], "Nome"); if (i < K().macacu.fases.length - 1) num(l, ["CORRE", "macacu", "fases", i, "ate"], "Termina em", "metros", 50); txt(l, ["CORRE", "macacu", "fases", i, "estacao"], "Nome da estação (vazio = sem estação)"); b.appendChild(l); el.appendChild(b); });
+  el.appendChild(h(`<h4>Cidade do Rio de Janeiro <em class="fraco">(bairros, na ordem do trajeto)</em></h4>`));
+  txt(el, ["CORRE", "placas", "rj", "sub"], "Linha de baixo da placa dos bairros");
+  lista(el, ["CORRE", "placas", "rj", "lista"], "Bairro", (box, c) => { box.querySelector("b").textContent = pegar(c).n || "(bairro)"; const l = h(`<div class="ed-linha"></div>`); txt(l, [...c, "n"], "Bairro"); sel(l, [...c, "marco"], "Paisagem", MARCOS_RJ); box.appendChild(l); }, () => ({ n: "Novo bairro", marco: "centro" }));
+  el.appendChild(h(`<h4>Estados do Brasil <em class="fraco">(na ordem do trajeto; depois do último, recomeça)</em></h4>`));
+  num(el, ["CORRE", "brasil", "cada"], "Tamanho de cada estado no trajeto", "metros", 50);
+  const REL = { serra: "Serras", morros: "Morros", colinas: "Colinas", plano: "Plano", chapada: "Chapadas", dunas: "Dunas" };
+  const VEG = { mata: "Mata", cerrado: "Cerrado", palmeira: "Coqueiros", cacto: "Cactos (caatinga)", buriti: "Buritis", floresta: "Floresta Amazônica", araucaria: "Araucárias", campo: "Campos (pampa)" };
+  const MAR = { "": "Nenhum", igrejaBarroca: "Igreja barroca", congresso: "Congresso Nacional", elevador: "Elevador Lacerda", casario: "Casario colorido", ponte: "Ponte", verOPeso: "Mercado Ver-o-Peso", teatroAmazonas: "Teatro Amazonas", cataratas: "Cataratas" };
+  const EXT = { "": "Nenhum", cafezal: "Cafezais", casario: "Casario colorido", ponte: "Pontes", dunas: "Dunas", lencois: "Dunas brancas e lagoas", rio: "Rio largo", soja: "Plantações", pantanal: "Pantanal alagado com tuiuiús", enxaimel: "Casas enxaimel", pampa: "Campos abertos" };
+  lista(el, ["CORRE", "brasil", "estados"], "Estado", (box, c) => {
+    const E = pegar(c); box.querySelector("b").textContent = E.nome || "(estado)";
+    const l1 = h(`<div class="ed-linha"></div>`); txt(l1, [...c, "nome"], "Nome"); box.appendChild(l1);
+    const area = h(`<div class="ed-campo"><label>Cidades nas placas <em>uma por linha</em></label><textarea rows="3"></textarea></div>`), ta = area.querySelector("textarea"); ta.value = (E.cidades || []).join("\n"); ta.oninput = () => editar([...c, "cidades"], ta.value.split("\n").map(s => s.trim()).filter(Boolean)); ta.onblur = fecharCampo; box.appendChild(area);
+    const l2 = h(`<div class="ed-linha"></div>`); sel(l2, [...c, "relevo"], "Relevo", REL); sel(l2, [...c, "vegetacao"], "Vegetação", VEG); box.appendChild(l2);
+    const l3 = h(`<div class="ed-linha"></div>`); sel(l3, [...c, "marco"], "Marco", MAR); sel(l3, [...c, "extra"], "Paisagem", EXT); box.appendChild(l3);
+    const l4 = h(`<div class="ed-linha" style="align-items:flex-end"><label style="margin:0">Céu</label></div>`); for (let i = 0; i < 3; i++) cor(l4, [...c, "ceu", i], "Céu " + (i + 1)); l4.appendChild(h(`<label style="margin:0 0 0 10px">Chão</label>`)); cor(l4, [...c, "chao"], "Chão"); l4.appendChild(h(`<label style="margin:0 0 0 10px">Serras</label>`)); cor(l4, [...c, "serra"], "Serras"); box.appendChild(l4);
+    const t = h(`<p><button>▶ Correr neste estado na prévia</button></p>`); t.querySelector("button").onclick = () => { const i = c[c.length - 1]; PV.inicio = K().ritmo.distBrasil + i * K().brasil.cada + 20; recarregarPrevia(); }; box.appendChild(t);
+  }, () => ({ id: "e" + Date.now().toString(36), nome: "Novo estado", cidades: [], ceu: ["#5aa6e6", "#cde6f7", "#fff4dc"], chao: "#9cbf58", serra: "#7f8f5a", relevo: "morros", vegetacao: "mata", marco: "", extra: "" }));
 }
 function formCenario(el) {
   el.appendChild(h(`<div><h2>Cenário</h2></div>`));
@@ -242,7 +277,7 @@ function formRitmo(el) {
   deslizar(el, ["CORRE", "ritmo", "dificuldadeAte"], "Distância até a dificuldade máxima", 1000, 12000, 100, " m");
   el.appendChild(h(`<h4>Quando a paisagem muda</h4>`));
   const l = h(`<div class="ed-linha"></div>`); num(l, ["CORRE", "ritmo", "distRJ"], "Chega à cidade do Rio em", "metros", 100); num(l, ["CORRE", "ritmo", "distBrasil"], "Chega ao Brasil em", "metros", 100); el.appendChild(l);
-  for (const [t, n] of Object.entries(TEMAS)) {
+  for (const [t, n] of Object.entries(TEMAS).filter(([t]) => t !== "brasil")) {
     const box = h(`<div class="ed-pergunta"><b>${esc(n)}</b></div>`); txt(box, ["CORRE", "temas", t, "nome"], "Nome que aparece ao chegar");
     const c = h(`<div class="ed-linha" style="align-items:flex-end"><label style="margin:0">Céu (alto, meio, horizonte)</label></div>`); for (let i = 0; i < 3; i++) cor(c, ["CORRE", "temas", t, "ceu", i], "Céu " + (i + 1)); c.appendChild(h(`<label style="margin:0 0 0 10px">Chão</label>`)); cor(c, ["CORRE", "temas", t, "chao"], "Chão"); c.appendChild(h(`<label style="margin:0 0 0 10px">Serras</label>`)); cor(c, ["CORRE", "temas", t, "serra"], "Serras"); box.appendChild(c);
     el.appendChild(box);
@@ -262,16 +297,16 @@ function formItens(el) {
 }
 
 /* ---------------------------------------------------------------- prévia (celular ou PC) */
-let prevT = 0; const PV = { obst: null, painel: null };
+let prevT = 0; const PV = { obst: null, painel: null, inicio: null };
 function montarPrevia() {
   $("#pv-fase").onchange = () => previaCom({}); $("#pv-disp").onchange = recarregarPrevia; $("#pv-atu").onclick = recarregarPrevia; $("#pv-imortal").onchange = recarregarPrevia;
   $("#pv-aba").onclick = async () => { await salvarAgora(); open(urlPrevia(), "_blank"); };
   addEventListener("resize", ajustarPrevia); recarregarPrevia();
 }
 function urlPrevia() {
-  const v = $("#pv-fase").value, K_ = K(), ini = v === "rj" ? K_.ritmo.distRJ + 20 : v === "brasil" ? K_.ritmo.distBrasil + 20 : 0;
+  const v = $("#pv-fase").value, K_ = K(), ini = PV.inicio != null ? PV.inicio : v === "rj" ? K_.ritmo.distRJ + 20 : v === "brasil" ? K_.ritmo.distBrasil + 20 : 0;
   let u = `index.html?previa=1&teste=1${EDC.local() ? "&local=1" : ""}${$("#pv-disp").value !== "pc" ? "&toque=1" : ""}`;
-  if (v !== "menu" || PV.obst || PV.painel != null) u += `&auto=1&inicio=${ini}`;
+  if (v !== "menu" || PV.obst || PV.painel != null || PV.inicio != null) u += `&auto=1&inicio=${Math.round(ini)}`;
   if ($("#pv-imortal").checked) u += "&imortal=1"; if (PV.obst) u += "&obst=" + encodeURIComponent(PV.obst); if (PV.painel != null) u += "&painel=" + PV.painel;
   return u;
 }
@@ -288,7 +323,7 @@ function ajustarPrevia() {
 }
 function resumo(E) {
   const n = (E.raiz || []).length; if (!n) return ["Nenhuma alteração em relação ao jogo original."];
-  const NOME = { obstaculos: "Obstáculos", padroes: "Tipos de fileira", paineis: "Placas informativas", placas: "Placas das localidades", cenario: "Cenário", fichas: "Fichas do Atlas", palavras: "Palavras do dia", textos: "Textos", ritmo: "Ritmo", temas: "Paisagens", itens: "Itens e loja" };
+  const NOME = { macacu: "Fases de Cachoeiras de Macacu", brasil: "Estados do Brasil", obstaculos: "Obstáculos", padroes: "Tipos de fileira", paineis: "Placas informativas", placas: "Placas das localidades", cenario: "Cenário", fichas: "Fichas do Atlas", palavras: "Palavras do dia", textos: "Textos", ritmo: "Ritmo", temas: "Paisagens", itens: "Itens e loja" };
   const g = {}; for (const [c] of E.raiz) { const k = NOME[c[1]] || c[1]; g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, v]) => `${k} (${v} alteração${v > 1 ? "ões" : ""})`);
 }
 window.__editorC = { get TRAB() { return TRAB; }, montarPacote, salvarAgora, abrir, desfazer, refazer, previaCom };

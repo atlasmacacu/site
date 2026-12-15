@@ -280,3 +280,166 @@ export function painel(d) {
   const p = new THREE.Mesh(GC("PlaneGeometry", PW, PH), matB(chave, { map: t })); p.position.set(0, base + PH / 2, 0); g.add(p);
   return g;
 }
+
+// =====================================================================
+// FASES DO TRAJETO: elementos de cada lugar (Papucaia, Japuíba, sede, bairros do Rio e estados do Brasil)
+// =====================================================================
+const MB = cor => new THREE.MeshBasicMaterial({ color: cor, fog: false });
+const cyl = (rt, rb, h, seg, cor) => new THREE.Mesh(GC("CylinderGeometry", rt, rb, h, seg), mat(cor));
+// plantação em fileiras (Colônia Agrícola de Papucaia, cafezal de Minas, soja do Mato Grosso)
+const _pl = {};
+export function plantacao(cor = 0x4f9a3a, solo = 0x8a6a44) {
+  const k = cor + "|" + solo; if (!_pl[k]) { const b = GC("BoxGeometry", 0.7, 0.6, 0.7), l = []; for (let r = 0; r < 6; r++) for (let i = 0; i < 9; i++) l.push([b, r * 1.5 - 3.75, 0.3, i * 1.2 - 4.8]); _pl[k] = mesclar(l); }
+  const g = new THREE.Group(); g.add(caixa(9.5, 0.1, 11.5, solo, 0, 0.02, 0)); g.add(new THREE.Mesh(_pl[k], mat(cor))); return g;
+}
+export function parapente() { // voo livre na Serra do Soarinho
+  const g = new THREE.Group(), cor = [0xe8302a, 0xffd23f, 0x1f8fe0, 0x3fae49, 0xff8a1f][Math.floor(Math.random() * 5)];
+  const asa = new THREE.Mesh(GC("CylinderGeometry", 3, 3, 1.4, 12, 1, true, -1.1, 2.2), mat(cor, { side: THREE.DoubleSide })); asa.rotation.set(0, 0, Math.PI / 2); asa.rotation.y = Math.PI / 2; asa.scale.set(1, 1, 0.5); asa.position.y = 3; g.add(asa);
+  g.add(caixa(0.3, 0.6, 0.3, 0x1d2b36, 0, 0, 0)); g.userData.voa = { x0: 0, fase: Math.random() * 6 }; return g;
+}
+export function galpao(nome = "OFICINAS") { // oficinas da ferrovia, na sede
+  const g = new THREE.Group(); g.add(caixa(9, 4.4, 16, 0xb5533a, 0, 2.2, 0));
+  const tel = new THREE.Mesh(GC("ConeGeometry", 0.78, 1.5, 4), mat(0x5a5a5a)); tel.rotation.y = Math.PI / 4; tel.position.y = 5.2; tel.scale.set(9.4, 1.4, 16.4); g.add(tel);
+  for (let z = -6; z <= 6; z += 3) g.add(caixa(0.05, 2, 1.4, 0x9fd3f0, -4.52, 2.5, z));
+  g.add(caixa(0.05, 3, 3.4, 0x3a2616, -4.52, 1.5, -0.2 + 7.5 * 0));
+  const t = texM("gal" + nome, 512, 96, (x, w, h) => { x.fillStyle = "#f7efd9"; x.fillRect(0, 0, w, h); x.fillStyle = "#3a2616"; x.font = "900 50px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(nome, w / 2, h / 2 + 3); });
+  const p = new THREE.Mesh(GC("PlaneGeometry", 6, 1.1), matB("gal" + nome, { map: t })); p.position.set(-4.56, 4.0, 0); p.rotation.y = -Math.PI / 2; g.add(p); return g;
+}
+const CORES_CARRO = [0xe8302a, 0x1f8fe0, 0xf4f4f4, 0x2b2b2b, 0xffd23f, 0x3fae49, 0x9aa3ab];
+export function carro() {
+  const g = new THREE.Group(), cor = CORES_CARRO[Math.floor(Math.random() * CORES_CARRO.length)];
+  if (Math.random() < 0.15) { g.add(caixa(2.3, 2.6, 9, 0x1f8fe0, 0, 1.6, 0)); g.add(caixa(2.32, 0.7, 8.4, 0x2f4a5e, 0, 2.2, 0)); }
+  else { g.add(caixa(1.7, 0.7, 3.8, cor, 0, 0.65, 0)); g.add(caixa(1.5, 0.6, 2, cor, 0, 1.25, 0.2)); g.add(caixa(1.52, 0.42, 1.9, 0x2f4a5e, 0, 1.25, 0.2)); }
+  for (const z of [-1.2, 1.2]) for (const s of [-0.85, 0.85]) { const r = cyl(0.34, 0.34, 0.2, 10, 0x222222); r.rotation.z = Math.PI / 2; r.position.set(s, 0.34, z); g.add(r); }
+  return g;
+}
+export function arcos() { // Arcos da Lapa (antigo aqueduto)
+  const g = new THREE.Group(), L = 60, branco = 0xf4f0e6;
+  g.add(caixa(3, 1.2, L, branco, 0, 17.4, 0)); g.add(caixa(3, 0.6, L, branco, 0, 9.4, 0));
+  for (let z = -L / 2 + 2; z <= L / 2 - 2; z += 4) { g.add(caixa(3, 9, 1.4, branco, 0, 4.5, z)); g.add(caixa(3, 7.4, 1.1, branco, 0, 13.4, z)); }
+  return g;
+}
+export function bonde() { // bondinho de Santa Teresa
+  const g = new THREE.Group(); g.add(caixa(2.2, 0.5, 6, 0x6b4a2a, 0, 0.6, 0)); g.add(caixa(2.3, 1.6, 6.2, 0xf2c230, 0, 1.7, 0)); g.add(caixa(2.32, 0.7, 5.6, 0x2f4a5e, 0, 2.0, 0)); g.add(caixa(2.4, 0.2, 6.4, 0xd9a21f, 0, 2.6, 0));
+  g.add(caixa(0.06, 1.2, 0.06, 0x333333, 0, 3.3, 0)); return g;
+}
+export function estadio() { // Maracanã
+  const g = new THREE.Group(), anel = new THREE.Mesh(GC("CylinderGeometry", 22, 20, 9, 32, 1, true), mat(0xf4f4f4, { side: THREE.DoubleSide })); anel.scale.z = 0.75; anel.position.y = 4.5; g.add(anel);
+  const cob = new THREE.Mesh(GC("TorusGeometry", 21, 2, 4, 32), mat(0xd9dee2)); cob.rotation.x = Math.PI / 2; cob.scale.y = 0.75; cob.position.y = 9.2; g.add(cob);
+  const cam = new THREE.Mesh(GC("CircleGeometry", 18, 24), mat(0x3fae49)); cam.rotation.x = -Math.PI / 2; cam.scale.y = 0.72; cam.position.y = 0.2; g.add(cam); return g;
+}
+export function palacio() { // Quinta da Boa Vista
+  const g = new THREE.Group(); g.add(caixa(8, 7, 34, 0xf2e3c4, 0, 3.5, 0)); g.add(caixa(9, 10, 8, 0xf2e3c4, 0, 5, 0)); g.add(caixa(9.2, 0.6, 34.2, 0xffffff, 0, 7.2, 0));
+  for (let z = -15; z <= 15; z += 2.5) g.add(caixa(0.06, 1.8, 1.1, 0x5f7f96, -4.04, 4.2, z)); return g;
+}
+export function palmeiraImperial() {
+  const g = new THREE.Group(); { const _m = cyl(0.22, 0.32, 13, 7, 0xb9b2a4); _m.position.y = 6.5; g.add(_m); }
+  for (let i = 0; i < 8; i++) { const f = new THREE.Mesh(G("folha-pi", () => { const c = GC("ConeGeometry", 0.3, 3, 3); c.rotateX(Math.PI / 2); c.translate(0, 0, 1.5); return c; }), mat(0x3f7f3a)); f.position.y = 13; f.rotation.set(0.5, i / 8 * 6.28, 0); g.add(f); }
+  return g;
+}
+export function guardaSol() { const g = new THREE.Group(), c = [0xe8302a, 0xffd23f, 0x1f8fe0, 0xff8a1f, 0x3fae49][Math.floor(Math.random() * 5)]; { const _m = cyl(0.05, 0.05, 2.4, 5, 0xffffff); _m.position.y = 1.2; g.add(_m); } const t = new THREE.Mesh(GC("ConeGeometry", 1.4, 0.6, 8), mat(c)); t.position.y = 2.5; g.add(t); return g; }
+export function viaduto() { // viaduto passando por cima dos trilhos (Madureira)
+  const g = new THREE.Group(); g.add(caixa(60, 0.8, 7, 0xb9b2a4, 0, 7.2, 0)); g.add(caixa(60, 0.5, 0.3, 0xe0d9cc, 0, 7.9, 3.4)); g.add(caixa(60, 0.5, 0.3, 0xe0d9cc, 0, 7.9, -3.4));
+  for (const x of [-22, -8.5, 8.5, 22]) g.add(caixa(1.4, 7, 4, 0xa9a294, x, 3.5, 0)); return g;
+}
+export function casario(n = 5) { // casas coloridas geminadas (Santa Teresa, Pelourinho, Olinda)
+  const g = new THREE.Group(), cores = [0xf2c230, 0x1f8fe0, 0xe8302a, 0x3fae49, 0xf2a7c3, 0xff8a1f, 0x8a6bbf, 0xf4f0e6];
+  for (let i = 0; i < n; i++) { const h = 5 + Math.random() * 2.5, c = cores[Math.floor(Math.random() * cores.length)]; g.add(caixa(4, h, 3.2, c, 0, h / 2, i * 3.3)); g.add(caixa(4.1, 0.3, 3.3, 0xffffff, 0, h, i * 3.3)); for (const y of [1.6, 3.8]) for (const z of [-0.8, 0.8]) g.add(caixa(0.05, 1.1, 0.7, 0x2f4a5e, -2.03, y, i * 3.3 + z)); }
+  return g;
+}
+export function igrejaBarroca() { // Minas Gerais (Ouro Preto) e igrejas coloniais
+  const g = new THREE.Group(), b = 0xf7f3e8, o = 0xd9a21f; g.add(caixa(7, 7, 9, b, 0, 3.5, 0)); g.add(caixa(7.2, 0.5, 9.2, o, 0, 7.1, 0));
+  const fr = caixa(4, 3, 0.4, b, 0, 8.4, 4.4); g.add(fr);
+  for (const x of [-3.1, 3.1]) { g.add(caixa(2, 12, 2, b, x, 6, 4.2)); g.add(caixa(2.1, 0.4, 2.1, o, x, 12, 4.2)); const d = new THREE.Mesh(GC("SphereGeometry", 1, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x5a6f86)); d.position.set(x, 12.2, 4.2); g.add(d); }
+  g.add(caixa(1.6, 2.6, 0.06, 0x6b4a2a, 0, 1.3, 4.53)); return g;
+}
+export function congresso() { // Brasília: Congresso Nacional
+  const g = new THREE.Group(), b = 0xf4f4f4; g.add(caixa(40, 2.2, 14, b, 0, 1.1, 0));
+  for (const x of [-1.6, 1.6]) g.add(caixa(2.4, 26, 4, b, x, 13, -4)); g.add(caixa(5.6, 1.2, 4, b, 0, 18, -4));
+  const cuia = new THREE.Mesh(GC("SphereGeometry", 7, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(b, { side: THREE.DoubleSide })); cuia.position.set(-11, 6.8, 2); g.add(cuia);
+  const cup = new THREE.Mesh(GC("SphereGeometry", 5, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(b)); cup.position.set(11, 2.2, 2); g.add(cup); return g;
+}
+export function elevador() { // Salvador: Elevador Lacerda
+  const g = new THREE.Group(), b = 0xf2ead6; g.add(caixa(5, 30, 5, b, 0, 15, 0)); g.add(caixa(5.4, 6, 5.4, b, 0, 33, 0)); g.add(caixa(14, 3, 4, b, 9, 31, 0)); g.add(caixa(10, 34, 12, 0x7f9a5a, 20, 17, 0));
+  for (let y = 4; y < 28; y += 4) g.add(caixa(5.05, 1.2, 0.8, 0x5f7f96, 0, y, 2.51)); return g;
+}
+export function ponte() { // ponte pênsil (Florianópolis) / pontes do Recife
+  const g = new THREE.Group(), cor = 0xc9cfd4; g.add(caixa(3, 1, 90, cor, 0, 9, 0));
+  for (const z of [-25, 25]) for (const s of [-1.3, 1.3]) g.add(caixa(0.8, 30, 0.8, cor, s, 15, z));
+  for (const s of [-1.3, 1.3]) { for (let i = 0; i <= 18; i++) { const z = -45 + i * 5, y = 10 + Math.pow((Math.abs(z) - 25) / 20, 2) * 19 * (Math.abs(z) > 25 ? 0.9 : 1); if (Math.abs(z) <= 25) { const yy = 10 + Math.pow(z / 25, 2) * 19; g.add(caixa(0.12, 0.12, 5.1, 0x9aa3ab, s, yy, z)); g.add(caixa(0.05, yy - 9.5, 0.05, 0x9aa3ab, s, 9.5 + (yy - 9.5) / 2, z)); } } }
+  return g;
+}
+export function duna(cor = 0xf2e2b8) { const d = new THREE.Mesh(GC("SphereGeometry", 1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(cor)); d.scale.set(8 + Math.random() * 10, 2 + Math.random() * 4, 6 + Math.random() * 8); return d; }
+export function lagoa() { const l = new THREE.Mesh(GC("CircleGeometry", 1, 16), mat(0x3fb7e0)); l.rotation.x = -Math.PI / 2; l.position.y = 0.08; l.scale.set(4 + Math.random() * 4, 3 + Math.random() * 3, 1); return l; }
+export function verOPeso() { // Belém: mercado Ver-o-Peso
+  const g = new THREE.Group(); g.add(caixa(10, 6, 22, 0x6f8fa6, 0, 3, 0)); g.add(caixa(10.4, 0.5, 22.4, 0xdfe6ea, 0, 6.2, 0));
+  for (const x of [-4.4, 4.4]) for (const z of [-10, 10]) { g.add(caixa(1.6, 4, 1.6, 0x6f8fa6, x, 8, z)); const t = new THREE.Mesh(GC("ConeGeometry", 1.3, 2.4, 4), mat(0x4a5a63)); t.rotation.y = Math.PI / 4; t.position.set(x, 11.2, z); g.add(t); }
+  return g;
+}
+export function teatroAmazonas() { // Manaus
+  const g = new THREE.Group(); g.add(caixa(12, 8, 18, 0xf2b8b0, 0, 4, 0)); g.add(caixa(12.4, 0.6, 18.4, 0xffffff, 0, 8.1, 0));
+  const d = new THREE.Mesh(GC("SphereGeometry", 4.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2f9e57)); d.position.set(0, 8.4, 3); g.add(d);
+  const f = new THREE.Mesh(GC("TorusGeometry", 4.1, 0.35, 6, 20), mat(0xf2c230)); f.rotation.x = Math.PI / 2; f.position.set(0, 9.6, 3); g.add(f);
+  const f2 = new THREE.Mesh(GC("TorusGeometry", 2.8, 0.35, 6, 20), mat(0x1f6fd0)); f2.rotation.x = Math.PI / 2; f2.position.set(0, 11.6, 3); g.add(f2); return g;
+}
+export function tuiuiu() { // ave símbolo do Pantanal
+  const g = new THREE.Group(); const corpo = new THREE.Mesh(GC("SphereGeometry", 0.5, 8, 6), mat(0xf4f4f4)); corpo.scale.set(0.8, 0.8, 1.3); corpo.position.y = 1.4; g.add(corpo);
+  g.add(caixa(0.16, 0.8, 0.16, 0x1d1d1d, 0, 2.0, 0.45)); g.add(caixa(0.2, 0.2, 0.2, 0xd6302a, 0, 1.75, 0.45)); g.add(caixa(0.3, 0.3, 0.3, 0x1d1d1d, 0, 2.45, 0.5)); g.add(caixa(0.1, 0.1, 0.8, 0x1d1d1d, 0, 2.4, 0.95));
+  for (const s of [-0.15, 0.15]) g.add(caixa(0.06, 1.1, 0.06, 0x2b2b2b, s, 0.55, 0)); g.scale.setScalar(1.6); return g;
+}
+export function cataratas() { // Foz do Iguaçu: várias quedas lado a lado
+  const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const c = cachoeira(); c.position.set(i * 13.5 - 20, 0, (i % 2) * 3); c.scale.set(1, 1.2, 1); g.add(c); } return g;
+}
+export function arvoreFase(tipo) {
+  const g = new THREE.Group(), s = 0.8 + Math.random() * 0.7;
+  if (tipo === "araucaria") { { const _m = cyl(0.18, 0.3, 9, 6, 0x6b4a2a); _m.position.y = 4.5; g.add(_m); } for (let i = 0; i < 2; i++) { const c = new THREE.Mesh(G("arau", () => GC("CylinderGeometry", 3.2, 2.4, 0.7, 8)), mat(0x2f5f34)); c.position.y = 9 - i * 1.1; c.scale.setScalar(1 - i * 0.25 + 0.25 * i * 0); g.add(c); } }
+  else if (tipo === "cerrado") { const t = cyl(0.14, 0.2, 2.6, 5, 0x5a3e26); t.rotation.z = 0.35; t.position.set(0.3, 1.2, 0); g.add(t); const c = new THREE.Mesh(G("copa", () => GC("IcosahedronGeometry", 1, 0)), mat(Math.random() < 0.25 ? 0xf6c419 : 0x7f9a4a)); c.scale.set(1.6, 0.7, 1.3); c.position.set(0.7, 2.6, 0); g.add(c); }
+  else if (tipo === "buriti") { { const _m = cyl(0.25, 0.3, 7, 6, 0x7a6a55); _m.position.y = 3.5; g.add(_m); } for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(G("folha-bu", () => { const c = GC("ConeGeometry", 0.8, 2.4, 3); c.rotateX(Math.PI / 2); c.translate(0, 0, 1.2); return c; }), mat(0x5a8f3a)); f.position.y = 7; f.rotation.set(-0.1 + Math.random() * 0.4, i / 9 * 6.28, 0); g.add(f); } }
+  else if (tipo === "floresta") { { const _m = cyl(0.3, 0.45, 8, 6, 0x5a3e26); _m.position.y = 4; g.add(_m); } for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(G("copa", () => GC("IcosahedronGeometry", 1, 0)), mat([0x1f5f2a, 0x2f6b34, 0x245a2a][i % 3])); b.scale.setScalar(2.2 + Math.random()); b.position.set((Math.random() - 0.5) * 3, 8 + Math.random() * 1.5, (Math.random() - 0.5) * 3); g.add(b); } }
+  else if (tipo === "campo") { const c = new THREE.Mesh(G("copa", () => GC("IcosahedronGeometry", 1, 0)), mat(0x7fae4e)); c.scale.set(1.2, 0.5, 1.2); c.position.y = 0.3; g.add(c); }
+  else return arvore(tipo);
+  g.scale.setScalar(s); g.rotation.y = Math.random() * 6.28; return g;
+}
+export function enxaimel() { // Santa Catarina (Blumenau)
+  const g = casa(); g.children[0].material = mat(0xf7f3e8); for (let i = -1; i <= 1; i++) g.add(caixa(0.12, 2.8, 0.05, 0x5a3e26, i * 1.1, 1.4, 1.62)); g.add(caixa(3.6, 0.12, 0.05, 0x5a3e26, 0, 1.6, 1.62)); return g;
+}
+// marcos de cada fase (sem colisão; ao lado dos trilhos)
+export const MARCOS = { arcos, bonde, estadio, palacio, viaduto, casario, igrejaBarroca, congresso, elevador, ponte, verOPeso, teatroAmazonas, cataratas, galpao, igreja: () => igreja(), estacao: n => estacao(n) };
+// serra de fundo por tipo de relevo
+export function serraFase(cor, relevo = "serra", extras = []) {
+  const g = new THREE.Group(), c = new THREE.Color(cor);
+  const alt = { serra: 60, proxima: 95, morros: 34, plano: 10, chapada: 40, dunas: 18, colinas: 16 }[relevo] ?? 60;
+  for (let k = 0; k < 2; k++) {
+    const pts = [], n = relevo === "chapada" ? 10 : 26, R = 260 + k * 60;
+    for (let i = 0; i <= n; i++) { let y = alt * (0.35 + Math.random() * 0.65) * (1 - k * 0.3); if (relevo === "chapada") y = alt * (Math.random() < 0.6 ? 1 : 0.25) * (1 - k * 0.3); if (relevo === "dunas" || relevo === "colinas") y = alt * (0.5 + 0.5 * Math.sin(i * 1.3 + k)) + 3; pts.push(new THREE.Vector2(-R + i * (2 * R / n), Math.max(3, y))); }
+    const s = new THREE.Shape(); s.moveTo(-R, -10); if (relevo === "chapada") { for (let i = 0; i < pts.length; i++) { s.lineTo(pts[i].x, pts[i].y); if (i < pts.length - 1) s.lineTo(pts[i + 1].x - 4, pts[i].y); } } else for (const p of pts) s.lineTo(p.x, p.y); s.lineTo(R, -10);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), MB(c.clone().lerp(new THREE.Color(0xdfeef2), 0.25 + k * 0.3)));
+    m.position.set(0, -2, (relevo === "proxima" ? -220 : -300) - k * 40); g.add(m);
+  }
+  const sm = (geo, cor, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, MB(cor)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); g.add(m); return m; };
+  if (extras.includes("rio")) { // Pão de Açúcar e Corcovado com o Cristo
+    sm(GC("SphereGeometry", 30, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x4d6e62, 90, -2, -290, 0.8, 1.8, 0.6);
+    sm(GC("ConeGeometry", 34, 80, 7), 0x557a6a, -60, 30, -295);
+    const cr = new THREE.Group(); cr.add(caixa(1.6, 9, 1.4, 0xf2f2f2, 0, 0, 0)); cr.add(caixa(9, 1.4, 1.2, 0xf2f2f2, 0, 2.4, 0)); cr.children.forEach(m => m.material = MB(0xf2f2f2)); cr.position.set(-60, 74, -294); g.add(cr);
+  }
+  if (extras.includes("doisIrmaos")) { sm(GC("SphereGeometry", 24, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x4f7466, -120, -2, -270, 0.7, 2.2, 0.6); sm(GC("SphereGeometry", 20, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x557a6a, -80, -2, -275, 0.7, 2.0, 0.6); }
+  if (extras.includes("paoPerto")) { sm(GC("SphereGeometry", 30, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0x4d6e62, -70, -2, -160, 0.7, 2.4, 0.6); sm(GC("SphereGeometry", 22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x557a6a, -30, -2, -175, 0.7, 1.4, 0.6); }
+  if (extras.includes("soarinho")) { sm(GC("SphereGeometry", 40, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x587f62, 120, -2, -270, 1.5, 1.05, 0.6); sm(GC("SphereGeometry", 26, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x4f7660, 165, -2, -262, 1.2, 1.25, 0.6); }
+  return g;
+}
+// pedaço da pista com variações de cada fase
+export function blocoFase(T) {
+  const g = new THREE.Group(), L = 20;
+  const leito = new THREE.Mesh(GC("BoxGeometry", FAIXA * 3 + 1.4, 0.3, L), mat(T.leito)); leito.position.set(0, -0.15, -L / 2); g.add(leito);
+  if (!_dorm) { const b = GC("BoxGeometry", 1.9, 0.12, 0.38), l = []; for (const x of FAIXAS) for (let i = 0; i < 10; i++) l.push([b, x, 0.04, -i * 2 - 1]); _dorm = mesclar(l); }
+  g.add(new THREE.Mesh(_dorm, mat(T.dormente || 0x5d3f26)));
+  for (const x of FAIXAS) for (const s of [-0.62, 0.62]) g.add(caixa(0.12, 0.14, L, 0x8d969c, x + s, 0.14, -L / 2));
+  const lado = s => s < 0 ? (T.esq || (T.rio ? T.chao2 : T.chao)) : (T.dir || T.chao);
+  for (const s of [-1, 1]) { const c = new THREE.Mesh(GC("BoxGeometry", 40, 0.2, L), mat(lado(s))); c.position.set(s * (FAIXA * 1.5 + 0.7 + 20), -0.25, -L / 2); g.add(c); }
+  if (T.rio) { const rio = new THREE.Mesh(GC("BoxGeometry", 9, 0.1, L), aguaMat()); rio.position.set(-13, -0.18, -L / 2); g.add(rio); }
+  if (T.mar) { const mar = new THREE.Mesh(GC("BoxGeometry", 60, 0.1, L), aguaMat()); mar.position.set(-46, -0.16, -L / 2); g.add(mar); const ar = new THREE.Mesh(GC("BoxGeometry", 10, 0.12, L), mat(0xf2e2b8)); ar.position.set(-11, -0.14, -L / 2); g.add(ar); }
+  if (T.alagado) for (const s of [-1, 1]) { const a = new THREE.Mesh(GC("BoxGeometry", 30, 0.1, L), aguaMat()); a.position.set(s * 21, -0.14, -L / 2); g.add(a); }
+  if (T.calcadao) { const cal = new THREE.Mesh(GC("PlaneGeometry", 6, L), calcadaoMat()); cal.rotation.x = -Math.PI / 2; cal.position.set(T.mar ? -8.2 : 7.8, -0.07, -L / 2); g.add(cal); }
+  if (T.estrada) { g.add(caixa(9, 0.1, L, 0x3d4247, 10.5, -0.1, -L / 2)); for (let z = 2; z < L; z += 5) g.add(caixa(0.2, 0.02, 2.4, 0xf2f2f2, 10.5, -0.03, -z)); g.add(caixa(0.3, 0.3, L, 0xd9dee2, 5.9, 0.0, -L / 2)); }
+  return g;
+}
