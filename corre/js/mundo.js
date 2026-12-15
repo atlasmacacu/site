@@ -257,27 +257,46 @@ export function obstaculoEditor(d) {
 
 // ---------------- painel informativo fora dos trilhos ----------------
 function quebrar(x, txt, larg) { const out = []; for (const par of String(txt || "").split("\n")) { let l = ""; for (const p of par.split(/\s+/)) { const t = l ? l + " " + p : p; if (x.measureText(t).width > larg && l) { out.push(l); l = p; } else l = t; } out.push(l); } return out; }
-export function painel(d) {
-  const W = 1024, H = 640, cor = d.cor || "#1f8fe0", chave = "painel" + JSON.stringify([d.titulo, d.texto, d.pagina, cor, d.imagem]);
+function retArred(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+const FONTE_T = '"Lilita One", "Nunito", sans-serif';
+export function painel(d) { // placa informativa: frase curta em letras grandes e, se houver, uma imagem
+  const temImg = !!d.imagem, W = 1024, H = temImg ? 940 : 600, cor = d.cor || "#1f8fe0", chave = "painel3" + JSON.stringify([d.titulo, d.pagina, cor, d.imagem]);
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
-  const desenhar = img => {
-    x.fillStyle = "#fffdf4"; x.fillRect(0, 0, W, H); x.fillStyle = cor; x.fillRect(0, 0, W, 150); x.fillRect(0, H - 22, W, 22);
-    x.fillStyle = "#fff"; let f = 76; x.font = `900 ${f}px Nunito, sans-serif`; while (x.measureText(d.titulo || "").width > W - 70 && f > 36) { f -= 4; x.font = `900 ${f}px Nunito, sans-serif`; }
-    x.textBaseline = "middle"; x.fillText(d.titulo || "", 36, 78);
-    let tx = 36, larg = W - 72; if (img) { const ih = 390, iw = Math.min(420, img.width / img.height * ih); x.drawImage(img, W - 36 - iw, 180, iw, ih); larg = W - 108 - iw; }
-    x.fillStyle = "#1d2b36"; let ft = 46, linhas; do { x.font = `800 ${ft}px Nunito, sans-serif`; linhas = quebrar(x, d.texto, larg); ft -= 3; } while (linhas.length * ft * 1.28 > 380 && ft > 24);
-    x.textBaseline = "top"; linhas.forEach((l, i) => x.fillText(l, tx, 186 + i * (ft + 3) * 1.28));
-    if (d.pagina) { x.font = "800 30px Nunito, sans-serif"; x.fillStyle = cor; x.fillText(`Atlas Macacu, p. ${d.pagina}`, tx, H - 74); }
+  const escura = (() => { const c = new THREE.Color(cor); c.multiplyScalar(0.62); return "#" + c.getHexString(); })();
+  let imagem = null;
+  const desenhar = () => {
+    x.clearRect(0, 0, W, H);
+    // moldura: borda escura, faixa colorida e fundo claro com cantos arredondados
+    x.fillStyle = "#1d2b36"; retArred(x, 0, 0, W, H, 54); x.fill();
+    x.fillStyle = cor; retArred(x, 14, 14, W - 28, H - 28, 44); x.fill();
+    const faixa = 92; x.fillStyle = escura; x.fillRect(14, 14 + faixa - 8, W - 28, 8);
+    x.fillStyle = "#fff"; x.font = "900 40px Nunito, sans-serif"; x.textAlign = "left"; x.textBaseline = "middle";
+    x.save(); x.translate(56, 14 + faixa / 2); x.fillStyle = "#ffd23f"; x.beginPath(); x.arc(0, 0, 17, 0, Math.PI * 2); x.fill(); x.fillStyle = "#1d2b36"; x.beginPath(); x.arc(0, 0, 7, 0, Math.PI * 2); x.fill(); x.restore();
+    x.fillStyle = "#fff"; x.fillText("A T L A S   M A C A C U", 92, 14 + faixa / 2 + 2);
+    const ix = 40, iy = 14 + faixa + 12, iw = W - 80; let topo = iy;
+    if (temImg) { const ih = 470; x.save(); retArred(x, ix, iy, iw, ih, 26); x.clip(); x.fillStyle = "#dfe6ea"; x.fillRect(ix, iy, iw, ih);
+      if (imagem) { const r = Math.max(iw / imagem.width, ih / imagem.height), w2 = imagem.width * r, h2 = imagem.height * r; x.drawImage(imagem, ix + (iw - w2) / 2, iy + (ih - h2) / 2, w2, h2); } x.restore(); topo = iy + ih + 12; }
+    const baixo = H - 40, alturaCartao = baixo - topo;
+    x.fillStyle = "rgba(0,0,0,.18)"; retArred(x, ix + 6, topo + 10, iw, alturaCartao, 30); x.fill();
+    x.fillStyle = "#fffdf4"; retArred(x, ix, topo, iw, alturaCartao, 30); x.fill();
+    const pe = d.pagina ? 70 : 0, area = alturaCartao - pe, larg = iw - 80;
+    x.textAlign = "center"; let f = 132, linhas;
+    do { x.font = `${f}px ${FONTE_T}`; linhas = quebrar(x, d.titulo || "", larg); f -= 4; } while ((linhas.length * f * 1.08 > area - 50 || linhas.length > 3) && f > 44);
+    f += 4; x.font = `${f}px ${FONTE_T}`; x.textBaseline = "middle"; x.lineJoin = "round";
+    const y0 = topo + area / 2 - (linhas.length - 1) * f * 1.08 / 2 + 6;
+    linhas.forEach((l, i) => { const y = y0 + i * f * 1.08; x.fillStyle = "rgba(29,43,54,.18)"; x.fillText(l, W / 2 + 4, y + 6); x.fillStyle = "#1d2b36"; x.fillText(l, W / 2, y); });
+    if (d.pagina) { const txt = `Atlas Macacu · p. ${d.pagina}`; x.font = "900 32px Nunito, sans-serif"; const tw = x.measureText(txt).width + 44, px = W / 2 - tw / 2, py = baixo - pe + 6;
+      x.fillStyle = cor; retArred(x, px, py, tw, 48, 24); x.fill(); x.fillStyle = "#fff"; x.fillText(txt, W / 2, py + 25); }
     t.needsUpdate = true;
   };
-  const t = _tex[chave] || (_tex[chave] = new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace;
-  if (!t.userData.pronto) { t.userData.pronto = true; t.image = cv; desenhar(null);
-    if (d.imagem) { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { t.image = cv; desenhar(im); };
+  const t = _tex[chave] || (_tex[chave] = new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (!t.userData.pronto) { t.userData.pronto = true; t.image = cv; desenhar();
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`80px ${FONTE_T}`), document.fonts.load("900 40px Nunito")]).then(desenhar).catch(() => {}); // redesenha quando a fonte do jogo chegar
+    if (temImg) { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { imagem = im; desenhar(); };
       if (String(d.imagem).startsWith("asset:") && window.EDICAO) window.EDICAO.urlAsset(String(d.imagem).slice(6)).then(u => im.src = u).catch(() => {}); else im.src = d.imagem; } }
-  const g = new THREE.Group(), PW = 6.4, PH = 4.0, base = 1.3;
-  for (const s of [-1, 1]) g.add(caixa(0.16, base + PH, 0.16, 0x4b5a63, s * (PW / 2 - 0.3), (base + PH) / 2, -0.12));
-  g.add(caixa(PW + 0.2, PH + 0.2, 0.12, corN(cor), 0, base + PH / 2, -0.08));
-  const p = new THREE.Mesh(GC("PlaneGeometry", PW, PH), matB(chave, { map: t })); p.position.set(0, base + PH / 2, 0); g.add(p);
+  const g = new THREE.Group(), PW = 6.4, PH = PW * H / W, base = temImg ? 1.0 : 1.6;
+  for (const s of [-1, 1]) g.add(caixa(0.18, base + PH * 0.6, 0.18, 0x4b5a63, s * (PW / 2 - 0.5), (base + PH * 0.6) / 2, -0.14));
+  const p = new THREE.Mesh(GC("PlaneGeometry", PW, PH), matB(chave, { map: t, transparent: true })); p.position.set(0, base + PH / 2, 0); g.add(p);
   return g;
 }
 

@@ -9,7 +9,7 @@
 <meta name="description" content="Fuja da tromba d'água com a Lontrilha pelos trilhos da antiga Leopoldina, pegue goiabas e fichas do Atlas e conheça Cachoeiras de Macacu, o estado do Rio e o Brasil.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/corre.css?v=3">
+<link rel="stylesheet" href="css/corre.css?v=5">
 <!-- App do jogo: instalar com ícone próprio e prévia do link (ver data/apps.json) -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f5e9c">
@@ -73,11 +73,19 @@
 
 <section id="tela-pausa" class="sobre" hidden><div class="caixa"><h2>Pausa</h2><button class="b-grande" id="p-voltar" type="button">Continuar</button><button class="b-sec" id="p-sair" type="button">Encerrar corrida</button></div></section>
 <section id="tela-continuar" class="sobre" hidden><div class="caixa"><h2>A água te pegou!</h2><p>Continuar a corrida por <span class="ic-goiaba"></span> <b id="cont-custo">300</b> goiabas?</p><div class="cont-tempo" id="cont-tempo">5</div><button class="b-grande" id="cont-sim" type="button">Continuar</button><button class="b-sec" id="cont-nao" type="button">Não, encerrar</button></div></section>
+<section id="tela-pergunta" class="sobre pergunta" hidden><div class="caixa">
+  <p class="pg-tema">Pergunta do Atlas</p>
+  <h2 class="pg-texto"></h2>
+  <div class="pg-tempo"><i></i></div>
+  <div class="pg-ops"></div>
+  <p class="pg-res"></p><small class="pg-fonte"></small>
+</div></section>
 <section id="tela-fim" class="sobre fim" hidden><div class="caixa">
   <p class="fim-rec" id="fim-recorde">Recorde</p>
   <div class="fim-pontos" id="fim-pontos">0</div>
   <div class="fim-linha"><span><span class="ic-goiaba"></span> <b id="fim-goiabas">0</b></span><span><b id="fim-dist">0 m</b></span></div>
   <div id="fim-nome" class="fim-nome" hidden><p>Escreva seu nome para entrar no ranking:</p><input id="f-nome-in" maxlength="20" placeholder="Seu nome"><input id="f-turma-in" maxlength="30" placeholder="Turma (opcional)"><button type="button" id="f-nome-ok">Salvar</button></div>
+  <p class="fim-acertos" id="fim-acertos" hidden></p>
   <button type="button" class="fim-fichas" id="fim-fichas" hidden></button>
   <h3>Missões</h3><ul class="missoes" id="fim-missoes"></ul>
   <button class="b-grande" id="f-de-novo" type="button">Correr de novo</button><button class="b-sec" id="f-menu" type="button">Menu</button>
@@ -89,13 +97,13 @@
 <div id="girar" class="girar" hidden><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="4" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="46" r="2.5" fill="#fff"/><path d="M50 30a18 18 0 0 1-6 14" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M40 42l4 3 3-5" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></svg><b>Gire o celular</b><span>O Corre, Lontrilha! é jogado com o celular em pé.</span></div>
 
 <script src="js/config.js?v=1"></script>
-<script src="js/conteudo.js?v=2"></script>
+<script src="js/conteudo.js?v=3"></script>
 <script src="../expedicao/js/edicao.js?v=4"></script>
 <script type="module">
   const p = new URLSearchParams(location.search);
   if (!["teste", "previa", "editor"].some(k => p.has(k))) import("../assets/js/conta.js?v=3").catch(e => console.warn("conta", e)); // conta do site (não atrasa o jogo)
   try { await EDICAO.prepararJogo("corre"); } catch (e) { console.warn(e); } // aplica o que o editor publicou (ou o rascunho, na prévia)
-  await import("./js/jogo.js?v=5");
+  await import("./js/jogo.js?v=7");
 </script>
 </body>
 </html>

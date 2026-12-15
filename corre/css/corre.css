@@ -1,3 +1,7 @@
+/* fontes do jogo guardadas no próprio site (OFL), para carregarem sempre */
+@font-face{font-family:"Lilita One";src:url(../fontes/lilita-one.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url(../fontes/nunito-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Nunito";src:url(../fontes/nunito-900.woff2) format("woff2");font-weight:900;font-display:swap}
 :root{--amarelo:#ffd23f;--laranja:#ff8a1f;--verde:#3fae49;--azul:#1f8fe0;--tinta:#1d2b36;--goiaba:#9bcf4a;--fonte:'Lilita One','Nunito',system-ui,sans-serif;--texto:'Nunito',system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1d2a;font-family:var(--texto);color:#fff;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
@@ -159,3 +163,20 @@ body{background:radial-gradient(circle at 50% 30%,#1f5f8f,#0b1824)}
 .aj-chave{display:flex;justify-content:space-between;align-items:center}
 .aj-chave b{padding:2px 12px;border-radius:12px;background:#d9d2bd;color:var(--tinta);font:16px var(--fonte)}
 .aj-chave.on b{background:var(--verde);color:#fff}
+
+/* pergunta do Atlas */
+.pergunta{background:rgba(13,29,42,.72)}
+.pergunta .caixa{border-color:var(--tinta);background:linear-gradient(#fffdf4,#eef6ea)}
+.pg-tema{margin:0 0 4px!important;font:900 12px var(--texto)!important;letter-spacing:.12em;text-transform:uppercase;color:#1e6b3a}
+.pg-texto{font:clamp(20px,6cqw,26px)/1.2 var(--fonte)!important;color:var(--tinta)!important;margin:2px 0 10px!important}
+.pg-tempo{height:10px;border-radius:5px;background:#e3dac0;overflow:hidden;margin-bottom:10px}
+.pg-tempo i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e8302a,#ffb21f,#3fae49)}
+.pg-ops{display:flex;flex-direction:column;gap:8px}
+.pg-ops button{padding:12px 14px;border-radius:16px;background:#fff;border:3px solid var(--tinta);box-shadow:0 4px 0 var(--tinta);font:900 16px/1.25 var(--texto);color:var(--tinta);text-align:left}
+.pg-ops button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
+.pg-ops button.certa{background:#3fae49;color:#fff}
+.pg-ops button.errada{background:#e8302a;color:#fff}
+.pg-res{min-height:22px;margin:10px 0 0!important;font:20px var(--fonte)!important}
+.pg-res.ok{color:#2f9b3a}.pg-res.erro{color:#d62d20}
+.pg-fonte{font:800 11px var(--texto);opacity:.6}
+.fim-acertos{margin:6px 0!important;padding:6px 10px;border-radius:12px;background:#eaf8e6;border:2px solid var(--verde);font:800 14px var(--texto)!important}

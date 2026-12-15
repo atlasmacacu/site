@@ -727,8 +727,8 @@ window.CORRE = {
   ],
   "lista": [
    {
-    "titulo": "Estrada de Ferro de Cantagalo",
-    "texto": "Estes trilhos lembram a ferrovia que começou como Estrada de Ferro de Cantagalo e depois virou a Leopoldina. O primeiro trecho, entre Porto das Caixas e Cachoeiras, foi inaugurado em 1860.",
+    "titulo": "Estrada de Ferro de Cantagalo: 1860",
+    "texto": "",
     "pagina": "39",
     "tema": "macacu",
     "cor": "#1f8fe0",
@@ -736,8 +736,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Terra da goiaba",
-    "texto": "A produção de goiaba de Cachoeiras de Macacu está entre as maiores do Brasil.",
+    "titulo": "Goiaba: entre as maiores produções do Brasil",
+    "texto": "",
     "pagina": "35",
     "tema": "macacu",
     "cor": "#3fae49",
@@ -745,8 +745,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Atenção às chuvas",
-    "texto": "Os maiores riscos de inundação estão nas planícies da baixada. Em alerta da Defesa Civil, afaste-se dos rios e procure um lugar alto.",
+    "titulo": "Chuva forte? Fique longe dos rios",
+    "texto": "",
     "pagina": "82",
     "tema": "macacu",
     "cor": "#e8302a",
@@ -754,17 +754,17 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Nascentes",
-    "texto": "As nascentes são surgências de água subterrânea.",
-    "pagina": "78",
+    "titulo": "Mais de 2.500 nascentes",
+    "texto": "",
+    "pagina": "9",
     "tema": "macacu",
     "cor": "#1f8fe0",
     "imagem": "",
     "ativo": true
    },
    {
-    "titulo": "Do campo para a cidade",
-    "texto": "Grande parte da produção agrícola de Cachoeiras de Macacu vai para a Ceasa, na cidade do Rio de Janeiro.",
+    "titulo": "Da roça de Cachoeiras para a Ceasa",
+    "texto": "",
     "pagina": "35",
     "tema": "rj",
     "cor": "#ff8a1f",
@@ -772,8 +772,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Colônia Agrícola de Papucaia",
-    "texto": "Em 1951, o Governo Federal criou a Colônia Agrícola de Papucaia, para aumentar o cinturão verde da capital.",
+    "titulo": "Colônia Agrícola de Papucaia: 1951",
+    "texto": "",
     "pagina": "37",
     "tema": "papucaia",
     "cor": "#3fae49",
@@ -781,8 +781,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Estação de Papucaia",
-    "texto": "Cachoeiras chegou a ter três estações: a da Sede, a de Sant’Anna (atual Japuíba) e a de Papucaia. A única que ainda existe é a de Papucaia.",
+    "titulo": "Estação de Papucaia: a única que restou",
+    "texto": "",
     "pagina": "40",
     "tema": "papucaia",
     "cor": "#1f8fe0",
@@ -790,8 +790,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Voo livre no Soarinho",
-    "texto": "Na rampa de voo livre da Serra do Soarinho, perto de Papucaia, há blocos de sienito, uma rocha ígnea.",
+    "titulo": "Voo livre na Serra do Soarinho",
+    "texto": "",
     "pagina": "59",
     "tema": "papucaia",
     "cor": "#ff8a1f",
@@ -799,8 +799,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Japuíba, antiga sede",
-    "texto": "Japuíba foi sede administrativa até a década de 1920 e concentrava as principais atividades econômicas, culturais e os serviços públicos.",
+    "titulo": "Japuíba: sede até os anos 1920",
+    "texto": "",
     "pagina": "36",
     "tema": "japuiba",
     "cor": "#1f8fe0",
@@ -808,8 +808,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Rio, trem e estrada",
-    "texto": "Em Japuíba, o rio Macacu, a ferrovia e a RJ-116 passam lado a lado.",
+    "titulo": "Rio, trem e RJ-116 lado a lado",
+    "texto": "",
     "pagina": "44",
     "tema": "japuiba",
     "cor": "#ff8a1f",
@@ -818,7 +818,7 @@ window.CORRE = {
    },
    {
     "titulo": "Oficinas da ferrovia",
-    "texto": "As oficinas e a escola técnica do SENAI, que formava trabalhadores para a ferrovia, ficavam na atual Sede.",
+    "texto": "",
     "pagina": "36",
     "tema": "cachoeiras",
     "cor": "#e8302a",
@@ -826,8 +826,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Arcos da Lapa",
-    "texto": "Os Arcos da Lapa foram um aqueduto: levavam água para o Centro do Rio no século XVIII.",
+    "titulo": "Arcos da Lapa: antigo aqueduto",
+    "texto": "",
     "pagina": "",
     "tema": "rj-lapa",
     "cor": "#1f8fe0",
@@ -835,8 +835,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Maracanã",
-    "texto": "O estádio do Maracanã foi inaugurado em 1950, para a Copa do Mundo.",
+    "titulo": "Maracanã: inaugurado em 1950",
+    "texto": "",
     "pagina": "",
     "tema": "rj-maracana",
     "cor": "#3fae49",
@@ -844,8 +844,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Jardim Botânico",
-    "texto": "O Jardim Botânico do Rio foi criado em 1808, por D. João VI.",
+    "titulo": "Jardim Botânico: desde 1808",
+    "texto": "",
     "pagina": "",
     "tema": "rj-jardim-botanico",
     "cor": "#3fae49",
@@ -853,8 +853,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Copacabana",
-    "texto": "O calçadão de Copacabana tem o famoso desenho de ondas em pedras portuguesas.",
+    "titulo": "Calçadão de ondas",
+    "texto": "",
     "pagina": "",
     "tema": "rj-copacabana",
     "cor": "#1f8fe0",
@@ -862,8 +862,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Minas Gerais",
-    "texto": "Ouro Preto, em Minas Gerais, é uma cidade histórica com igrejas barrocas do século XVIII. A capital do estado é Belo Horizonte.",
+    "titulo": "Ouro Preto e o barroco mineiro",
+    "texto": "",
     "pagina": "",
     "tema": "br-mg",
     "cor": "#d9a21f",
@@ -871,8 +871,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Distrito Federal",
-    "texto": "Brasília, a capital do Brasil, foi inaugurada em 1960. O Congresso Nacional fica na Praça dos Três Poderes.",
+    "titulo": "Brasília: capital desde 1960",
+    "texto": "",
     "pagina": "",
     "tema": "br-df",
     "cor": "#1f8fe0",
@@ -880,8 +880,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Bahia",
-    "texto": "Salvador foi a primeira capital do Brasil. O Elevador Lacerda liga a Cidade Baixa à Cidade Alta.",
+    "titulo": "Salvador: primeira capital do Brasil",
+    "texto": "",
     "pagina": "",
     "tema": "br-ba",
     "cor": "#e8302a",
@@ -889,8 +889,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Pernambuco",
-    "texto": "Recife é cortada por rios e tem muitas pontes. Olinda, vizinha, é Patrimônio Mundial.",
+    "titulo": "Recife, cidade das pontes",
+    "texto": "",
     "pagina": "",
     "tema": "br-pe",
     "cor": "#ff8a1f",
@@ -898,8 +898,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Ceará",
-    "texto": "O litoral do Ceará tem dunas, falésias e jangadas. A capital é Fortaleza.",
+    "titulo": "Dunas e jangadas do Ceará",
+    "texto": "",
     "pagina": "",
     "tema": "br-ce",
     "cor": "#ff8a1f",
@@ -907,8 +907,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Maranhão",
-    "texto": "Os Lençóis Maranhenses têm dunas de areia branca e lagoas formadas pela chuva. A capital é São Luís.",
+    "titulo": "Lençóis Maranhenses",
+    "texto": "",
     "pagina": "",
     "tema": "br-ma",
     "cor": "#1f8fe0",
@@ -916,8 +916,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Pará",
-    "texto": "Belém é a capital do Pará. O Ver-o-Peso é um dos mercados mais antigos do Brasil.",
+    "titulo": "Belém e o Ver-o-Peso",
+    "texto": "",
     "pagina": "",
     "tema": "br-pa",
     "cor": "#3fae49",
@@ -925,8 +925,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Amazonas",
-    "texto": "O Teatro Amazonas, em Manaus, foi inaugurado em 1896, no meio da Floresta Amazônica.",
+    "titulo": "Teatro Amazonas: 1896",
+    "texto": "",
     "pagina": "",
     "tema": "br-am",
     "cor": "#3fae49",
@@ -934,8 +934,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Mato Grosso",
-    "texto": "A Chapada dos Guimarães, perto de Cuiabá, tem grandes paredões de pedra.",
+    "titulo": "Chapada dos Guimarães",
+    "texto": "",
     "pagina": "",
     "tema": "br-mt",
     "cor": "#e8302a",
@@ -943,8 +943,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Mato Grosso do Sul",
-    "texto": "O Pantanal é uma das maiores áreas alagáveis do mundo. O tuiuiú é a ave símbolo do Pantanal.",
+    "titulo": "Pantanal: terra do tuiuiú",
+    "texto": "",
     "pagina": "",
     "tema": "br-ms",
     "cor": "#1f8fe0",
@@ -952,8 +952,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Paraná",
-    "texto": "As Cataratas do Iguaçu ficam em Foz do Iguaçu. A araucária é a árvore símbolo do Paraná.",
+    "titulo": "Cataratas do Iguaçu",
+    "texto": "",
     "pagina": "",
     "tema": "br-pr",
     "cor": "#3fae49",
@@ -961,8 +961,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Santa Catarina",
-    "texto": "Florianópolis fica numa ilha, ligada ao continente pela Ponte Hercílio Luz. Blumenau tem casas no estilo enxaimel.",
+    "titulo": "Ponte Hercílio Luz",
+    "texto": "",
     "pagina": "",
     "tema": "br-sc",
     "cor": "#1f8fe0",
@@ -970,8 +970,8 @@ window.CORRE = {
     "ativo": true
    },
    {
-    "titulo": "Rio Grande do Sul",
-    "texto": "O Pampa é o bioma dos campos abertos do Rio Grande do Sul. A capital é Porto Alegre.",
+    "titulo": "Pampa gaúcho",
+    "texto": "",
     "pagina": "",
     "tema": "br-rs",
     "cor": "#3fae49",
@@ -1298,6 +1298,282 @@ window.CORRE = {
     "vegetacao": "campo",
     "marco": "",
     "extra": "pampa"
+   }
+  ]
+ },
+ "perguntas": {
+  "tempo": 12,
+  "semGoiabas": false,
+  "lista": [
+   {
+    "p": "Em que época do ano chove mais em Cachoeiras de Macacu?",
+    "op": [
+     "No verão",
+     "No inverno",
+     "No outono"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "Qual é o clima na maior parte do município?",
+    "op": [
+     "Tropical",
+     "Semiárido",
+     "Temperado"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "O norte do município, mais alto, tem clima…",
+    "op": [
+     "Subtropical",
+     "Semiárido",
+     "Equatorial"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "Por que a serra faz chover tanto no município?",
+    "op": [
+     "Barra a umidade que vem do mar",
+     "Esquenta o ar seco da baixada",
+     "Afasta as nuvens para o oceano"
+    ],
+    "pag": "16",
+    "tema": "Clima"
+   },
+   {
+    "p": "Onde deságua o rio Macacu?",
+    "op": [
+     "Na Baía de Guanabara",
+     "Na Lagoa de Araruama",
+     "No rio Paraíba do Sul"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "As nascentes são surgências naturais de…",
+    "op": [
+     "águas subterrâneas",
+     "águas do mar",
+     "águas de lagoas"
+    ],
+    "pag": "78",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Qual destes rios é afluente do rio Macacu?",
+    "op": [
+     "Rio Guapiaçu",
+     "Rio Paraíba do Sul",
+     "Rio Piraí"
+    ],
+    "pag": "8",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Quantas nascentes o Atlas identificou no município?",
+    "op": [
+     "Mais de 2.500",
+     "Cerca de 250",
+     "Cerca de 25"
+    ],
+    "pag": "9",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Quantas pessoas bebem a água que vem de Cachoeiras de Macacu?",
+    "op": [
+     "Mais de 2 milhões",
+     "Cerca de 60 mil",
+     "Cerca de 10 mil"
+    ],
+    "pag": "8",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "O que piora a água do Macacu no médio e no baixo curso?",
+    "op": [
+     "Esgotos e agrotóxicos",
+     "O excesso de nascentes",
+     "A falta de chuvas"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "O canal de Imunana desviou o rio Macacu para a bacia do rio…",
+    "op": [
+     "Guapimirim",
+     "Paraíba do Sul",
+     "São João"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Qual é o ponto mais alto do município?",
+    "op": [
+     "Pico da Caledônia",
+     "Pedra do Colégio",
+     "Serra do Soarinho"
+    ],
+    "pag": "84",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Qual é a altitude do Pico da Caledônia?",
+    "op": [
+     "2.219 metros",
+     "1.219 metros",
+     "3.219 metros"
+    ],
+    "pag": "84",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Qual é o formato da serra que cerca o município?",
+    "op": [
+     "Ferradura",
+     "Linha reta",
+     "Círculo fechado"
+    ],
+    "pag": "16",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Onde ficam os maiores riscos de inundação?",
+    "op": [
+     "Nas planícies da baixada",
+     "Nos topos das serras",
+     "Nas escarpas íngremes"
+    ],
+    "pag": "82",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Onde é maior o risco de deslizamento de encostas?",
+    "op": [
+     "Nas serras e escarpas",
+     "Nas planícies da baixada",
+     "Nas várzeas dos rios"
+    ],
+    "pag": "82",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Onde se formou a maioria dos núcleos urbanos do município?",
+    "op": [
+     "Nas planícies dos rios",
+     "No alto das serras",
+     "Nas escarpas da serra"
+    ],
+    "pag": "82",
+    "tema": "Núcleos urbanos"
+   },
+   {
+    "p": "Qual localidade foi sede do município até a década de 1920?",
+    "op": [
+     "Japuíba",
+     "Papucaia",
+     "Guapiaçu"
+    ],
+    "pag": "36",
+    "tema": "Núcleos urbanos"
+   },
+   {
+    "p": "Até quando a maior parte da população viveu na área rural?",
+    "op": [
+     "Até os anos 1970",
+     "Até os anos 1900",
+     "Até os anos 2010"
+    ],
+    "pag": "36",
+    "tema": "Núcleos urbanos"
+   },
+   {
+    "p": "O que foi criado em Papucaia em 1951?",
+    "op": [
+     "Uma colônia agrícola",
+     "Uma fábrica de tecidos",
+     "Um porto fluvial"
+    ],
+    "pag": "36",
+    "tema": "Núcleos urbanos"
+   },
+   {
+    "p": "Para onde vai grande parte da produção agrícola do município?",
+    "op": [
+     "Para a Ceasa, no Rio",
+     "Para o porto de Santos",
+     "Para Brasília"
+    ],
+    "pag": "35",
+    "tema": "Núcleos urbanos"
+   },
+   {
+    "p": "Qual produção coloca o município entre os maiores do Brasil?",
+    "op": [
+     "Goiaba",
+     "Uva",
+     "Maçã"
+    ],
+    "pag": "35",
+    "tema": "Núcleos urbanos"
+   },
+   {
+    "p": "Onde nascem os rios Macacu e Guapiaçu?",
+    "op": [
+     "No Parque Estadual dos Três Picos",
+     "No Monumento Natural do Soarinho",
+     "Na Reserva da Baía de Guanabara"
+    ],
+    "pag": "91",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "Como a Mata Atlântica ajuda as águas do município?",
+    "op": [
+     "Ajuda a água a entrar no solo",
+     "Faz a água escorrer mais rápido",
+     "Impede a formação de nascentes"
+    ],
+    "pag": "16",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "O que a retirada da floresta causou nos rios no século XIX?",
+    "op": [
+     "Assoreamento",
+     "Mais nascentes",
+     "Água mais limpa"
+    ],
+    "pag": "80",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "Onde as queimadas são mais comuns no município?",
+    "op": [
+     "Em áreas de capoeira",
+     "Em áreas urbanas",
+     "Em áreas alagadas"
+    ],
+    "pag": "87",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "Quem cuida da Mata Atlântica na bacia do rio Guapiaçu?",
+    "op": [
+     "A REGUA",
+     "O IBGE",
+     "O DNOS"
+    ],
+    "pag": "80",
+    "tema": "Questões ambientais"
    }
   ]
  }

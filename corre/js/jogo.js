@@ -332,7 +332,7 @@ const P = { faixa: 1, x: 0, y: 0, vy: 0, z: 0, rolando: 0, noAr: false, chao: 0,
 let estado = "carregando", tJogo = 0, tIntro = 0, ondaDist = 30;
 function novaCorrida() {
   limparMundo();
-  Object.assign(P, { fichasNovas: 0, faixa: 1, x: 0, y: 0, vy: 0, z: -D0, rolando: 0, noAr: false, chao: 0, tropeco: -99, invencivel: 0, dist: D0, pontos: 0, goiabas: 0, v: RT.velInicial, poder: {}, boia: 0, cont: { goiabasC: 0, dist: 0, pontos: 0 }, sobreVagao: false, continuou: 0, animAcao: null });
+  Object.assign(P, { fichasNovas: 0, perguntasFeitas: [], acertos: 0, faixa: 1, x: 0, y: 0, vy: 0, z: -D0, rolando: 0, noAr: false, chao: 0, tropeco: -99, invencivel: 0, dist: D0, pontos: 0, goiabas: 0, v: RT.velInicial, poder: {}, boia: 0, cont: { goiabasC: 0, dist: 0, pontos: 0 }, sobreVagao: false, continuou: 0, animAcao: null });
   gerarBlocos(-200 - D0); gerarCenario(-180 - D0); gerarPadroes(-180 - D0);
   ondaDist = 60; onda.scale.y = 0.26; onda.visible = false; aguaNivel = 0; SPR.espelho = false; if (nuvemSpr) nuvemSpr.visible = false;
 }
@@ -568,17 +568,47 @@ function pausar() {
   if (estado === "correndo") { estado = "pausa"; SOM.musica(null); mostrar("tela-pausa"); }
   else if (estado === "pausa") { esconder("tela-pausa"); let n = 3; $("contagem").hidden = false; $("contagem").textContent = n; const iv = setInterval(() => { n--; if (n <= 0) { clearInterval(iv); $("contagem").hidden = true; estado = "correndo"; SOM.musica("corrida"); } else $("contagem").textContent = n; }, 600); }
 }
+// volta a correr depois de pagar ou de acertar a pergunta do Atlas
+function retomar() {
+  for (const o of [...obst]) if (o.z > P.z - 25 && o.z - (o.len || 1) < P.z + 2) { cena.remove(o.mesh); obst.splice(obst.indexOf(o), 1); }
+  estado = "correndo"; P.invencivel = 2.5; P.tropeco = -99; aguaNivel = 0; P.y = Math.max(P.y, 0); P.animAcao = null; ondaDist = 6; SOM.musica("corrida");
+}
+// pergunta do Atlas: depois de usar os 3 "continuar" pagos (e, se ligado no editor, quando faltam goiabas)
+const PERG = C.perguntas || {};
+const listaPerguntas = () => (PERG.lista || []).filter(q => q && q.p && Array.isArray(q.op) && q.op.filter(Boolean).length >= 2);
+function perguntar() {
+  // "baralho" guardado no aparelho: só repete depois de mostrar todas; nunca repete na mesma corrida
+  const todas = listaPerguntas(), usadas = P.perguntasFeitas || (P.perguntasFeitas = []);
+  const vistas = Array.isArray(SV.perguntasVistas) ? SV.perguntasVistas : (SV.perguntasVistas = []);
+  let livres = todas.filter(q => !usadas.includes(q.p) && !vistas.includes(q.p));
+  if (!livres.length) { SV.perguntasVistas = vistas.filter(p => usadas.includes(p)); livres = todas.filter(q => !usadas.includes(q.p)); } // acabou o baralho: embaralha de novo
+  if (!livres.length) return fimCorrida();
+  const q = pega(livres); usadas.push(q.p); SV.perguntasVistas.push(q.p); salvar();
+  const ops = q.op.filter(Boolean).map((t, i) => ({ t, certa: i === 0 })).sort(() => Math.random() - 0.5);
+  const el = $("tela-pergunta"); el.querySelector(".pg-tema").textContent = q.tema ? `Pergunta do Atlas · ${q.tema}` : "Pergunta do Atlas";
+  el.querySelector(".pg-texto").textContent = q.p; el.querySelector(".pg-fonte").textContent = q.pag ? `Atlas Macacu, p. ${q.pag}` : "";
+  const box = el.querySelector(".pg-ops"); box.innerHTML = ops.map((o, i) => `<button type="button" data-i="${i}">${esc(o.t)}</button>`).join("");
+  const barra = el.querySelector(".pg-tempo i"), tempo = Math.max(5, +PERG.tempo || 12); let fim = performance.now() + tempo * 1000, acabou = false;
+  mostrar("tela-pergunta"); SOM.fx.alerta();
+  const tic = () => { if (acabou) return; const r = Math.max(0, (fim - performance.now()) / (tempo * 1000)); barra.style.width = r * 100 + "%"; if (r <= 0) responder(-1); else requestAnimationFrame(tic); }; requestAnimationFrame(tic);
+  const responder = i => { if (acabou) return; acabou = true; const certa = ops.findIndex(o => o.certa);
+    box.querySelectorAll("button").forEach((b, k) => { b.disabled = true; b.classList.toggle("certa", k === certa); b.classList.toggle("errada", k === i && i !== certa); });
+    const ok = i === certa; el.querySelector(".pg-res").textContent = ok ? "Acertou! Pode continuar." : i < 0 ? "O tempo acabou." : "Não foi dessa vez.";
+    el.querySelector(".pg-res").className = "pg-res " + (ok ? "ok" : "erro"); ok ? SOM.fx.missao() : SOM.fx.batida();
+    if (ok) { P.acertos = (P.acertos || 0) + 1; }
+    setTimeout(() => { esconder("tela-pergunta"); el.querySelector(".pg-res").textContent = ""; ok ? retomar() : fimCorrida(); }, ok ? 1100 : 2000); };
+  box.onclick = e => { const b = e.target.closest("button[data-i]"); if (b) responder(+b.dataset.i); };
+}
 function oferecerContinuar() {
   const custo = (+IT.continuar || 300) * Math.pow(2, P.continuou);
-  if (SV.goiabas + P.goiabas < custo || P.continuou >= 3) return fimCorrida();
+  if (P.continuou >= 3 || (SV.goiabas + P.goiabas < custo && PERG.semGoiabas)) return listaPerguntas().length ? perguntar() : fimCorrida();
+  if (SV.goiabas + P.goiabas < custo) return fimCorrida();
   $("cont-custo").textContent = fmt(custo); mostrar("tela-continuar");
   let t = 5; $("cont-tempo").textContent = t; clearInterval(oferecerContinuar.iv);
   oferecerContinuar.iv = setInterval(() => { t--; $("cont-tempo").textContent = t; if (t <= 0) { clearInterval(oferecerContinuar.iv); esconder("tela-continuar"); fimCorrida(); } }, 1000);
   $("cont-sim").onclick = () => { clearInterval(oferecerContinuar.iv); esconder("tela-continuar");
     let falta = custo; const daCorrida = Math.min(P.goiabas, falta); P.goiabas -= daCorrida; falta -= daCorrida; SV.goiabas -= falta; salvar(); P.continuou++;
-    // limpa os obstáculos à frente e retoma
-    for (const o of [...obst]) if (o.z > P.z - 25 && o.z - (o.len || 1) < P.z + 2) { cena.remove(o.mesh); obst.splice(obst.indexOf(o), 1); }
-    estado = "correndo"; P.invencivel = 2.5; P.tropeco = -99; aguaNivel = 0; P.y = Math.max(P.y, 0); P.animAcao = null; ondaDist = 6; SOM.musica("corrida"); };
+    retomar(); };
   $("cont-nao").onclick = () => { clearInterval(oferecerContinuar.iv); esconder("tela-continuar"); fimCorrida(); };
 }
 async function fimCorrida() {
@@ -589,6 +619,7 @@ async function fimCorrida() {
   $("fim-pontos").textContent = fmt(P.pontos); $("fim-goiabas").textContent = fmt(P.goiabas); $("fim-dist").textContent = fmt(P.dist) + " m";
   $("fim-recorde").textContent = recorde ? "Novo recorde!" : `Recorde: ${fmt(SV.recorde)}`; $("fim-recorde").classList.toggle("novo", recorde);
   $("fim-missoes").innerHTML = htmlMissoes();
+  $("fim-acertos").hidden = !P.acertos; $("fim-acertos").textContent = `${P.acertos} pergunta${P.acertos > 1 ? "s" : ""} do Atlas certa${P.acertos > 1 ? "s" : ""} nesta corrida`;
   $("fim-fichas").hidden = !P.fichasNovas; $("fim-fichas").innerHTML = `<b>${P.fichasNovas}</b> ficha${P.fichasNovas > 1 ? "s" : ""} nova${P.fichasNovas > 1 ? "s" : ""} no álbum do Atlas`;
   mostrar("tela-fim");
   if (recorde) { SPR.anim = "comemorar"; }
@@ -670,4 +701,4 @@ async function iniciar() {
   if (PRV.auto) { D0 = Math.max(0, PRV.inicio); SV.introVista = true; iniciarCorrida(true); }
 }
 iniciar();
-window.__corre = { R, passo(n) { for (let i = 0; i < n && estado === "correndo"; i++) atualizarCorrida(1 / 60); }, P, SV, get estado() { return estado; }, iniciarCorrida, gesto, M, cena, obst, coletas, goiabas };
+window.__corre = { perguntar, R, passo(n) { for (let i = 0; i < n && estado === "correndo"; i++) atualizarCorrida(1 / 60); }, P, SV, get estado() { return estado; }, iniciarCorrida, gesto, M, cena, obst, coletas, goiabas };

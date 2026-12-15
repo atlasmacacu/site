@@ -117,7 +117,7 @@ const MODELOS_FIXOS = { cerca: "barreira listrada original", cavalete: "cavalete
 function montarSecoes() {
   const it = (s, t) => `<div class="it" data-s="${s}"><span>${t}</span></div>`;
   $("#ed-secoes").innerHTML = `<h4>Trajeto</h4><div class="ed-lista">${it("obstaculos", "🚧 Obstáculos")}${it("paineis", "🪧 Placas informativas")}${it("fases", "🗺️ Fases do trajeto")}${it("placas", "📍 Placas das localidades")}${it("cenario", "🌳 Cenário")}</div>
-    <h4>Conteúdo</h4><div class="ed-lista">${it("fichas", "📖 Fichas do Atlas")}${it("palavras", "🔤 Palavras do dia")}${it("textos", "📝 Textos")}</div>
+    <h4>Conteúdo</h4><div class="ed-lista">${it("perguntas", "❓ Perguntas do Atlas")}${it("fichas", "📖 Fichas do Atlas")}${it("palavras", "🔤 Palavras do dia")}${it("textos", "📝 Textos")}</div>
     <h4>Jogo</h4><div class="ed-lista">${it("ritmo", "⏱️ Ritmo e paisagens")}${it("itens", "⭐ Itens e loja")}</div>
     <h4>Publicação</h4><div class="ed-lista">${it("__historico", "🕘 Histórico e pedidos")}${papel === "dono" ? it("__equipe", "👥 Equipe") : ""}</div>`;
   $("#ed-secoes").onclick = e => { const i = e.target.closest("[data-s]"); if (i) abrir(i.dataset.s); };
@@ -127,7 +127,7 @@ function marcarSecao() { raiz.querySelectorAll("#ed-secoes .it").forEach(i => i.
 function abrir(s) { fecharCampo(); ATUAL = s; marcarSecao(); redesenhar(); }
 function redesenhar() {
   const el = $("#ed-form"), s = ATUAL || "obstaculos", rolar = el.scrollTop; el.innerHTML = "";
-  ({ fases: formFases, obstaculos: formObstaculos, paineis: formPaineis, placas: formPlacas, cenario: formCenario, fichas: formFichas, palavras: formPalavras, textos: formTextos, ritmo: formRitmo, itens: formItens, __historico: formHistorico, __equipe: formEquipe }[s] || formObstaculos)(el);
+  ({ perguntas: formPerguntas, fases: formFases, obstaculos: formObstaculos, paineis: formPaineis, placas: formPlacas, cenario: formCenario, fichas: formFichas, palavras: formPalavras, textos: formTextos, ritmo: formRitmo, itens: formItens, __historico: formHistorico, __equipe: formEquipe }[s] || formObstaculos)(el);
   el.scrollTop = rolar;
 }
 const pegar = cam => cam.reduce((a, k) => a == null ? a : a[k], TRAB);
@@ -193,17 +193,16 @@ function formObstaculos(el) {
   }, () => ({ id: "o" + Date.now().toString(36), nome: "Novo obstáculo", acao: "pular", modelo: "personalizado", forma: "caixas", cor1: "#1f8fe0", cor2: "#ffffff", largura: 1.8, altura: 0.9, profundidade: 0.8, listras: true, texto: "", imagem: "", ativo: true, peso: 2, temas: ["macacu", "rj", "brasil"] }));
 }
 function formPaineis(el) {
-  el.appendChild(h(`<div><h2>Placas informativas</h2><p class="fraco">Painéis grandes fora dos trilhos, dos dois lados, alternando. Bom para curiosidades do Atlas (coloque a página), avisos e imagens. Texto curto lê melhor: o jogador passa rápido.</p></div>`));
+  el.appendChild(h(`<div><h2>Placas informativas</h2><p class="fraco">Placas grandes fora dos trilhos, como as placas das localidades: uma <b>frase curta</b> em letras grandes (até umas 6 palavras, o jogador passa rápido) e, se quiser, uma <b>imagem</b> em cima da frase.</p></div>`));
   intervalo(el, ["CORRE", "paineis", "cada"], "Distância entre um painel e outro", "metros, sorteado entre os dois valores");
   lista(el, ["CORRE", "paineis", "lista"], "Painel", (box, c) => {
     const P = pegar(c), i = c[c.length - 1]; box.querySelector("b").textContent = `${P.titulo || "(sem título)"}${P.ativo === false ? " (desligado)" : ""}`;
     const t = h(`<button title="Ver este painel na prévia">▶ Ver na prévia</button>`); t.onclick = () => previaCom({ painel: i, inicio: inicioDoTema(P.tema) }); box.querySelector(".ed-linha").insertBefore(t, box.querySelector(".ed-linha b").nextSibling);
-    const l1 = h(`<div class="ed-linha"></div>`); txt(l1, [...c, "titulo"], "Título"); marca(l1, [...c, "ativo"], "Ligado"); box.appendChild(l1);
-    txt(box, [...c, "texto"], "Texto", true, "até umas 30 palavras");
+    const l1 = h(`<div class="ed-linha"></div>`); txt(l1, [...c, "titulo"], "Frase curta", false, (pegar([...c, "titulo"]) || "").length + " letras; ideal até 40"); marca(l1, [...c, "ativo"], "Ligado"); box.appendChild(l1);
     const l2 = h(`<div class="ed-linha" style="align-items:flex-end"></div>`); txt(l2, [...c, "pagina"], "Página do Atlas (opcional)"); sel(l2, [...c, "tema"], "Aparece em", opcoesTema()); l2.appendChild(h(`<label style="margin:0 0 6px">Cor</label>`)); cor(l2, [...c, "cor"], "Cor da faixa"); box.appendChild(l2);
-    foto(box, [...c, "imagem"], "Imagem (opcional; fica à direita do texto)");
+    foto(box, [...c, "imagem"], "Imagem (opcional; fica em cima da frase)");
     if (P.imagem) { const b = h(`<p><button>Tirar a imagem</button></p>`); b.querySelector("button").onclick = () => { acao(() => definir([...c, "imagem"], "")); redesenhar(); }; box.appendChild(b); }
-  }, () => ({ titulo: "Novo painel", texto: "", pagina: "", tema: "macacu", cor: "#1f8fe0", imagem: "", ativo: true }));
+  }, () => ({ titulo: "Nova placa", texto: "", pagina: "", tema: "macacu", cor: "#1f8fe0", imagem: "", ativo: true }));
 }
 const MARCOS_RJ = { centro: "Prédios altos (Centro)", arcos: "Arcos da Lapa", bonde: "Bonde e casario (Santa Teresa)", palacio: "Palácio e parque (Quinta da Boa Vista)", estadio: "Estádio (Maracanã)", floresta: "Floresta (Tijuca)", palmeiras: "Palmeiras imperiais (Jardim Botânico)", enseada: "Enseada com o Pão de Açúcar", praia: "Praia com calçadão", praia2: "Praia com o Morro Dois Irmãos", viaduto: "Viaduto e casas (Madureira)" };
 function formPlacas(el) {
@@ -249,6 +248,20 @@ function formCenario(el) {
   intervalo(el, ["CORRE", "cenario", "estacaoCada"], "Distância entre estações de trem", "metros");
   const area = h(`<div class="ed-campo"><label>Nomes das estações de trem <em>um por linha</em></label><textarea rows="4"></textarea></div>`), ta = area.querySelector("textarea");
   ta.value = (K().cenario.estacoes || []).join("\n"); ta.oninput = () => editar(["CORRE", "cenario", "estacoes"], ta.value.split("\n").map(s => s.trim()).filter(Boolean)); ta.onblur = fecharCampo; el.appendChild(area);
+}
+function formPerguntas(el) {
+  el.appendChild(h(`<div><h2>Perguntas do Atlas</h2><p class="fraco">Depois de usar os 3 “continuar” com goiabas, quando a água alcança a Lontrilha aparece uma pergunta: quem acerta continua a corrida, quem erra termina. Perguntas curtas, com respostas curtas. A <b>primeira alternativa é a certa</b> (no jogo elas aparecem embaralhadas). Cada pergunta aparece no máximo uma vez por corrida.</p></div>`));
+  const l = h(`<div class="ed-linha"></div>`); num(l, ["CORRE", "perguntas", "tempo"], "Tempo para responder", "segundos", 1); el.appendChild(l);
+  marca(el, ["CORRE", "perguntas", "semGoiabas"], "Também perguntar quando o jogador não tem goiabas para continuar");
+  const TEMAS_Q = { "Hidrografia": "Hidrografia", "Relevo": "Relevo", "Clima": "Clima", "Núcleos urbanos": "Núcleos urbanos", "Questões ambientais": "Questões ambientais", "Localização": "Localização", "História": "História" };
+  lista(el, ["CORRE", "perguntas", "lista"], "Pergunta", (box, c) => {
+    const Q = pegar(c); box.querySelector("b").textContent = Q.p ? Q.p.slice(0, 60) + (Q.p.length > 60 ? "…" : "") : "(nova pergunta)";
+    txt(box, [...c, "p"], "Pergunta", true, (Q.p || "").length + " letras; ideal até 70");
+    const ops = h(`<div class="ed-campo"><label>Alternativas <em>a 1ª é a certa</em></label></div>`);
+    for (let i = 0; i < 3; i++) { if (!Array.isArray(Q.op)) Q.op = ["", "", ""]; const lin = h(`<div class="ed-linha" style="align-items:center"><span style="width:62px;font-weight:800;color:${i ? "#d62d20" : "#2f9b3a"}">${i ? "Errada" : "Certa"}</span></div>`); txt(lin, [...c, "op", i], ""); ops.appendChild(lin); }
+    box.appendChild(ops);
+    const l2 = h(`<div class="ed-linha"></div>`); txt(l2, [...c, "pag"], "Página do Atlas"); sel(l2, [...c, "tema"], "Tema", TEMAS_Q); box.appendChild(l2);
+  }, () => ({ p: "", op: ["", "", ""], pag: "", tema: "Hidrografia" }));
 }
 function formFichas(el) {
   el.appendChild(h(`<div><h2>Fichas do Atlas</h2><p class="fraco">As fichas aparecem na pista; ao pegar, a informação vai para o álbum. Fatos de Cachoeiras de Macacu devem vir do Atlas, com a página.</p></div>`));
@@ -323,7 +336,7 @@ function ajustarPrevia() {
 }
 function resumo(E) {
   const n = (E.raiz || []).length; if (!n) return ["Nenhuma alteração em relação ao jogo original."];
-  const NOME = { macacu: "Fases de Cachoeiras de Macacu", brasil: "Estados do Brasil", obstaculos: "Obstáculos", padroes: "Tipos de fileira", paineis: "Placas informativas", placas: "Placas das localidades", cenario: "Cenário", fichas: "Fichas do Atlas", palavras: "Palavras do dia", textos: "Textos", ritmo: "Ritmo", temas: "Paisagens", itens: "Itens e loja" };
+  const NOME = { perguntas: "Perguntas do Atlas", macacu: "Fases de Cachoeiras de Macacu", brasil: "Estados do Brasil", obstaculos: "Obstáculos", padroes: "Tipos de fileira", paineis: "Placas informativas", placas: "Placas das localidades", cenario: "Cenário", fichas: "Fichas do Atlas", palavras: "Palavras do dia", textos: "Textos", ritmo: "Ritmo", temas: "Paisagens", itens: "Itens e loja" };
   const g = {}; for (const [c] of E.raiz) { const k = NOME[c[1]] || c[1]; g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, v]) => `${k} (${v} alteração${v > 1 ? "ões" : ""})`);
 }
 window.__editorC = { get TRAB() { return TRAB; }, montarPacote, salvarAgora, abrir, desfazer, refazer, previaCom };
