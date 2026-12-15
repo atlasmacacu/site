@@ -65,11 +65,29 @@ details.guia summary{cursor:pointer;font:700 15px Montserrat,sans-serif}
 details.guia ol,details.guia ul{margin:8px 0 2px;padding-left:20px}details.guia li{margin:4px 0}
 code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
 @media (max-width:600px){.alerta{flex-wrap:wrap}.alerta .mini{margin-left:56px}}
+/* abas */
+.abas{display:flex;gap:6px;border-bottom:2px solid var(--linha);margin:6px 0 4px}
+.abas button{font:800 15px Montserrat,sans-serif;padding:10px 16px;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--ink2);cursor:pointer;margin-bottom:-2px;border-bottom:3px solid transparent}
+.abas button.on{color:var(--ink);border-bottom-color:var(--ouro);background:var(--bg2)}
+.dv-ind{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.dv-sec{border:1px solid var(--linha);border-radius:14px;padding:16px;margin:16px 0;background:var(--bg)}
+.dv-sec h3{font:900 19px Montserrat,sans-serif;margin:0 0 2px}
+.dv-gal{display:flex;gap:12px;overflow-x:auto;padding:6px 0 8px}
+.dv-gal figure{margin:0;flex:0 0 auto;text-align:center}
+.dv-gal img{height:230px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:block;margin-bottom:6px;cursor:zoom-in}
+.dv-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.dv-acoes input{flex:1;min-width:220px;font:14px "Nunito Sans",sans-serif;padding:7px 10px;border:1px solid var(--linha);border-radius:8px}
+.dv-tx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
+.dv-tx div{background:var(--bg2);border-radius:10px;padding:12px}
+.dv-tx b{font:800 14px Montserrat,sans-serif;display:block;margin-bottom:6px}
+.dv-tx pre{white-space:pre-wrap;font:14px/1.5 "Nunito Sans",sans-serif;margin:0 0 8px}
+.dv-dica{background:#fbf6dc;border-left:4px solid var(--ouro);padding:10px 12px;border-radius:6px;font-size:14px;margin-top:10px}
+.mini.canva{background:#7d2ae8;border-color:#7d2ae8;color:#fff}
 </style>
 </head>
 <body>
 <main class="pn">
-<div class="topo-pn"><a href="../">‹ Site do Atlas</a><a href="../jogar/">Página de jogos</a><a href="../jogar/divulgar.html">Divulgação dos jogos</a><a href="https://drive.google.com/drive/folders/1ZCI-rMPHQdF-Evu5k3Bnwo4nt1wcAWWR" target="_blank" rel="noopener">Divulgação do projeto</a><a href="../patrimonios/equipe.html">Fotos recebidas</a></div>
+<div class="topo-pn"><a href="../">‹ Site do Atlas</a><a href="../jogar/">Página de jogos</a><a href="../jogar/divulgar.html">Divulgação dos jogos</a><a href="#divulgacao">Divulgação do projeto</a><a href="../patrimonios/equipe.html">Fotos recebidas</a></div>
 <h1>Painel da equipe</h1>
 <div class="faixa4"></div>
 <p class="linha"><span id="quem">Entre com a conta Google da equipe.</span>
@@ -79,6 +97,8 @@ code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
 <p class="erro" id="erro"></p>
 
 <div id="conteudo" hidden>
+  <nav class="abas" id="abas"><button type="button" data-aba="geral" class="on">Visão geral</button><button type="button" data-aba="divulgacao">Divulgação do projeto</button></nav>
+  <div id="aba-geral">
   <h2>Precisa da sua atenção</h2>
   <div class="alertas" id="alertas"><p class="nota">Verificando…</p></div>
 
@@ -116,7 +136,7 @@ code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
     <a href="https://analytics.google.com/" target="_blank" rel="noopener"><b>Google Analytics</b><small>visitas, instalações do app (evento app_instalado)</small></a>
     <a href="../patrimonios/equipe.html"><b>Fotos recebidas</b><small>aprovar fotos dos patrimônios</small></a>
     <a href="../jogar/divulgar.html"><b>Divulgação dos jogos</b><small>QR codes, cartazes e textos prontos</small></a>
-    <a href="https://drive.google.com/drive/folders/1ZCI-rMPHQdF-Evu5k3Bnwo4nt1wcAWWR" target="_blank" rel="noopener"><b>Divulgação do projeto</b><small>Pasta da equipe no Drive: posts, stories, jornal, textos e Canva</small></a>
+    <a href="#divulgacao"><b>Divulgação do projeto</b><small>posts, stories, jornal, WhatsApp, textos e Canva</small></a>
     <a href="../expedicao/editor.html"><b>Editor da Expedição</b><small>mapa, textos e modelos</small></a>
     <a href="../travessia/editor.html"><b>Editor da Travessia</b><small>fases e textos</small></a>
     <a href="../quemestapoluindo/editor.html"><b>Editor do Quem está poluindo?</b><small>tarefas e mapa</small></a>
@@ -137,6 +157,16 @@ code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
     <li>Sempre <b>www.atlasmacacu.com.br/</b>nome-do-jogo (ex.: <code>atlasmacacu.com.br/ondefica</code>). O endereço do github.io guarda outro login no aparelho.</li>
     <li>App do Atlas: <b>atlasmacacu.com.br/app</b>. Todos os jogos: <b>atlasmacacu.com.br/jogar</b>.</li></ul></details>
   <details class="guia"><summary>Regras do Firebase</summary><p class="nota">As regras ficam no GitHub em <code>firebase/firestore.rules</code>. Sempre que esse arquivo mudar, copie o conteúdo inteiro para o console do Firebase e clique em Publicar. A versão de dez/2026 permite à equipe remover partidas com nomes impróprios (seção “Últimas partidas”).</p></details>
+  </div>
+  <div id="aba-divulgacao" hidden>
+    <h2>Divulgação do projeto <small id="dvData"></small></h2>
+    <p class="sub">Material do Atlas Macacu como um todo, para as redes da Secretaria de Educação, o jornal, o WhatsApp e os grupos de pesquisa. Só a equipe vê esta aba: as imagens e os textos ficam guardados no Firebase, protegidos pelas mesmas regras do painel. Para divulgar um jogo específico, use a <a href="../jogar/divulgar.html">divulgação dos jogos</a>.</p>
+    <nav class="dv-ind" id="dvInd"></nav>
+    <div id="dvCorpo"><p class="nota">Carregando…</p></div>
+    <details class="guia"><summary>Atualizar o material desta aba</summary>
+      <p class="nota">O material vem de um arquivo <code>.zip</code> (kit.json + pasta img). Escolha o arquivo do kit novo para substituir o atual. Os links do Canva já salvos são mantidos.</p>
+      <p><input type="file" id="dvZip" accept=".zip"> <span id="dvMsg" class="nota"></span></p></details>
+  </div>
 </div>
 </main>
 <script type="module">
@@ -347,6 +377,91 @@ document.addEventListener('click', async e => {
     profs();
   } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
 });
+/* ---------- abas ---------- */
+let dvCarregado = false;
+function abrirAba(nome) {
+  document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  $('#aba-geral').hidden = nome !== 'geral'; $('#aba-divulgacao').hidden = nome !== 'divulgacao';
+  if (nome === 'divulgacao' && auth.currentUser && !dvCarregado) divulgacao();
+}
+document.querySelectorAll('#abas button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.aba === 'divulgacao' ? '#divulgacao' : location.pathname); abrirAba(b.dataset.aba); });
+addEventListener('hashchange', () => abrirAba(location.hash === '#divulgacao' ? 'divulgacao' : 'geral'));
+A.onAuthStateChanged(auth, u => { if (u) abrirAba(location.hash === '#divulgacao' ? 'divulgacao' : 'geral'); else dvCarregado = false; });
+
+/* ---------- divulgação do projeto (Firestore: coleção "divulgacao", só a equipe lê e grava) ---------- */
+const CANVA_OK = /^https:\/\/(www\.)?(canva\.com|canva\.link)\//i;
+let dvKit = null;
+async function divulgacao() {
+  dvCarregado = true;
+  const corpo = $('#dvCorpo'); corpo.innerHTML = '<p class="nota">Carregando o material…</p>';
+  let snap;
+  try { snap = await F.getDocs(F.collection(db, 'divulgacao')); }
+  catch (e) {
+    dvCarregado = false;
+    corpo.innerHTML = /permiss/i.test(e.message + e.code)
+      ? '<p class="nota">Sem permissão para ver este material. Entre com uma conta da equipe. Se você já é da equipe, publique a versão nova das regras do Firebase (arquivo <code>firebase/firestore.rules</code> do GitHub, trecho “divulgacao”).</p>'
+      : '<p class="nota">Não foi possível carregar: ' + esc(e.message) + '</p>';
+    return;
+  }
+  const docs = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+  dvKit = docs.kit || null;
+  if (!dvKit) { corpo.innerHTML = '<p class="nota">O material ainda não foi carregado. Abra “Atualizar o material desta aba”, logo abaixo, e escolha o arquivo <code>kit-divulgacao-atlas-macacu.zip</code>.</p>'; $('#dvInd').innerHTML = ''; return; }
+  $('#dvData').textContent = dvKit.atualizado ? 'atualizado em ' + new Date(dvKit.atualizado).toLocaleDateString('pt-BR') : '';
+  const url = {};
+  for (const [id, d] of Object.entries(docs)) if (id.startsWith('img-') && d.d) url[id.slice(4)] = URL.createObjectURL(await (await fetch(d.d)).blob());
+  const canva = dvKit.canva || {};
+  $('#dvInd').innerHTML = dvKit.secoes.map(s => `<a class="mini" href="#dv-${esc(s.id)}">${esc(s.titulo.split(' (')[0])}</a>`).join('');
+  corpo.innerHTML = dvKit.secoes.map(s => `<section class="dv-sec" id="dv-${esc(s.id)}">
+    <h3>${esc(s.titulo)}</h3><p class="sub">${esc(s.sub || '')}</p>
+    ${s.imagens.length ? `<div class="dv-gal">${s.imagens.map((n, k) => url[n] ? `<figure><img src="${url[n]}" alt="${esc(n)}" data-abre="${url[n]}"><a class="mini" href="${url[n]}" download="atlas-macacu-${esc(n)}">${s.imagens.length > 1 ? 'Baixar ' + (k + 1) : 'Baixar imagem'}</a></figure>` : `<figure><p class="nota">${esc(n)} não carregada</p></figure>`).join('')}</div>` : ''}
+    ${s.canva ? `<div class="dv-acoes" data-canva="${esc(s.canva)}">${canva[s.canva] ? `<a class="mini canva" href="${esc(canva[s.canva])}" target="_blank" rel="noopener">Editar no Canva</a><button type="button" class="mini" data-trocar>Trocar link</button>` : `<span class="nota">Link do Canva ainda não cadastrado.</span><button type="button" class="mini" data-trocar>Cadastrar link do Canva</button>`}</div>` : ''}
+    ${s.textos.length ? `<div class="dv-tx">${s.textos.map(x => `<div><b>${esc(x.titulo)}</b><pre>${esc(x.texto)}</pre><button type="button" class="mini" data-copiar>Copiar</button></div>`).join('')}</div>` : ''}
+    ${s.dica ? `<div class="dv-dica">${esc(s.dica)}</div>` : ''}
+  </section>`).join('');
+  corpo.querySelectorAll('[data-abre]').forEach(i => i.onclick = () => open(i.dataset.abre, '_blank'));
+  corpo.querySelectorAll('[data-copiar]').forEach(b => b.onclick = async () => {
+    const tx = b.previousElementSibling.textContent;
+    try { await navigator.clipboard.writeText(tx); } catch (e) { const a = document.createElement('textarea'); a.value = tx; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+    const o = b.textContent; b.textContent = 'Copiado!'; setTimeout(() => b.textContent = o, 1500);
+  });
+  corpo.querySelectorAll('[data-trocar]').forEach(b => b.onclick = () => {
+    const box = b.parentElement, chave = box.dataset.canva;
+    box.innerHTML = `<input type="url" placeholder="Cole aqui o link do design no Canva (https://www.canva.com/design/...)" value="${esc(canva[chave] || '')}"><button type="button" class="mini" data-salvar>Salvar</button><span class="nota"></span>`;
+    box.querySelector('[data-salvar]').onclick = async () => {
+      const v = box.querySelector('input').value.trim(), msg = box.querySelector('.nota');
+      if (v && !CANVA_OK.test(v)) { msg.textContent = 'Use um link do Canva (começa com https://www.canva.com/).'; return; }
+      try { await F.setDoc(F.doc(db, 'divulgacao', 'kit'), {canva: {[chave]: v}}, {merge: true}); dvCarregado = false; divulgacao(); }
+      catch (e) { msg.textContent = 'Não foi possível salvar: ' + e.message; }
+    };
+  });
+}
+
+const carregaJSZip = () => window.JSZip ? Promise.resolve(window.JSZip) : new Promise((ok, erro) => {
+  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+  s.onload = () => ok(window.JSZip); s.onerror = () => erro(new Error('não foi possível carregar o leitor de .zip')); document.head.appendChild(s);
+});
+$('#dvZip').onchange = async ev => {
+  const arq = ev.target.files[0], msg = $('#dvMsg'); if (!arq) return;
+  try {
+    msg.textContent = 'Lendo o arquivo…';
+    const zip = await (await carregaJSZip()).loadAsync(arq);
+    const kj = zip.file('kit.json'); if (!kj) throw new Error('o .zip não tem kit.json');
+    const kit = JSON.parse(await kj.async('string'));
+    if (!Array.isArray(kit.secoes)) throw new Error('kit.json sem a lista de seções');
+    const nomes = [...new Set(kit.secoes.flatMap(s => s.imagens || []))];
+    for (const [i, n] of nomes.entries()) {
+      const f = zip.file('img/' + n); if (!f) throw new Error('falta a imagem img/' + n);
+      const b64 = await f.async('base64');
+      if (b64.length > 1000000) throw new Error(n + ' passa de 750 KB; reduza a imagem');
+      msg.textContent = `Enviando imagem ${i + 1} de ${nomes.length}…`;
+      await F.setDoc(F.doc(db, 'divulgacao', 'img-' + n), {d: 'data:image/jpeg;base64,' + b64, enviado: Date.now()});
+    }
+    await F.setDoc(F.doc(db, 'divulgacao', 'kit'), {versao: kit.versao || '', secoes: kit.secoes, atualizado: Date.now(), por: auth.currentUser.email}, {merge: true});
+    msg.textContent = 'Material atualizado.'; ev.target.value = ''; dvCarregado = false; divulgacao();
+  } catch (e) {
+    msg.textContent = /permiss/i.test(e.message + e.code) ? 'Sem permissão para gravar. Publique a versão nova das regras do Firebase.' : 'Não foi possível carregar: ' + e.message;
+  }
+};
 </script>
 </body>
 </html>

@@ -236,6 +236,11 @@ service cloud.firestore {
         && request.auth.token.email in ['atlasmacacu@gmail.com', 'joaogaspar1409@gmail.com'];
     }
  
+    // Kit de divulgação do projeto (aba do painel): só a equipe lê e grava
+    match /divulgacao/{id} {
+      allow read, write: if equipe();
+    }
+
     // Fotos enviadas pelo público na página Patrimônios (ficam pendentes até a equipe aprovar)
     match /fotos_enviadas/{id} {
       allow create: if request.resource.data.keys().hasOnly(['lugar_id','lugar_nome','nome','instagram','contato','img','largura','altura','autorizo','status','data'])
