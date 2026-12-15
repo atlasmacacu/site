@@ -164,7 +164,7 @@ code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
     <nav class="dv-ind" id="dvInd"></nav>
     <div id="dvCorpo"><p class="nota">Carregando…</p></div>
     <details class="guia"><summary>Atualizar o material desta aba</summary>
-      <p class="nota">O material vem de um arquivo <code>.zip</code> (kit.json + pasta img). Escolha o arquivo do kit novo para substituir o atual. Os links do Canva já salvos são mantidos.</p>
+      <p class="nota">O material vem de um arquivo <code>.zip</code> (kit.json + pasta img). Escolha o arquivo do kit novo para substituir o atual. Os links do Canva que vierem no kit entram automaticamente; os já cadastrados no painel são mantidos.</p>
       <p><input type="file" id="dvZip" accept=".zip"> <span id="dvMsg" class="nota"></span></p></details>
   </div>
 </div>
@@ -456,7 +456,9 @@ $('#dvZip').onchange = async ev => {
       msg.textContent = `Enviando imagem ${i + 1} de ${nomes.length}…`;
       await F.setDoc(F.doc(db, 'divulgacao', 'img-' + n), {d: 'data:image/jpeg;base64,' + b64, enviado: Date.now()});
     }
-    await F.setDoc(F.doc(db, 'divulgacao', 'kit'), {versao: kit.versao || '', secoes: kit.secoes, atualizado: Date.now(), por: auth.currentUser.email}, {merge: true});
+    const atual = (dvKit && dvKit.canva) || {}, canva = {...(kit.canva_padrao || {})};
+    for (const [k, v] of Object.entries(atual)) if (v) canva[k] = v;   // links já cadastrados no painel têm prioridade
+    await F.setDoc(F.doc(db, 'divulgacao', 'kit'), {versao: kit.versao || '', secoes: kit.secoes, canva, atualizado: Date.now(), por: auth.currentUser.email}, {merge: true});
     msg.textContent = 'Material atualizado.'; ev.target.value = ''; dvCarregado = false; divulgacao();
   } catch (e) {
     msg.textContent = /permiss/i.test(e.message + e.code) ? 'Sem permissão para gravar. Publique a versão nova das regras do Firebase.' : 'Não foi possível carregar: ' + e.message;
