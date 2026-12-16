@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Participa, Macacu! · Atlas Macacu</title>
+<meta name="description" content="Mapa colaborativo de Cachoeiras de Macacu: registre o que você vê e sente no município, apoie registros e acompanhe o que a Prefeitura responde.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14231b">
+<link rel="icon" type="image/svg+xml" href="img/icone.svg">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&amp;display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
+<link href="participa.css?v=1" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QPZX380FMJ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QPZX380FMJ');</script>
+</head>
+<body>
+<header class="topo">
+  <a class="topo-logo" href="./" id="logo" aria-label="Participa, Macacu! — início"></a>
+  <span class="topo-turma" id="topoTurma" hidden></span>
+  <a class="topo-atlas" href="../">Atlas Macacu</a>
+</header>
+
+<main id="conteudo">
+  <section id="vMapa" class="vista vista-mapa" aria-label="Mapa">
+    <div id="mapa" role="application" aria-label="Mapa de Cachoeiras de Macacu com os registros"></div>
+    <div class="barra-filtro">
+      <div class="seg" role="group" aria-label="Quem registrou">
+        <button type="button" data-origem="tudo" aria-pressed="true">Tudo</button>
+        <button type="button" data-origem="campo" aria-pressed="false">Escolas</button>
+        <button type="button" data-origem="comunidade" aria-pressed="false">Comunidade</button>
+      </div>
+      <button type="button" class="bt-filtro" id="btFiltros" aria-haspopup="dialog"><span id="icoFiltro"></span><span>Filtros</span><b id="nFiltros" hidden></b></button>
+    </div>
+    <div class="aviso-mapa" id="avisoMapa" hidden></div>
+  </section>
+
+  <section id="vMeus" class="vista vista-tela" hidden aria-labelledby="tMeus"></section>
+  <section id="vTurma" class="vista vista-tela" hidden aria-labelledby="tTurma"></section>
+  <section id="vMais" class="vista vista-tela" hidden aria-labelledby="tMais"></section>
+</main>
+
+<aside class="folha" id="folha" hidden aria-live="polite"></aside>
+
+<nav class="nav" aria-label="Seções">
+  <button type="button" data-vista="mapa" aria-current="page"><span data-ico="mapa"></span><span>Mapa</span></button>
+  <button type="button" data-vista="meus"><span data-ico="lista"></span><span>Meus</span></button>
+  <button type="button" class="nav-registrar" id="btRegistrar" aria-label="Registrar"><span data-ico="mais"></span><span>Registrar</span></button>
+  <button type="button" data-vista="turma"><span data-ico="turma"></span><span>Turma</span></button>
+  <button type="button" data-vista="mais"><span data-ico="info"></span><span>Saber mais</span></button>
+</nav>
+
+<div class="reg" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="regTitulo"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module" src="participa.js?v=1"></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}))</script>
+</body>
+</html>

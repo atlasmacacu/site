@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equipe · Participa, Macacu!</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14231b">
+<link rel="icon" type="image/svg+xml" href="img/icone.svg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&amp;display=swap" rel="stylesheet">
+<link href="participa.css?v=1" rel="stylesheet">
+<style>
+body{overflow:auto}
+.eq{max-width:860px;margin:0 auto;padding:calc(var(--topo) + 16px) 16px 40px}
+.alerta{background:#fbe3d6;color:#9a4719;border-radius:99px;font-size:12px;font-weight:800;padding:3px 9px}
+.mod-foto{width:100%;max-height:320px;object-fit:cover;border-radius:12px;background:#eef2ee;margin:8px 0;display:block}
+.dem-col{display:grid;gap:8px}
+.grade2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.grade2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topo"><a class="topo-logo" href="./" id="logo" aria-label="Participa, Macacu!"></a><span class="topo-turma">Equipe</span><a class="topo-atlas" href="../painel/">Painel do Atlas</a></header>
+<main class="eq" id="eq"><p class="vazio">Carregando…</p></main>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status" hidden style="bottom:20px"></div>
+<script type="module" src="equipe.js?v=1"></script>
+</body>
+</html>

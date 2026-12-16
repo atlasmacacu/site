@@ -311,5 +311,59 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if aprovador();
     }
+    // ===== Participa, Macacu! =====
+    function pmLogado() { return request.auth != null; }
+    function pmConta() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function pmProf(campo) { return campo != null && request.auth != null && exists(/databases/$(database)/documents/pm_campos/$(campo)) && get(/databases/$(database)/documents/pm_campos/$(campo)).data.uid == request.auth.uid; }
+    function pmNovoOk(d) {
+      return d.uid == request.auth.uid && d.status == 'pendente' && d.apoios == 0 && d.demanda == null
+        && d.lat is number && d.lon is number && d.lat > -23 && d.lat < -22 && d.lon > -43.2 && d.lon < -42.3
+        && d.cat is string && d.cat.size() < 20 && d.polo in ['+', '-'] && d.sent is string
+        && d.texto is string && d.texto.size() <= 600 && d.apelido is string && d.apelido.size() <= 30
+        && (d.origem == 'comunidade' && d.campo == null
+            || d.origem == 'campo' && d.campo is string && exists(/databases/$(database)/documents/pm_campos/$(d.campo))
+               && get(/databases/$(database)/documents/pm_campos/$(d.campo)).data.encerrado == false);
+    }
+    match /pm_registros/{rid} {
+      allow read: if resource.data.status == 'publicado' || (pmLogado() && resource.data.uid == request.auth.uid) || equipe() || pmProf(resource.data.campo);
+      allow create: if pmLogado() && pmNovoOk(request.resource.data);
+      allow update: if equipe()
+        || (pmProf(resource.data.campo) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && resource.data.status in ['pendente', 'revisado', 'oculto'] && request.resource.data.status in ['pendente', 'revisado', 'oculto'])
+        || (pmLogado() && resource.data.status == 'publicado' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['apoios'])
+            && request.resource.data.apoios == resource.data.apoios + 1
+            && !exists(/databases/$(database)/documents/pm_registros/$(rid)/apoios/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/pm_registros/$(rid)/apoios/$(request.auth.uid)));
+      allow delete: if equipe();
+      match /apoios/{uid} {
+        allow get: if (pmLogado() && request.auth.uid == uid) || equipe();
+        allow list: if equipe();
+        allow create: if pmLogado() && request.auth.uid == uid
+          && getAfter(/databases/$(database)/documents/pm_registros/$(rid)).data.apoios == get(/databases/$(database)/documents/pm_registros/$(rid)).data.apoios + 1;
+        allow update: if false;
+        allow delete: if equipe();
+      }
+    }
+    match /pm_fotos/{rid} {
+      allow get: if equipe() || (exists(/databases/$(database)/documents/pm_registros/$(rid)) && (
+        get(/databases/$(database)/documents/pm_registros/$(rid)).data.status == 'publicado'
+        || (pmLogado() && get(/databases/$(database)/documents/pm_registros/$(rid)).data.uid == request.auth.uid)
+        || pmProf(get(/databases/$(database)/documents/pm_registros/$(rid)).data.campo)));
+      allow list: if equipe();
+      allow create: if pmLogado() && request.resource.data.uid == request.auth.uid && request.resource.data.img is string
+        && request.resource.data.img.size() < 900000
+        && getAfter(/databases/$(database)/documents/pm_registros/$(rid)).data.uid == request.auth.uid;
+      allow update, delete: if equipe();
+    }
+    match /pm_campos/{cod} {
+      allow get: if true;
+      allow list: if resource.data.relatoPublico == true || (pmLogado() && resource.data.uid == request.auth.uid) || equipe();
+      allow create: if pmConta() && request.resource.data.uid == request.auth.uid && cod.size() == 6
+        && request.resource.data.prof is string && request.resource.data.prof.size() <= 80 && request.resource.data.encerrado == false;
+      allow update: if equipe() || (pmConta() && resource.data.uid == request.auth.uid && request.resource.data.uid == resource.data.uid);
+      allow delete: if equipe() || (pmConta() && resource.data.uid == request.auth.uid);
+    }
+    match /pm_demandas/{id} { allow read: if true; allow write: if equipe(); }
+    match /pm_contatos/{id} { allow read, write: if equipe(); }
   }
 }
