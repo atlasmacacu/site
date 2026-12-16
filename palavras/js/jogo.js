@@ -34,7 +34,15 @@ addEventListener("atlasjogador", async e => {
 let est = { tentativas: [], fim: false, acertou: false, inicio: 0, tempo: 0, salvo: false };
 try { est = { ...est, ...JSON.parse(localStorage.getItem(CHAVE) || "{}") }; } catch {}
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch {} };
-let atual = [];
+let atual = [];   // só as letras digitadas nas casas que ainda não foram acertadas
+
+/* casas já acertadas em tentativas anteriores ficam fixas na linha seguinte */
+const fixas = () => { const f = Array(NL).fill(null); est.tentativas.forEach(p => avaliar(p).forEach((r, i) => { if (r === "certo") f[i] = LETRAS[i]; })); return f; };
+const livres = () => fixas().filter(x => !x).length;
+function compor() {   // linha atual: fixas + digitadas, na ordem das casas livres
+  const f = fixas(); let k = 0;
+  return f.map(x => x || atual[k++] || "");
+}
 
 /* ---------- avaliação (igual ao Termo/Wordle, sem acento) ---------- */
 function avaliar(palpite) {
@@ -51,12 +59,14 @@ function desenharTabuleiro() {
   for (let l = 0; l < MAXT; l++) {
     const linha = document.createElement("div"); linha.className = "linha";
     const palpite = est.tentativas[l], res = palpite ? avaliar(palpite) : null;
-    const letras = palpite || (l === est.tentativas.length && !est.fim ? atual : []);
+    const linhaAtual = !palpite && l === est.tentativas.length && !est.fim;
+    const letras = palpite || (linhaAtual ? compor() : []);
+    const fx = linhaAtual ? fixas() : [];
     let k = 0;
     ALVO.forEach(c => {
       const d = document.createElement("span");
       if (!/[A-Z]/.test(c)) { d.className = "espaco"; linha.appendChild(d); return; }
-      d.className = "t" + (res ? " " + res[k] : "") + (letras[k] ? " cheio" : "");
+      d.className = "t" + (res ? " " + res[k] : "") + (fx[k] ? " fixa" : letras[k] ? " cheio" : "");
       d.textContent = letras[k] || "";
       if (res) d.style.animationDelay = (k * 60) + "ms";
       linha.appendChild(d); k++;
@@ -98,14 +108,14 @@ function tecla(c) {
   if (est.fim || bloqueado) return;
   if (c === "⌫") { atual.pop(); return desenharTabuleiro(); }
   if (c === "↵") return enviar();
-  if (!/^[A-Z]$/.test(c) || atual.length >= NL) return;
+  if (!/^[A-Z]$/.test(c) || atual.length >= livres()) return;
   if (!est.inicio) { est.inicio = Date.now(); guardar(); }
   atual.push(c); desenharTabuleiro();
 }
 function enviar() {
-  if (atual.length < NL) { aviso(`A palavra tem ${NL} letras.`); sacudir(); return; }
+  if (atual.length < livres()) { aviso(livres() < NL ? "Preencha as casas que faltam." : `A palavra tem ${NL} letras.`); sacudir(); return; }
   if (!$("nome").value.trim()) { aviso("Digite seu nome ao lado para entrar no ranking.", 2600); $("nome").focus(); return; }
-  est.tentativas.push(atual); atual = [];
+  est.tentativas.push(compor()); atual = [];
   const certo = est.tentativas.at(-1).join("") === LETRAS.join("");
   if (certo || est.tentativas.length >= MAXT) {
     est.fim = true; est.acertou = certo;

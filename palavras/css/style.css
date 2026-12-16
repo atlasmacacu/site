@@ -49,6 +49,7 @@ input[type=text]:focus{outline:3px solid var(--laranja);outline-offset:1px}
 .t{width:var(--tam,48px);height:var(--tam,48px);border:2px solid #c9c4b4;background:#fff;display:flex;align-items:center;justify-content:center;
   font-weight:800;font-size:calc(var(--tam,48px) * .5);text-transform:uppercase;user-select:none}
 .t.cheio{border-color:var(--tinta)}
+.t.fixa{background:var(--certo);color:#fff;border-color:transparent;opacity:.85}
 .t.certo,.t.meio,.t.errado{color:#fff;border-color:transparent;animation:vira .45s ease both}
 .t.certo{background:var(--certo)} .t.meio{background:var(--meio)} .t.errado{background:var(--errado)}
 @keyframes vira{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
