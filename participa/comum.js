@@ -17,7 +17,7 @@ export const FB = {
   appId: "1:998354576277:web:8cf3240035277cab888c9c"
 };
 const VER = '10.12.2';
-const EQUIPE = ['atlasmacacu@gmail.com', 'joaogaspar1409@gmail.com', 'angelinairibarrem@gmail.com', 'lerocha@id.uff.br', 'danielroberti@id.uff.br'];
+export const EQUIPE = ['atlasmacacu@gmail.com', 'joaogaspar1409@gmail.com', 'angelinairibarrem@gmail.com', 'lerocha@id.uff.br', 'danielroberti@id.uff.br'];
 
 let _fb = null;
 export async function fb() {
