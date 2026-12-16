@@ -229,3 +229,7 @@ input.inp:focus,select.inp:focus,textarea.inp:focus{outline:none;border-color:va
 .leaflet-tooltip.pm-rotulo:before,.leaflet-tooltip.pm-rotulo-loc:before{display:none}
 .leaflet-tooltip.pm-rotulo-loc{background:none;border:0;box-shadow:none}
 .z-baixo .pm-rotulo-loc{display:none}
+.topo .ai-bt.ai-dentro{margin:0 0 0 8px;padding:6px 10px 6px 6px;font-size:13px;gap:6px;box-shadow:none;flex:none}
+.topo .ai-bt.ai-dentro img{width:22px;height:22px;border-radius:6px}
+.topo .ai-bt.ai-dentro .ai-x{display:none}
+@media (max-width:420px){.topo .ai-bt.ai-dentro.on ~ .topo-atlas,.topo:has(.ai-bt.on) .topo-atlas{display:none}}

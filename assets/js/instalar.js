@@ -24,7 +24,10 @@
   const NA_RAIZ = ATLAS && !/\/app\/?$/.test(location.pathname);   // no site comum: o botão leva para /app/
   const URL_JOGO = ATLAS ? RAIZ + 'app/' : new URL('./', location.href).href.split('?')[0];
   const ICONE = ATLAS ? RAIZ + 'assets/app/icone-192.png' : `${RAIZ}assets/app/jogos/${JOGO}-192.png`;
-  const OQUE = ATLAS ? 'o app do Atlas' : 'o jogo';
+  // Ferramentas que não são jogos (ex.: participa): o painel fala em "app" em vez de "jogo"
+  const FERRAMENTA = (eu?.dataset.tipo || '') === 'app';
+  const OQUE = ATLAS ? 'o app do Atlas' : FERRAMENTA ? 'o app' : 'o jogo';
+  const T = h => !FERRAMENTA ? h : h.replace(/Jogo gratuito do Atlas Macacu/g, 'Ferramenta gratuita do Atlas Macacu').replace(/Este jogo/g, 'Este app').replace(/este jogo/g, 'este app').replace(/O jogo/g, 'O app').replace(/o jogo/g, 'o app').replace(/do jogo/g, 'do app').replace(/no jogo/g, 'no app').replace(/jogando/g, 'usando').replace(/outros jogos/g, 'os jogos');
   const CHAVE_FECHADO = 'atlas_instalar_fechado_' + JOGO;
 
   // Onde o botão aparece em cada jogo (tela inicial). Jogos novos: aparece no canto inferior esquerdo.
@@ -34,6 +37,7 @@
     travessia: {menu: '#tela-inicio', pos: 'be'},
     expedicao: {menu: '#tela-inicio', pos: 'be'},
     quemestapoluindo: {menu: '#tela-menu', pos: 'bd'},
+    participa: {menu: '', pos: 'be', dentro: '#instalarAqui'},
     app: {menu: '', pos: 'be', so: () => /^#?(inicio)?$/.test(location.hash)}   // site: só na página inicial
   };
   const CONF = TELAS[JOGO] || {menu: '', pos: 'be'};
@@ -110,7 +114,7 @@
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     bt = document.createElement('button');
     bt.type = 'button'; bt.className = 'ai-bt ai-' + CONF.pos;
-    bt.setAttribute('aria-label', 'Instalar o jogo ' + info.titulo + ' como aplicativo');
+    bt.setAttribute('aria-label', 'Instalar ' + (FERRAMENTA ? '' : 'o jogo ') + info.titulo + ' como aplicativo');
     bt.innerHTML = `<img src="${ICONE}" alt="">${ATLAS ? 'Instalar o app' : 'Instalar'}<span class="ai-x" role="button" aria-label="Esconder">×</span>`;
     bt.onclick = e => {
       if (e.target.closest('.ai-x')) { e.stopPropagation(); try { localStorage.setItem(CHAVE_FECHADO, Date.now()); } catch (_) {} bt.classList.remove('on'); return; }
@@ -178,7 +182,7 @@
     }
     const f = document.createElement('div');
     f.className = 'ai-fundo';
-    f.innerHTML = `<div class="ai-cx" role="dialog" aria-modal="true" aria-labelledby="ai-t">
+    f.innerHTML = T(`<div class="ai-cx" role="dialog" aria-modal="true" aria-labelledby="ai-t">
       <div class="ai-faixa"></div>
       <header><img src="${ICONE}" alt=""><div><h2 id="ai-t">${nome}</h2><small>${ATLAS ? 'Atlas, mapas e jogos de Cachoeiras de Macacu' : 'Jogo gratuito do Atlas Macacu'}</small></div></header>
       <div class="ai-co">${NO_APP_ATLAS ? '' : `<p style="margin-top:0;font-size:14px;color:#4b5a51">Instalar é opcional: ${OQUE} funciona direto aqui no navegador. Instale só se quiser o ícone na tela.</p>`}${corpo}
@@ -187,7 +191,7 @@
           <img src="${RAIZ}assets/img/logo-escuro.png" alt="Atlas Macacu">
           <div><b>Conheça o Atlas Macacu</b><br><span>Leia o Atlas, veja os mapas de Cachoeiras de Macacu e outros jogos.</span></div></a>`}
         <button class="ai-fechar" type="button" data-a="fechar">${ATLAS ? 'Continuar no navegador' : NO_APP_ATLAS ? 'Continuar jogando aqui' : 'Continuar jogando no navegador'}</button>
-      </div></div>`;
+      </div></div>`);
     document.body.appendChild(f);
     atualiza();
     const fecha = () => { f.remove(); atualiza(); };
