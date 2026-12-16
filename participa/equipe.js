@@ -20,14 +20,15 @@ async function inicio() {
     return;
   }
   tela();
+  const h = location.hash.match(/^#r=([\w-]+)/); if (h) editaRegistro(h[1]);
 }
 function tela() {
-  const abas = [['mod', 'Moderação'], ['dem', 'Demandas'], ['con', 'Contatos'], ['dad', 'Dados abertos']];
+  const abas = [['mod', 'Moderação'], ['pub', 'Publicados'], ['dem', 'Demandas'], ['con', 'Contatos'], ['dad', 'Dados abertos']];
   E.innerHTML = `<h1 class="tela-tit">Painel da equipe</h1><p class="tela-sub">${esc(U.email)} · <button type="button" id="sai" style="border:0;background:none;color:var(--verde2);font-weight:800;text-decoration:underline">sair</button></p>
     <div class="abas" role="tablist">${abas.map(([k, t]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('')}</div><div id="corpo"></div>`;
   $('#sai').onclick = async () => { await sair(); inicio(); };
   $$('[data-aba]').forEach(b => b.onclick = () => { aba = b.dataset.aba; tela(); });
-  ({mod: moderacao, dem: demandas, con: contatos, dad: abertos})[aba]();
+  ({mod: moderacao, pub: publicados, dem: demandas, con: contatos, dad: abertos})[aba]();
 }
 
 /* ---------- moderação ---------- */
@@ -57,7 +58,7 @@ async function moderacao() {
       <p class="meta">${r.origem === 'campo' ? `Turma ${esc(r.turma)} · ${esc(r.escolaNome)} · código ${esc(r.campo)}` : `Comunidade${r.apelido ? ' · ' + esc(r.apelido) : ''}`} · ${quando(r.criado)} · <a href="https://www.google.com/maps?q=${r.lat},${r.lon}" target="_blank" rel="noopener">ver o local</a></p>
       <div class="linha-acoes"><button class="bt bt-esc" type="button" data-a="pub">${ico('ok')}Publicar</button>
         ${r.polo === '-' ? `<button class="bt" type="button" data-a="nova">Publicar e criar demanda</button>` : ''}
-        <button class="bt bt-leve" type="button" data-a="ajuste">Pedir ajuste</button><button class="bt bt-leve" type="button" data-a="recusa">Não publicar</button></div>
+        <button class="bt bt-leve" type="button" data-a="ajuste">Pedir ajuste</button><button class="bt bt-leve" type="button" data-a="recusa">Não publicar</button><button class="bt bt-leve" type="button" data-a="editar">Editar ou excluir</button></div>
       ${perto.length ? `<div class="parecido"><b>Demandas parecidas por perto</b>${perto.map(d => `<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span style="flex:1;font-size:14px">${esc(d.titulo || 'Demanda')} · ${Math.round(distancia(d, r))} m · ${(d.registros || []).length} registro(s)</span><button class="bt bt-leve" type="button" data-junta="${d.id}">Publicar e juntar</button></div>`).join('')}</div>` : ''}`;
     f.appendChild(el);
     fs.getDoc(fs.doc(db, 'pm_fotos', r.id)).then(x => { const p = el.querySelector('[data-foto]'); if (x.exists()) p.outerHTML = `<img class="mod-foto" src="${x.data().img}" alt="">`; else p.textContent = 'Sem foto'; }).catch(() => {});
@@ -87,7 +88,94 @@ async function moderacao() {
     })();
     el.querySelector('[data-a=ajuste]').onclick = () => motivo('ajuste', 'Pedir ajuste');
     el.querySelector('[data-a=recusa]').onclick = () => motivo('recusado', 'Não publicar');
+    el.querySelector('[data-a=editar]').onclick = () => editaRegistro(r.id);
   }
+}
+
+
+/* ---------- publicados: editar o que já está no mapa ---------- */
+let buscaPub = '', catPub = '';
+async function publicados() {
+  const c = $('#corpo'); c.innerHTML = '<p class="vazio">Carregando…</p>';
+  const {fs, db} = await fb();
+  const s = await fs.getDocs(fs.query(fs.collection(db, 'pm_registros'), fs.where('status', 'in', ['publicado', 'ajuste', 'recusado', 'oculto']), fs.limit(3000)));
+  const todos = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => ts(b.criado) - ts(a.criado));
+  const sem = x => String(x || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  c.innerHTML = `<p class="meta" style="margin-bottom:10px">Registros já moderados. Toque em um para corrigir categoria, texto, ponto no mapa ou foto, ou para tirar do mapa.</p>
+    <input class="inp" id="pBusca" placeholder="Procurar por texto, localidade, escola, turma ou apelido" value="${esc(buscaPub)}">
+    <select class="inp" id="pCat" style="margin-top:8px"><option value="">Todas as categorias</option>${D.categorias.map(k => `<option value="${k.id}" ${k.id === catPub ? 'selected' : ''}>${esc(k.nome)}</option>`).join('')}</select>
+    <div id="pLista" style="margin-top:12px"></div>`;
+  const desenha = () => {
+    const q = sem(buscaPub);
+    const l = todos.filter(r => (!catPub || r.cat === catPub) && (!q || sem([r.texto, r.loc, r.escolaNome, r.turma, r.apelido].join(' ')).includes(q))).slice(0, 200);
+    $('#pLista').innerHTML = l.map(r => { const k = D.cat[r.cat] || D.cat.outro; return `<button type="button" class="item" data-r="${r.id}"><span class="item-mini" style="background:${k.cor}">${ico(k.id)}</span><span class="item-corpo"><b>${esc(k.nome)}${r.loc ? ' · ' + esc(r.loc) : ''}</b><span>${esc((r.texto || 'sem texto').slice(0, 80))} · ${quando(r.criado)}</span></span><span class="chip-st st-${r.status}">${STATUS[r.status] || r.status}</span></button>`; }).join('') || '<p class="vazio">Nenhum registro encontrado.</p>';
+    $$('#pLista [data-r]').forEach(b => b.onclick = () => editaRegistro(b.dataset.r));
+  };
+  $('#pBusca').oninput = e => { buscaPub = e.target.value; desenha(); };
+  $('#pCat').onchange = e => { catPub = e.target.value; desenha(); };
+  desenha();
+}
+async function editaRegistro(id) {
+  const {fs, db} = await fb();
+  const sr = await fs.getDoc(fs.doc(db, 'pm_registros', id));
+  if (!sr.exists()) { toast('Registro não encontrado.'); return; }
+  const r = sr.data();
+  let foto = null; try { const f = await fs.getDoc(fs.doc(db, 'pm_fotos', id)); if (f.exists()) foto = f.data().img; } catch (e) {}
+  let dems = []; try { dems = (await fs.getDocs(fs.collection(db, 'pm_demandas'))).docs.map(d => ({id: d.id, ...d.data()})); } catch (e) {}
+  const opt = (v, t, at) => `<option value="${v}" ${v === at ? 'selected' : ''}>${esc(t)}</option>`;
+  abreModal(`<h2>Editar registro</h2>
+    <p class="meta">${r.origem === 'campo' ? `Turma ${esc(r.turma)} · ${esc(r.escolaNome)}` : `Comunidade${r.apelido ? ' · ' + esc(r.apelido) : ''}`} · ${quando(r.criado)} · ${r.apoios || 0} apoio(s)</p>
+    ${foto ? `<img class="mod-foto" src="${foto}" alt=""><label class="campo" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="eSemFoto" style="width:22px;height:22px">Apagar a foto (por exemplo, se aparecer rosto ou placa)</label>` : '<p class="dica">Sem foto.</p>'}
+    <label class="campo" for="eSt">Situação</label><select class="inp" id="eSt">${opt('publicado', 'Publicado no mapa', r.status)}${opt('oculto', 'Tirar do mapa (ocultar)', r.status)}${opt('ajuste', 'Pedir ajuste a quem registrou', r.status)}${opt('recusado', 'Não publicar', r.status)}</select>
+    <label class="campo" for="eMot">Motivo (aparece para quem registrou, se não estiver publicado)</label><input class="inp" id="eMot" maxlength="300" value="${esc(r.motivo || '')}">
+    <div class="grade2"><div><label class="campo" for="eCat">Categoria</label><select class="inp" id="eCat">${D.categorias.map(k => opt(k.id, k.nome, r.cat)).join('')}</select></div>
+      <div><label class="campo" for="ePolo">O ponto é</label><select class="inp" id="ePolo">${opt('+', 'Positivo', r.polo)}${opt('-', 'Precisa melhorar', r.polo)}</select></div>
+      <div><label class="campo" for="eSen">Sentimento</label><select class="inp" id="eSen">${D.sentimentos.map(k => opt(k.id, k.nome, r.sent)).join('')}</select></div>
+      <div><label class="campo" for="eLoc">Localidade</label><input class="inp" id="eLoc" value="${esc(r.loc || '')}" maxlength="60"></div></div>
+    <label class="campo" for="eTxt">Texto</label><textarea class="inp" id="eTxt" rows="3" maxlength="600">${esc(r.texto || '')}</textarea>
+    ${r.origem !== 'campo' ? `<label class="campo" for="eApe">Apelido</label><input class="inp" id="eApe" maxlength="30" value="${esc(r.apelido || '')}">` : ''}
+    <div class="grade2"><div><label class="campo" for="eLat">Latitude</label><input class="inp" id="eLat" inputmode="decimal" value="${r.lat}"></div><div><label class="campo" for="eLon">Longitude</label><input class="inp" id="eLon" inputmode="decimal" value="${r.lon}"></div></div>
+    <p class="dica">Para mover o ponto, cole as coordenadas do Google Maps (ex.: -22.46550, -42.65250) no campo Latitude. <a href="https://www.google.com/maps?q=${r.lat},${r.lon}" target="_blank" rel="noopener">Ver o ponto atual</a></p>
+    <label class="campo" for="eDem">Demanda</label><select class="inp" id="eDem"><option value="">Nenhuma</option>${dems.map(d => opt(d.id, d.titulo || d.id, r.demanda || '')).join('')}</select>
+    <p class="erro" id="eErro"></p>
+    <div class="linha-acoes"><a class="bt bt-leve" href="./#r=${id}" target="_blank" rel="noopener">${ico('mapa')}Ver no mapa</a><button class="bt bt-leve" type="button" id="eF">Cancelar</button><button class="bt bt-pri" type="button" id="eSalva" style="flex:1">Salvar</button></div>
+    <div class="caixa" style="margin-top:16px;border-color:#e8b8a0"><b>Excluir de vez</b><p class="dica">Apaga o registro, a foto e os apoios. Não dá para desfazer. Para só tirar do mapa, use a situação "Tirar do mapa (ocultar)".</p><button class="bt bt-leve" type="button" id="eDel" style="color:#9a3412;border-color:#e8b8a0">Excluir registro</button></div>`);
+  $('#eDel').onclick = async () => {
+    if (!confirm('Excluir este registro de vez? A foto e os apoios também serão apagados e não dá para desfazer.')) return;
+    try {
+      const ap = await fs.getDocs(fs.collection(db, 'pm_registros', id, 'apoios'));
+      const lote = fs.writeBatch(db);
+      ap.docs.forEach(d => lote.delete(fs.doc(db, 'pm_registros', id, 'apoios', d.id)));
+      lote.delete(fs.doc(db, 'pm_fotos', id));
+      if (r.demanda && dems.some(d => d.id === r.demanda)) lote.update(fs.doc(db, 'pm_demandas', r.demanda), {registros: (dems.find(d => d.id === r.demanda).registros || []).filter(x => x !== id), atualizado: fs.serverTimestamp()});
+      lote.delete(fs.doc(db, 'pm_registros', id));
+      await lote.commit();
+      fechaModal(); history.replaceState(null, '', location.pathname); toast('Registro excluído.');
+      if (aba === 'pub') publicados(); else if (aba === 'mod') moderacao();
+    } catch (e) { $('#eErro').textContent = msgErro(e); }
+  };
+  $('#eLat').oninput = e => { const m = e.target.value.match(/(-?\d+[.,]\d+)\s*[,;\s]\s*(-?\d+[.,]\d+)/); if (m) { e.target.value = m[1].replace(',', '.'); $('#eLon').value = m[2].replace(',', '.'); } };
+  $('#eF').onclick = () => { fechaModal(); history.replaceState(null, '', location.pathname); };
+  $('#eSalva').onclick = async () => {
+    const lat = parseFloat($('#eLat').value.replace(',', '.')), lon = parseFloat($('#eLon').value.replace(',', '.'));
+    if (!(lat > -23 && lat < -22 && lon > -43.2 && lon < -42.3)) return $('#eErro').textContent = 'Coordenadas fora de Cachoeiras de Macacu.';
+    const novaDem = $('#eDem').value || null, antDem = r.demanda || null;
+    const v = {status: $('#eSt').value, motivo: $('#eMot').value.trim(), cat: $('#eCat').value, polo: $('#ePolo').value, sent: $('#eSen').value, loc: $('#eLoc').value.trim(), texto: $('#eTxt').value.trim(), lat, lon, demanda: novaDem, editadoPor: U.email, editadoEm: fs.serverTimestamp()};
+    if ($('#eApe')) v.apelido = $('#eApe').value.trim();
+    if ($('#eSemFoto') && $('#eSemFoto').checked) v.temFoto = false;
+    try {
+      const lote = fs.writeBatch(db);
+      lote.update(fs.doc(db, 'pm_registros', id), v);
+      if (novaDem !== antDem) {
+        if (antDem && dems.some(d => d.id === antDem)) lote.update(fs.doc(db, 'pm_demandas', antDem), {registros: (dems.find(d => d.id === antDem).registros || []).filter(x => x !== id), atualizado: fs.serverTimestamp()});
+        if (novaDem) lote.update(fs.doc(db, 'pm_demandas', novaDem), {registros: fs.arrayUnion(id), atualizado: fs.serverTimestamp()});
+      }
+      await lote.commit();
+      if ($('#eSemFoto') && $('#eSemFoto').checked) await fs.deleteDoc(fs.doc(db, 'pm_fotos', id));
+      fechaModal(); history.replaceState(null, '', location.pathname); toast('Registro atualizado.');
+      if (aba === 'pub') publicados();
+    } catch (e) { $('#eErro').textContent = msgErro(e); }
+  };
 }
 
 /* ---------- demandas ---------- */

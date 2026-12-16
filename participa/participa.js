@@ -1,5 +1,5 @@
 /* Participa, Macacu! — app público (mapa, registrar, apoiar, meus registros, turma, saber mais) */
-import {fb, usuario, garanteUsuario, entrarGoogle, sair, msgErro, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA,
+import {fb, usuario, garanteUsuario, entrarGoogle, sair, msgErro, ehEquipe, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA,
   ico, carinha, logo, limite, dentro, reduzFoto, novoCodigo, PINO} from './comum.js?v=2';
 
 const S = {d: null, regs: [], meus: [], campo: null, filtros: {origem: 'tudo', loc: '', cats: new Set(), polo: '', sens: new Set()}, cam: {fundo: 'satelite', rios: true, rodovias: true, ruas: false, nascentes: false, localidades: false, escolas: false}, escolasManual: false, base: null, demandas: {}};
@@ -135,6 +135,7 @@ async function abreRegistro(id) {
     <div class="linha-acoes">
       <button class="bt bt-apoio" type="button" id="fApoio" aria-pressed="false" ${r.status !== 'publicado' ? 'disabled' : ''}>${ico('apoio')}<span>Eu também vi</span> <b id="fNApoio">${r.apoios || 0}</b></button>
       <button class="bt bt-leve" type="button" data-resp="${c.id}">${ico('info')}Quem resolve?</button>
+      ${ehEquipe(auth.currentUser) ? `<a class="bt bt-leve" href="equipe.html#r=${id}">Editar (equipe)</a>` : ''}
     </div>
     <div id="fTempo"></div>`;
   f.hidden = false; f.scrollTop = 0;
