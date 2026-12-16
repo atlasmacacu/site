@@ -66,9 +66,9 @@ details.guia ol,details.guia ul{margin:8px 0 2px;padding-left:20px}details.guia 
 code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
 @media (max-width:600px){.alerta{flex-wrap:wrap}.alerta .mini{margin-left:56px}}
 /* abas */
-.abas{display:flex;gap:6px;border-bottom:2px solid var(--linha);margin:6px 0 4px}
-.abas button{font:800 15px Montserrat,sans-serif;padding:10px 16px;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--ink2);cursor:pointer;margin-bottom:-2px;border-bottom:3px solid transparent}
-.abas button.on{color:var(--ink);border-bottom-color:var(--ouro);background:var(--bg2)}
+.abas-pn{display:flex;gap:6px;border-bottom:2px solid var(--linha);margin:6px 0 4px}
+.abas-pn button{font:800 15px Montserrat,sans-serif;padding:10px 16px;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--ink2);cursor:pointer;margin-bottom:-2px;border-bottom:3px solid transparent}
+.abas-pn button.on{color:var(--ink);border-bottom-color:var(--ouro);background:var(--bg2)}
 .dv-ind{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
 .dv-sec{border:1px solid var(--linha);border-radius:14px;padding:16px;margin:16px 0;background:var(--bg)}
 .dv-sec h3{font:900 19px Montserrat,sans-serif;margin:0 0 2px}
@@ -97,7 +97,7 @@ code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
 <p class="erro" id="erro"></p>
 
 <div id="conteudo" hidden>
-  <nav class="abas" id="abas"><button type="button" data-aba="geral" class="on">Visão geral</button><button type="button" data-aba="divulgacao">Divulgação do projeto</button></nav>
+  <nav class="abas-pn" id="abas"><button type="button" data-aba="geral" class="on">Visão geral</button><button type="button" data-aba="divulgacao">Divulgação do projeto</button></nav>
   <div id="aba-geral">
   <h2>Precisa da sua atenção</h2>
   <div class="alertas" id="alertas"><p class="nota">Verificando…</p></div>
