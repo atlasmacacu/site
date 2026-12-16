@@ -233,7 +233,10 @@ service cloud.firestore {
     // Para incluir alguém da equipe, acrescente o e-mail na lista abaixo e publique as regras.
     function equipe() {
       return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email in ['atlasmacacu@gmail.com', 'joaogaspar1409@gmail.com'];
+        && request.auth.token.email.lower() in [
+          'atlasmacacu@gmail.com', 'joaogaspar1409@gmail.com',
+          'angelinairibarrem@gmail.com', 'lerocha@id.uff.br', 'danielroberti@id.uff.br'
+        ];
     }
  
     // Kit de divulgação do projeto (aba do painel): só a equipe lê e grava
