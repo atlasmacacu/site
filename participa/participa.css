@@ -42,7 +42,7 @@ a{color:var(--verde2)}
 .seg{display:flex;background:#fff;border-radius:99px;box-shadow:0 2px 10px #0002;padding:3px}
 .seg button{border:0;background:none;padding:8px 12px;border-radius:99px;font-weight:800;font-size:14px;color:var(--tinta2);min-height:38px}
 .seg button[aria-pressed=true]{background:var(--mata);color:#fff}
-.bt-filtro{margin-left:auto;display:flex;align-items:center;gap:6px;border:0;background:#fff;border-radius:99px;box-shadow:0 2px 10px #0002;padding:0 14px;font-weight:800;font-size:14px;min-height:44px}
+.bt-filtro{display:flex;align-items:center;gap:6px;border:0;background:#fff;border-radius:99px;box-shadow:0 2px 10px #0002;padding:0 14px;font-weight:800;font-size:14px;min-height:44px}
 .bt-filtro b{background:var(--laranja);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
 .aviso-mapa{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:500;background:var(--mata);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:700;box-shadow:0 2px 10px #0003;max-width:calc(100% - 28px);text-align:center}
 
@@ -210,3 +210,22 @@ input.inp:focus,select.inp:focus,textarea.inp:focus{outline:none;border-color:va
 }
 @media (max-width:480px){.topo-turma:not([hidden]) ~ .topo-atlas{display:none}}
 #mapa .leaflet-top.leaflet-left{top:64px}
+
+.bt-local{min-width:0;flex:1 1 auto;max-width:230px}
+.bt-local span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btFiltros{margin-left:auto}
+.bt-icone-f{padding:0;width:44px;justify-content:center}
+.lista-loc{max-height:52vh;overflow:auto;margin-top:8px;display:grid;gap:4px}
+.lista-loc button{display:flex;justify-content:space-between;align-items:center;border:0;background:#f4f6f3;border-radius:10px;padding:12px;font:700 15px 'Nunito Sans',sans-serif;text-align:left;min-height:46px}
+.lista-loc button[aria-pressed=true]{background:var(--mata);color:#fff}
+.lista-loc small{font-weight:800;opacity:.7}
+.camada{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-weight:700}
+.camada input{width:22px;height:22px;flex:none}
+.camada i{width:28px;height:14px;flex:none;border-radius:3px}
+.camada span small{display:block;font-weight:400;color:var(--tinta2);font-size:13px}
+.pm-nasc{width:7px;height:7px;border-radius:50%;background:#2f80c8;border:1.5px solid #fff;box-shadow:0 0 0 .5px #2f80c8}
+.pm-rotulo{background:none;border:0;box-shadow:none;font:800 11px 'Nunito Sans',sans-serif;color:#1d5f99;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.pm-rotulo-loc{font:800 12px Montserrat,sans-serif;color:#14231b;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.leaflet-tooltip.pm-rotulo:before,.leaflet-tooltip.pm-rotulo-loc:before{display:none}
+.leaflet-tooltip.pm-rotulo-loc{background:none;border:0;box-shadow:none}
+.z-baixo .pm-rotulo-loc{display:none}

@@ -1,14 +1,16 @@
 /* Participa, Macacu! — app público (mapa, registrar, apoiar, meus registros, turma, saber mais) */
 import {fb, usuario, garanteUsuario, entrarGoogle, sair, msgErro, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA,
-  ico, carinha, logo, limite, dentro, reduzFoto, novoCodigo, PINO} from './comum.js?v=1';
+  ico, carinha, logo, limite, dentro, reduzFoto, novoCodigo, PINO} from './comum.js?v=2';
 
-const S = {d: null, regs: [], meus: [], campo: null, filtros: {origem: 'tudo', cats: new Set(), polo: '', sens: new Set(), escolas: true}, base: null, demandas: {}};
+const S = {d: null, regs: [], meus: [], campo: null, filtros: {origem: 'tudo', loc: '', cats: new Set(), polo: '', sens: new Set()}, cam: {fundo: 'mapa', rios: true, rodovias: true, ruas: false, nascentes: false, localidades: false, escolas: false}, escolasManual: false, base: null, demandas: {}};
 const centro = [-22.52, -42.72];
 
 /* ---------- início ---------- */
 $('#logo').innerHTML = logo();
 $$('[data-ico]').forEach(el => el.outerHTML = ico(el.dataset.ico));
 $('#icoFiltro').outerHTML = ico('filtro');
+$('#icoCamadas').outerHTML = ico('camadas');
+$('#icoLocal').outerHTML = ico('local');
 
 const toast = (t, ms = 3200) => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, ms); };
 
@@ -20,8 +22,10 @@ const fundos = {
   'Satélite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 20, maxNativeZoom: 18, attribution: 'Esri, Maxar'})
 };
 fundos['Ruas'].addTo(mapa);
+const grupoCam = {};
+const zClasse = () => mapa.getContainer().classList.toggle('z-baixo', mapa.getZoom() < 13);
+mapa.on('zoomend', zClasse); zClasse();
 L.control.zoom({position: 'topleft'}).addTo(mapa);
-L.control.layers(fundos, null, {position: 'bottomleft'}).addTo(mapa);
 const grupoRegs = L.layerGroup().addTo(mapa);
 const grupoEscolas = L.layerGroup().addTo(mapa);
 const marcas = {};
@@ -34,6 +38,7 @@ function iconeReg(r, sel) {
 function passaFiltro(r) {
   const f = S.filtros;
   if (f.origem !== 'tudo' && r.origem !== f.origem) return false;
+  if (f.loc && locDe(r) !== f.loc) return false;
   if (f.cats.size && !f.cats.has(r.cat)) return false;
   if (f.polo && r.polo !== f.polo) return false;
   if (f.sens.size && !f.sens.has(r.sent)) return false;
@@ -47,16 +52,16 @@ function desenha() {
     m.on('click', () => abreRegistro(r.id));
     grupoRegs.addLayer(m); marcas[r.id] = m;
   }
-  const n = S.filtros.cats.size + S.filtros.sens.size + (S.filtros.polo ? 1 : 0) + (S.filtros.escolas ? 0 : 1);
+  const n = S.filtros.cats.size + S.filtros.sens.size + (S.filtros.polo ? 1 : 0) + (S.filtros.origem !== 'tudo' ? 1 : 0);
   $('#nFiltros').hidden = !n; $('#nFiltros').textContent = n;
   const av = $('#avisoMapa');
-  if (S.regs.length && !lista.length) { av.textContent = 'Nenhum registro com esses filtros.'; av.hidden = false; }
+  if (S.regs.length && !lista.length) { av.textContent = S.filtros.loc ? `Ainda não há registros em ${S.filtros.loc} com esses filtros.` : 'Nenhum registro com esses filtros.'; av.hidden = false; }
   else if (!S.regs.length && S.carregado) { av.textContent = 'Ainda não há registros publicados. Seja a primeira pessoa a registrar!'; av.hidden = false; }
   else av.hidden = true;
 }
 function desenhaEscolas() {
   grupoEscolas.clearLayers();
-  if (!S.filtros.escolas) return;
+  if (!S.cam.escolas) return;
   for (const e of S.d.escolas) {
     if (!e.lat) continue;
     const m = L.marker([e.lat, e.lon], {icon: L.divIcon({className: '', html: `<div class="pm-escola">${ico('escolaPin')}</div>`, iconSize: [22, 22], iconAnchor: [11, 11]}), title: e.nome, keyboard: false, zIndexOffset: -500});
@@ -76,7 +81,8 @@ async function carregaBase() {
     for (const p of polys) buracos.push(p[0].map(([x, y]) => [y, x]));
     L.polygon([mundo, ...buracos], {stroke: false, fillColor: '#f4f6f3', fillOpacity: .6, interactive: false}).addTo(mapa);
     const lim = L.geoJSON(b.limite, {style: {color: '#14231b', weight: 3, fill: false}, interactive: false}).addTo(mapa);
-    mapa.fitBounds(lim.getBounds(), {padding: [10, 10]});
+    S.limBounds = lim.getBounds();
+    mapa.fitBounds(S.limBounds, {padding: [10, 10]});
   } catch (e) { console.warn(e); }
 }
 
@@ -197,7 +203,7 @@ function abreEscola(e) {
     <div class="linha-acoes"><button class="bt" type="button" id="fVerEsc">${ico('mapa')}Ver só os registros desta escola</button></div>`;
   f.hidden = false;
   $('#fFechar').onclick = fechaFolha;
-  $('#fVerEsc').onclick = () => { S.filtros.origem = 'campo'; atualizaSeg(); S.soEscola = e.inep; desenhaSoEscola(); fechaFolha(); };
+  $('#fVerEsc').onclick = () => { S.filtros.origem = 'campo'; S.soEscola = e.inep; desenhaSoEscola(); fechaFolha(); };
 }
 function desenhaSoEscola() {
   const lista = S.regs.filter(r => r.escola === S.soEscola);
@@ -213,25 +219,110 @@ async function compartilha(url, titulo) {
 }
 
 /* ---------- filtros ---------- */
-function atualizaSeg() { $$('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.origem === S.filtros.origem))); }
-$$('.seg button').forEach(b => b.onclick = () => { S.filtros.origem = b.dataset.origem; S.soEscola = null; atualizaSeg(); desenha(); });
 $('#btFiltros').onclick = () => {
   const f = S.filtros, d = S.d;
   abreModal(`<h2>Filtros</h2>
     <label class="campo">Categorias</label><div class="etiquetas">${d.categorias.map(c => `<button type="button" class="etq" data-fc="${c.id}" aria-pressed="${f.cats.has(c.id)}" style="border:2px solid ${f.cats.has(c.id) ? c.cor : 'transparent'}">${ico(c.id)}${esc(c.nome)}</button>`).join('')}</div>
     <label class="campo">O ponto é</label><div class="polo">${[['', 'Todos'], ['+', 'Positivo'], ['-', 'Precisa melhorar']].map(([v, t]) => `<button type="button" data-fp="${v}" data-polo="${v}" aria-pressed="${f.polo === v}">${t}</button>`).join('')}</div>
     <label class="campo">Sentimento</label><div class="grade-sen">${d.sentimentos.map(s => `<button type="button" class="op-sen" data-fs="${s.id}" aria-pressed="${f.sens.has(s.id)}">${carinha(s.id, s.cor, 34)}${esc(s.nome)}</button>`).join('')}</div>
-    <label class="campo" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="fEsc" ${f.escolas ? 'checked' : ''} style="width:22px;height:22px"> Mostrar as escolas no mapa</label>
+    <label class="campo">Quem registrou</label><div class="polo">${[['tudo', 'Todos'], ['campo', 'Turmas em trabalho de campo'], ['comunidade', 'Moradores']].map(([v, t]) => `<button type="button" data-fo="${v}" aria-pressed="${f.origem === v}">${t}</button>`).join('')}</div>
     <div class="linha-acoes"><button class="bt bt-leve" type="button" id="fLimpa">Limpar</button><button class="bt bt-esc" type="button" id="fAplica" style="flex:1">Ver no mapa</button></div>`);
   const m = $('#modal');
   m.querySelectorAll('[data-fc]').forEach(b => b.onclick = () => { const id = b.dataset.fc, on = !f.cats.has(id); on ? f.cats.add(id) : f.cats.delete(id); b.setAttribute('aria-pressed', on); b.style.borderColor = on ? d.cat[id].cor : 'transparent'; });
   m.querySelectorAll('[data-fp]').forEach(b => b.onclick = () => { f.polo = b.dataset.fp; m.querySelectorAll('[data-fp]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   m.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { const id = b.dataset.fs, on = !f.sens.has(id); on ? f.sens.add(id) : f.sens.delete(id); b.setAttribute('aria-pressed', on); });
-  $('#fLimpa').onclick = () => { f.cats.clear(); f.sens.clear(); f.polo = ''; f.escolas = true; fechaModal(); desenha(); desenhaEscolas(); };
-  $('#fAplica').onclick = () => { f.escolas = $('#fEsc').checked; fechaModal(); desenha(); desenhaEscolas(); };
+  m.querySelectorAll('[data-fo]').forEach(b => b.onclick = () => { f.origem = b.dataset.fo; m.querySelectorAll('[data-fo]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $('#fLimpa').onclick = () => { f.cats.clear(); f.sens.clear(); f.polo = ''; f.origem = 'tudo'; S.soEscola = null; fechaModal(); desenha(); };
+  $('#fAplica').onclick = () => { S.soEscola = null; fechaModal(); desenha(); };
 };
 function abreModal(html) { const m = $('#modal'); m.innerHTML = `<div class="modal-caixa">${html}</div>`; m.hidden = false; m.onclick = e => { if (e.target === m) fechaModal(); }; }
 function fechaModal() { $('#modal').hidden = true; }
+
+
+/* ---------- localidades ---------- */
+const _locCache = {};
+function locDe(r) {
+  if (r.loc) return r.loc;
+  const k = r.lat + ',' + r.lon;
+  if (k in _locCache) return _locCache[k];
+  let n = '';
+  if (S.base) for (const f of S.base.localidades.features) if (dentro(r.lat, r.lon, f)) { n = f.properties.nome; break; }
+  return _locCache[k] = n;
+}
+let realceLoc = null;
+function escolheLoc(nome) {
+  S.filtros.loc = nome; S.soEscola = null;
+  $('#txtLocal').textContent = nome || 'Todo o município';
+  $('#btLocal').classList.toggle('ativo', !!nome);
+  if (realceLoc) { realceLoc.remove(); realceLoc = null; }
+  if (nome) {
+    const f = S.base.localidades.features.find(x => x.properties.nome === nome);
+    realceLoc = L.geoJSON(f, {style: {color: '#de824c', weight: 3, fillColor: '#de824c', fillOpacity: .08}, interactive: false}).addTo(mapa);
+    mapa.fitBounds(realceLoc.getBounds(), {padding: [20, 20], maxZoom: 16});
+  } else if (S.limBounds) mapa.fitBounds(S.limBounds, {padding: [10, 10]});
+  desenha();
+}
+$('#btLocal').onclick = () => {
+  if (!S.base) return;
+  const todos = S.regs.concat(S.extra || []);
+  const cont = {}; todos.forEach(r => { const l = locDe(r); if (l) cont[l] = (cont[l] || 0) + 1; });
+  const nomes = S.base.localidades.features.map(f => f.properties.nome).sort((a, b) => a.localeCompare(b, 'pt'));
+  abreModal(`<h2>Localidade</h2><p class="meta">Veja os registros de uma localidade do município.</p>
+    <input class="inp" id="lBusca" placeholder="Procurar localidade" autocomplete="off">
+    <div class="lista-loc" id="lLista"><button type="button" data-l="" aria-pressed="${!S.filtros.loc}">Todo o município <small>${todos.length}</small></button>
+    ${nomes.map(n => `<button type="button" data-l="${esc(n)}" aria-pressed="${S.filtros.loc === n}">${esc(n)} <small>${cont[n] || ''}</small></button>`).join('')}</div>
+    <div class="linha-acoes"><button class="bt bt-leve" type="button" id="lPerto">${ico('alvo')}Onde estou</button></div>`);
+  $('#lBusca').oninput = e => { const q = e.target.value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(); $$('#lLista [data-l]').forEach(b => b.hidden = !!q && !b.dataset.l.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().includes(q)); };
+  $$('#lLista [data-l]').forEach(b => b.onclick = () => { fechaModal(); escolheLoc(b.dataset.l); });
+  $('#lPerto').onclick = () => navigator.geolocation && navigator.geolocation.getCurrentPosition(p => { const n = locDe({lat: p.coords.latitude, lon: p.coords.longitude}); fechaModal(); if (n) escolheLoc(n); else toast('Você parece estar fora das localidades do município.'); }, () => toast('Não foi possível usar a sua localização.'), {timeout: 10000});
+};
+
+/* ---------- camadas ---------- */
+let CAM = null;
+async function camadasExtra() { if (!CAM) CAM = await fetch('dados/camadas.json').then(r => r.json()); return CAM; }
+const CAMADAS = [
+  ['rios', 'Rios principais', 'Macacu, Guapiaçu e São João', 'background:#2f80c8;height:4px'],
+  ['nascentes', 'Nascentes e afluentes', 'Mais de 2.500 nascentes mapeadas', 'background:radial-gradient(circle,#2f80c8 3px,transparent 4px)'],
+  ['rodovias', 'Rodovias', 'RJ-116, RJ-122, RJ-120 e RJ-126', 'background:#c96b35;height:4px'],
+  ['ruas', 'Estradas e ruas', 'Estradas de terra e ruas pavimentadas', 'background:repeating-linear-gradient(90deg,#7a5a3a 0 6px,transparent 6px 9px);height:3px'],
+  ['localidades', 'Limites das localidades', 'As 61 localidades do município', 'border:2px dashed #14231b;height:10px'],
+  ['escolas', 'Escolas', 'Aparecem sozinhas no trabalho de campo', 'background:#fff;border:1.5px solid #14231b']
+];
+async function aplicaCamadas() {
+  const c = S.cam, b = S.base;
+  const liga = (k, fazer) => { if (c[k] && !grupoCam[k]) grupoCam[k] = fazer(); if (grupoCam[k]) { if (c[k]) grupoCam[k].addTo(mapa); else grupoCam[k].remove(); } };
+  if (!mapa.getPane('camadas')) { mapa.createPane('camadas'); mapa.getPane('camadas').style.zIndex = 390; mapa.getPane('camadas').style.pointerEvents = 'none'; }
+  if (b) {
+    liga('rios', () => L.geoJSON(b.rios, {pane: 'camadas', style: {color: '#2f80c8', weight: 3.5, opacity: .85}, interactive: false, onEachFeature: (f, l) => l.bindTooltip(f.properties.nome, {permanent: false})}));
+    liga('rodovias', () => L.geoJSON(b.rodovias, {pane: 'camadas', style: f => ({color: '#c96b35', weight: f.properties.pav ? 4 : 3, opacity: .9, dashArray: f.properties.pav ? null : '8 5'}), interactive: false}));
+    liga('localidades', () => { const g = L.layerGroup(); L.geoJSON(b.localidades, {pane: 'camadas', style: {color: '#14231b', weight: 1.2, dashArray: '4 4', fill: false}, interactive: false}).addTo(g);
+      b.localidades.features.forEach(f => { const c2 = L.geoJSON(f).getBounds().getCenter(); L.tooltip({permanent: true, direction: 'center', className: 'pm-rotulo-loc'}).setLatLng(c2).setContent(esc(f.properties.nome)).addTo(g); }); return g; });
+  }
+  if (c.ruas || c.nascentes) {
+    const x = await camadasExtra();
+    liga('ruas', () => L.geoJSON(x.ruas, {pane: 'camadas', style: f => ({color: f.properties.pav ? '#6d6d6d' : '#9a7448', weight: f.properties.pav ? 2 : 1.6, opacity: .8, dashArray: f.properties.pav ? null : '5 4'}), interactive: false}));
+    liga('nascentes', () => { const g = L.layerGroup(); const ic = L.divIcon({className: '', html: '<div class="pm-nasc"></div>', iconSize: [7, 7]});
+      x.nascentes.forEach(([lo, la]) => L.marker([la, lo], {icon: ic, interactive: false, keyboard: false, pane: 'camadas'}).addTo(g));
+      x.afluentes.forEach(a => L.tooltip({permanent: true, direction: 'right', className: 'pm-rotulo'}).setLatLng([a.nasc[1], a.nasc[0]]).setContent(esc(a.nome)).addTo(g)); return g; });
+  } else { liga('ruas', () => null); liga('nascentes', () => null); }
+  const zoomNasc = () => { if (grupoCam.nascentes && c.nascentes) { if (mapa.getZoom() >= 12) grupoCam.nascentes.addTo(mapa); else grupoCam.nascentes.remove(); } };
+  mapa.off('zoomend', aplicaCamadas._z); aplicaCamadas._z = zoomNasc; mapa.on('zoomend', zoomNasc); zoomNasc();
+  const fundo = c.fundo === 'satelite' ? fundos['Satélite'] : fundos['Ruas'];
+  Object.values(fundos).forEach(l => l !== fundo && l.remove()); fundo.addTo(mapa); fundo.bringToBack();
+  desenhaEscolas();
+}
+function escolasAuto() { if (!S.escolasManual) { S.cam.escolas = !!S.campo || !!S.verCampo; desenhaEscolas(); } }
+$('#btCamadas').onclick = () => {
+  const c = S.cam;
+  abreModal(`<h2>Camadas do mapa</h2>
+    <div class="polo" role="group" aria-label="Fundo do mapa"><button type="button" data-fundo="mapa" aria-pressed="${c.fundo === 'mapa'}">Mapa</button><button type="button" data-fundo="satelite" aria-pressed="${c.fundo === 'satelite'}">Satélite</button></div>
+    ${CAMADAS.map(([k, t, d, st]) => `<label class="camada"><input type="checkbox" data-cam="${k}" ${c[k] ? 'checked' : ''}><i style="${st}"></i><span>${t}<small>${d}</small></span></label>`).join('')}
+    <p class="dica" style="margin-top:10px">Bases do Atlas Macacu: hidrografia e curvas do IBGE, localidades da Prefeitura (Lei nº 2.428/2019) e malha viária estadual. As nascentes aparecem ao aproximar o mapa.</p>
+    <div class="linha-acoes"><button class="bt bt-esc" type="button" id="cOk" style="flex:1">Pronto</button></div>`);
+  $$('#modal [data-fundo]').forEach(b => b.onclick = () => { c.fundo = b.dataset.fundo; $$('#modal [data-fundo]').forEach(x => x.setAttribute('aria-pressed', x === b)); aplicaCamadas(); });
+  $$('#modal [data-cam]').forEach(i => i.onchange = () => { c[i.dataset.cam] = i.checked; if (i.dataset.cam === 'escolas') S.escolasManual = true; aplicaCamadas(); });
+  $('#cOk').onclick = fechaModal;
+};
 
 /* ---------- navegação ---------- */
 function vai(v) {
@@ -258,10 +349,10 @@ async function entraTurma(cod) {
   const c = s.data();
   S.campo = {codigo: cod, titulo: c.titulo, turma: c.turma, escola: c.escola || '', escolaNome: c.escolaNome || '', prof: c.prof || ''};
   localStorage.setItem('pm_campo', JSON.stringify(S.campo));
-  mostraTopoTurma();
+  mostraTopoTurma(); escolasAuto();
   return S.campo;
 }
-function saiTurma() { S.campo = null; localStorage.removeItem('pm_campo'); mostraTopoTurma(); }
+function saiTurma() { S.campo = null; localStorage.removeItem('pm_campo'); mostraTopoTurma(); escolasAuto(); }
 
 /* ---------- registrar (4 passos) ---------- */
 let R = null;
@@ -377,6 +468,7 @@ function montaRegistro(uid) {
     origem: S.campo ? 'campo' : 'comunidade', campo: S.campo ? S.campo.codigo : null,
     escola: S.campo ? (S.campo.escola || null) : null, escolaNome: S.campo ? (S.campo.escolaNome || '') : '',
     turma: S.campo ? S.campo.turma : '', apelido: S.campo ? '' : R.apelido.slice(0, 30),
+    loc: locDe({lat: R.lat, lon: R.lon}),
     uid, status: 'pendente', apoios: 0, demanda: null, temFoto: !!R.foto
   };
   return r;
@@ -497,7 +589,7 @@ function novoCampo(u) {
   const d = S.d;
   abreModal(`<h2>Novo trabalho de campo</h2>
     <label class="campo" for="nProf">Seu nome completo</label><input class="inp" id="nProf" maxlength="80" value="${esc(localStorage.getItem('pm_prof_nome') || u.displayName || '')}">
-    <label class="campo" for="nTit">Título da saída</label><input class="inp" id="nTit" maxlength="80" placeholder="Ex.: O entorno da nossa escola">
+    <label class="campo" for="nTit">Título da saída</label><input class="inp" id="nTit" maxlength="80" placeholder="Ex.: Os caminhos até a escola">
     <label class="campo" for="nTema">Tema (opcional)</label><input class="inp" id="nTema" maxlength="60" placeholder="Ex.: arborização, rios, arte urbana">
     <label class="campo" for="nEsc">Escola</label><select class="inp" id="nEsc"><option value="">Escolha a escola</option>${d.escolas.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(e => `<option value="${e.inep}">${esc(e.nome)}</option>`).join('')}<option value="outra">Outra escola</option></select>
     <input class="inp" id="nEscOutra" maxlength="80" placeholder="Nome da escola" hidden style="margin-top:8px">
@@ -529,7 +621,7 @@ async function abreCampo(cod) {
   const {fs, db} = await fb();
   const v = $('#vTurma');
   v.innerHTML = `<div><button class="bt bt-leve" type="button" id="cVolta">${ico('voltar')}Voltar</button><div id="cCorpo"><p class="vazio">Carregando…</p></div></div>`;
-  $('#cVolta').onclick = () => { S.extra = []; desenha(); mostraTurma(); };
+  $('#cVolta').onclick = () => { S.extra = []; S.verCampo = false; escolasAuto(); desenha(); mostraTurma(); };
   const cs = await fs.getDoc(fs.doc(db, 'pm_campos', cod));
   if (!cs.exists()) { $('#cCorpo').innerHTML = '<p class="vazio">Não encontrado.</p>'; return; }
   const c = cs.data();
@@ -555,7 +647,7 @@ async function abreCampo(cod) {
   try { new QRCode($('#cQr'), {text: link, width: 360, height: 360, colorDark: '#14231b'}); } catch (e) {}
   $('#cLink').onclick = () => compartilha(link, 'Trabalho de campo: ' + c.titulo);
   $('#cEu').onclick = async () => { await entraTurma(cod); toast('Este aparelho entrou na turma.'); };
-  $('#cMapa').onclick = () => { S.extra = regs.filter(r => r.status !== 'publicado' && r.status !== 'recusado'); S.filtros.origem = 'tudo'; atualizaSeg(); desenha(); vai('mapa'); if (regs.length) mapa.fitBounds(L.latLngBounds(regs.map(r => [r.lat, r.lon])).pad(.3), {maxZoom: 17}); };
+  $('#cMapa').onclick = () => { S.extra = regs.filter(r => r.status !== 'publicado' && r.status !== 'recusado'); S.filtros.origem = 'tudo'; S.verCampo = true; escolasAuto(); desenha(); vai('mapa'); if (regs.length) mapa.fitBounds(L.latLngBounds(regs.map(r => [r.lat, r.lon])).pad(.3), {maxZoom: 17}); };
   $('#cSalva').onclick = async () => { try { await fs.updateDoc(fs.doc(db, 'pm_campos', cod), {relato: $('#cRelato').value.trim(), relatoPublico: $('#cPub').checked}); toast('Relato salvo.'); } catch (e) { toast(msgErro(e)); } };
   $('#cEncerra').onclick = async () => { try { await fs.updateDoc(fs.doc(db, 'pm_campos', cod), {encerrado: !c.encerrado}); abreCampo(cod); } catch (e) { toast(msgErro(e)); } };
   const d = S.d;
@@ -636,8 +728,9 @@ async function mostraMais(aba = 'resolve', abrir) {
   lerCampo();
   const t = new URLSearchParams(location.search).get('turma');
   if (t) { try { const c = await entraTurma(t); toast('Você entrou na turma ' + c.turma + '. Toque em Registrar.'); } catch (e) { toast('Código de turma não encontrado.'); } history.replaceState(null, '', location.pathname + location.hash); }
-  desenhaEscolas();
   await carregaBase();
+  escolasAuto();
+  aplicaCamadas();
   carregaRegistros();
   esvaziaFila();
   if (location.hash === '#registrar') abreRegistrar();

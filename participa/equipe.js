@@ -1,5 +1,5 @@
 /* Participa, Macacu! — painel da equipe do Atlas (moderação, demandas, contatos, dados abertos) */
-import {fb, usuario, entrarGoogle, sair, ehEquipe, msgErro, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA, ico, carinha, logo} from './comum.js?v=1';
+import {fb, usuario, entrarGoogle, sair, ehEquipe, msgErro, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA, ico, carinha, logo} from './comum.js?v=2';
 
 $('#logo').innerHTML = logo();
 const E = $('#eq');
@@ -194,9 +194,9 @@ async function abertos() {
     <div class="caixa" style="margin-top:12px"><h3>Baixar os dados abertos</h3><p class="meta">Registros publicados, sem nenhum dado de quem registrou: data, ponto, categoria, se é positivo, sentimento, texto, origem, escola e turma, apoios e demanda.</p>
     <button class="bt bt-esc" type="button" id="csv">Baixar planilha (CSV)</button></div>`;
   $('#csv').onclick = () => {
-    const col = ['id', 'data', 'lat', 'lon', 'categoria', 'polo', 'sentimento', 'texto', 'origem', 'escola_inep', 'escola', 'turma', 'apoios', 'demanda'];
+    const col = ['id', 'data', 'lat', 'lon', 'categoria', 'polo', 'sentimento', 'texto', 'origem', 'localidade', 'escola_inep', 'escola', 'turma', 'apoios', 'demanda'];
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const linhas = regs.map(x => [x.id, x.criado && x.criado.toDate ? x.criado.toDate().toISOString().slice(0, 10) : '', x.lat, x.lon, (D.cat[x.cat] || {}).nome || x.cat, x.polo === '+' ? 'positivo' : 'precisa melhorar', (D.sen[x.sent] || {}).nome || '', x.texto, x.origem, x.escola || '', x.escolaNome || '', x.turma || '', x.apoios || 0, x.demanda || ''].map(q).join(','));
+    const linhas = regs.map(x => [x.id, x.criado && x.criado.toDate ? x.criado.toDate().toISOString().slice(0, 10) : '', x.lat, x.lon, (D.cat[x.cat] || {}).nome || x.cat, x.polo === '+' ? 'positivo' : 'precisa melhorar', (D.sen[x.sent] || {}).nome || '', x.texto, x.origem, x.loc || '', x.escola || '', x.escolaNome || '', x.turma || '', x.apoios || 0, x.demanda || ''].map(q).join(','));
     const blob = new Blob(['﻿' + col.join(',') + '\n' + linhas.join('\n')], {type: 'text/csv'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'participa-macacu-registros.csv'; a.click();
   };
