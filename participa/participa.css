@@ -186,7 +186,7 @@ input.inp:focus,select.inp:focus,textarea.inp:focus{outline:none;border-color:va
 .op-sen{border:2px solid var(--linha);background:#fff;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:800;min-height:84px}
 .op-sen[aria-pressed=true]{border-color:var(--mata);box-shadow:0 0 0 2px var(--mata) inset}
 .parecido{background:#eef5fb;border-radius:14px;padding:14px;margin-top:14px}
-.fim{text-align:center;padding:30px 10px}
+.fim{text-align:center;padding:24px 10px 6px}
 .fim .selo{width:84px;height:84px;border-radius:50%;background:#e5f1d9;color:#2f6b3f;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .fim .selo .ico{width:44px;height:44px}
 
@@ -233,3 +233,10 @@ input.inp:focus,select.inp:focus,textarea.inp:focus{outline:none;border-color:va
 .topo .ai-bt.ai-dentro img{width:22px;height:22px;border-radius:6px}
 .topo .ai-bt.ai-dentro .ai-x{display:none}
 @media (max-width:420px){.topo .ai-bt.ai-dentro.on ~ .topo-atlas,.topo:has(.ai-bt.on) .topo-atlas{display:none}}
+.saiba{text-align:left;margin-top:18px}
+.saiba-topo{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.saiba-topo .bolinha{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.saiba-topo .bolinha .ico{width:20px;height:20px}
+.saiba-topo small{font:800 11px Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta2)}
+.saiba-topo h3{margin:0;font-size:16px}
+.saiba dl{margin:0}.saiba dt{font:800 12px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--tinta2);margin-top:10px}.saiba dd{margin:2px 0 0}

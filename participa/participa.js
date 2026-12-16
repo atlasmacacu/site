@@ -2,7 +2,7 @@
 import {fb, usuario, garanteUsuario, entrarGoogle, sair, msgErro, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA,
   ico, carinha, logo, limite, dentro, reduzFoto, novoCodigo, PINO} from './comum.js?v=2';
 
-const S = {d: null, regs: [], meus: [], campo: null, filtros: {origem: 'tudo', loc: '', cats: new Set(), polo: '', sens: new Set()}, cam: {fundo: 'mapa', rios: true, rodovias: true, ruas: false, nascentes: false, localidades: false, escolas: false}, escolasManual: false, base: null, demandas: {}};
+const S = {d: null, regs: [], meus: [], campo: null, filtros: {origem: 'tudo', loc: '', cats: new Set(), polo: '', sens: new Set()}, cam: {fundo: 'satelite', rios: true, rodovias: true, ruas: false, nascentes: false, localidades: false, escolas: false}, escolasManual: false, base: null, demandas: {}};
 const centro = [-22.52, -42.72];
 
 /* ---------- início ---------- */
@@ -21,7 +21,9 @@ const fundos = {
   'Ruas': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap'}),
   'Satélite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 20, maxNativeZoom: 18, attribution: 'Esri, Maxar'})
 };
-fundos['Ruas'].addTo(mapa);
+fundos['Satélite'].addTo(mapa);
+const rotulosSat = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, subdomains: 'abcd', attribution: '© CARTO', pane: 'shadowPane'});
+rotulosSat.addTo(mapa); mapa.getPane('shadowPane').style.pointerEvents = 'none';
 const grupoCam = {};
 const zClasse = () => mapa.getContainer().classList.toggle('z-baixo', mapa.getZoom() < 13);
 mapa.on('zoomend', zClasse); zClasse();
@@ -309,6 +311,7 @@ async function aplicaCamadas() {
   mapa.off('zoomend', aplicaCamadas._z); aplicaCamadas._z = zoomNasc; mapa.on('zoomend', zoomNasc); zoomNasc();
   const fundo = c.fundo === 'satelite' ? fundos['Satélite'] : fundos['Ruas'];
   Object.values(fundos).forEach(l => l !== fundo && l.remove()); fundo.addTo(mapa); fundo.bringToBack();
+  if (c.fundo === 'satelite') rotulosSat.addTo(mapa); else rotulosSat.remove();
   desenhaEscolas();
 }
 function escolasAuto() { if (!S.escolasManual) { S.cam.escolas = !!S.campo || !!S.verCampo; desenhaEscolas(); } }
@@ -507,12 +510,22 @@ async function gravar(item) {
 function fim(enviado) {
   $('#rCorpo').innerHTML = `<div class="fim"><div class="selo">${ico('ok')}</div>
     <h3>${enviado ? 'Registro enviado!' : 'Guardado no aparelho'}</h3>
-    <p>${enviado ? 'A equipe do Atlas vai conferir antes de ele aparecer no mapa. Você acompanha em <b>Meus</b>.' : 'Sem internet agora. O registro será enviado sozinho quando a conexão voltar.'}</p></div>`;
+    <p>${enviado ? 'A equipe do Atlas vai conferir antes de ele aparecer no mapa. Você acompanha em <b>Meus</b>.' : 'Sem internet agora. O registro será enviado sozinho quando a conexão voltar.'}</p></div>${saibaMais(R.cat, R.polo)}`;
+  const bs = $('#rSaber'); bs && (bs.onclick = () => { const c = R.cat; fechaReg(); vai('mais'); mostraMais('resolve', c); });
   const r = $('.reg-rodape');
   r.innerHTML = `<button class="bt bt-leve" type="button" id="rMeus">Ver meus registros</button><button class="bt bt-pri" type="button" id="rOutro">Registrar outro</button>`;
   $('#rMeus').onclick = () => { fechaReg(); vai('meus'); };
   $('#rOutro').onclick = () => abreRegistrar();
   $('#rVolta').onclick = fechaReg;
+}
+
+function saibaMais(cat, polo) {
+  const c = S.d.cat[cat]; if (!c) return '';
+  return `<div class="caixa saiba"><div class="saiba-topo"><span class="bolinha" style="background:${c.cor}">${ico(c.id)}</span><div><small>Saber mais</small><h3>${esc(c.nome)}: ${polo === '-' ? 'quem resolve?' : 'quem cuida disso?'}</h3></div></div>
+    <dl><dt>De quem é a responsabilidade</dt><dd>${esc(c.responsabilidade)}</dd><dt>Quem responde</dt><dd>${esc(c.quem)}</dd>
+    ${polo === '-' ? `<dt>Como encaminhar</dt><dd>${esc(c.encaminhamento)}</dd>` : ''}<dt>O que a comunidade pode fazer</dt><dd>${esc(c.comunidade)}</dd></dl>
+    ${htmlLinks(c.links)}
+    <button class="bt bt-leve" type="button" id="rSaber" style="margin-top:10px">${ico('info')}Ver todas as categorias</button></div>`;
 }
 
 /* fila sem internet */
@@ -668,6 +681,8 @@ async function abreCampo(cod) {
 }
 
 /* ---------- saber mais ---------- */
+const porEsfera = l => ['federal', 'estadual', 'municipal'].map(e => l.filter(x => x.esfera === e)).flat();
+const htmlLinks = l => `<div class="links">${porEsfera(l).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="esf esf-${x.esfera}">${x.esfera}</span><span style="flex:1">${esc(x.rotulo)}</span>${ico('link')}</a>`).join('')}</div>`;
 async function mostraMais(aba = 'resolve', abrir) {
   const v = $('#vMais'); v.dataset.ok = '1';
   const abas = [['resolve', 'Quem resolve o quê'], ['como', 'Como funciona'], ['numeros', 'Números'], ['rede', 'Rede de professores']];
