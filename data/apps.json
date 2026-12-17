@@ -80,6 +80,16 @@
     "orientacao": "portrait"
   },
   {
+    "id": "naometoque",
+    "titulo": "Não me Toque!",
+    "curto": "Não me Toque!",
+    "descricao": "Quebra-cabeça com a Lontrilha e os personagens das esferas: um por linha, por coluna e por cor, e ninguém pode encostar em ninguém. Fases infinitas e desafio do dia.",
+    "chamada": "Um por linha, por coluna e por cor, sem ninguém se encostar.",
+    "cor": "#f6dfb8",
+    "divulgar": "sim",
+    "orientacao": "portrait"
+  },
+  {
     "id": "participa",
     "titulo": "Participa, Macacu!",
     "curto": "Participa",

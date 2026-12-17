@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Não me Toque! · Atlas Macacu",
+  "short_name": "Não me Toque!",
+  "description": "Um personagem por linha, por coluna e por cor, e ninguém pode encostar em ninguém. Quebra-cabeça do Atlas Macacu com fases infinitas e desafio do dia.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?origem=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6dfb8",
+  "theme_color": "#f6dfb8",
+  "categories": ["games", "education"],
+  "icons": [
+    {"src": "../assets/app/jogos/naometoque-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "../assets/app/jogos/naometoque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "../assets/app/jogos/naometoque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "related_applications": [{"platform": "webapp", "url": "https://www.atlasmacacu.com.br/naometoque/manifest.webmanifest"}],
+  "prefer_related_applications": false
+}

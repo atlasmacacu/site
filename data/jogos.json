@@ -62,5 +62,13 @@
     "tags": "Corrida sem fim · celular em pé · ranking",
     "cor": "azul",
     "imagem": "assets/jogos/corre.webp"
+  },
+  {
+    "titulo": "Não me Toque!",
+    "url": "naometoque/",
+    "descricao": "Quebra-cabeça de lógica com a Lontrilha e os personagens das esferas: coloque um por linha, por coluna e por cor, sem que ninguém encoste em ninguém. Fases infinitas, desafio do dia e ranking.",
+    "tags": "Quebra-cabeça · fases infinitas · desafio do dia · ranking",
+    "cor": "ouro",
+    "imagem": "assets/jogos/naometoque.webp"
   }
 ]

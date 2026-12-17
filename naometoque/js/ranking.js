@@ -1,0 +1,43 @@
+// Rankings do "Não me toque" (Firestore ranking_naometoque). Sem Firebase, ficam neste navegador.
+//  - geral: a pontuação total de cada pessoa (somando os níveis que completou)
+//  - do dia: o melhor tempo no desafio do dia (tempo + penalidades por erro e por dica)
+const CFG = window.NMT_CONFIG || {};
+const CHAVE_LOCAL = "atlasmacacu_ranking_naometoque", VER = "10.12.2";
+let fb = null;
+async function firebase() {
+  if (!CFG.firebase) return null; if (fb) return fb;
+  try {
+    const app = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-app.js`);
+    const fs = await import(`https://www.gstatic.com/firebasejs/${VER}/firebase-firestore.js`);
+    fb = { fs, db: fs.getFirestore(app.getApps().length ? app.getApp() : app.initializeApp(CFG.firebase)) }; return fb;
+  } catch (e) { console.warn("Firebase indisponível, ranking local.", e); return null; }
+}
+const lerLocal = () => { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "[]"); } catch { return []; } };
+export async function salvar(r) {
+  const reg = {
+    nome: String(r.nome).slice(0, 20), turma: String(r.turma || "").slice(0, 30), modo: r.modo === "dia" ? "dia" : "fase",
+    fase: Math.max(0, Math.min(100000, r.fase | 0)), dia: String(r.dia || "").slice(0, 10),
+    tempo: Math.max(0.1, Math.min(35999, Math.round(r.tempo * 10) / 10)), erros: Math.max(0, Math.min(99, r.erros | 0)),
+    pontos: Math.max(0, Math.min(100000000, Math.round(r.pontos || 0)))
+  };
+  const f = await firebase();
+  if (f) { try { await f.fs.addDoc(f.fs.collection(f.db, CFG.colecao), { ...reg, ...(window.AtlasConta?.registro?.() || {}), data: f.fs.serverTimestamp() }); return true; } catch (e) { console.warn(e); } }
+  const l = lerLocal(); l.push(reg); try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(l.slice(-300))); } catch {} return false;
+}
+const chave = r => (r.jogador || r.uid || "") + "|" + r.nome + "|" + r.turma;
+// geral: maior pontuação total de cada pessoa
+export async function geral() {
+  let l = []; const f = await firebase();
+  if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); l = (await f.fs.getDocs(f.fs.query(c, f.fs.orderBy("pontos", "desc"), f.fs.limit(400)))).docs.map(d => d.data()); } catch (e) { console.warn(e); l = lerLocal(); } }
+  else l = lerLocal();
+  const m = {}; for (const r of l.filter(r => r.modo === "fase")) { const k = chave(r); if (!m[k] || (m[k].pontos || 0) < (r.pontos || 0)) m[k] = r; }
+  return Object.values(m).sort((a, b) => (b.pontos || 0) - (a.pontos || 0));
+}
+// do dia: melhor tempo de cada pessoa
+export async function doDia(dia) {
+  let l = []; const f = await firebase();
+  if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); l = (await f.fs.getDocs(f.fs.query(c, f.fs.where("dia", "==", dia), f.fs.limit(500)))).docs.map(d => d.data()); } catch (e) { console.warn(e); l = lerLocal(); } }
+  else l = lerLocal();
+  const m = {}; for (const r of l.filter(r => r.modo === "dia" && r.dia === dia)) { const k = chave(r); if (!m[k] || m[k].tempo > r.tempo) m[k] = r; }
+  return Object.values(m).sort((a, b) => a.tempo - b.tempo);
+}
