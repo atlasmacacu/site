@@ -1,5 +1,5 @@
 // "Não me toque": um personagem por linha, por coluna e por região (cor), sem encostar nem na diagonal.
-import { gerar } from "./gerador.js?v=2";
+import { gerar } from "./gerador.js?v=3";
 import * as RK from "./ranking.js?v=2";
 
 const $ = id => document.getElementById(id);
@@ -22,6 +22,8 @@ const temaDaFase = f => f <= 10 ? "lontra" : CICLO[Math.floor((f - 11) / 10) % C
 const tamDaFase = f => f <= 2 ? 4 : f <= 5 ? 5 : f <= 10 ? 6 : f <= 20 ? 7 : f <= 40 ? 8 : f <= 70 ? 9 : 10;
 // começo mais fácil, como no Meowdoku: nas 10 primeiras fases já vem um personagem descoberto
 const descobertos = f => f <= 10 ? 1 : 0;
+// lógica exigida (ver nivelLogica em gerador.js): [técnica mais difícil permitida, mínima exigida]
+const logicaDaFase = f => f <= 5 ? [1, 0] : f <= 10 ? [1, 1] : f <= 40 ? [2, 1] : [3, 2];
 const CORES = ["#ffb8c6", "#ffd59a", "#fff09a", "#c6ec9f", "#9fe3cf", "#a9d8ff", "#c9c4ff", "#f2b8f0", "#ffc9a8", "#d9e6b0"];
 
 // patrimônios desenhados (com carinha), um por fase
@@ -68,6 +70,17 @@ function hojeSP() { const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Amer
 const numDia = d => Math.round((Date.parse(d + "T12:00:00Z") - Date.parse("2026-01-01T12:00:00Z")) / 864e5);
 const fmt = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
+/* ---------- dicas de lógica (nos primeiros níveis, uma por nível) ---------- */
+const ESTRATEGIAS = [
+  "comece pela cor com menos casas.",
+  "marque × em volta de cada personagem: ninguém pode encostar nele.",
+  "se uma cor cabe inteira numa só linha, o resto dessa linha não pode ter ninguém.",
+  "linha, coluna ou cor com uma só casa livre: o personagem vai ali.",
+  "se uma linha só tem casas livres de uma cor, o resto dessa cor sai.",
+  "antes de colocar, pense: se eu puser aqui, alguma cor fica sem lugar? Se ficar, é ×.",
+  "duas cores presas nas mesmas duas linhas ocupam essas linhas: marque × no resto delas."
+];
+
 /* ---------- partida ---------- */
 let J = null;   // { modo: fase|dia|tutorial, fase, P, N, tema, marcas, vidas, dicas, erros, dicasUsadas, tempo, pontos }
 const PEN_ERRO = 20, PEN_DICA = 30;
@@ -78,8 +91,8 @@ function novaPartida(modo) {
   const hoje = hojeSP();
   let P, tema = "lontra", fase = SV.fase, chave;
   if (modo === "tutorial") P = { N: 4, regiao: TUT_REG, solucao: [2, 0, 3, 1] }, chave = "tutorial";
-  else if (modo === "dia") { const n = numDia(hoje); tema = CICLO[(n % CICLO.length + CICLO.length) % CICLO.length]; P = gerar(8, 900000 + n); chave = "dia:" + hoje; }
-  else { tema = temaDaFase(fase); P = gerar(tamDaFase(fase), fase); chave = "fase:" + fase; }
+  else if (modo === "dia") { const n = numDia(hoje); tema = CICLO[(n % CICLO.length + CICLO.length) % CICLO.length]; P = gerar(8, 900000 + n, 3, 2); chave = "dia2:" + hoje; }
+  else { tema = temaDaFase(fase); P = gerar(tamDaFase(fase), fase, ...logicaDaFase(fase)); chave = "fase2:" + fase; }
   const N = P.N;
   J = { modo, fase, dia: hoje, P, N, tema, chave, marcas: Array(N * N).fill(0), vidas: 3, dicas: N >= 8 ? 3 : 2, erros: 0, dicasUsadas: 0, tempo: 0, pontos: 0, ultimoAcerto: 0, hist: [], fim: false, passo: 0, meio: false };
   if (modo === "fase") {
@@ -106,7 +119,8 @@ function placar(sobe = false) {
 function mostrarJogo() {
   $("menu").hidden = true; $("jogo").hidden = false;
   const tut = J.modo === "tutorial";
-  $("t-tema").textContent = tut ? "" : `${TEMAS[J.tema].nome} · ${J.N} × ${J.N}` + (J.modo === "dia" ? " · " + new Date(J.dia + "T12:00:00").toLocaleDateString("pt-BR") : "");
+  $("t-tema").innerHTML = tut ? "" : esc(`${TEMAS[J.tema].nome} · ${J.N} × ${J.N}` + (J.modo === "dia" ? " · " + new Date(J.dia + "T12:00:00").toLocaleDateString("pt-BR") : "")) +
+    (J.modo === "fase" && J.fase <= 20 ? `<br><b>Dica de lógica:</b> ${ESTRATEGIAS[(J.fase - 1) % ESTRATEGIAS.length]}` : "");
   const tab = $("tab"); tab.style.setProperty("--N", J.N); tab.classList.remove("venceu"); tab.classList.toggle("tut", tut);
   const { N, P } = J, g = P.regiao;
   tab.innerHTML = "";
@@ -203,28 +217,40 @@ function colunaOuLinhaOcupada(i) {
 }
 const viz8 = (N, i) => { const l = (i / N) | 0, c = i % N, v = []; for (let dl = -1; dl <= 1; dl++) for (let dc = -1; dc <= 1; dc++) { if (!dl && !dc) continue; const a = l + dl, b = c + dc; if (a >= 0 && b >= 0 && a < N && b < N) v.push(a * N + b); } return v; };
 
-// toque: vazio → ×, × → personagem; arrastar a partir de uma casa vazia marca × nas casas vazias
-let arrasto = null;
+// toque: vazio → ×, × → vazio (para corrigir); toque duplo → personagem.
+// Arrastar a partir de uma casa vazia marca × nas vazias; a partir de um ×, apaga os × por onde passar.
+let arrasto = null, ultimoToque = { i: -1, t: 0 };
+const DUPLO = 450;
 const casaDoPonto = (x, y) => { const el = document.elementFromPoint(x, y); const c = el && el.closest && el.closest(".casa"); return c ? +c.dataset.i : -1; };
+function tirarX(i) { if (J.marcas[i] !== 1 || !podeTocar(i)) return false; J.marcas[i] = 0; pintar(i); return true; }
 $("tab").addEventListener("pointerdown", e => {
   if (!J || J.fim) return; const i = casaDoPonto(e.clientX, e.clientY); if (i < 0) return;
   e.preventDefault(); $("tab").setPointerCapture?.(e.pointerId);
-  const m = J.marcas[i];
-  if (!podeTocar(i)) { arrasto = null; return; }
-  if (m === 0) { marcarX(i); SOM.x(); arrasto = { lote: [i] }; if (J.modo === "tutorial") tutorialConfere(); }
-  else if (m === 1 && podeColocar(i)) { J.hist = J.hist.filter(h => !(h.lote.length === 1 && h.lote[0] === i)); J.marcas[i] = 0; colocar(i); arrasto = null; }
-  else arrasto = null;
+  const m = J.marcas[i], agora = performance.now();
+  arrasto = null;
+  if (!podeTocar(i)) return;
+  const duplo = ultimoToque.i === i && agora - ultimoToque.t < DUPLO;
+  if (duplo && (m === 0 || m === 1) && podeColocar(i)) {
+    ultimoToque = { i: -1, t: 0 };
+    J.hist = J.hist.filter(h => !h.lote.includes(i)); J.marcas[i] = 0; colocar(i); return;
+  }
+  ultimoToque = { i, t: agora };
+  if (m === 0) { marcarX(i); SOM.x(); arrasto = { lote: [i], tipo: "x" }; }
+  else if (m === 1) { tirarX(i); SOM.x(); arrasto = { lote: [i], tipo: "tira" }; }
+  if (J.modo === "tutorial") tutorialConfere();
 });
 $("tab").addEventListener("pointermove", e => {
   if (!arrasto) return; const i = casaDoPonto(e.clientX, e.clientY);
-  if (i >= 0 && !arrasto.lote.includes(i) && marcarX(i)) { arrasto.lote.push(i); SOM.x(); if (J.modo === "tutorial") tutorialConfere(); }
+  if (i < 0 || arrasto.lote.includes(i)) return;
+  if (arrasto.tipo === "x" ? marcarX(i) : tirarX(i)) { arrasto.lote.push(i); SOM.x(); ultimoToque = { i: -1, t: 0 }; if (J.modo === "tutorial") tutorialConfere(); }
 });
-const soltar = () => { if (arrasto) { J.hist.push({ lote: arrasto.lote, de: 0, tipo: "x" }); arrasto = null; salvarAtual(); ferramentas(); } };
+const soltar = () => { if (arrasto) { J.hist.push({ lote: arrasto.lote, tipo: arrasto.tipo }); arrasto = null; salvarAtual(); ferramentas(); } };
 $("tab").addEventListener("pointerup", soltar); $("tab").addEventListener("pointercancel", soltar);
 
 $("b-desfaz").onclick = () => {
   const h = J.hist.pop(); if (!h) return;
   if (h.tipo === "x") h.lote.forEach(i => { if (J.marcas[i] === 1) { J.marcas[i] = 0; pintar(i); } });
+  else if (h.tipo === "tira") h.lote.forEach(i => { if (J.marcas[i] === 0) { J.marcas[i] = 1; pintar(i); } });
   ferramentas(); salvarAtual(); if (J.modo === "tutorial") tutorialConfere();
 };
 $("b-limpa").onclick = () => {
@@ -243,8 +269,8 @@ $("b-dica").onclick = () => {
 
 /* ---------- tutorial guiado (como no Meowdoku) ---------- */
 const TUT = [
-  { alvo: [2], msg: "Toque <b>duas vezes</b> nesta casa para colocar a Lontrilha.", feito: () => J.marcas[2] === 2 },
-  { alvo: [0, 1, 3, 6, 10, 14], msg: "Ótimo! Na mesma <b>linha</b> e na mesma <b>coluna</b> não pode ter outro personagem. Toque nas casas destacadas para marcar <b>×</b>.", feito: () => [0, 1, 3, 6, 10, 14].every(i => J.marcas[i] === 1) },
+  { alvo: [2], msg: "Toque <b>duas vezes</b>, rapidinho, nesta casa para colocar a Lontrilha.", feito: () => J.marcas[2] === 2 },
+  { alvo: [0, 1, 3, 6, 10, 14], msg: "Ótimo! Na mesma <b>linha</b> e na mesma <b>coluna</b> não pode ter outro personagem. Toque nas casas destacadas para marcar <b>×</b>. Marcou errado? Toque no × de novo para apagar.", feito: () => [0, 1, 3, 6, 10, 14].every(i => J.marcas[i] === 1) },
   { alvo: [5, 7], arrasta: [5, 7], msg: "Eles também <b>não podem se tocar</b>, nem na diagonal. <b>Arraste o dedo</b> pelas casas destacadas para marcar várias de uma vez.", feito: () => J.marcas[5] === 1 && J.marcas[7] === 1 },
   { alvo: [4], msg: "Na 2ª linha só sobrou <b>esta casa</b>. Toque duas vezes para colocar a Lontrilha.", feito: () => J.marcas[4] === 2 },
   { alvo: null, msg: "Agora é com você! Cada <b>cor</b> também só tem um personagem. Marque <b>×</b> onde não pode ter ninguém e encontre os dois últimos. Travou? Use a <b>Dica</b>." }
