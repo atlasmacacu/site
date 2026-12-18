@@ -36,23 +36,38 @@ export function caminho(s, m, ld) {
 // cria as peças: cada uma é um <canvas> recortado no formato da peça
 export function criar(img, recorte, lin, col, s, semente) {
   const k = cortes(lin, col, semente), m = Math.round(s * 0.28), dpr = Math.min(2, window.devicePixelRatio || 1);
-  const fs = recorte.w / col;   // tamanho da casa na foto original
+  // 1) a foto é desenhada uma vez numa "base" do tamanho do quadro, com uma margem em volta.
+  //    Assim cada peça só copia pedaços que existem (alguns navegadores, como o Safari, deixam a peça
+  //    transparente quando o pedaço pedido passa da beirada da foto).
+  const BW = Math.round((col * s + 2 * m) * dpr), BH = Math.round((lin * s + 2 * m) * dpr);
+  const base = document.createElement("canvas"); base.width = BW; base.height = BH;
+  const bx = base.getContext("2d");
+  const ox = Math.round(m * dpr), oy = Math.round(m * dpr), qw = BW - 2 * ox, qh = BH - 2 * oy;
+  const sx = Math.max(0, recorte.x), sy = Math.max(0, recorte.y);
+  const sw = Math.min(img.naturalWidth - sx, recorte.w), sh = Math.min(img.naturalHeight - sy, recorte.h);
+  bx.drawImage(img, sx, sy, sw, sh, ox, oy, qw, qh);
+  // margem: repete a beirada da foto (nunca fica vazio atrás de um encaixe)
+  bx.drawImage(base, ox, oy, 1, qh, 0, oy, ox, qh); bx.drawImage(base, ox + qw - 1, oy, 1, qh, ox + qw, oy, BW - ox - qw, qh);
+  bx.drawImage(base, 0, oy, BW, 1, 0, 0, BW, oy); bx.drawImage(base, 0, oy + qh - 1, BW, 1, 0, oy + qh, BW, BH - oy - qh);
   const pecas = [];
   for (let l = 0; l < lin; l++) for (let c = 0; c < col; c++) {
     const ld = lados(k, l, c, lin, col), d = caminho(s, m, ld), tam = s + 2 * m;
     const cv = document.createElement("canvas"); cv.width = Math.round(tam * dpr); cv.height = Math.round(tam * dpr);
     cv.style.width = cv.style.height = tam + "px"; cv.className = "peca";
-    const x = cv.getContext("2d"); x.scale(dpr, dpr);
+    const x = cv.getContext("2d");
     const p2 = new Path2D(d);
-    x.save(); x.clip(p2);
-    const mf = m / s * fs;
-    x.drawImage(img, recorte.x + c * fs - mf, recorte.y + l * fs - mf, fs + 2 * mf, fs + 2 * mf, 0, 0, tam, tam);
-    // relevo: luz em cima, sombra embaixo
+    x.save(); x.scale(dpr, dpr); x.clip(p2); x.setTransform(1, 0, 0, 1, 0, 0);
+    // 2) a peça copia da base um quadrado que está sempre dentro dela
+    const px = Math.min(BW - cv.width, Math.round(c * s * dpr)), py = Math.min(BH - cv.height, Math.round(l * s * dpr));
+    x.drawImage(base, px, py, cv.width, cv.height, 0, 0, cv.width, cv.height);
+    x.scale(dpr, dpr);
     const gr = x.createLinearGradient(0, 0, tam, tam); gr.addColorStop(0, "rgba(255,255,255,.16)"); gr.addColorStop(.5, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(0,0,0,.14)");
     x.fillStyle = gr; x.fillRect(0, 0, tam, tam);
     x.restore();
-    x.lineWidth = 1.4; x.strokeStyle = "rgba(20,35,27,.55)"; x.stroke(p2);
-    x.lineWidth = 0.8; x.strokeStyle = "rgba(255,255,255,.35)"; x.save(); x.translate(.7, .7); x.stroke(p2); x.restore();
+    x.save(); x.scale(dpr, dpr);
+    x.lineWidth = 2; x.strokeStyle = "rgba(20,35,27,.8)"; x.stroke(p2);
+    x.lineWidth = 0.8; x.strokeStyle = "rgba(255,255,255,.35)"; x.translate(.7, .7); x.stroke(p2);
+    x.restore();
     cv.style.clipPath = `path('${d}')`;
     const borda = l === 0 || c === 0 || l === lin - 1 || c === col - 1;
     pecas.push({ l, c, el: cv, m, tam, borda, rot: 0, ok: false, x: 0, y: 0 });

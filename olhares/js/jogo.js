@@ -1,7 +1,7 @@
 // "Olhares de Macacu": quebra-cabeça de arrastar peças com as fotos dos patrimônios.
 // Cada foto aprovada na página Patrimônios vira um quebra-cabeça novo, sem nada a fazer.
 import { carregar, imagem, TIPOS } from "./dados.js?v=1";
-import { criar } from "./pecas.js?v=1";
+import { criar } from "./pecas.js?v=2";
 import { carregarMapa, desenhar } from "./mapa.js?v=1";
 import { rng, embaralha, esc, fmt, hojeSP, numDia } from "./util.js?v=1";
 import * as RK from "./ranking.js?v=1";
