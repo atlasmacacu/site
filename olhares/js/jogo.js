@@ -67,6 +67,7 @@ function fotoDoDia(dia, desvio = 0) { const L = D.fotos.length; return D.fotos[(
 let J = null;
 async function novaPartida(modo) {
   mostrar("jogo"); $("carregando").hidden = false; $("mesa").classList.remove("venceu");
+  document.querySelectorAll("#mesa .peca, #mesa .mais, #mesa .aviso").forEach(e => e.remove()); J = null;
   await prontos;
   if (!D.fotos.length) { $("carregando").hidden = true; janela(`<h2>Sem fotos por enquanto</h2><p>Não foi possível carregar as fotos agora. Confira a internet e tente de novo.</p><button type="button" class="btn" id="x-ok">Voltar</button>`).querySelector("#x-ok").onclick = () => { fechar(); menu(); }; return; }
   const hoje = hojeSP();
@@ -98,9 +99,15 @@ async function novaPartida(modo) {
 let L = null;   // medidas atuais
 function medidas() {
   const mesa = $("mesa"), W = mesa.clientWidth, H = mesa.clientHeight, a = J.recorte.w / J.recorte.h;
+  if (W > H * 1.15) {   // tela deitada (computador, tablet deitado): quadro à esquerda, bandeja à direita
+    let bh = Math.min(H - 34, (W * 0.58) / a); const s = bh / J.lin; bh = s * J.lin; const bw = s * J.col;
+    const bx = 8, by = Math.max(6, (H - 22 - bh) / 2), tx = bx + bw + 18;
+    return { W, H, s, bx, by, bw, bh, lado: true, b: { x: tx, y: 6, w: W - tx - 6, h: H - 12 } };
+  }
   let bw = Math.min(W - 16, H * 0.52 * a); let bh = bw / a;
   const s = bw / J.col; bw = s * J.col; bh = s * J.lin;
-  return { W, H, s, bx: (W - bw) / 2, by: 8, bw, bh, topo: 8 + bh + 26 };
+  const topo = 8 + bh + 26;
+  return { W, H, s, bx: (W - bw) / 2, by: 8, bw, bh, lado: false, b: { x: 4, y: topo - 6, w: W - 8, h: H - topo + 4 } };
 }
 function montar(espalhar) {
   const ant = L, antes = J.pecas.map(p => ({ ok: p.ok, rot: p.rot, fx: ant ? p.x / ant.W : 0, fy: ant ? p.y / ant.H : 0 }));
@@ -108,7 +115,7 @@ function montar(espalhar) {
   const q = $("quadro"); Object.assign(q.style, { left: L.bx + L.bw / 2 + "px", top: L.by + "px", width: L.bw + "px", height: L.bh + "px" });
   q.style.transform = "translateX(-50%)";
   const g = $("guia"); g.style.backgroundImage = `url("${J.img.src}")`; g.style.opacity = J.guia;
-  const b = $("bandeja"); b.style.top = (L.topo - 6) + "px";
+  const b = $("bandeja"); Object.assign(b.style, { left: L.b.x + "px", top: L.b.y + "px", width: L.b.w + "px", height: L.b.h + "px" });
   J.pecas.forEach(p => p.el.remove());
   J.pecas = criar(J.img, J.recorte, J.lin, J.col, L.s, J.semente);
   const r = rng(J.semente + 3);
@@ -129,9 +136,9 @@ function espalharSoltas(primeira = false) {
   const r = rng(J.semente + (primeira ? 9 : Math.floor(performance.now())));
   const soltas = J.pecas.filter(p => !p.ok); if (!soltas.length) return;
   const t = soltas[0].tam, m = soltas[0].m;
-  const yMin = L.topo - m, yMax = Math.max(yMin, L.H - t + m * 0.6);
+  const B = L.b, xMin = B.x - m * 0.6, xMax = Math.max(xMin, B.x + B.w - t + m * 0.6), yMin = B.y - m * 0.6, yMax = Math.max(yMin, B.y + B.h - t + m * 0.6);
   for (const p of embaralha(soltas.slice(), r)) {
-    p.x = -m * 0.6 + r() * Math.max(0, L.W - t + m * 1.2);
+    p.x = xMin + r() * (xMax - xMin);
     p.y = yMin + r() * (yMax - yMin);
     p.el.style.zIndex = ++J.z; posicionar(p);
   }
@@ -339,7 +346,7 @@ function comoJogar() {
 }
 
 /* ---------- menu ---------- */
-function mostrar(t) { $("menu").hidden = t !== "menu"; $("jogo").hidden = t !== "jogo"; }
+function mostrar(t) { $("menu").hidden = t !== "menu"; $("jogo").hidden = t !== "jogo"; document.body.classList.toggle("em-jogo", t === "jogo"); }
 async function menu() {
   clearInterval(tique); mostrar("menu"); lerConta();
   $("b-nivel").textContent = "nível " + SV.nivel;
@@ -348,17 +355,18 @@ async function menu() {
   await prontos;
   $("b-album-n").textContent = `${Object.keys(SV.album).length}/${new Set(D.fotos.map(f => f.lugar)).size}`;
   $("rodape-menu").innerHTML = `Tirou foto de um patrimônio? <a href="../patrimonios/" target="_blank" rel="noopener">Envie a sua</a> e ela vira uma fase nova.`;
-  // peças pequenas ao lado do logo: as fotos mais recentes (da comunidade primeiro) vão passando
-  const vitrine = [...D.fotos].sort((x, y) => (y.t || 0) - (x.t || 0)).slice(0, 8);
-  const minis = [...document.querySelectorAll(".peca-mini")].map(m => ({ fs: [...m.querySelectorAll(".f")], vez: 0 }));
+  // peça grande (começa com a Pedra do Colégio) e peças pequenas: as fotos vão passando, as mais recentes primeiro
+  const vitrine = [...D.fotos].sort((x, y) => (y.t || 0) - (x.t || 0)).slice(0, 10);
+  const pecas = [...document.querySelectorAll(".peca-foto, .peca-mini")].map(m => ({ fs: [...m.querySelectorAll(".f")], vez: 0 }));
+  const ordem = [1, 0, 2];   // pequena, grande, pequena
   let i = 0;
   const troca = async () => {
     if ($("menu").hidden || !vitrine.length) return;
-    const m = minis[i % minis.length];
+    const m = pecas[ordem[i % ordem.length]];
     try { const im = await imagem(vitrine[i % vitrine.length]); const de = m.fs[m.vez % 2], para = m.fs[(m.vez + 1) % 2]; para.style.backgroundImage = `url("${im.src}")`; para.style.opacity = 1; de.style.opacity = 0; m.vez++; } catch {}
     i++;
   };
-  clearInterval(menu.t); troca(); setTimeout(troca, 600); menu.t = setInterval(troca, 2600);
+  clearInterval(menu.t); troca(); menu.t = setInterval(troca, 2200);
 }
 $("b-jogar").onclick = () => novaPartida("fase");
 $("b-dia").onclick = () => novaPartida("dia");
