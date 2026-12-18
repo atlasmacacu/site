@@ -90,6 +90,16 @@
     "orientacao": "portrait"
   },
   {
+    "id": "olhares",
+    "titulo": "Olhares de Macacu",
+    "curto": "Olhares de Macacu",
+    "descricao": "Quebra-cabeça com as fotos dos patrimônios de Cachoeiras de Macacu enviadas pela comunidade. Monte cada foto e descubra no mapa onde fica o lugar.",
+    "chamada": "Monte as fotos dos patrimônios e descubra onde ficam.",
+    "cor": "#6da7d3",
+    "divulgar": "sim",
+    "orientacao": "portrait"
+  },
+  {
     "id": "participa",
     "titulo": "Participa, Macacu!",
     "curto": "Participa",

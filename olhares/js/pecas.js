@@ -1,0 +1,61 @@
+// Peças de quebra-cabeça com encaixes (abas redondinhas), desenhadas a partir da foto.
+import { rng } from "./util.js?v=1";
+
+// abas: +1 para fora, -1 para dentro; bordas da foto ficam retas
+export function cortes(lin, col, semente) {
+  const r = rng(semente);
+  const h = [...Array(lin - 1)].map(() => [...Array(col)].map(() => (r() < 0.5 ? 1 : -1)));   // entre a linha l e l+1
+  const v = [...Array(lin)].map(() => [...Array(col - 1)].map(() => (r() < 0.5 ? 1 : -1)));   // entre a coluna c e c+1
+  return { h, v };
+}
+function lados(k, l, c, lin, col) {
+  return {
+    cima: l === 0 ? 0 : -k.h[l - 1][c],
+    direita: c === col - 1 ? 0 : k.v[l][c],
+    baixo: l === lin - 1 ? 0 : k.h[l][c],
+    esquerda: c === 0 ? 0 : -k.v[l][c - 1]
+  };
+}
+// caminho da peça (coordenadas locais; a peça começa em (m, m) e mede s × s)
+export function caminho(s, m, ld) {
+  const p = [];
+  const borda = (x0, y0, dx, dy, nx, ny, t) => {
+    // vai de (x0,y0) a (x0+dx*s, y0+dy*s); aba para a normal (nx,ny) * t
+    const P = (a, b) => `${(x0 + dx * s * a + nx * s * b * t).toFixed(2)} ${(y0 + dy * s * a + ny * s * b * t).toFixed(2)}`;
+    if (!t) { p.push(`L ${P(1, 0)}`); return; }
+    p.push(`L ${P(0.36, 0)}`, `C ${P(0.40, 0.02)} ${P(0.44, 0.06)} ${P(0.41, 0.12)}`, `C ${P(0.33, 0.27)} ${P(0.67, 0.27)} ${P(0.59, 0.12)}`, `C ${P(0.56, 0.06)} ${P(0.60, 0.02)} ${P(0.64, 0)}`, `L ${P(1, 0)}`);
+  };
+  p.push(`M ${m} ${m}`);
+  borda(m, m, 1, 0, 0, -1, ld.cima);
+  borda(m + s, m, 0, 1, 1, 0, ld.direita);
+  borda(m + s, m + s, -1, 0, 0, 1, ld.baixo);
+  borda(m, m + s, 0, -1, -1, 0, ld.esquerda);
+  return p.join(" ") + " Z";
+}
+
+// cria as peças: cada uma é um <canvas> recortado no formato da peça
+export function criar(img, recorte, lin, col, s, semente) {
+  const k = cortes(lin, col, semente), m = Math.round(s * 0.28), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const fs = recorte.w / col;   // tamanho da casa na foto original
+  const pecas = [];
+  for (let l = 0; l < lin; l++) for (let c = 0; c < col; c++) {
+    const ld = lados(k, l, c, lin, col), d = caminho(s, m, ld), tam = s + 2 * m;
+    const cv = document.createElement("canvas"); cv.width = Math.round(tam * dpr); cv.height = Math.round(tam * dpr);
+    cv.style.width = cv.style.height = tam + "px"; cv.className = "peca";
+    const x = cv.getContext("2d"); x.scale(dpr, dpr);
+    const p2 = new Path2D(d);
+    x.save(); x.clip(p2);
+    const mf = m / s * fs;
+    x.drawImage(img, recorte.x + c * fs - mf, recorte.y + l * fs - mf, fs + 2 * mf, fs + 2 * mf, 0, 0, tam, tam);
+    // relevo: luz em cima, sombra embaixo
+    const gr = x.createLinearGradient(0, 0, tam, tam); gr.addColorStop(0, "rgba(255,255,255,.16)"); gr.addColorStop(.5, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(0,0,0,.14)");
+    x.fillStyle = gr; x.fillRect(0, 0, tam, tam);
+    x.restore();
+    x.lineWidth = 1.4; x.strokeStyle = "rgba(20,35,27,.55)"; x.stroke(p2);
+    x.lineWidth = 0.8; x.strokeStyle = "rgba(255,255,255,.35)"; x.save(); x.translate(.7, .7); x.stroke(p2); x.restore();
+    cv.style.clipPath = `path('${d}')`;
+    const borda = l === 0 || c === 0 || l === lin - 1 || c === col - 1;
+    pecas.push({ l, c, el: cv, m, tam, borda, rot: 0, ok: false, x: 0, y: 0 });
+  }
+  return pecas;
+}

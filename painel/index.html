@@ -206,7 +206,8 @@ const JOGOS = [
   {id: 'trilhadasesferas', nome: 'Trilha das Esferas', col: '', geral: 'recordes_trilha', res: () => ''},
   {id: 'conquista', nome: 'Conquista de Macacu', col: 'ranking_conquista', geral: '', res: d => `${esc(d.equipe || '')} · ${d.venceu ? 'venceu' : 'jogou'} · ${d.modo}`},
   {id: 'corre', nome: 'Corre, Lontrilha!', col: 'ranking_corre', geral: '', res: d => `${fmt(d.pontos)} pts · ${fmt(d.distancia)} m`},
-  {id: 'naometoque', nome: 'Não me Toque!', col: 'ranking_naometoque', geral: '', res: d => d.modo === 'dia' ? `desafio do dia · ${Math.round(d.tempo)} s · ${d.erros} erro(s)` : `nível ${d.fase} · ${fmt(d.pontos)} pts`}
+  {id: 'naometoque', nome: 'Não me Toque!', col: 'ranking_naometoque', geral: '', res: d => d.modo === 'dia' ? `desafio do dia · ${Math.round(d.tempo)} s · ${d.erros} erro(s)` : `nível ${d.fase} · ${fmt(d.pontos)} pts`},
+  {id: 'olhares', nome: 'Olhares de Macacu', col: 'ranking_olhares', geral: '', res: d => d.modo === 'dia' ? `desafio do dia · ${Math.round(d.tempo)} s · ${d.erros} espiada(s)` : `nível ${d.fase} · ${fmt(d.pontos)} pts`}
 ];
 
 // Nomes impróprios (comparação sem acento e sem maiúsculas). Para acrescentar uma palavra, coloque na lista.

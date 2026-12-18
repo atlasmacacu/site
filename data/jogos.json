@@ -70,5 +70,13 @@
     "tags": "Quebra-cabeça · fases infinitas · desafio do dia · ranking",
     "cor": "ouro",
     "imagem": "assets/jogos/naometoque.webp"
+  },
+  {
+    "titulo": "Olhares de Macacu",
+    "url": "olhares/",
+    "descricao": "Quebra-cabeça com as fotos dos patrimônios enviadas pela comunidade: arraste as peças, monte a foto e descubra no mapa onde fica cada lugar. Cada foto nova aprovada vira uma fase.",
+    "tags": "Quebra-cabeça · fotos da comunidade · mapa · ranking",
+    "cor": "laranja",
+    "imagem": "assets/jogos/olhares.webp"
   }
 ]
