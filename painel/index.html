@@ -78,9 +78,16 @@ code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
 .dv-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .dv-acoes input{flex:1;min-width:220px;font:14px "Nunito Sans",sans-serif;padding:7px 10px;border:1px solid var(--linha);border-radius:8px}
 .dv-tx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
-.dv-tx div{background:var(--bg2);border-radius:10px;padding:12px}
 .dv-tx b{font:800 14px Montserrat,sans-serif;display:block;margin-bottom:6px}
 .dv-tx pre{white-space:pre-wrap;font:14px/1.5 "Nunito Sans",sans-serif;margin:0 0 8px}
+.dv-tx .dv-t,.dv-novo{background:var(--bg2);border-radius:10px;padding:12px}
+.dv-novo{background:none;border:1px dashed var(--linha);display:flex;align-items:center;justify-content:center}
+.dv-t textarea{width:100%;box-sizing:border-box;font:14px/1.5 "Nunito Sans",sans-serif;padding:8px;border:1px solid var(--linha);border-radius:8px;margin:4px 0 8px}
+.dv-tit{width:100%;box-sizing:border-box;font:800 14px Montserrat,sans-serif;padding:6px 8px;border:1px solid var(--linha);border-radius:8px;margin-bottom:6px}
+.dv-bt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dv-t .dv-bt{justify-content:flex-start}
+.dv-ed{font:700 11px "Nunito Sans",sans-serif;background:#fbf6dc;border-radius:10px;padding:1px 7px;color:#7a6512}
+label.mini{cursor:pointer}
 .dv-dica{background:#fbf6dc;border-left:4px solid var(--ouro);padding:10px 12px;border-radius:6px;font-size:14px;margin-top:10px}
 .mini.canva{background:#7d2ae8;border-color:#7d2ae8;color:#fff}
 </style>
@@ -160,12 +167,11 @@ code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
   </div>
   <div id="aba-divulgacao" hidden>
     <h2>Divulgação do projeto <small id="dvData"></small></h2>
-    <p class="sub">Material do Atlas Macacu como um todo, para as redes da Secretaria de Educação, o jornal, o WhatsApp e os grupos de pesquisa. Só a equipe vê esta aba: as imagens e os textos ficam guardados no Firebase, protegidos pelas mesmas regras do painel. Para divulgar um jogo específico, use a <a href="../jogar/divulgar.html">divulgação dos jogos</a>.</p>
+    <p class="sub">Material do Atlas Macacu como um todo, para as redes da Secretaria de Educação, o jornal, o WhatsApp e os grupos de pesquisa. Só a equipe acessa esta aba, e só a equipe pode editar os textos e as imagens. Para divulgar um jogo específico, use a <a href="../jogar/divulgar.html">divulgação dos jogos</a>.</p>
     <nav class="dv-ind" id="dvInd"></nav>
     <div id="dvCorpo"><p class="nota">Carregando…</p></div>
-    <details class="guia"><summary>Atualizar o material desta aba</summary>
-      <p class="nota">O material vem de um arquivo <code>.zip</code> (kit.json + pasta img). Escolha o arquivo do kit novo para substituir o atual. Os links do Canva que vierem no kit entram automaticamente; os já cadastrados no painel são mantidos.</p>
-      <p><input type="file" id="dvZip" accept=".zip"> <span id="dvMsg" class="nota"></span></p></details>
+    <details class="guia"><summary>Como funciona esta aba</summary>
+      <p class="nota">Os textos e as imagens podem ser editados aqui mesmo: use <b>Editar</b> nos textos, <b>Trocar</b> nas imagens e <b>+ Novo texto</b> para acrescentar uma versão sua. As mudanças ficam salvas para toda a equipe. <b>Voltar ao original</b> desfaz. Quando o material-base for atualizado (novas peças), as suas edições continuam valendo.</p></details>
   </div>
 </div>
 </main>
@@ -390,82 +396,120 @@ document.querySelectorAll('#abas button').forEach(b => b.onclick = () => { histo
 addEventListener('hashchange', () => abrirAba(location.hash === '#divulgacao' ? 'divulgacao' : 'geral'));
 A.onAuthStateChanged(auth, u => { if (u) abrirAba(location.hash === '#divulgacao' ? 'divulgacao' : 'geral'); else dvCarregado = false; });
 
-/* ---------- divulgação do projeto (Firestore: coleção "divulgacao", só a equipe lê e grava) ---------- */
+/* ---------- divulgação do projeto ----------
+   Material-base: painel/divulgacao/kit.json + painel/divulgacao/img/ (no GitHub; o Claude atualiza).
+   Edições da equipe (Firestore, coleção "divulgacao", só a equipe lê e grava):
+     doc "kit": canva {chave: link}, textos {"secao|n": texto}, extras {secao: [{titulo, texto}]}
+     docs "troca-<imagem>": {d: dataURL} quando alguém troca uma imagem */
 const CANVA_OK = /^https:\/\/(www\.)?(canva\.com|canva\.link)\//i;
-let dvKit = null;
+const DV = 'divulgacao/';
+let dvBase = null, dvEd = {}, dvTroca = {};
+const kitDoc = () => F.doc(db, 'divulgacao', 'kit');
+async function dvSalvar(campo, chave, valor) {          // valor null = apagar
+  const caminho = new F.FieldPath(campo, chave);
+  try { await F.updateDoc(kitDoc(), caminho, valor === null ? F.deleteField() : valor); }
+  catch (e) { if (valor === null) throw e; await F.setDoc(kitDoc(), {[campo]: {[chave]: valor}}, {merge: true}); }
+}
 async function divulgacao() {
   dvCarregado = true;
   const corpo = $('#dvCorpo'); corpo.innerHTML = '<p class="nota">Carregando o material…</p>';
   let snap;
-  try { snap = await F.getDocs(F.collection(db, 'divulgacao')); }
-  catch (e) {
+  try {
+    const [r, sn] = await Promise.all([fetch(DV + 'kit.json', {cache: 'no-cache'}), F.getDocs(F.collection(db, 'divulgacao'))]);
+    dvBase = await r.json(); snap = sn;
+  } catch (e) {
     dvCarregado = false;
     corpo.innerHTML = /permiss/i.test(e.message + e.code)
       ? '<p class="nota">Sem permissão para ver este material. Entre com uma conta da equipe. Se você já é da equipe, publique a versão nova das regras do Firebase (arquivo <code>firebase/firestore.rules</code> do GitHub, trecho “divulgacao”).</p>'
       : '<p class="nota">Não foi possível carregar: ' + esc(e.message) + '</p>';
     return;
   }
-  const docs = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
-  dvKit = docs.kit || null;
-  if (!dvKit) { corpo.innerHTML = '<p class="nota">O material ainda não foi carregado. Abra “Atualizar o material desta aba”, logo abaixo, e escolha o arquivo <code>kit-divulgacao-atlas-macacu.zip</code>.</p>'; $('#dvInd').innerHTML = ''; return; }
-  $('#dvData').textContent = dvKit.atualizado ? 'atualizado em ' + new Date(dvKit.atualizado).toLocaleDateString('pt-BR') : '';
-  const url = {};
-  for (const [id, d] of Object.entries(docs)) if (id.startsWith('img-') && d.d) url[id.slice(4)] = URL.createObjectURL(await (await fetch(d.d)).blob());
-  const canva = dvKit.canva || {};
-  $('#dvInd').innerHTML = dvKit.secoes.map(s => `<a class="mini" href="#dv-${esc(s.id)}">${esc(s.titulo.split(' (')[0])}</a>`).join('');
-  corpo.innerHTML = dvKit.secoes.map(s => `<section class="dv-sec" id="dv-${esc(s.id)}">
+  dvEd = {}; dvTroca = {};
+  for (const d of snap.docs) { if (d.id === 'kit') dvEd = d.data(); else if (d.id.startsWith('troca-')) dvTroca[d.id.slice(6)] = d.data(); }
+  dvDesenhar();
+}
+function dvDesenhar() {
+  const corpo = $('#dvCorpo'), canva = {...(dvBase.canva_padrao || {}), ...Object.fromEntries(Object.entries(dvEd.canva || {}).filter(([, v]) => v))};
+  const textos = dvEd.textos || {}, extras = dvEd.extras || {};
+  $('#dvData').textContent = 'versão ' + (dvBase.versao || '');
+  $('#dvInd').innerHTML = dvBase.secoes.map(s => `<a class="mini" href="#dv-${esc(s.id)}">${esc(s.titulo.split(' (')[0])}</a>`).join('');
+  const src = n => dvTroca[n] ? dvTroca[n].d : DV + 'img/' + n + '?v=' + encodeURIComponent(dvBase.versao || '');
+  const bloco = (chave, titulo, texto, editado, extra) => `<div class="dv-t" data-chave="${esc(chave)}" ${extra ? 'data-extra' : ''}>
+      <b>${esc(titulo)}${editado ? ' <span class="dv-ed">editado</span>' : ''}</b><pre>${esc(texto)}</pre>
+      <div class="dv-bt"><button type="button" class="mini" data-copiar>Copiar</button><button type="button" class="mini" data-editar>Editar</button>${editado && !extra ? '<button type="button" class="mini" data-orig>Voltar ao original</button>' : ''}${extra ? '<button type="button" class="mini" data-apagar>Apagar</button>' : ''}</div></div>`;
+  corpo.innerHTML = dvBase.secoes.map(s => `<section class="dv-sec" id="dv-${esc(s.id)}">
     <h3>${esc(s.titulo)}</h3><p class="sub">${esc(s.sub || '')}</p>
-    ${s.imagens.length ? `<div class="dv-gal">${s.imagens.map((n, k) => url[n] ? `<figure><img src="${url[n]}" alt="${esc(n)}" data-abre="${url[n]}"><a class="mini" href="${url[n]}" download="atlas-macacu-${esc(n)}">${s.imagens.length > 1 ? 'Baixar ' + (k + 1) : 'Baixar imagem'}</a></figure>` : `<figure><p class="nota">${esc(n)} não carregada</p></figure>`).join('')}</div>` : ''}
-    ${s.canva ? `<div class="dv-acoes" data-canva="${esc(s.canva)}">${canva[s.canva] ? `<a class="mini canva" href="${esc(canva[s.canva])}" target="_blank" rel="noopener">Editar no Canva</a><button type="button" class="mini" data-trocar>Trocar link</button>` : `<span class="nota">Link do Canva ainda não cadastrado.</span><button type="button" class="mini" data-trocar>Cadastrar link do Canva</button>`}</div>` : ''}
-    ${s.textos.length ? `<div class="dv-tx">${s.textos.map(x => `<div><b>${esc(x.titulo)}</b><pre>${esc(x.texto)}</pre><button type="button" class="mini" data-copiar>Copiar</button></div>`).join('')}</div>` : ''}
+    ${s.imagens.length ? `<div class="dv-gal">${s.imagens.map((n, k) => `<figure data-img="${esc(n)}"><img src="${esc(src(n))}" alt="${esc(n)}" loading="lazy" data-abre>
+      <div class="dv-bt"><a class="mini" href="${esc(src(n))}" download="atlas-macacu-${esc(n)}">Baixar${s.imagens.length > 1 ? ' ' + (k + 1) : ''}</a><label class="mini">Trocar<input type="file" accept="image/*" hidden data-trocar></label>${dvTroca[n] ? '<button type="button" class="mini" data-voltar>Original</button>' : ''}</div></figure>`).join('')}</div>` : ''}
+    ${s.canva ? `<div class="dv-acoes" data-canva="${esc(s.canva)}">${canva[s.canva] ? `<a class="mini canva" href="${esc(canva[s.canva])}" target="_blank" rel="noopener">Editar no Canva</a><button type="button" class="mini" data-trocar-canva>Trocar link</button>` : `<button type="button" class="mini" data-trocar-canva>Cadastrar link do Canva</button>`}</div>` : ''}
+    <div class="dv-tx">${s.textos.map((x, k) => { const c = s.id + '|' + k; return bloco(c, x.titulo, textos[c] ?? x.texto, c in textos, false); }).join('')}
+      ${(extras[s.id] || []).map((x, k) => bloco(s.id + '|x' + k, x.titulo, x.texto, false, true)).join('')}
+      <div class="dv-novo"><button type="button" class="mini" data-novo="${esc(s.id)}">+ Novo texto nesta seção</button></div></div>
     ${s.dica ? `<div class="dv-dica">${esc(s.dica)}</div>` : ''}
   </section>`).join('');
-  corpo.querySelectorAll('[data-abre]').forEach(i => i.onclick = () => open(i.dataset.abre, '_blank'));
+
+  const recarregar = () => { dvCarregado = false; divulgacao(); };
+  const erro = (el, e) => { const m = document.createElement('span'); m.className = 'nota'; m.textContent = ' Não foi possível salvar: ' + e.message; el.appendChild(m); };
+  corpo.querySelectorAll('[data-abre]').forEach(i => i.onclick = () => open(i.src, '_blank'));
   corpo.querySelectorAll('[data-copiar]').forEach(b => b.onclick = async () => {
-    const tx = b.previousElementSibling.textContent;
+    const tx = b.closest('.dv-t').querySelector('pre').textContent;
     try { await navigator.clipboard.writeText(tx); } catch (e) { const a = document.createElement('textarea'); a.value = tx; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
     const o = b.textContent; b.textContent = 'Copiado!'; setTimeout(() => b.textContent = o, 1500);
   });
-  corpo.querySelectorAll('[data-trocar]').forEach(b => b.onclick = () => {
+  // editar um texto (do material-base ou um texto novo da equipe)
+  corpo.querySelectorAll('[data-editar]').forEach(b => b.onclick = () => {
+    const box = b.closest('.dv-t'), chave = box.dataset.chave, extra = box.hasAttribute('data-extra'), pre = box.querySelector('pre');
+    const [sec, n] = chave.split('|'), tit = box.querySelector('b').firstChild.textContent;
+    box.innerHTML = `${extra ? `<input class="dv-tit" value="${esc(tit)}" placeholder="Título">` : `<b>${esc(tit)}</b>`}<textarea rows="${Math.min(22, pre.textContent.split('\n').length + 2)}">${esc(pre.textContent)}</textarea>
+      <div class="dv-bt"><button type="button" class="mini" data-ok>Salvar</button><button type="button" class="mini" data-cancela>Cancelar</button></div>`;
+    box.querySelector('[data-cancela]').onclick = () => dvDesenhar();
+    box.querySelector('[data-ok]').onclick = async () => {
+      const v = box.querySelector('textarea').value;
+      try {
+        if (extra) { const l = [...((dvEd.extras || {})[sec] || [])]; l[+n.slice(1)] = {titulo: box.querySelector('.dv-tit').value.trim() || 'Texto', texto: v}; await dvSalvar('extras', sec, l); }
+        else await dvSalvar('textos', chave, v);
+        recarregar();
+      } catch (e) { erro(box, e); }
+    };
+  });
+  corpo.querySelectorAll('[data-orig]').forEach(b => b.onclick = async () => {
+    if (!confirm('Voltar este texto para a versão original do material?')) return;
+    try { await dvSalvar('textos', b.closest('.dv-t').dataset.chave, null); recarregar(); } catch (e) { erro(b.parentElement, e); }
+  });
+  corpo.querySelectorAll('[data-apagar]').forEach(b => b.onclick = async () => {
+    if (!confirm('Apagar este texto?')) return;
+    const [sec, n] = b.closest('.dv-t').dataset.chave.split('|'), l = [...((dvEd.extras || {})[sec] || [])]; l.splice(+n.slice(1), 1);
+    try { await dvSalvar('extras', sec, l); recarregar(); } catch (e) { erro(b.parentElement, e); }
+  });
+  corpo.querySelectorAll('[data-novo]').forEach(b => b.onclick = async () => {
+    const sec = b.dataset.novo, l = [...((dvEd.extras || {})[sec] || []), {titulo: 'Novo texto', texto: ''}];
+    try { await dvSalvar('extras', sec, l); dvEd.extras = {...(dvEd.extras || {}), [sec]: l}; dvDesenhar(); corpo.querySelector(`[data-chave="${CSS.escape(sec + '|x' + (l.length - 1))}"] [data-editar]`)?.click(); } catch (e) { erro(b.parentElement, e); }
+  });
+  // trocar uma imagem (fica guardada no Firebase; reduz para caber)
+  corpo.querySelectorAll('[data-trocar]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0], fig = inp.closest('figure'), nome = fig.dataset.img; if (!f) return;
+    try {
+      const img = await createImageBitmap(f); let w = img.width, h = img.height; const r = Math.min(1, 1920 / Math.max(w, h)); w = Math.round(w * r); h = Math.round(h * r);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = 0.88, d = cv.toDataURL('image/jpeg', q); while (d.length > 950000 && q > 0.4) { q -= 0.08; d = cv.toDataURL('image/jpeg', q); }
+      await F.setDoc(F.doc(db, 'divulgacao', 'troca-' + nome), {d, por: auth.currentUser.email, em: Date.now()});
+      recarregar();
+    } catch (e) { erro(fig, e); }
+  });
+  corpo.querySelectorAll('[data-voltar]').forEach(b => b.onclick = async () => {
+    if (!confirm('Voltar para a imagem original do material?')) return;
+    try { await F.deleteDoc(F.doc(db, 'divulgacao', 'troca-' + b.closest('figure').dataset.img)); recarregar(); } catch (e) { erro(b.parentElement, e); }
+  });
+  corpo.querySelectorAll('[data-trocar-canva]').forEach(b => b.onclick = () => {
     const box = b.parentElement, chave = box.dataset.canva;
-    box.innerHTML = `<input type="url" placeholder="Cole aqui o link do design no Canva (https://www.canva.com/design/...)" value="${esc(canva[chave] || '')}"><button type="button" class="mini" data-salvar>Salvar</button><span class="nota"></span>`;
+    box.innerHTML = `<input type="url" placeholder="Cole aqui o link do design no Canva" value="${esc(canva[chave] || '')}"><button type="button" class="mini" data-salvar>Salvar</button><span class="nota"></span>`;
     box.querySelector('[data-salvar]').onclick = async () => {
       const v = box.querySelector('input').value.trim(), msg = box.querySelector('.nota');
-      if (v && !CANVA_OK.test(v)) { msg.textContent = 'Use um link do Canva (começa com https://www.canva.com/).'; return; }
-      try { await F.setDoc(F.doc(db, 'divulgacao', 'kit'), {canva: {[chave]: v}}, {merge: true}); dvCarregado = false; divulgacao(); }
-      catch (e) { msg.textContent = 'Não foi possível salvar: ' + e.message; }
+      if (v && !CANVA_OK.test(v)) { msg.textContent = 'Use um link do Canva (canva.com ou canva.link).'; return; }
+      try { await dvSalvar('canva', chave, v); recarregar(); } catch (e) { msg.textContent = 'Não foi possível salvar: ' + e.message; }
     };
   });
 }
-
-const carregaJSZip = () => window.JSZip ? Promise.resolve(window.JSZip) : new Promise((ok, erro) => {
-  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
-  s.onload = () => ok(window.JSZip); s.onerror = () => erro(new Error('não foi possível carregar o leitor de .zip')); document.head.appendChild(s);
-});
-$('#dvZip').onchange = async ev => {
-  const arq = ev.target.files[0], msg = $('#dvMsg'); if (!arq) return;
-  try {
-    msg.textContent = 'Lendo o arquivo…';
-    const zip = await (await carregaJSZip()).loadAsync(arq);
-    const kj = zip.file('kit.json'); if (!kj) throw new Error('o .zip não tem kit.json');
-    const kit = JSON.parse(await kj.async('string'));
-    if (!Array.isArray(kit.secoes)) throw new Error('kit.json sem a lista de seções');
-    const nomes = [...new Set(kit.secoes.flatMap(s => s.imagens || []))];
-    for (const [i, n] of nomes.entries()) {
-      const f = zip.file('img/' + n); if (!f) throw new Error('falta a imagem img/' + n);
-      const b64 = await f.async('base64');
-      if (b64.length > 1000000) throw new Error(n + ' passa de 750 KB; reduza a imagem');
-      msg.textContent = `Enviando imagem ${i + 1} de ${nomes.length}…`;
-      await F.setDoc(F.doc(db, 'divulgacao', 'img-' + n), {d: 'data:image/jpeg;base64,' + b64, enviado: Date.now()});
-    }
-    const atual = (dvKit && dvKit.canva) || {}, canva = {...(kit.canva_padrao || {})};
-    for (const [k, v] of Object.entries(atual)) if (v) canva[k] = v;   // links já cadastrados no painel têm prioridade
-    await F.setDoc(F.doc(db, 'divulgacao', 'kit'), {versao: kit.versao || '', secoes: kit.secoes, canva, atualizado: Date.now(), por: auth.currentUser.email}, {merge: true});
-    msg.textContent = 'Material atualizado.'; ev.target.value = ''; dvCarregado = false; divulgacao();
-  } catch (e) {
-    msg.textContent = /permiss/i.test(e.message + e.code) ? 'Sem permissão para gravar. Publique a versão nova das regras do Firebase.' : 'Não foi possível carregar: ' + e.message;
-  }
-};
 </script>
 </body>
 </html>

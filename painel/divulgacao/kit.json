@@ -1,0 +1,382 @@
+{
+ "versao": "2026-12-19",
+ "secoes": [
+  {
+   "id": "instagram",
+   "titulo": "Instagram: carrossel do projeto (6 imagens, 1080 × 1350)",
+   "canva": "carrossel",
+   "sub": "Publique as 6 imagens juntas, nesta ordem, no mesmo post. Marque @atlasmacacu.",
+   "imagens": [
+    "post-1.jpg",
+    "post-2.jpg",
+    "post-3.jpg",
+    "post-4.jpg",
+    "post-5.jpg",
+    "post-6.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda do post",
+     "texto": "Você conhece o Atlas Macacu?\n\nÉ o atlas escolar de Cachoeiras de Macacu: gratuito, feito no próprio município pela Prefeitura em parceria com a Universidade Federal Fluminense (UFF). São 108 páginas sobre a história, a natureza e a gente do município, para ler no celular ou baixar.\n\nNo site você também encontra:\n• jogos gratuitos sobre o município, no celular ou no computador, com ranking\n• um mapa com 74 patrimônios (cachoeiras, picos, igrejas, casarões), onde você pode enviar a sua foto\n• mapas do município para baixar\n\nTudo gratuito em atlasmacacu.com.br\nProfessor(a), o Atlas foi pensado para a sala de aula. Compartilhe com a sua escola!\n\n#AtlasMacacu #CachoeirasDeMacacu #Educação #Geografia #EducaçãoPública #MataAtlântica #UFF"
+    },
+    {
+     "titulo": "Texto curto (Facebook ou repost)",
+     "texto": "Conheça o Atlas Macacu, o atlas escolar gratuito de Cachoeiras de Macacu. No site tem o atlas completo, jogos para aprender sobre o município jogando e um mapa dos nossos patrimônios, onde qualquer pessoa pode enviar fotos. Realização: Prefeitura de Cachoeiras de Macacu e Universidade Federal Fluminense.\n\nAcesse: atlasmacacu.com.br"
+    }
+   ]
+  },
+  {
+   "id": "stories",
+   "titulo": "Stories (5 telas, 1080 × 1920)",
+   "canva": "stories",
+   "sub": "Poste em sequência. Na última tela, cole o adesivo de link no espaço tracejado.",
+   "imagens": [
+    "story-1.jpg",
+    "story-2.jpg",
+    "story-3.jpg",
+    "story-4.jpg",
+    "story-5.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Adesivos sugeridos",
+     "texto": "Tela 1: enquete \"Você já conhecia o Atlas Macacu?\" (Sim / Ainda não)\nTela 3: adesivo de pergunta \"Qual jogo você quer jogar primeiro?\"\nTela 4: menção @atlasmacacu\nTela 5: adesivo de link → https://www.atlasmacacu.com.br (texto do adesivo: ACESSE O ATLAS)"
+    }
+   ]
+  },
+  {
+   "id": "whatsapp",
+   "titulo": "WhatsApp (imagem quadrada 1080 × 1080)",
+   "canva": "whatsapp",
+   "sub": "Envie a imagem e, logo em seguida, o texto. O link no texto gera a prévia do site.",
+   "imagens": [
+    "quadrado-whatsapp.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Mensagem curta",
+     "texto": "*Atlas Macacu*\nO atlas escolar gratuito de Cachoeiras de Macacu, com jogos para aprender sobre o município e um mapa dos nossos patrimônios, onde você pode enviar a sua foto.\n\natlasmacacu.com.br"
+    },
+    {
+     "titulo": "Para famílias e comunidade",
+     "texto": "Você sabia que Cachoeiras de Macacu tem um atlas só seu?\n\nO *Atlas Macacu* conta a história e mostra a natureza e os lugares do nosso município, e é gratuito para todo mundo. No site dá para:\n• ler o atlas no celular\n• jogar jogos sobre o município, sozinho ou com a família\n• conhecer cachoeiras, picos, igrejas e casarões no mapa dos patrimônios e mandar a sua foto\n\nÉ só abrir: atlasmacacu.com.br\nUma realização da Prefeitura de Cachoeiras de Macacu com a Universidade Federal Fluminense (UFF)."
+    },
+    {
+     "titulo": "Para professores",
+     "texto": "Colegas professores, conhecem o *Atlas Macacu*?\n\nÉ o atlas escolar do nosso município, gratuito, com 108 páginas em 20 unidades e as habilidades da BNCC indicadas em cada capítulo (Geografia, História, Ciências, Matemática e Língua Portuguesa).\n\nNo site também tem:\n• jogos gratuitos sobre o município, que funcionam no navegador e podem ser usados em sala, com ranking por turma\n• um mapa com 74 patrimônios do município, com fotos, que recebe fotos enviadas pelos alunos\n• mapas em alta resolução para projetar e imprimir\n\nAcesse: atlasmacacu.com.br\nDúvidas ou proposta de formação na sua escola: atlasmacacu@gmail.com"
+    }
+   ]
+  },
+  {
+   "id": "jornal",
+   "titulo": "Jornal da cidade",
+   "canva": "jornal",
+   "sub": "Arte de 20 × 12,5 cm em 300 dpi (2400 × 1500 px) e matéria pronta. Se o jornal pedir outro tamanho, ajuste no Canva.",
+   "imagens": [
+    "jornal.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Matéria",
+     "texto": "Estudantes e professores do município criam jogos e novidades para o Atlas Macacu\n\nEquipe de iniciação científica, com estudantes do CIEP 353 e da UFF, amplia o atlas escolar gratuito de Cachoeiras de Macacu com jogos educativos e um mapa dos patrimônios aberto a fotos dos moradores\n\nAs novidades do Atlas Macacu, o atlas escolar gratuito de Cachoeiras de Macacu, estão sendo produzidas por uma equipe de iniciação científica que une a universidade e a escola pública do município. O trabalho é orientado pelo professor Daniel Luiz Poio Roberti, do curso de Geografia da Universidade Federal Fluminense em Angra dos Reis (UFF-IEAR), e conta com João Victor Gaspar Martins, doutorando em Geografia pela UFF e professor das redes municipal de Cachoeiras de Macacu e estadual do Rio de Janeiro. Pelo PIBIC Graduação, participa Letícia Rocha da Conceição, licenciada em Geografia pela UFF. Pelo PIBIC Ensino Médio, participam Ana Beatriz Diniz da Silva, Angelina Barcelos Pereira Iribarrem e Isabela Moura dos Santos, estudantes do 2º ano do CIEP 353 Dr. Brochado da Rocha.\n\nO principal resultado são jogos gratuitos sobre o município, que funcionam no celular e no computador, sem instalação, como Onde fica?, Palavras do Atlas, Travessia de Macacu, Expedição Macacu, Quem está poluindo?, Trilha das Esferas, Conquista de Macacu, Corre, Lontrilha!, Não me Toque! e Olhares de Macacu. Os jogos usam os conteúdos do atlas, como as localidades, os rios, o relevo e as questões ambientais, e têm ranking online, o que permite que turmas e escolas joguem juntas.\n\nO site atlasmacacu.com.br também ganhou um mapa interativo com 74 patrimônios do município, entre cachoeiras, picos, igrejas e casarões, com informações sobre cada lugar. Moradores e visitantes podem enviar suas fotos desses patrimônios pelo próprio site, e as imagens aprovadas passam a aparecer no mapa. Há ainda mapas temáticos do município para ampliar e baixar em alta resolução.\n\nTudo isso parte do Atlas Macacu, lançado em 31 de maio de 2022, que pode ser lido no celular ou baixado gratuitamente no site. A obra é uma realização da Prefeitura de Cachoeiras de Macacu em parceria com a UFF. São 108 páginas organizadas em 20 unidades, sobre a história do município, as rochas, o relevo, os rios, a Mata Atlântica, a população e a economia local. Cada capítulo indica as habilidades da Base Nacional Comum Curricular (BNCC) com que dialoga, em Geografia, História, Ciências, Matemática e Língua Portuguesa, o que facilita o uso em sala de aula.\n\nA ideia de um atlas do município nasceu na Secretaria Municipal de Educação e, em 2013, foi assumida pelo CIGEO, da Secretaria Municipal de Planejamento. A organização do atlas é de Daniel Luiz Poio Roberti e Luiz Fernando Leite Zavoli. Contribuíram com o trabalho instituições como a UFF, o DRM-RJ, a UERJ, a Fundação Macatur, a Embrapa Agrobiologia e o Projeto Caminhos Geológicos.\n\nO projeto também oferece formação de professores e atividades para uso nas escolas. Contato: atlasmacacu@gmail.com e Instagram @atlasmacacu."
+    },
+    {
+     "titulo": "Legenda da arte e créditos",
+     "texto": "Legenda: O Atlas Macacu reúne o livro, jogos educativos e o mapa dos patrimônios do município, gratuitos em atlasmacacu.com.br. Foto de fundo: Jefferson Pereira."
+    }
+   ],
+   "dica": "Se a Secretaria quiser incluir uma fala (do secretário, de um professor ou da equipe), a matéria tem espaço depois do primeiro parágrafo, que apresenta a equipe. Use apenas falas reais, autorizadas por quem as disse."
+  },
+  {
+   "id": "cartaz",
+   "titulo": "Cartaz A4",
+   "canva": "cartaz",
+   "sub": "Para murais das escolas, eventos e secretarias. Imprima em A4 retrato, sem margem se a impressora permitir.",
+   "imagens": [
+    "cartaz-a4.jpg"
+   ],
+   "textos": []
+  },
+  {
+   "id": "pesquisa",
+   "titulo": "Grupos de pesquisa e e-mail",
+   "canva": null,
+   "sub": "Para grupos de pesquisa, listas acadêmicas, programas de pós-graduação e redes de professores. Anexe o cartaz ou a arte do jornal.",
+   "imagens": [],
+   "textos": [
+    {
+     "titulo": "Apresentação para grupos de pesquisa",
+     "texto": "Atlas Macacu: cartografia escolar municipal, patrimônio e jogos educativos em Cachoeiras de Macacu (RJ)\n\nCompartilhamos o Atlas Macacu, atlas escolar municipal de Cachoeiras de Macacu (RJ), realizado pela Prefeitura em parceria com a Universidade Federal Fluminense (PROEX/IEAR). A obra tem 108 páginas, 20 unidades em cinco partes (Apresentação, História, Patrimônios Municipais, Formação Socioespacial e Considerações Finais) e indica, em cada capítulo, as habilidades da BNCC relacionadas, em Geografia, História, Ciências, Matemática e Língua Portuguesa (ISBN 978-65-00-52251-8).\n\nO site do projeto amplia o atlas com:\n• jogos digitais gratuitos construídos a partir dos conteúdos do atlas, com ranking online por turma e escola;\n• um mapa colaborativo de 74 patrimônios municipais, que recebe fotos da comunidade;\n• mapas temáticos em alta resolução, de livre acesso.\n\nAs novidades são produzidas por uma equipe de iniciação científica (PIBIC Graduação e PIBIC Ensino Médio) orientada pelo professor Daniel Luiz Poio Roberti (UFF-IEAR), com João Victor Gaspar Martins (doutorando em Geografia, UFF), Letícia Rocha da Conceição (PIBIC Graduação) e as estudantes Ana Beatriz Diniz da Silva, Angelina Barcelos Pereira Iribarrem e Isabela Moura dos Santos, do CIEP 353 Dr. Brochado da Rocha (PIBIC Ensino Médio).\n\nO projeto interessa a quem pesquisa cartografia escolar, ensino de Geografia, educação patrimonial, educação no campo e jogos no ensino. Estamos abertos a parcerias, pesquisas e relatos de uso em sala de aula.\n\nAcesso: https://www.atlasmacacu.com.br\nContato: atlasmacacu@gmail.com · Instagram @atlasmacacu"
+    },
+    {
+     "titulo": "Modelo de e-mail",
+     "texto": "Assunto: Atlas Macacu, atlas escolar municipal com jogos educativos (acesso gratuito)\n\nPrezadas e prezados,\n\nGostaríamos de apresentar o Atlas Macacu, atlas escolar municipal de Cachoeiras de Macacu (RJ), realizado pela Prefeitura em parceria com a Universidade Federal Fluminense.\n\nAlém do livro de 108 páginas, com as habilidades da BNCC indicadas em cada capítulo, o site reúne jogos digitais gratuitos baseados nos conteúdos do atlas e um mapa colaborativo dos patrimônios do município, que recebe fotos da comunidade. Também há mapas temáticos em alta resolução.\n\nTodo o material é gratuito e pode ser acessado em https://www.atlasmacacu.com.br. Agradecemos se puderem divulgar no grupo ou na lista. Estamos à disposição para parcerias, pesquisas e conversas sobre o uso do material em sala de aula.\n\nAtenciosamente,\nEquipe do Atlas Macacu\natlasmacacu@gmail.com · @atlasmacacu"
+    }
+   ]
+  },
+  {
+   "id": "olhares-patrimonios",
+   "titulo": "Campanha: Sua foto vira quebra-cabeça (Olhares de Macacu + Patrimônios)",
+   "canva": null,
+   "sub": "Carrossel de 5 imagens (1080 × 1350), 3 stories (1080 × 1920) e 1 imagem quadrada para o WhatsApp. Convida a enviar fotos na aba Patrimônios e a jogar o Olhares de Macacu.",
+   "imagens": [
+    "olhares-post-1.jpg",
+    "olhares-post-2.jpg",
+    "olhares-post-3.jpg",
+    "olhares-post-4.jpg",
+    "olhares-post-5.jpg",
+    "olhares-story-1.jpg",
+    "olhares-story-2.jpg",
+    "olhares-story-3.jpg",
+    "olhares-quadrado.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda do carrossel",
+     "texto": "Sua foto pode virar quebra-cabeça!\n\nTem uma foto bonita de uma cachoeira, pico, igreja, casarão ou praça de Cachoeiras de Macacu? Envie na aba Patrimônios do site do Atlas Macacu.\n\nDepois que a equipe confere, a foto entra na galeria do lugar, com o seu nome, e vira uma fase do Olhares de Macacu, o quebra-cabeça dos patrimônios do município. Quem monta a foto descobre no mapa onde fica o lugar e o que o Atlas conta sobre ele.\n\nEnviar foto: atlasmacacu.com.br/patrimonios\nJogar: atlasmacacu.com.br/olhares\nLink na bio!\n\nFoto da capa: Pedra do Colégio, por Letícia Rocha da Conceição.\n\n#AtlasMacacu #CachoeirasDeMacacu #PatrimônioCultural #Patrimônio #QuebraCabeça #JogosEducativos #Geografia"
+    },
+    {
+     "titulo": "Adesivos dos stories",
+     "texto": "Tela 1: enquete \"Você já fotografou algum patrimônio de Cachoeiras de Macacu?\" (Já! / Ainda não)\nTela 2: adesivo de pergunta \"Qual lugar do município você quer ver no jogo?\"\nTela 3: adesivo de link → https://www.atlasmacacu.com.br/patrimonios/ (texto: ENVIE SUA FOTO). Se quiser, um segundo adesivo → https://www.atlasmacacu.com.br/olhares/ (texto: JOGAR)"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Sua foto vira quebra-cabeça!*\nEnvie a foto de um patrimônio de Cachoeiras de Macacu (cachoeira, pico, igreja, casarão, praça) no site do Atlas Macacu. Aprovada, ela entra na galeria do lugar com o seu nome e vira fase do jogo *Olhares de Macacu*.\n\nEnviar foto: https://www.atlasmacacu.com.br/patrimonios/\nJogar: https://www.atlasmacacu.com.br/olhares/"
+    },
+    {
+     "titulo": "Para professores (saída de campo ou tarefa de casa)",
+     "texto": "Colegas, uma ideia para a turma: cada estudante fotografa um patrimônio do município (no caminho da escola, numa saída de campo ou no fim de semana) e envia pela aba Patrimônios do Atlas Macacu, com o próprio nome.\n\nAs fotos aprovadas entram no mapa dos patrimônios e viram quebra-cabeças no jogo Olhares de Macacu, que mostra no fim onde fica o lugar e a página do Atlas que fala dele.\n\nEnviar: https://www.atlasmacacu.com.br/patrimonios/\nJogar: https://www.atlasmacacu.com.br/olhares/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-ondefica",
+   "titulo": "Carrossel do jogo Onde fica? (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-ondefica-1.jpg",
+    "jogo-ondefica-2.jpg",
+    "jogo-ondefica-3.jpg",
+    "jogo-ondefica-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Onde fica?: Você sabe onde fica cada lugar de Cachoeiras de Macacu?\n\nComo jogar:\n1. Escolha o mapa: Cachoeiras de Macacu, estado do Rio, Brasil ou mundo.\n2. Leia o nome do lugar e a dica que aparece em cada rodada.\n3. Toque no mapa onde você acha que ele fica. Quem acerta mais e mais rápido sobe no ranking.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/ondefica\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Onde fica?*, um jogo do Atlas Macacu\nVocê sabe onde fica cada lugar de Cachoeiras de Macacu?\n\nJogue grátis: https://www.atlasmacacu.com.br/ondefica/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-palavras",
+   "titulo": "Carrossel do jogo Palavras do Atlas (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-palavras-1.jpg",
+    "jogo-palavras-2.jpg",
+    "jogo-palavras-3.jpg",
+    "jogo-palavras-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Palavras do Atlas: Descubra a palavra do dia sobre Cachoeiras de Macacu.\n\nComo jogar:\n1. Todo dia tem uma palavra secreta nova, tirada do Atlas.\n2. Tente uma palavra: as cores mostram as letras certas, as do lugar errado e as que não existem.\n3. Acertou? Abra o cartão e descubra o que aquela palavra tem a ver com o município.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/palavras\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Palavras do Atlas*, um jogo do Atlas Macacu\nDescubra a palavra do dia sobre Cachoeiras de Macacu.\n\nJogue grátis: https://www.atlasmacacu.com.br/palavras/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-travessia",
+   "titulo": "Carrossel do jogo Travessia de Macacu (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-travessia-1.jpg",
+    "jogo-travessia-2.jpg",
+    "jogo-travessia-3.jpg",
+    "jogo-travessia-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Travessia de Macacu: Atravesse Cachoeiras de Macacu da baixada até o ponto mais alto.\n\nComo jogar:\n1. Escolha seu personagem: a Lontrilha ou um dos personagens das geoesferas.\n2. Corra fase a fase, da baixada à serra, pulando e desviando dos obstáculos.\n3. Nos postos do caminho, responda às perguntas com o que está no Atlas.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/travessia\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Travessia de Macacu*, um jogo do Atlas Macacu\nAtravesse Cachoeiras de Macacu da baixada até o ponto mais alto.\n\nJogue grátis: https://www.atlasmacacu.com.br/travessia/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-expedicao",
+   "titulo": "Carrossel do jogo Expedição Macacu (6 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-expedicao-1.jpg",
+    "jogo-expedicao-2.jpg",
+    "jogo-expedicao-3.jpg",
+    "jogo-expedicao-4.jpg",
+    "jogo-expedicao-5.jpg",
+    "jogo-expedicao-6.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Expedição Macacu: Explore Cachoeiras de Macacu em 3D com a Lontrilha.\n\nComo jogar:\n1. Ande pelo relevo do município em 3D com a Lontrilha.\n2. Siga a seta, cumpra as missões e chame os heróis das geoesferas para ajudar.\n3. Responda às perguntas das cartas e cuide dos rios, do ar e das matas.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/expedicao\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Expedição Macacu*, um jogo do Atlas Macacu\nExplore Cachoeiras de Macacu em 3D com a Lontrilha.\n\nJogue grátis: https://www.atlasmacacu.com.br/expedicao/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-quemestapoluindo",
+   "titulo": "Carrossel do jogo Quem está poluindo? (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-quemestapoluindo-1.jpg",
+    "jogo-quemestapoluindo-2.jpg",
+    "jogo-quemestapoluindo-3.jpg",
+    "jogo-quemestapoluindo-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Quem está poluindo?: Cuide do município e descubra quem está poluindo.\n\nComo jogar:\n1. Entre numa sala com a turma, os amigos ou a família, ou jogue com o computador.\n2. Os Guardiões cuidam de Cachoeiras de Macacu no mapa 3D e consultam o Atlas.\n3. Mas alguém está sujando o município. Observe, converse e descubra quem é.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/quemestapoluindo\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Quem está poluindo?*, um jogo do Atlas Macacu\nCuide do município e descubra quem está poluindo.\n\nJogue grátis: https://www.atlasmacacu.com.br/quemestapoluindo/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-trilhadasesferas",
+   "titulo": "Carrossel do jogo Trilha das Esferas (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-trilhadasesferas-1.jpg",
+    "jogo-trilhadasesferas-2.jpg",
+    "jogo-trilhadasesferas-3.jpg",
+    "jogo-trilhadasesferas-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Trilha das Esferas: Combine as peças e atravesse Cachoeiras de Macacu.\n\nComo jogar:\n1. Troque duas peças vizinhas de lugar para formar linhas de 3 iguais.\n2. Cumpra o objetivo da fase antes que as jogadas acabem.\n3. Avance pela trilha do município e ganhe cartões do Atlas.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/trilhadasesferas\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Trilha das Esferas*, um jogo do Atlas Macacu\nCombine as peças e atravesse Cachoeiras de Macacu.\n\nJogue grátis: https://www.atlasmacacu.com.br/trilhadasesferas/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-conquista",
+   "titulo": "Carrossel do jogo Conquista de Macacu (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-conquista-1.jpg",
+    "jogo-conquista-2.jpg",
+    "jogo-conquista-3.jpg",
+    "jogo-conquista-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Conquista de Macacu: Quem conhece o município, conquista o município.\n\nComo jogar:\n1. Forme as equipes: online, na turma (projetor e tablets) ou contra o computador.\n2. Cada localidade de Cachoeiras de Macacu é um território em disputa.\n3. Responda com a ajuda do Atlas, impresso ou digital, e conquiste o município.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/conquista\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Conquista de Macacu*, um jogo do Atlas Macacu\nQuem conhece o município, conquista o município.\n\nJogue grátis: https://www.atlasmacacu.com.br/conquista/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-corre",
+   "titulo": "Carrossel do jogo Corre, Lontrilha! (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-corre-1.jpg",
+    "jogo-corre-2.jpg",
+    "jogo-corre-3.jpg",
+    "jogo-corre-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Corre, Lontrilha!: Fuja da tromba d'água pelos trilhos de Cachoeiras de Macacu.\n\nComo jogar:\n1. Toque para correr com a Lontrilha pelos trilhos da antiga Leopoldina.\n2. Deslize para os lados, pule e abaixe para fugir da tromba d'água.\n3. Pegue goiabas e fichas do Atlas pelo caminho e cumpra as missões.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/corre\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Corre, Lontrilha!*, um jogo do Atlas Macacu\nFuja da tromba d'água pelos trilhos de Cachoeiras de Macacu.\n\nJogue grátis: https://www.atlasmacacu.com.br/corre/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-naometoque",
+   "titulo": "Carrossel do jogo Não me Toque! (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-naometoque-1.jpg",
+    "jogo-naometoque-2.jpg",
+    "jogo-naometoque-3.jpg",
+    "jogo-naometoque-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Não me Toque!: Um por linha, por coluna e por cor. E ninguém encosta em ninguém.\n\nComo jogar:\n1. Coloque um personagem em cada linha, em cada coluna e em cada região colorida.\n2. Atenção: nenhum personagem pode encostar em outro, nem na diagonal.\n3. Marque com X onde não pode ter ninguém. Dá para resolver tudo com lógica, sem chute.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/naometoque\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Não me Toque!*, um jogo do Atlas Macacu\nUm por linha, por coluna e por cor. E ninguém encosta em ninguém.\n\nJogue grátis: https://www.atlasmacacu.com.br/naometoque/"
+    }
+   ]
+  },
+  {
+   "id": "jogo-olhares",
+   "titulo": "Carrossel do jogo Olhares de Macacu (4 imagens, 1080 × 1350)",
+   "canva": null,
+   "sub": "Publique as imagens juntas, nesta ordem. A última tem o QR code do jogo.",
+   "imagens": [
+    "jogo-olhares-1.jpg",
+    "jogo-olhares-2.jpg",
+    "jogo-olhares-3.jpg",
+    "jogo-olhares-4.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Olhares de Macacu: Monte as fotos dos patrimônios e descubra onde ficam.\n\nComo jogar:\n1. Arraste cada peça até o lugar certo e monte a foto de um patrimônio do município.\n2. Use as ajudas: espiar a foto inteira, separar as bordas e espalhar as peças.\n3. No fim, veja no mapa onde fica o lugar e o que o Atlas conta sobre ele.\n\nGratuito, no celular ou no computador, sem instalar: atlasmacacu.com.br/olhares\nLink na bio!\n\nUm jogo do Atlas Macacu, o atlas escolar de Cachoeiras de Macacu.\n\n#AtlasMacacu #CachoeirasDeMacacu #JogosEducativos #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp",
+     "texto": "*Olhares de Macacu*, um jogo do Atlas Macacu\nMonte as fotos dos patrimônios e descubra onde ficam.\n\nJogue grátis: https://www.atlasmacacu.com.br/olhares/"
+    }
+   ]
+  }
+ ],
+ "canva_padrao": {
+  "carrossel": "https://canva.link/8naxla3fgebbdx9",
+  "stories": "https://canva.link/lquqbycn4lr9jo2",
+  "whatsapp": "https://canva.link/iqdwii9bj4b533v",
+  "jornal": "https://canva.link/tzcxuiig7y3m9th",
+  "cartaz": "https://canva.link/qpdo1ufnknl6j5g"
+ }
+}

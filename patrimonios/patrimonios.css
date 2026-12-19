@@ -158,3 +158,13 @@
 .pat-gal-bt.ant{left:8px}.pat-gal-bt.prox{right:8px}
 .pat-gal-n{position:absolute;top:12px;left:12px;background:rgba(20,35,27,.75);color:#fff;font:700 12px Montserrat,sans-serif;padding:4px 9px;border-radius:99px}
 @media (max-width:860px){.pat-slide img{aspect-ratio:16/10}}
+
+/* destaque do jogo Olhares de Macacu */
+.pat-olhares{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3.5vw,44px);align-items:center;background:linear-gradient(160deg,#f5fbff,#d9eefb 55%,#bfe1f6);border:3px solid #14231b;border-radius:14px;padding:clamp(14px,2.5vw,28px);color:#14231b;text-decoration:none;box-shadow:0 6px 0 #14231b;transition:transform .15s}
+.pat-olhares:hover{transform:translateY(-2px)}
+.pat-olhares img{width:100%;height:auto;border-radius:10px;display:block}
+.pat-olhares h2{margin:8px 0 10px;color:#14231b}
+.pat-olhares p{margin:0 0 16px}
+.pat-olh-tag{display:inline-block;background:#14231b;color:#fff;border-radius:30px;padding:4px 12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.pat-olhares .bt{background:#2f6690;color:#fff}
+@media (max-width:720px){.pat-olhares{grid-template-columns:minmax(0,1fr)}}
