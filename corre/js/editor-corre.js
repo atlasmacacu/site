@@ -144,10 +144,25 @@ function deslizar(el, cam, rot, min, max, passo, sufixo = "") {
   const i = d.querySelector("input"), b = d.querySelector("b"); i.value = v; i.oninput = () => { b.textContent = i.value; editar(cam, +i.value); }; i.onchange = fecharCampo; el.appendChild(d); return d;
 }
 function intervalo(el, cam, rot, dica) { const lin = h(`<div class="ed-campo"><label>${esc(rot)}${dica ? ` <em>${esc(dica)}</em>` : ""}</label><div class="ed-linha"></div></div>`), l = lin.querySelector(".ed-linha"); num(l, [...cam, 0], "de (m)", "", 10); num(l, [...cam, 1], "até (m)", "", 10); el.appendChild(lin); }
+function lugaresEspecificos() { // fases, bairros e estados (para obstáculos temáticos de um lugar só)
+  const C = pegar(["CORRE"]) || {}, slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const L = [];
+  for (const f of ((C.macacu || {}).fases || [])) if (f && f.id) L.push([f.id, "Cachoeiras · " + (f.nome || f.id)]);
+  for (const b of (((C.placas || {}).rj || {}).lista || [])) if (b && b.n) L.push(["rj-" + slug(b.n), "Rio · " + b.n]);
+  for (const e of ((C.brasil || {}).estados || [])) if (e && e.id) L.push(["br-" + e.id, "Brasil · " + (e.nome || e.id)]);
+  return L;
+}
 function temasMarca(el, cam) {
-  const box = h(`<div class="ed-campo"><label>Aparece em</label><div class="ed-linha"></div></div>`), l = box.querySelector(".ed-linha");
+  const box = h(`<div class="ed-campo"><label>Aparece em</label><div class="ed-linha"></div><div class="ed-linha ed-lugares"></div></div>`), l = box.querySelector(".ed-linha"), lg = box.querySelector(".ed-lugares");
   for (const [k, n] of Object.entries(TEMAS)) { const c = h(`<label class="ed-chk"><input type="checkbox"${(pegar(cam) || []).includes(k) ? " checked" : ""}> ${esc(n)}</label>`); c.querySelector("input").onchange = e => acao(() => { const a = pegar(cam) || []; definir(cam, e.target.checked ? [...new Set([...a, k])] : a.filter(x => x !== k)); }); l.appendChild(c); }
-  el.appendChild(box);
+  // lugares específicos: o obstáculo aparece só ali (além dos grupos marcados acima)
+  const L = lugaresEspecificos(), nomes = Object.fromEntries(L), desenhar = () => {
+    lg.innerHTML = ""; const a = (pegar(cam) || []).filter(k => !TEMAS[k]);
+    for (const k of a) { const c = h(`<span class="ed-chk">${esc(nomes[k] || k)} <button type="button" title="Tirar">×</button></span>`); c.querySelector("button").onclick = () => { acao(() => definir(cam, (pegar(cam) || []).filter(x => x !== k))); desenhar(); }; lg.appendChild(c); }
+    const s = h(`<select><option value="">+ Só num lugar…</option>${L.filter(([k]) => !a.includes(k)).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select>`);
+    s.onchange = () => { if (!s.value) return; const v = s.value; acao(() => definir(cam, [...new Set([...(pegar(cam) || []), v])])); desenhar(); }; lg.appendChild(s);
+  };
+  desenhar(); el.appendChild(box);
 }
 function inicioDoTema(t) {
   const K_ = K(); if (!t || t === "todos" || t === "macacu") return 0; if (t === "rj") return K_.ritmo.distRJ + 20; if (t === "brasil") return K_.ritmo.distBrasil + 20;

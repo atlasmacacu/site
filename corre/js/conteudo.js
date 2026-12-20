@@ -1,7 +1,7 @@
 // ===== CORRE, LONTRILHA! · CONTEÚDO DO JOGO =====
 // Tudo o que o editor (editor.html) pode mudar. O jogo aplica por cima disto o que a conta atlasmacacu@gmail.com publicar.
 // Fichas e painéis de Cachoeiras de Macacu: com a página do Atlas Macacu. Placas das localidades: as 61 localidades do Atlas.
-// Trajeto: Papucaia → Japuíba → Sede (Cachoeiras de Macacu) → bairros da cidade do Rio → estados do Brasil.
+// Trajeto: Papucaia → Japuíba → Sede (Cachoeiras de Macacu) → Boca do Mato → bairros da cidade do Rio → todos os estados do Brasil.
 window.CORRE = {
  "textos": {
   "subtitulo": "Fuja da tromba d’água pelos trilhos da antiga Leopoldina",
@@ -12,12 +12,12 @@ window.CORRE = {
   "pego": "A água te pegou!"
  },
  "ritmo": {
-  "velInicial": 12,
-  "velMax": 27,
-  "aceleracao": 2600,
-  "dificuldadeAte": 4000,
-  "distRJ": 2500,
-  "distBrasil": 6000
+  "velInicial": 14,
+  "velMax": 40,
+  "aceleracao": 5000,
+  "dificuldadeAte": 10000,
+  "distRJ": 4000,
+  "distBrasil": 8500
  },
  "temas": {
   "macacu": {
@@ -159,6 +159,533 @@ window.CORRE = {
     "macacu",
     "rj",
     "brasil"
+   ]
+  },
+  {
+   "id": "tronco",
+   "nome": "Tronco caído",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "tronco",
+   "cor1": "#8a5a34",
+   "cor2": "#e0c08a",
+   "largura": 2.1,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "bocadomato",
+    "cachoeiras"
+   ]
+  },
+  {
+   "id": "pedras",
+   "nome": "Pedras na linha",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "pedra",
+   "cor1": "#9a948a",
+   "cor2": "#7a756c",
+   "largura": 2,
+   "altura": 0.85,
+   "profundidade": 0.9,
+   "listras": false,
+   "texto": "",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "bocadomato"
+   ]
+  },
+  {
+   "id": "aipim",
+   "nome": "Carrinho de aipim",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#c8a066",
+   "cor2": "#7a4e2c",
+   "largura": 1.8,
+   "altura": 0.85,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "AIPIM",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "papucaia",
+    "japuiba"
+   ]
+  },
+  {
+   "id": "faixa_festa",
+   "nome": "Faixa da Festa da Goiaba",
+   "acao": "rolar",
+   "modelo": "personalizado",
+   "forma": "faixa",
+   "cor1": "#ff8a1f",
+   "cor2": "#3fae49",
+   "largura": 2.2,
+   "altura": 2.5,
+   "profundidade": 0.3,
+   "listras": false,
+   "texto": "FESTA DA GOIABA",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "papucaia"
+   ]
+  },
+  {
+   "id": "caminhao_goiaba",
+   "nome": "Caminhão de goiaba",
+   "acao": "desviar",
+   "modelo": "personalizado",
+   "forma": "veiculo",
+   "cor1": "#3fae49",
+   "cor2": "#ffd23f",
+   "largura": 2,
+   "altura": 2.8,
+   "profundidade": 7,
+   "listras": false,
+   "texto": "GOIABA",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "papucaia",
+    "japuiba"
+   ]
+  },
+  {
+   "id": "onibus_cachoeiras",
+   "nome": "Ônibus municipal",
+   "acao": "desviar",
+   "modelo": "personalizado",
+   "forma": "veiculo",
+   "cor1": "#f4f4f4",
+   "cor2": "#1f8fe0",
+   "largura": 2,
+   "altura": 2.9,
+   "profundidade": 9,
+   "listras": false,
+   "texto": "CACHOEIRAS",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "japuiba",
+    "cachoeiras"
+   ]
+  },
+  {
+   "id": "mate",
+   "nome": "Galão de mate",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#ff8a1f",
+   "cor2": "#ffffff",
+   "largura": 1.8,
+   "altura": 0.85,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "MATE",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "rj-copacabana",
+    "rj-ipanema",
+    "rj-leblon",
+    "rj-barra-da-tijuca",
+    "rj-botafogo",
+    "rj-urca"
+   ]
+  },
+  {
+   "id": "cadeiras",
+   "nome": "Cadeiras de praia",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixa",
+   "cor1": "#1f8fe0",
+   "cor2": "#ffffff",
+   "largura": 1.9,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": true,
+   "texto": "PRAIA",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "rj-copacabana",
+    "rj-ipanema",
+    "rj-leblon",
+    "rj-barra-da-tijuca"
+   ]
+  },
+  {
+   "id": "carnaval",
+   "nome": "Faixa de bloco de carnaval",
+   "acao": "rolar",
+   "modelo": "personalizado",
+   "forma": "faixa",
+   "cor1": "#ffd23f",
+   "cor2": "#3fae49",
+   "largura": 2.2,
+   "altura": 2.5,
+   "profundidade": 0.3,
+   "listras": true,
+   "texto": "CARNAVAL",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "rj"
+   ]
+  },
+  {
+   "id": "bonde",
+   "nome": "Bondinho parado",
+   "acao": "desviar",
+   "modelo": "personalizado",
+   "forma": "veiculo",
+   "cor1": "#ffd23f",
+   "cor2": "#e8302a",
+   "largura": 2,
+   "altura": 2.6,
+   "profundidade": 6,
+   "listras": false,
+   "texto": "BONDE",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "rj-santa-teresa",
+    "rj-lapa"
+   ]
+  },
+  {
+   "id": "vlt",
+   "nome": "VLT",
+   "acao": "desviar",
+   "modelo": "personalizado",
+   "forma": "veiculo",
+   "cor1": "#f2f2f2",
+   "cor2": "#1f8fe0",
+   "largura": 2,
+   "altura": 2.9,
+   "profundidade": 12,
+   "listras": false,
+   "texto": "VLT",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "rj-centro"
+   ]
+  },
+  {
+   "id": "moqueca",
+   "nome": "Panelas de barro",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#3a2a22",
+   "cor2": "#7a4e2c",
+   "largura": 1.8,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "MOQUECA",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-es"
+   ]
+  },
+  {
+   "id": "queijo",
+   "nome": "Queijos de Minas",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#ffe08a",
+   "cor2": "#e0a21c",
+   "largura": 1.8,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "QUEIJO",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-mg"
+   ]
+  },
+  {
+   "id": "onibus_sp",
+   "nome": "Ônibus de São Paulo",
+   "acao": "desviar",
+   "modelo": "personalizado",
+   "forma": "veiculo",
+   "cor1": "#e8302a",
+   "cor2": "#f4f4f4",
+   "largura": 2,
+   "altura": 2.9,
+   "profundidade": 10,
+   "listras": false,
+   "texto": "SÃO PAULO",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-sp"
+   ]
+  },
+  {
+   "id": "pinhao",
+   "nome": "Sacos de pinhão",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#7a4e2c",
+   "cor2": "#c8a066",
+   "largura": 1.8,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "PINHÃO",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "br-pr",
+    "br-sc",
+    "br-rs"
+   ]
+  },
+  {
+   "id": "cones_df",
+   "nome": "Cones",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "cone",
+   "cor1": "#ff8a1f",
+   "cor2": "#ffffff",
+   "largura": 2,
+   "altura": 0.9,
+   "profundidade": 0.6,
+   "listras": false,
+   "texto": "",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-df"
+   ]
+  },
+  {
+   "id": "acaraje",
+   "nome": "Tabuleiro de acarajé",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#ffd23f",
+   "cor2": "#e8302a",
+   "largura": 1.8,
+   "altura": 0.85,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "ACARAJÉ",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-ba"
+   ]
+  },
+  {
+   "id": "bonfim",
+   "nome": "Fitas do Bonfim",
+   "acao": "rolar",
+   "modelo": "personalizado",
+   "forma": "faixa",
+   "cor1": "#1f8fe0",
+   "cor2": "#ffd23f",
+   "largura": 2.2,
+   "altura": 2.5,
+   "profundidade": 0.3,
+   "listras": true,
+   "texto": "FITAS DO BONFIM",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "br-ba"
+   ]
+  },
+  {
+   "id": "frevo",
+   "nome": "Faixa de frevo",
+   "acao": "rolar",
+   "modelo": "personalizado",
+   "forma": "faixa",
+   "cor1": "#e8302a",
+   "cor2": "#ffd23f",
+   "largura": 2.2,
+   "altura": 2.5,
+   "profundidade": 0.3,
+   "listras": true,
+   "texto": "FREVO",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-pe"
+   ]
+  },
+  {
+   "id": "caju",
+   "nome": "Caixas de caju",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#ff6a3a",
+   "cor2": "#ffd23f",
+   "largura": 1.8,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "CAJU",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-ce",
+    "br-rn",
+    "br-pi"
+   ]
+  },
+  {
+   "id": "bumba",
+   "nome": "Faixa do bumba meu boi",
+   "acao": "rolar",
+   "modelo": "personalizado",
+   "forma": "faixa",
+   "cor1": "#7a4fc2",
+   "cor2": "#ffd23f",
+   "largura": 2.2,
+   "altura": 2.5,
+   "profundidade": 0.3,
+   "listras": true,
+   "texto": "BUMBA MEU BOI",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-ma"
+   ]
+  },
+  {
+   "id": "acai",
+   "nome": "Cestos de açaí",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#5a2a6e",
+   "cor2": "#3fae49",
+   "largura": 1.8,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "AÇAÍ",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-pa",
+    "br-ap",
+    "br-am"
+   ]
+  },
+  {
+   "id": "parintins",
+   "nome": "Faixa de Parintins",
+   "acao": "rolar",
+   "modelo": "personalizado",
+   "forma": "faixa",
+   "cor1": "#e8302a",
+   "cor2": "#1f8fe0",
+   "largura": 2.2,
+   "altura": 2.5,
+   "profundidade": 0.3,
+   "listras": true,
+   "texto": "PARINTINS",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-am"
+   ]
+  },
+  {
+   "id": "pequi",
+   "nome": "Caixas de pequi",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "caixas",
+   "cor1": "#e0c040",
+   "cor2": "#3f8a3a",
+   "largura": 1.8,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "PEQUI",
+   "imagem": "",
+   "ativo": true,
+   "peso": 3,
+   "temas": [
+    "br-go",
+    "br-to",
+    "br-mt"
+   ]
+  },
+  {
+   "id": "tronco_br",
+   "nome": "Tronco caído",
+   "acao": "pular",
+   "modelo": "personalizado",
+   "forma": "tronco",
+   "cor1": "#7a4e2c",
+   "cor2": "#d9b77a",
+   "largura": 2.1,
+   "altura": 0.8,
+   "profundidade": 0.8,
+   "listras": false,
+   "texto": "",
+   "imagem": "",
+   "ativo": true,
+   "peso": 2,
+   "temas": [
+    "br-ms",
+    "br-mt",
+    "br-ro",
+    "br-ac",
+    "br-am",
+    "br-pa",
+    "br-ap"
    ]
   }
  ],
@@ -984,7 +1511,8 @@ window.CORRE = {
   "estacoes": [
    "Cachoeiras",
    "Japuíba",
-   "Papucaia"
+   "Papucaia",
+   "Boca do Mato"
   ],
   "cachoeiraCada": [
    260,
@@ -1004,26 +1532,53 @@ window.CORRE = {
    {
     "id": "papucaia",
     "nome": "Papucaia",
-    "ate": 850,
+    "ate": 1000,
     "estacao": "Papucaia"
    },
    {
     "id": "japuiba",
     "nome": "Japuíba",
-    "ate": 1700,
+    "ate": 2000,
     "estacao": "Japuíba"
    },
    {
     "id": "cachoeiras",
     "nome": "Cachoeiras de Macacu (Sede)",
-    "ate": 2500,
+    "ate": 3000,
     "estacao": "Cachoeiras"
+   },
+   {
+    "id": "bocadomato",
+    "nome": "Boca do Mato",
+    "ate": 4000,
+    "estacao": "Boca do Mato"
    }
   ]
  },
  "brasil": {
-  "cada": 650,
+  "cada": 600,
   "estados": [
+   {
+    "id": "es",
+    "nome": "Espírito Santo",
+    "cidades": [
+     "Vitória",
+     "Vila Velha",
+     "Guarapari",
+     "Domingos Martins"
+    ],
+    "ceu": [
+     "#4aa3df",
+     "#bfe3f5",
+     "#ffe9c9"
+    ],
+    "chao": "#86b058",
+    "serra": "#5c7f62",
+    "relevo": "morros",
+    "vegetacao": "mata",
+    "marco": "igreja",
+    "extra": "rio"
+   },
    {
     "id": "mg",
     "nome": "Minas Gerais",
@@ -1047,194 +1602,25 @@ window.CORRE = {
     "extra": "cafezal"
    },
    {
-    "id": "df",
-    "nome": "Distrito Federal",
+    "id": "sp",
+    "nome": "São Paulo",
     "cidades": [
-     "Brasília",
-     "Taguatinga",
-     "Planaltina",
-     "Ceilândia"
+     "São Paulo",
+     "Santos",
+     "Campinas",
+     "Ubatuba"
     ],
     "ceu": [
-     "#5aa6e6",
-     "#cde6f7",
-     "#fff4dc"
+     "#7fa9c9",
+     "#d3e2ec",
+     "#f7ead6"
     ],
-    "chao": "#b98a4e",
-    "serra": "#a07a52",
-    "relevo": "plano",
-    "vegetacao": "cerrado",
-    "marco": "congresso",
-    "extra": ""
-   },
-   {
-    "id": "ba",
-    "nome": "Bahia",
-    "cidades": [
-     "Salvador",
-     "Porto Seguro",
-     "Ilhéus",
-     "Feira de Santana",
-     "Lençóis"
-    ],
-    "ceu": [
-     "#3fa3e6",
-     "#bfe6f7",
-     "#fff0c9"
-    ],
-    "chao": "#9cbf58",
-    "serra": "#6f8f5a",
-    "relevo": "morros",
-    "vegetacao": "palmeira",
-    "marco": "elevador",
-    "extra": "casario"
-   },
-   {
-    "id": "pe",
-    "nome": "Pernambuco",
-    "cidades": [
-     "Recife",
-     "Olinda",
-     "Caruaru",
-     "Petrolina"
-    ],
-    "ceu": [
-     "#3fa3e6",
-     "#bfe6f7",
-     "#fff0c9"
-    ],
-    "chao": "#a7bf5a",
-    "serra": "#7f8f5a",
+    "chao": "#8aa85a",
+    "serra": "#6a7f62",
     "relevo": "colinas",
-    "vegetacao": "palmeira",
-    "marco": "casario",
-    "extra": "ponte"
-   },
-   {
-    "id": "ce",
-    "nome": "Ceará",
-    "cidades": [
-     "Fortaleza",
-     "Sobral",
-     "Juazeiro do Norte",
-     "Aracati"
-    ],
-    "ceu": [
-     "#2f9fe6",
-     "#bfe9f7",
-     "#fff3cf"
-    ],
-    "chao": "#e8d29a",
-    "serra": "#d9c08a",
-    "relevo": "dunas",
-    "vegetacao": "cacto",
+    "vegetacao": "mata",
     "marco": "",
-    "extra": "dunas"
-   },
-   {
-    "id": "ma",
-    "nome": "Maranhão",
-    "cidades": [
-     "São Luís",
-     "Barreirinhas",
-     "Alcântara",
-     "Imperatriz"
-    ],
-    "ceu": [
-     "#2f9fe6",
-     "#c9ecf7",
-     "#fffbe6"
-    ],
-    "chao": "#f4ead2",
-    "serra": "#e8dcc0",
-    "relevo": "dunas",
-    "vegetacao": "buriti",
-    "marco": "",
-    "extra": "lencois"
-   },
-   {
-    "id": "pa",
-    "nome": "Pará",
-    "cidades": [
-     "Belém",
-     "Santarém",
-     "Marabá",
-     "Soure"
-    ],
-    "ceu": [
-     "#4aa3d9",
-     "#cfe9f2",
-     "#fff1d6"
-    ],
-    "chao": "#5f9a3f",
-    "serra": "#3f6f3a",
-    "relevo": "plano",
-    "vegetacao": "floresta",
-    "marco": "verOPeso",
-    "extra": "rio"
-   },
-   {
-    "id": "am",
-    "nome": "Amazonas",
-    "cidades": [
-     "Manaus",
-     "Parintins",
-     "Tefé",
-     "Barcelos"
-    ],
-    "ceu": [
-     "#4aa3d9",
-     "#cfe9f2",
-     "#f4f7e6"
-    ],
-    "chao": "#4f8f36",
-    "serra": "#2f5f34",
-    "relevo": "plano",
-    "vegetacao": "floresta",
-    "marco": "teatroAmazonas",
-    "extra": "rio"
-   },
-   {
-    "id": "mt",
-    "nome": "Mato Grosso",
-    "cidades": [
-     "Cuiabá",
-     "Chapada dos Guimarães",
-     "Cáceres",
-     "Sinop"
-    ],
-    "ceu": [
-     "#5aa6e6",
-     "#d6ebf7",
-     "#ffe9c9"
-    ],
-    "chao": "#a9a24e",
-    "serra": "#b5663a",
-    "relevo": "chapada",
-    "vegetacao": "cerrado",
-    "marco": "",
-    "extra": "soja"
-   },
-   {
-    "id": "ms",
-    "nome": "Mato Grosso do Sul",
-    "cidades": [
-     "Campo Grande",
-     "Corumbá",
-     "Bonito",
-     "Dourados"
-    ],
-    "ceu": [
-     "#5aa6e6",
-     "#d6ebf7",
-     "#fff0d6"
-    ],
-    "chao": "#8fb85a",
-    "serra": "#6f8f5a",
-    "relevo": "plano",
-    "vegetacao": "buriti",
-    "marco": "",
-    "extra": "pantanal"
+    "extra": "cidade"
    },
    {
     "id": "pr",
@@ -1298,6 +1684,427 @@ window.CORRE = {
     "vegetacao": "campo",
     "marco": "",
     "extra": "pampa"
+   },
+   {
+    "id": "ms",
+    "nome": "Mato Grosso do Sul",
+    "cidades": [
+     "Campo Grande",
+     "Corumbá",
+     "Bonito",
+     "Dourados"
+    ],
+    "ceu": [
+     "#5aa6e6",
+     "#d6ebf7",
+     "#fff0d6"
+    ],
+    "chao": "#8fb85a",
+    "serra": "#6f8f5a",
+    "relevo": "plano",
+    "vegetacao": "buriti",
+    "marco": "",
+    "extra": "pantanal"
+   },
+   {
+    "id": "mt",
+    "nome": "Mato Grosso",
+    "cidades": [
+     "Cuiabá",
+     "Chapada dos Guimarães",
+     "Cáceres",
+     "Sinop"
+    ],
+    "ceu": [
+     "#5aa6e6",
+     "#d6ebf7",
+     "#ffe9c9"
+    ],
+    "chao": "#a9a24e",
+    "serra": "#b5663a",
+    "relevo": "chapada",
+    "vegetacao": "cerrado",
+    "marco": "",
+    "extra": "soja"
+   },
+   {
+    "id": "go",
+    "nome": "Goiás",
+    "cidades": [
+     "Goiânia",
+     "Pirenópolis",
+     "Cidade de Goiás",
+     "Caldas Novas"
+    ],
+    "ceu": [
+     "#5aa9e0",
+     "#cfe6f2",
+     "#fbe8c8"
+    ],
+    "chao": "#a9a456",
+    "serra": "#8a7a4c",
+    "relevo": "colinas",
+    "vegetacao": "cerrado",
+    "marco": "igrejaBarroca",
+    "extra": "casario"
+   },
+   {
+    "id": "df",
+    "nome": "Distrito Federal",
+    "cidades": [
+     "Brasília",
+     "Taguatinga",
+     "Planaltina",
+     "Ceilândia"
+    ],
+    "ceu": [
+     "#5aa6e6",
+     "#cde6f7",
+     "#fff4dc"
+    ],
+    "chao": "#b98a4e",
+    "serra": "#a07a52",
+    "relevo": "plano",
+    "vegetacao": "cerrado",
+    "marco": "congresso",
+    "extra": ""
+   },
+   {
+    "id": "to",
+    "nome": "Tocantins",
+    "cidades": [
+     "Palmas",
+     "Mateiros (Jalapão)",
+     "Araguaína",
+     "Porto Nacional"
+    ],
+    "ceu": [
+     "#f0a35e",
+     "#f7d39b",
+     "#fff0d2"
+    ],
+    "chao": "#d9b066",
+    "serra": "#c08a4c",
+    "relevo": "dunas",
+    "vegetacao": "cerrado",
+    "marco": "",
+    "extra": "dunas"
+   },
+   {
+    "id": "ba",
+    "nome": "Bahia",
+    "cidades": [
+     "Salvador",
+     "Porto Seguro",
+     "Ilhéus",
+     "Feira de Santana",
+     "Lençóis"
+    ],
+    "ceu": [
+     "#3fa3e6",
+     "#bfe6f7",
+     "#fff0c9"
+    ],
+    "chao": "#9cbf58",
+    "serra": "#6f8f5a",
+    "relevo": "morros",
+    "vegetacao": "palmeira",
+    "marco": "elevador",
+    "extra": "casario"
+   },
+   {
+    "id": "se",
+    "nome": "Sergipe",
+    "cidades": [
+     "Aracaju",
+     "São Cristóvão",
+     "Laranjeiras",
+     "Estância"
+    ],
+    "ceu": [
+     "#4fb0e6",
+     "#c4e8f7",
+     "#fff0d2"
+    ],
+    "chao": "#a8b85a",
+    "serra": "#7f8f5a",
+    "relevo": "plano",
+    "vegetacao": "palmeira",
+    "marco": "",
+    "extra": "rio"
+   },
+   {
+    "id": "al",
+    "nome": "Alagoas",
+    "cidades": [
+     "Maceió",
+     "Maragogi",
+     "Penedo",
+     "Marechal Deodoro"
+    ],
+    "ceu": [
+     "#3fb0ea",
+     "#bfeaf8",
+     "#fff2d6"
+    ],
+    "chao": "#a2bd5a",
+    "serra": "#7a8f5a",
+    "relevo": "plano",
+    "vegetacao": "palmeira",
+    "marco": "",
+    "extra": "rio"
+   },
+   {
+    "id": "pe",
+    "nome": "Pernambuco",
+    "cidades": [
+     "Recife",
+     "Olinda",
+     "Caruaru",
+     "Petrolina"
+    ],
+    "ceu": [
+     "#3fa3e6",
+     "#bfe6f7",
+     "#fff0c9"
+    ],
+    "chao": "#a7bf5a",
+    "serra": "#7f8f5a",
+    "relevo": "colinas",
+    "vegetacao": "palmeira",
+    "marco": "casario",
+    "extra": "ponte"
+   },
+   {
+    "id": "pb",
+    "nome": "Paraíba",
+    "cidades": [
+     "João Pessoa",
+     "Campina Grande",
+     "Cabedelo",
+     "Areia"
+    ],
+    "ceu": [
+     "#4fb0e6",
+     "#c4e8f7",
+     "#fff0d2"
+    ],
+    "chao": "#a8b058",
+    "serra": "#86804e",
+    "relevo": "colinas",
+    "vegetacao": "palmeira",
+    "marco": "",
+    "extra": "rio"
+   },
+   {
+    "id": "rn",
+    "nome": "Rio Grande do Norte",
+    "cidades": [
+     "Natal",
+     "Mossoró",
+     "Tibau do Sul",
+     "Caicó"
+    ],
+    "ceu": [
+     "#5ab8ea",
+     "#cdeaf7",
+     "#fff2d6"
+    ],
+    "chao": "#d8c486",
+    "serra": "#c2a46a",
+    "relevo": "dunas",
+    "vegetacao": "palmeira",
+    "marco": "",
+    "extra": "dunas"
+   },
+   {
+    "id": "ce",
+    "nome": "Ceará",
+    "cidades": [
+     "Fortaleza",
+     "Sobral",
+     "Juazeiro do Norte",
+     "Aracati"
+    ],
+    "ceu": [
+     "#2f9fe6",
+     "#bfe9f7",
+     "#fff3cf"
+    ],
+    "chao": "#e8d29a",
+    "serra": "#d9c08a",
+    "relevo": "dunas",
+    "vegetacao": "cacto",
+    "marco": "",
+    "extra": "dunas"
+   },
+   {
+    "id": "pi",
+    "nome": "Piauí",
+    "cidades": [
+     "Teresina",
+     "Parnaíba",
+     "São Raimundo Nonato",
+     "Piripiri"
+    ],
+    "ceu": [
+     "#f0a35e",
+     "#f7d39b",
+     "#fff0d2"
+    ],
+    "chao": "#c2a45a",
+    "serra": "#a66f4c",
+    "relevo": "chapada",
+    "vegetacao": "cacto",
+    "marco": "",
+    "extra": ""
+   },
+   {
+    "id": "ma",
+    "nome": "Maranhão",
+    "cidades": [
+     "São Luís",
+     "Barreirinhas",
+     "Alcântara",
+     "Imperatriz"
+    ],
+    "ceu": [
+     "#2f9fe6",
+     "#c9ecf7",
+     "#fffbe6"
+    ],
+    "chao": "#f4ead2",
+    "serra": "#e8dcc0",
+    "relevo": "dunas",
+    "vegetacao": "buriti",
+    "marco": "",
+    "extra": "lencois"
+   },
+   {
+    "id": "pa",
+    "nome": "Pará",
+    "cidades": [
+     "Belém",
+     "Santarém",
+     "Marabá",
+     "Soure"
+    ],
+    "ceu": [
+     "#4aa3d9",
+     "#cfe9f2",
+     "#fff1d6"
+    ],
+    "chao": "#5f9a3f",
+    "serra": "#3f6f3a",
+    "relevo": "plano",
+    "vegetacao": "floresta",
+    "marco": "verOPeso",
+    "extra": "rio"
+   },
+   {
+    "id": "ap",
+    "nome": "Amapá",
+    "cidades": [
+     "Macapá",
+     "Oiapoque",
+     "Santana",
+     "Laranjal do Jari"
+    ],
+    "ceu": [
+     "#5aa9d0",
+     "#c9e4ec",
+     "#f3efd9"
+    ],
+    "chao": "#5f9a4a",
+    "serra": "#4f7f4a",
+    "relevo": "plano",
+    "vegetacao": "floresta",
+    "marco": "",
+    "extra": "rio"
+   },
+   {
+    "id": "rr",
+    "nome": "Roraima",
+    "cidades": [
+     "Boa Vista",
+     "Pacaraima",
+     "Caracaraí",
+     "Rorainópolis"
+    ],
+    "ceu": [
+     "#5aa9e0",
+     "#cfe6f2",
+     "#fbe8c8"
+    ],
+    "chao": "#9fae58",
+    "serra": "#7a6f5a",
+    "relevo": "chapada",
+    "vegetacao": "cerrado",
+    "marco": "",
+    "extra": ""
+   },
+   {
+    "id": "am",
+    "nome": "Amazonas",
+    "cidades": [
+     "Manaus",
+     "Parintins",
+     "Tefé",
+     "Barcelos"
+    ],
+    "ceu": [
+     "#4aa3d9",
+     "#cfe9f2",
+     "#f4f7e6"
+    ],
+    "chao": "#4f8f36",
+    "serra": "#2f5f34",
+    "relevo": "plano",
+    "vegetacao": "floresta",
+    "marco": "teatroAmazonas",
+    "extra": "rio"
+   },
+   {
+    "id": "ac",
+    "nome": "Acre",
+    "cidades": [
+     "Rio Branco",
+     "Cruzeiro do Sul",
+     "Xapuri",
+     "Brasiléia"
+    ],
+    "ceu": [
+     "#5aa9d0",
+     "#c9e4ec",
+     "#f3efd9"
+    ],
+    "chao": "#5a964a",
+    "serra": "#4a7a48",
+    "relevo": "plano",
+    "vegetacao": "floresta",
+    "marco": "",
+    "extra": "rio"
+   },
+   {
+    "id": "ro",
+    "nome": "Rondônia",
+    "cidades": [
+     "Porto Velho",
+     "Ji-Paraná",
+     "Guajará-Mirim",
+     "Vilhena"
+    ],
+    "ceu": [
+     "#5aa9d0",
+     "#c9e4ec",
+     "#f3efd9"
+    ],
+    "chao": "#62a04c",
+    "serra": "#4f7f4a",
+    "relevo": "plano",
+    "vegetacao": "floresta",
+    "marco": "",
+    "extra": "rio"
    }
   ]
  },

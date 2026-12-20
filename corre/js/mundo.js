@@ -423,7 +423,32 @@ export function enxaimel() { // Santa Catarina (Blumenau)
   const g = casa(); g.children[0].material = mat(0xf7f3e8); for (let i = -1; i <= 1; i++) g.add(caixa(0.12, 2.8, 0.05, 0x5a3e26, i * 1.1, 1.4, 1.62)); g.add(caixa(3.6, 0.12, 0.05, 0x5a3e26, 0, 1.6, 1.62)); return g;
 }
 // marcos de cada fase (sem colisão; ao lado dos trilhos)
-export const MARCOS = { arcos, bonde, estadio, palacio, viaduto, casario, igrejaBarroca, congresso, elevador, ponte, verOPeso, teatroAmazonas, cataratas, galpao, igreja: () => igreja(), estacao: n => estacao(n) };
+
+// ---------------- elementos locais de Cachoeiras de Macacu ----------------
+export function barracaGoiaba() { // barraquinha de beira de estrada vendendo goiaba (Papucaia)
+  const g = new THREE.Group();
+  for (const [x, z] of [[-1.1, -0.7], [1.1, -0.7], [-1.1, 0.7], [1.1, 0.7]]) g.add(caixa(0.12, 2.2, 0.12, 0x8a5a34, x, 1.1, z));
+  const lona = new THREE.Mesh(GC("ConeGeometry", 1.75, 0.6, 4), mat(0x3fae49)); lona.rotation.y = Math.PI / 4; lona.position.y = 2.45; lona.scale.set(1.15, 1, 0.85); g.add(lona);
+  g.add(caixa(2.3, 0.12, 1.2, 0xc8935a, 0, 0.95, 0));
+  for (let i = 0; i < 4; i++) { g.add(caixa(0.48, 0.3, 0.42, 0xb07a43, -0.8 + i * 0.53, 1.16, 0.1)); for (let k = 0; k < 3; k++) { const f = new THREE.Mesh(GC("IcosahedronGeometry", 0.11, 0), mat(k % 2 ? 0x9fcf3a : 0x7fbf2a)); f.position.set(-0.92 + i * 0.53 + k * 0.12, 1.36, 0.1); g.add(f); } }
+  const p = texto3d("GOIABA", 1.8, 0.45, "#ffd23f", "#3a2616"); p.position.set(0, 1.85, 0.72); g.add(p);
+  return g;
+}
+export function festaGoiaba() { // portal da Festa da Goiaba (Papucaia), ao lado dos trilhos
+  const g = new THREE.Group();
+  for (const x of [-3, 3]) { g.add(caixa(0.5, 5, 0.5, 0x3fae49, x, 2.5, 0)); const b = new THREE.Mesh(GC("IcosahedronGeometry", 0.55, 0), mat(0x9fcf3a)); b.position.set(x, 5.4, 0); g.add(b); }
+  g.add(caixa(7, 1.4, 0.3, 0xff8a1f, 0, 4.4, 0));
+  const p = texto3d("FESTA DA GOIABA", 6.4, 1.1, "#ff8a1f", "#ffffff"); p.position.set(0, 4.4, 0.17); g.add(p);
+  for (let i = 0; i < 9; i++) { const f = caixa(0.5, 0.4, 0.04, [0xe8302a, 0xffd23f, 0x1f8fe0, 0x3fae49][i % 4], -3 + i * 0.75, 3.45, 0.1); f.rotation.z = Math.PI / 4; g.add(f); }
+  return g;
+}
+export function coreto() { // coreto de praça (sede)
+  const g = new THREE.Group(); const base = new THREE.Mesh(GC("CylinderGeometry", 2.6, 2.8, 0.6, 8), mat(0xe9e2d0)); base.position.y = 0.3; g.add(base);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.add(caixa(0.16, 2.4, 0.16, 0xffffff, Math.cos(a) * 2.2, 1.8, Math.sin(a) * 2.2)); }
+  const t = new THREE.Mesh(GC("ConeGeometry", 3, 1.6, 8), mat(0x2f8f6a)); t.position.y = 3.8; g.add(t);
+  return g;
+}
+export const MARCOS = { festaGoiaba, coreto,  arcos, bonde, estadio, palacio, viaduto, casario, igrejaBarroca, congresso, elevador, ponte, verOPeso, teatroAmazonas, cataratas, galpao, igreja: () => igreja(), estacao: n => estacao(n) };
 // serra de fundo por tipo de relevo
 export function serraFase(cor, relevo = "serra", extras = []) {
   const g = new THREE.Group(), c = new THREE.Color(cor);

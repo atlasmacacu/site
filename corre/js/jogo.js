@@ -33,9 +33,10 @@ const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 const ZONAS = [], ITENS_FASE = {};
 (() => {
   const base = M.TEMAS.macacu, rj = M.TEMAS.rj, num = (c, p) => corHex(c, p);
-  const MAC = { papucaia: { chao: 0x8cbf55, relevo: "serra", extras: ["soarinho"], itens: { plantacao: 30, goiabeira: 18, mata: 26, casa: 8 }, parapente: true },
+  const MAC = { papucaia: { chao: 0x8cbf55, relevo: "serra", extras: ["soarinho"], itens: { plantacao: 30, goiabeira: 22, mata: 22, casa: 8, barraca: 4 }, parapente: true, marco: "festaGoiaba" },
     japuiba: { chao: 0x7fae4e, estrada: true, relevo: "serra", extras: [], itens: { casa: 45, mata: 22, bananeira: 8 }, carros: true, marco: "igreja" },
-    cachoeiras: { chao: 0x6a9a3f, chao2: 0x5f8f3a, relevo: "proxima", extras: [], itens: { mata: 50, casa: 20, bananeira: 10 }, cachoeiras: true, pedras: 2, marco: "galpao" } };
+    cachoeiras: { chao: 0x6a9a3f, chao2: 0x5f8f3a, relevo: "proxima", extras: [], itens: { mata: 42, casa: 26, bananeira: 10, coreto: 1.5 }, carros: true, marco: "galpao" },
+    bocadomato: { chao: 0x5f8f3a, chao2: 0x557f34, relevo: "proxima", extras: [], itens: { floresta: 55, mata: 25, bananeira: 6 }, cachoeiras: true, pedras: 3 } };
   let ini = 0; const fases = ((C.macacu || {}).fases || []).filter(f => f && f.id);
   fases.forEach((f, i) => { const fim = i === fases.length - 1 ? RT.distRJ : Math.min(+f.ate || 0, RT.distRJ); if (fim <= ini) return; const X = MAC[f.id] || MAC.cachoeiras;
     M.TEMAS[f.id] = { ...base, ...X, chao: X.chao, chao2: X.chao2 || base.chao2, rio: true, grupo: "macacu", nome: f.nome || f.id, estacao: f.estacao };
@@ -52,10 +53,10 @@ const ZONAS = [], ITENS_FASE = {};
     M.TEMAS[id] = { ...rj, calcadao: !X.mar, ...X, extras: X.extras || ["rio"], relevo: X.relevo || "morros", grupo: "rj", nome: b.n, sub: (C.placas.rj || {}).sub || rj.nome };
     ZONAS.push({ id, ini: RT.distRJ + i * tamRJ, fim: RT.distRJ + (i + 1) * tamRJ, grupo: "rj", nome: b.n }); });
   const VEG = { mata: { mata: 50 }, cerrado: { cerrado: 55 }, palmeira: { palmeira: 45, mata: 10 }, cacto: { cacto: 35, palmeira: 10 }, buriti: { buriti: 35, cerrado: 10 }, floresta: { floresta: 70 }, araucaria: { araucaria: 45, mata: 15 }, campo: { campo: 35, mata: 4 } };
-  const EXTRA = { cafezal: { plantacao: 30, corPlant: 0x2f6b34 }, casario: { casario: 25 }, ponte: { casario: 12 }, dunas: { duna: 30 }, lencois: { duna: 30, lagoa: 25, branco: true }, rio: { mar: true }, soja: { plantacao: 35, corPlant: 0x9cbf3a }, pantanal: { alagado: true, tuiuiu: 12 }, enxaimel: { enxaimel: 20 }, pampa: {} };
+  const EXTRA = { cafezal: { plantacao: 30, corPlant: 0x2f6b34 }, casario: { casario: 25 }, ponte: { casario: 12 }, dunas: { duna: 30 }, lencois: { duna: 30, lagoa: 25, branco: true }, rio: { mar: true }, soja: { plantacao: 35, corPlant: 0x9cbf3a }, pantanal: { alagado: true, tuiuiu: 12 }, enxaimel: { enxaimel: 20 }, pampa: {}, cidade: { predio: 45 } };
   const est = ((C.brasil || {}).estados || []).filter(e => e && e.id), cada = Math.max(200, +(C.brasil || {}).cada || 650);
   est.forEach((e, i) => { const id = "br-" + e.id, X = EXTRA[e.extra] || {}, itens = { ...(VEG[e.vegetacao] || VEG.mata) };
-    for (const k of ["plantacao", "casario", "duna", "lagoa", "tuiuiu", "enxaimel"]) if (X[k]) itens[k] = X[k];
+    for (const k of ["plantacao", "casario", "duna", "lagoa", "tuiuiu", "enxaimel", "predio"]) if (X[k]) itens[k] = X[k];
     M.TEMAS[id] = { ...M.TEMAS.brasil, ceu: Array.isArray(e.ceu) && e.ceu.length === 3 ? e.ceu : M.TEMAS.brasil.ceu, chao: num(e.chao, 0x9cbf58), chao2: num(e.chao, 0x9cbf58), serra: num(e.serra, 0x7f8f5a), nevoa: new THREE.Color(Array.isArray(e.ceu) ? e.ceu[2] : "#f3dcb3").getHex(),
       leito: X.branco ? 0xd9cfb8 : 0x8a6e52, relevo: e.relevo || "serra", extras: [], itens, corPlant: X.corPlant, mar: !!X.mar, alagado: !!X.alagado, marco: e.marco || (e.extra === "ponte" ? "ponte" : ""), grupo: "brasil", nome: e.nome, cidades: e.cidades || [] };
     ZONAS.push({ id, ini: RT.distBrasil + i * cada, fim: RT.distBrasil + (i + 1) * cada, grupo: "brasil", nome: e.nome }); });
@@ -173,7 +174,9 @@ function addObst(o, faixa, z, movel) {
 // velocidade que a Lontrilha terá ao chegar em cada distância, e o espaço mínimo entre duas fileiras:
 // tempo de um pulo (0,6 s) + tempo para reagir de novo (0,4 s), mais uma folga
 const velEm = d => RT.velInicial + (RT.velMax - RT.velInicial) * (1 - Math.exp(-d / Math.max(300, RT.aceleracao)));
-const espacoMin = d => velEm(d) * 1.0 + 3;
+// a folga diminui aos poucos com a distância: de 1,15 s no começo até 0,78 s (perto do limite humano: 0,6 s de pulo + reação)
+const difEm = d => Math.max(0, Math.min(1, d / Math.max(1000, RT.dificuldadeAte)));
+const espacoMin = d => velEm(d) * (1.15 - 0.37 * difEm(d)) + 2;
 function linhaGoiabas(faixa, z0, n, alturaFn) { for (let i = 0; i < n; i++) { if (goiabas.length >= MAXG) return; const z = z0 - i * 1.6; goiabas.push({ x: FAIXAS[faixa], y: 0.75 + (alturaFn ? alturaFn(i, n) : 0), z, viva: true }); } }
 function addColeta(tipo, faixa, z, extra = {}) {
   let mesh; if (tipo === "poder") mesh = M.iconePoder(extra.poder); else if (tipo === "ficha") mesh = M.fichaMesh(); else if (tipo === "letra") mesh = M.letraMesh(extra.letra); else if (tipo === "boia") mesh = M.iconePoder("boia");
@@ -181,20 +184,21 @@ function addColeta(tipo, faixa, z, extra = {}) {
 }
 // padrões de obstáculos (cada fileira deixa pelo menos uma passagem)
 const OBS = (C.obstaculos || []).filter(o => o && o.ativo !== false);
-function catalogo(acao, t) { if (PRV.obst) return (C.obstaculos || []).filter(o => o && o.id === PRV.obst && o.acao === acao); return OBS.filter(o => o.acao === acao && (!o.temas || !o.temas.length || o.temas.includes(grupo(t))) && (+o.peso || 0) > 0); }
+function catalogo(acao, t) { if (PRV.obst) return (C.obstaculos || []).filter(o => o && o.id === PRV.obst && o.acao === acao); return OBS.filter(o => o.acao === acao && (!o.temas || !o.temas.length || o.temas.includes(grupo(t)) || o.temas.includes(t)) && (+o.peso || 0) > 0); }
 function sorteiaObs(l) { let tot = l.reduce((a, o) => a + (+o.peso || 1), 0), r = Math.random() * tot; for (const o of l) { r -= (+o.peso || 1); if (r <= 0) return o; } return l[l.length - 1]; }
 function criaObs(def) { const o = !def ? M.cerca(tema) : def.modelo === "cerca" || def.modelo === "cavalete" ? M.cerca(tema, def.modelo) : def.modelo === "porteira" ? M.porteira() : M.obstaculoEditor(def); o.acao = def ? def.acao : "pular"; return o; }
 function escolhePadrao(t, d) {
   const ok = { pular: catalogo("pular", t).length > 0, rolar: catalogo("rolar", t).length > 0, desviar: catalogo("desviar", t).length > 0, vagoes: true, trem: d > 250, misto: catalogo("pular", t).length > 0 && catalogo("rolar", t).length > 0 };
   if (PRV.obst) { const o = OBS.find(x => x.id === PRV.obst); if (o) return o.acao; }
-  const P_ = Object.entries(C.padroes || {}).filter(([k, w]) => ok[k] && +w > 0); if (!P_.length) return "vagoes";
-  let r = Math.random() * P_.reduce((a, [, w]) => a + +w, 0); for (const [k, w] of P_) { r -= +w; if (r <= 0) return k; } return P_[0][0];
+  const dif = difEm(d), MULT = { pular: 1 - dif * 0.3, rolar: 1 - dif * 0.3, vagoes: 1, trem: 0.6 + dif * 1.2, misto: 0.7 + dif * 1.3, desviar: 0.8 + dif * 0.8 };
+  const P_ = Object.entries(C.padroes || {}).filter(([k, w]) => ok[k] && +w > 0).map(([k, w]) => [k, +w * (MULT[k] || 1)]); if (!P_.length) return "vagoes";
+  let r = Math.random() * P_.reduce((a, [, w]) => a + w, 0); for (const [k, w] of P_) { r -= w; if (r <= 0) return k; } return P_[0][0];
 }
 function gerarPadroes(zAte) {
   while (zGerado > zAte) {
     const esp = espacoMin(-zGerado); if (zGerado > fimLinha - esp) zGerado = fimLinha - esp; // começa depois do fim da fileira anterior, com espaço para pousar e reagir
-    const d = -zGerado, dif = Math.min(1, (d - D0 * 0.5) / Math.max(500, RT.dificuldadeAte)), z = zGerado, t = temaDaDistancia(d);
-    let usado = 22 - dif * 6;
+    const d = -zGerado, dif = difEm(d), z = zGerado, t = temaDaDistancia(d);
+    let usado = 22 - dif * 12;
     if (d < D0 + 60) { linhaGoiabas(1, z, 10); zGerado -= 24; continue; }
     const pad = escolhePadrao(t, d);
     if (pad === "pular") { // obstáculos para pular
@@ -247,7 +251,7 @@ function itemCenario(k, T) {
   switch (k) {
     case "casa": return M.casa(); case "predio": return M.predio(); case "casario": return M.casario(3 + Math.floor(Math.random() * 3)); case "plantacao": return M.plantacao(T.corPlant || 0x4f9a3a);
     case "duna": return M.duna(T.leito === 0xd9cfb8 ? 0xfbf6ea : 0xf2e2b8); case "lagoa": return M.lagoa(); case "tuiuiu": return M.tuiuiu(); case "enxaimel": return M.enxaimel();
-    case "palmeiraImperial": return M.palmeiraImperial(); default: return M.arvoreFase(k);
+    case "palmeiraImperial": return M.palmeiraImperial(); case "barraca": return M.barracaGoiaba(); case "coreto": return M.coreto(); default: return M.arvoreFase(k);
   }
 }
 const animados = []; // parapentes e carros
@@ -274,7 +278,7 @@ function gerarCenario(zAte) {
       const ant = zonaCen; zonaCen = Z;
       if (ant || D0 > 0 || d > 30) { const sub = g === "macacu" ? "Cachoeiras de Macacu" : g === "rj" ? T.sub || "Rio de Janeiro" : "Brasil"; placaLocal(zCenario - 10, T.nome, sub); }
       if (T.estacao) ocupar(addCen(M.estacao(T.estacao), 6.8, zCenario - 40));
-      if (T.marco) { const mk = M.MARCOS[T.marco]; if (mk) { const o = mk(); const P_ = { arcos: [17, 0], estadio: [34, 0], viaduto: [0, 0], congresso: [34, Math.PI / 2], elevador: [16, 0], ponte: [34, 0], cataratas: [40, -Math.PI / 2], galpao: [12, 0], igreja: [16, -Math.PI / 2], igrejaBarroca: [16, -Math.PI / 2], palacio: [16, 0], bonde: [9.5, 0], casario: [12, 0], verOPeso: [16, 0], teatroAmazonas: [20, -Math.PI / 2] }[T.marco] || [18, 0];
+      if (T.marco) { const mk = M.MARCOS[T.marco]; if (mk) { const o = mk(); const P_ = { arcos: [17, 0], estadio: [34, 0], viaduto: [0, 0], congresso: [34, Math.PI / 2], elevador: [16, 0], ponte: [34, 0], cataratas: [40, -Math.PI / 2], galpao: [12, 0], festaGoiaba: [9, 0], coreto: [14, 0], igreja: [16, -Math.PI / 2], igrejaBarroca: [16, -Math.PI / 2], palacio: [16, 0], bonde: [9.5, 0], casario: [12, 0], verOPeso: [16, 0], teatroAmazonas: [20, -Math.PI / 2] }[T.marco] || [18, 0];
         const zm = zCenario - 90; for (let k = cenario.length - 1; k >= 0; k--) { const c = cenario[k]; if (Math.abs(c.z - zm) < 30 && c.mesh.position.x > 4 && T.marco !== "viaduto") { cena.remove(c.mesh); cenario.splice(k, 1); } }
         const om = addCen(o, P_[0], zm, P_[1]); if (T.marco !== "viaduto") { const pm = ocupar(om); for (let k = cenario.length - 1; k >= 0; k--) { const c = cenario[k]; if (c.mesh !== om && Math.abs(c.z - zm) < 60 && cruza(pegada(c.mesh), pm)) { cena.remove(c.mesh); cenario.splice(k, 1); } } } livre = { lado: 1, ate: zm - 35 }; } }
     }
