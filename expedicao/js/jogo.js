@@ -7,7 +7,7 @@ import { salvar, listar, online } from "./ranking.js?v=3";
    ===================================================================== */
 const CFG = window.JOGO_CONFIG || {};
 // capítulo escolhido no menu (?cap=2 ou o último escolhido)
-const CAP = (() => { let c = 1; try { c = +(new URLSearchParams(location.search).get("cap") || localStorage.getItem("expedicao_cap") || 1); } catch {} return c === 4 && window.FASE4 ? 4 : c === 3 && window.FASE3 ? 3 : c === 2 && window.FASE2 ? 2 : 1; })();
+const CAP = (() => { let c = 1; try { c = +(new URLSearchParams(location.search).get("cap") || (window.CARREIRA ? CARREIRA.capInicial() : localStorage.getItem("expedicao_cap")) || 1); } catch {} return c === 4 && window.FASE4 ? 4 : c === 3 && window.FASE3 ? 3 : c === 2 && window.FASE2 ? 2 : 1; })();
 const F = CAP === 4 ? window.FASE4 : CAP === 3 ? window.FASE3 : CAP === 2 ? window.FASE2 : window.FASE;
 // perfil do aparelho: "celular" (leve) ou "pc" (mais detalhe). Só muda gráficos; regras e colisões são iguais.
 function recomendarPerfil() { const toque = matchMedia("(pointer:coarse)").matches, pequeno = Math.min(screen.width, screen.height) < 820, mem = navigator.deviceMemory || 8; return toque || pequeno || mem <= 4 ? "celular" : "pc"; }
@@ -2054,13 +2054,48 @@ function montarPerfis() {
   });
   $("perfil-dica").textContent = `Recomendado para este aparelho: ${rec === "celular" ? "Celular ou tablet" : "Computador"}.${PERFIL !== rec ? " Você escolheu o outro modo." : ""}`;
 }
+function irCap(c, escolhido) {
+  try { localStorage.setItem("expedicao_cap", c); if (escolhido) sessionStorage.setItem("expedicao_escolha", c); else sessionStorage.removeItem("expedicao_escolha"); } catch {}
+  if (c !== CAP) { const u = new URL(location.href); u.searchParams.set("cap", c); location.href = u.toString(); }
+}
+// capítulo que o cartão do menu oferece: na carreira, o próximo do jogador (a não ser que ele tenha escolhido rejogar um já feito)
+function capDoCartao(nome) {
+  const C = window.CARREIRA; if (!C || TESTE || C.modo() !== "carreira") return CAP;
+  let e = 0; try { e = +sessionStorage.getItem("expedicao_escolha") || 0; } catch {}
+  if (e === CAP && C.liberado(nome, CAP)) return CAP;
+  return C.proximo(nome) || CAP;
+}
+function nomeDoMenu() { return $("nome").value.trim() || (window.CARREIRA ? CARREIRA.nomeSalvo() : ""); }
+function desenharCarreira() {
+  const C = window.CARREIRA; if (!C) return;
+  const m = C.modo(), nome = nomeDoMenu(), f = C.feitos(nome), prox = C.proximo(nome), disp = C.disponiveis();
+  document.querySelectorAll("#modos button[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === m));
+  const alvo = capDoCartao(nome), c = C.CAPS[alvo - 1] || C.CAPS[0], nf = disp.filter(n => f[n]).length;
+  $("cc-num").textContent = `Capítulo ${alvo} de ${C.CAPS.length}`;
+  $("cc-tit").textContent = c.nome; $("cc-desc").textContent = c.desc;
+  const vistos = new Set(["lontrilha", ...encontrados()]);
+  $("cc-img").src = `img/${vistos.has(c.heroi) ? c.heroi : "lontrilha"}_menu.webp?v=3`;
+  let prog = "";
+  if (m === "carreira") prog = !nome ? "Entre com a sua conta do Atlas para guardar o seu andamento."
+    : !prox ? `${nome}, você concluiu todos os ${disp.length} capítulos que estão no ar! O capítulo 5 chega em breve. Enquanto isso, rejogue qualquer um.`
+    : nf ? `${nome}: ${nf} de ${disp.length} capítulos concluídos.` : `${nome}, a sua expedição começa aqui.`;
+  else if (f[alvo]) prog = `Você já concluiu este capítulo${f[alvo].pontos ? ` (melhor resultado: ${Number(f[alvo].pontos).toLocaleString("pt-BR")} pontos)` : ""}.`;
+  $("cc-prog").textContent = prog;
+  const btn = $("btn-jogar"); btn.dataset.ir = alvo !== CAP ? String(alvo) : "";
+  btn.textContent = alvo !== CAP ? `Ir para o capítulo ${alvo}` : m === "carreira" && f[alvo] ? "Jogar de novo" : m === "carreira" && nf ? "Continuar" : "Jogar";
+  $("capitulos").innerHTML = C.CAPS.map(k => {
+    const ar = C.noAr(k), feito = !!f[k.n], trav = ar && m === "carreira" && !TESTE && !C.liberado(nome, k.n);
+    const est = !ar ? "Em breve" : feito ? "✓ Concluído" : trav ? `Depois do cap. ${k.n - 1}` : m === "carreira" && k.n === prox ? "Próximo" : "Disponível";
+    return `<button type="button" data-cap="${k.n}" aria-pressed="${k.n === alvo}"${!ar || trav ? " disabled" : ""} class="${feito ? "feito" : ""}${!ar ? " embreve" : ""}"><b>${k.n}. ${esc(k.nome)}</b><small>${est}</small></button>`;
+  }).join("");
+  $("capitulos").querySelectorAll("button[data-cap]:not([disabled])").forEach(b => b.onclick = () => { const n = +b.dataset.cap; if (n === CAP) { try { sessionStorage.setItem("expedicao_escolha", n); } catch {} desenharCarreira(); } else irCap(n, true); });
+}
 function montarCapitulos() {
   montarPerfis();
-  document.querySelectorAll("#capitulos button[data-cap]").forEach(b => {
-    b.setAttribute("aria-pressed", +b.dataset.cap === CAP);
-    b.onclick = () => { const c = +b.dataset.cap; try { localStorage.setItem("expedicao_cap", c); } catch {} if (c !== CAP) { const u = new URL(location.href); u.searchParams.set("cap", c); location.href = u.toString(); } };
-  });
-  $("btn-jogar").textContent = `Começar o capítulo ${CAP}`;
+  document.querySelectorAll("#modos button[data-modo]").forEach(b => b.onclick = () => { CARREIRA.mudarModo(b.dataset.modo); desenharCarreira(); });
+  let tNome = 0; $("nome").addEventListener("input", () => { clearTimeout(tNome); tNome = setTimeout(desenharCarreira, 250); });
+  CARREIRA.aoMudar(desenharCarreira);
+  desenharCarreira();
   $("titulo-missoes").textContent = `Capítulo ${CAP} · ${F.nome}`;
   $("l-gotas").textContent = F.item.Varias;
   if (CAP === 2) document.body.classList.add("cap2");
@@ -3157,9 +3192,26 @@ function laco(agora) {
 /* =====================================================================
    TELAS
    ===================================================================== */
+// tela cheia ao começar (celular e computador); no celular já trava na horizontal,
+// assim o aparelho não precisa girar depois e o aviso do navegador aparece uma vez só
+function telaCheia() {
+  try {
+    const el = document.documentElement, pedir = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!pedir || document.fullscreenElement || document.webkitFullscreenElement) return;
+    const travar = () => { try { if (matchMedia("(pointer:coarse)").matches && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch {} };
+    const r = pedir.call(el, { navigationUI: "hide" });
+    if (r && r.then) r.then(travar, () => {}); else travar();
+  } catch {}
+}
+function sairTelaCheia() {
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch {}
+}
 function mostrarTela(id) {
+  if (id !== "tela-jogo") sairTelaCheia();
   ["tela-inicio", "tela-jogo", "tela-fim", "tela-ranking"].forEach(t => $(t).classList.toggle("oculto", t !== id));
   if (id === "tela-jogo") ajustar();
+  if (id === "tela-inicio" && typeof desenharCarreira === "function") desenharCarreira();
   if (id !== "tela-jogo") modo = id === "tela-inicio" ? "menu" : "fim";
   if (id === "tela-inicio") montarHerois();
   window.scrollTo(0, 0);
@@ -3192,13 +3244,13 @@ async function jogar() {
   try { localStorage.setItem("expedicao_cap", CAP); } catch {}
   mostrarTela("tela-jogo"); modo = "carregando"; $("carregando").classList.remove("oculto");
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch {}
-  try { if (matchMedia("(pointer:coarse)").matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch {}
+  telaCheia();
   await pronto; $("carregando").classList.add("oculto"); ajustar();
   novaPartida(); povoar(G.p.x, G.p.z); G.ultimoPovoar = { x: G.p.x, z: G.p.z }; ultimo = performance.now();
   musicaDesligar(); musicaLigar(); ambienteLigar();
   falar(F.falas.inicio);
 }
-$("btn-jogar").onclick = jogar;
+$("btn-jogar").onclick = () => { const ir = +$("btn-jogar").dataset.ir; if (ir && ir !== CAP) { if (!$("nome").value.trim() && !TESTE) { $("nome").focus(); $("nome").placeholder = "Digite seu nome para jogar"; return; } try { localStorage.setItem("atlasmacacu_jogador", JSON.stringify({ nome: $("nome").value.trim(), turma: $("turma").value.trim() })); } catch {} return irCap(ir); } jogar(); };
 $("objetivo").onclick = () => { if (G) G.obAte = G.t + 10; };
 $("t-ajuda").onclick = chamarAjuda;
 $("btn-mapa3").onclick = () => { if (G && modo === "jogo") abrirCamadas(); };
@@ -3227,13 +3279,18 @@ async function fimDeJogo(venceu) {
   musicaDesligar(); ambienteDesligar();
   if (G.acabou) return; G.acabou = true;
   ["ov-pergunta", "ov-pausa", "ov-missoes", "toast", "dialogo", "aviso"].forEach(i => $(i).classList.add("oculto"));
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  sairTelaCheia();
   const bonus = venceu ? G.vidas * 300 + Math.max(0, Math.round(3000 - G.tempo * 2)) : 0;
   const pontos = Math.round((G.pontos + bonus) * (nivel === 2 ? 1.5 : 1)), nc = G.cartasPegas, nd = Object.values(G.desafios).filter(d => d.feito).length, ng = F.gotas.filter(g => g.feita).length;
   salvarNevoa();
+  // carreira: guarda o capítulo concluído no nome de quem jogou e oferece o próximo
+  const proxCap = venceu && window.CARREIRA ? CARREIRA.CAPS.find(k => k.n === CAP + 1 && CARREIRA.noAr(k)) : null;
+  if (venceu && window.CARREIRA && !TESTE && !params.has("previa") && $("nome").value.trim()) { CARREIRA.concluir($("nome").value.trim(), CAP, { pontos, cartas: nc }); try { sessionStorage.removeItem("expedicao_escolha"); } catch {} }
+  $("btn-proximo").classList.toggle("oculto", !proxCap);
+  if (proxCap) { $("btn-proximo").textContent = `Seguir para o capítulo ${proxCap.n}`; $("btn-proximo").onclick = () => irCap(proxCap.n); }
   $("fim-tit").innerHTML = venceu ? `Capítulo ${F.numero} <b>concluído!</b>` : "Fim da <b>expedição</b>";
   $("l-fim-gotas").textContent = F.item.Varias;
-  $("fim-sub").textContent = (venceu ? (F.numero === 4 ? `As cinco esferas juntas no Pico da Caledônia! Você completou a Expedição Macacu: água, ar, rocha e calor fazem a paisagem do município. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 3 ? `Você, a Hidrosfera, a Atmosfera e a Litosfera completaram todas as pedrinhas e desafios e chegaram ao Pico da Caledônia! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 2 ? `Você, a Hidrosfera e a Atmosfera completaram todas as nuvenzinhas e desafios e chegaram ao alto da serra! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : `Você e a Hidrosfera completaram todas as gotas e desafios e chegaram à nascente do rio Macacu! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.`) : "As vidas acabaram. Leia as cartas com atenção e tente de novo!") + (nivel === 2 ? " Modo difícil: pontos ×1,5." : "") + ` Nascentes descobertas: ${G.nasc.size.toLocaleString("pt-BR")} de ${D.nascentes.length.toLocaleString("pt-BR")}${G.bonusTodas ? " (bônus em dobro!)" : G.bonus1000 ? " (bônus de 1.000 nascentes!)" : ""}.`;
+  $("fim-sub").textContent = (venceu ? (F.numero === 4 ? `As cinco esferas juntas no Pico da Caledônia! Água, ar, rocha e calor fazem a paisagem do município. O capítulo 5 chega em breve. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 3 ? `Você, a Hidrosfera, a Atmosfera e a Litosfera completaram todas as pedrinhas e desafios e chegaram ao Pico da Caledônia! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 2 ? `Você, a Hidrosfera e a Atmosfera completaram todas as nuvenzinhas e desafios e chegaram ao alto da serra! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : `Você e a Hidrosfera completaram todas as gotas e desafios e chegaram à nascente do rio Macacu! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.`) : "As vidas acabaram. Leia as cartas com atenção e tente de novo!") + (nivel === 2 ? " Modo difícil: pontos ×1,5." : "") + ` Nascentes descobertas: ${G.nasc.size.toLocaleString("pt-BR")} de ${D.nascentes.length.toLocaleString("pt-BR")}${G.bonusTodas ? " (bônus em dobro!)" : G.bonus1000 ? " (bônus de 1.000 nascentes!)" : ""}.`;
   $("fim-pontos").textContent = pontos.toLocaleString("pt-BR"); $("fim-tempo").textContent = fmtTempo(G.tempo);
   $("fim-acertos").textContent = `${ng}/${F.gotas.length}`; $("fim-cartas").textContent = `${nc}/${F.cartas.length}`; $("fim-desafios").textContent = `${nd}/${F.desafios.length}`;
   $("revisao").innerHTML = G.erros.length ? `<div class="revisao"><h3>Para revisar</h3><ul>${G.erros.map(e => `<li><b>${esc(e.q)}</b> Resposta: <em>${esc(e.certa)}</em>. ${esc(e.ex)}</li>`).join("")}</ul></div>` : "";

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 <link rel="stylesheet" href="css/jogo3d.css?v=20">
 
 
@@ -46,58 +46,55 @@
     </header>
     <main class="conteudo">
       <h1 class="titulo">Expedição <b>Macacu</b></h1>
-      <p class="subtitulo">Explore o relevo de Cachoeiras de Macacu em 3D com a Lontrilha, encontre os super-heróis geológicos e descubra a geodiversidade do município. Ande por onde quiser, colete as cartas, responda às gotas e cumpra os desafios de cada geossistema.</p>
+      <p class="subtitulo">Explore o relevo de Cachoeiras de Macacu em 3D com a Lontrilha, encontre os super-heróis geológicos e descubra a geodiversidade do município.</p>
 
-      <div class="grade-inicio">
+      <div class="grade-a">
         <div>
-          <div class="caixa">
-            <h2>Os personagens</h2>
-            <div class="corpo">
-              <div class="herois" id="herois"></div>
-              <p class="aviso">Personagens do Atlas Macacu (p. 52). Cada herói passa a aparecer aqui, de frente, quando você o encontra na expedição.</p>
-            </div>
+          <div class="campos quem">
+            <div><label for="nome">Quem está jogando?</label>
+            <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Seu nome. Ex.: Ana Clara"></div>
+            <div><label for="turma">Grupo (opcional)</label>
+            <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: família, escola ou turma"></div>
           </div>
-          <div class="caixa">
-            <h2>Capítulos</h2>
-            <div class="corpo">
-              <div class="capitulos-bt" id="capitulos">
-                <button type="button" data-cap="1" aria-pressed="true"><span><b>1. O giro das águas</b> · Hidrosfera: bacias hidrográficas, afluentes, nascentes e águas subterrâneas</span><em>Jogar</em></button>
-                <button type="button" data-cap="2" aria-pressed="false"><span><b>2. Os humores da Atmosfera</b> · tempo e clima, chuvas, riscos e mudanças globais. Continua o mapa do capítulo 1</span><em>Jogar</em></button>
-                <button type="button" data-cap="3" aria-pressed="false"><span><b>3. A pele da Terra</b> · Litosfera: rochas, tempo geológico, relevo, solos e geopatrimônio. Continua o mapa dos capítulos anteriores</span><em>Jogar</em></button>
-                <button type="button" data-cap="4" aria-pressed="false"><span><b>4. O calor que vem de dentro</b> · Pirosfera: magma, tempo geológico, queimadas e Mata Atlântica. Capítulo final, com as cinco esferas</span><em>Jogar</em></button>
-              </div>
-            </div>
+
+          <div class="seg modos" id="modos" role="group" aria-label="Como jogar a expedição">
+            <button type="button" data-modo="carreira" aria-pressed="true"><b>Carreira</b><span>segue de onde parou</span></button>
+            <button type="button" data-modo="livre" aria-pressed="false"><b>Escolher capítulo</b><span>jogue qualquer um</span></button>
           </div>
-          <div class="caixa">
-            <h2>Quem está jogando?</h2>
-            <div class="corpo">
-              <label for="nome">Seu nome</label>
-              <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Ex.: Ana Clara">
-              <label for="turma">Grupo (opcional)</label>
-              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: família, amigos, escola ou turma">
-              <label>Modo de jogo</label>
-              <div class="dificuldades niveis" id="niveis">
-                <button type="button" data-n="1" aria-pressed="true"><b>Modo fácil</b><span>perguntas mais simples · 5 vidas</span></button>
-                <button type="button" data-n="2" aria-pressed="false"><b>Modo difícil</b><span>perguntas mais desafiadoras · 3 vidas · pontos ×1,5</span></button>
-              </div>
-              <label>Aparelho</label>
-              <div class="dificuldades niveis" id="perfis">
-                <button type="button" data-p="celular" aria-pressed="false"><b>Celular ou tablet</b><span>mais leve e fluido</span></button>
-                <button type="button" data-p="pc" aria-pressed="false"><b>Computador</b><span>mais detalhes no mapa</span></button>
-              </div>
-              <p class="aviso" id="perfil-dica"></p>
-              <div class="acoes">
-                <button class="botao" id="btn-jogar">Começar a expedição</button>
-                <button class="botao secundario" id="btn-ranking">Ver ranking</button>
-              </div>
+
+          <section class="cartao-cap" id="cartao-cap" aria-live="polite">
+            <div class="cc-img"><img id="cc-img" src="img/lontrilha_menu.webp?v=3" alt="" decoding="async"></div>
+            <div class="cc-txt">
+              <small class="cc-num" id="cc-num">Capítulo 1 de 5</small>
+              <h2 class="cc-tit" id="cc-tit">O giro das águas</h2>
+              <p class="cc-desc" id="cc-desc"></p>
+              <p class="cc-prog" id="cc-prog"></p>
+              <button class="botao jogar" id="btn-jogar">Jogar</button>
               <p class="aviso" id="carga">Preparando o mapa 3D do município…</p><div class="barra-carga"><i id="barra-carga2"></i></div>
             </div>
+          </section>
+
+          <div class="caps5" id="capitulos"></div>
+
+          <div class="ajustes-exp">
+            <div><label>Modo de jogo</label>
+              <div class="seg" id="niveis">
+                <button type="button" data-n="1" aria-pressed="true"><b>Fácil</b><span>5 vidas</span></button>
+                <button type="button" data-n="2" aria-pressed="false"><b>Difícil</b><span>3 vidas · pontos ×1,5</span></button>
+              </div></div>
+            <div><label>Aparelho</label>
+              <div class="seg" id="perfis">
+                <button type="button" data-p="celular" aria-pressed="false"><b>Celular ou tablet</b><span>mais leve</span></button>
+                <button type="button" data-p="pc" aria-pressed="false"><b>Computador</b><span>mais detalhes</span></button>
+              </div></div>
           </div>
+          <p class="aviso" id="perfil-dica"></p>
         </div>
 
-        <aside>
-          <div class="caixa">
-            <h2>Como jogar</h2>
+        <aside class="lado-a">
+          <button class="botao secundario" id="btn-ranking">Ver ranking</button>
+          <details class="dobra">
+            <summary>Como jogar</summary>
             <div class="corpo">
               <ul class="controles">
                 <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas: andar · <kbd>Shift</kbd> correr</li>
@@ -114,7 +111,20 @@
                 <li>Errar uma pergunta, encostar no fogo ou no esgoto custa uma vida. Você tem 5.</li>
               </ol>
             </div>
-          </div>
+          </details>
+          <details class="dobra">
+            <summary>Personagens encontrados</summary>
+            <div class="corpo">
+              <div class="herois" id="herois"></div>
+              <p class="aviso">Personagens do Atlas Macacu (p. 52). Cada herói passa a aparecer aqui, de frente, quando você o encontra na expedição.</p>
+            </div>
+          </details>
+          <details class="dobra">
+            <summary>Como funciona a carreira</summary>
+            <div class="corpo">
+              <p class="aviso" style="margin:0">No modo <b>Carreira</b>, cada capítulo concluído fica guardado na conta do jogador e aparece em qualquer aparelho em que ele entrar. Na próxima vez, o jogo já abre no capítulo seguinte. Os próximos capítulos abrem conforme ele conclui os anteriores. Em <b>Escolher capítulo</b>, dá para jogar qualquer capítulo que já está no ar.</p>
+            </div>
+          </details>
         </aside>
       </div>
     </main>
@@ -274,6 +284,7 @@
       </div>
       <p class="aviso" id="fim-salvo"></p>
       <div class="acoes">
+        <button class="botao jogar oculto" id="btn-proximo">Seguir para o próximo capítulo</button>
         <button class="botao" id="btn-denovo">Jogar de novo</button>
         <a class="botao laranja" href="https://www.atlasmacacu.com.br/" target="_blank" rel="noopener">Conhecer o Atlas Macacu</a>
         <a class="botao secundario" id="link-pdf" target="_blank" rel="noopener">Baixar o Atlas (PDF)</a>
@@ -317,6 +328,7 @@
 <script src="js/fase2.js?v=8"></script>
 <script src="js/fase3.js?v=4"></script>
 <script src="js/fase4.js?v=5"></script>
+<script src="js/carreira.js?v=2"></script>
 <script src="js/edicao.js?v=2"></script>
 <script type="module">
   // conta e "Quem está jogando?" do site (não carrega no editor nem nas prévias)
@@ -326,7 +338,7 @@
   (async () => {
     if (new URLSearchParams(location.search).has("editor")) { await import("./js/editor.js?v=2"); return; }
     try { await EDICAO.prepararJogo("expedicao"); } catch (e) { console.warn(e); }
-    await import("./js/jogo.js?v=44");
+    await import("./js/jogo.js?v=45");
   })();
 </script>
 </body>

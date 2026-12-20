@@ -1255,7 +1255,23 @@ requestAnimationFrame(laco);
 /* =====================================================================
    TELAS
    ===================================================================== */
+// tela cheia ao começar (celular e computador); no celular já trava na horizontal,
+// assim o aparelho não precisa girar depois e o aviso do navegador aparece uma vez só
+function telaCheia() {
+  try {
+    const el = document.documentElement, pedir = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!pedir || document.fullscreenElement || document.webkitFullscreenElement) return;
+    const travar = () => { try { if (matchMedia("(pointer:coarse)").matches && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch {} };
+    const r = pedir.call(el, { navigationUI: "hide" });
+    if (r && r.then) r.then(travar, () => {}); else travar();
+  } catch {}
+}
+function sairTelaCheia() {
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch {}
+}
 function mostrarTela(id) {
+  if (id !== "tela-jogo") sairTelaCheia();
   ["tela-inicio", "tela-jogo", "tela-fim", "tela-ranking"].forEach(t => $(t).classList.toggle("oculto", t !== id));
   if (id === "tela-jogo") { ajustar(); }
   window.scrollTo(0, 0);
@@ -1290,7 +1306,7 @@ function jogar(fase = 0) {
   if (!nome && !TESTE) { $("nome").focus(); $("nome").placeholder = "Digite seu nome para jogar"; $("nome").scrollIntoView({ block: "center" }); return; }
   try { localStorage.setItem("atlasmacacu_jogador", JSON.stringify({ nome, turma: $("turma").value.trim() })); } catch {}
   mostrarTela("tela-jogo");
-  try { if (window.matchMedia("(pointer:coarse)").matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch {}
+  telaCheia();
   if (personagemPronto(personagem.id)) { novaPartida(fase); return; }
   // tela de carregando até o personagem novo estar pronto (no máximo 20 s; depois segue com o desenho simples)
   const ov = $("ov-carrega"); $("carrega-nome").textContent = personagem.nome; ov.classList.remove("oculto"); modo = "carregando";
@@ -1309,7 +1325,7 @@ async function fimDeJogo(venceu) {
   if (G.acabou) return;
   G.acabou = true; modo = "fim";
   esconderSobre(); $("toast").classList.add("oculto");
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  sairTelaCheia();
   const pontosFinais = Math.round(G.pontos + (venceu ? G.vidas * 200 * DIFS[dif].mult : 0));
   const nCartas = G.cartas.flat().filter(Boolean).length;
   $("fim-tit").innerHTML = venceu ? "Travessia <b>concluída!</b>" : "Fim da <b>travessia</b>";

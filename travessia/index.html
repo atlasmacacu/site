@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 
 
 <!-- App do jogo: instalar com ícone próprio e prévia do link (ver data/apps.json) -->
@@ -38,7 +38,7 @@
 <!-- ============ TELA INICIAL ============ -->
 <section id="tela-inicio" class="tela menu">
   <div class="faixa"></div>
-  <div class="pagina">
+  <div class="pagina com-barra">
     <header class="topo">
       <div class="aba">Jogo · Travessia de Macacu</div>
       <div class="marca"><a href="https://www.atlasmacacu.com.br/">Atlas Macacu</a></div>
@@ -47,43 +47,35 @@
       <h1 class="titulo">Travessia de <b>Macacu</b></h1>
       <p class="subtitulo">Atravesse o município das lavouras de São José da Boa Morte até o Pico da Caledônia, o ponto mais alto de Cachoeiras de Macacu. Colete as cartas do Atlas e responda às perguntas nos postos!</p>
 
-      <div class="grade-inicio">
-        <div>
-          <div class="caixa">
-            <h2>1. Escolha o personagem</h2>
-            <div class="corpo">
-              <div class="personagens" id="personagens"></div>
-              <p class="aviso" id="pers-texto"></p>
+      <div class="grade-a">
+        <section class="caixa">
+          <h2>Antes de começar</h2>
+          <div class="corpo">
+            <div class="personagens" id="personagens"></div>
+            <p class="aviso" id="pers-texto"></p>
+            <div class="campos">
+              <div><label for="nome">Seu nome</label>
+              <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Ex.: Ana Clara"></div>
+              <div><label for="turma">Grupo (opcional)</label>
+              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: família, escola ou turma"></div>
+            </div>
+            <label>Dificuldade</label>
+            <div class="seg" id="dificuldades">
+              <button type="button" data-dif="facil"><b>Fácil</b><span>5 vidas · 1 pergunta</span></button>
+              <button type="button" data-dif="normal" aria-pressed="true"><b>Normal</b><span>4 vidas · 2 perguntas</span></button>
+              <button type="button" data-dif="dificil"><b>Difícil</b><span>3 vidas · mais rápido</span></button>
             </div>
           </div>
-          <div class="caixa">
-            <h2>2. Dificuldade</h2>
-            <div class="corpo">
-              <div class="dificuldades" id="dificuldades">
-                <button type="button" data-dif="facil"><b>Fácil</b><span>5 vidas · mais devagar · 1 pergunta</span></button>
-                <button type="button" data-dif="normal" aria-pressed="true"><b>Normal</b><span>4 vidas · 2 perguntas por posto</span></button>
-                <button type="button" data-dif="dificil"><b>Difícil</b><span>3 vidas · mais rápido · 3 perguntas por posto</span></button>
-              </div>
-            </div>
-          </div>
-          <div class="caixa">
-            <h2>3. Quem está jogando?</h2>
-            <div class="corpo">
-              <label for="nome">Seu nome</label>
-              <input type="text" id="nome" maxlength="30" autocomplete="off" placeholder="Ex.: Ana Clara">
-              <label for="turma">Grupo (opcional)</label>
-              <input type="text" id="turma" maxlength="30" autocomplete="off" placeholder="Ex.: família, amigos, escola ou turma">
-              <div class="acoes">
-                <button class="botao" id="btn-jogar">Começar a travessia</button>
-                <button class="botao secundario" id="btn-ranking">Ver ranking</button>
-              </div>
-            </div>
-          </div>
-        </div>
+        </section>
 
-        <aside>
-          <div class="caixa">
-            <h2>Como jogar</h2>
+        <aside class="lado-a">
+          <div class="pronto fixo">
+            <span class="rot">Pronto?</span>
+            <button class="botao jogar" id="btn-jogar">Jogar</button>
+            <button class="botao secundario" id="btn-ranking">Ver ranking</button>
+          </div>
+          <details class="dobra">
+            <summary>Como jogar</summary>
             <div class="corpo">
               <ul class="controles">
                 <li><kbd>Espaço</kbd> ou <kbd>↑</kbd> pular (aperte de novo no ar para pular mais alto)</li>
@@ -97,11 +89,11 @@
                 <li>No ranking, vence quem fizer mais pontos. No empate, quem foi mais rápido.</li>
               </ol>
             </div>
-          </div>
-          <div class="caixa trajeto">
-            <h2>O trajeto</h2>
+          </details>
+          <details class="dobra trajeto">
+            <summary>O trajeto: 7 fases</summary>
             <div class="corpo"><ol id="lista-fases"></ol></div>
-          </div>
+          </details>
         </aside>
       </div>
     </main>
@@ -240,7 +232,7 @@
   const _q = new URLSearchParams(location.search);
   if (!["editor", "previa", "hudedit"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=3").catch(() => {}); import("../assets/js/recordes.js?v=2").catch(() => {}); }
   // aplica a edição publicada pelo editor (se houver) antes de começar
-  (async () => { try { await EDICAO.prepararJogo("travessia"); } catch (e) { console.warn(e); } await import("./js/jogo.js?v=16"); })();
+  (async () => { try { await EDICAO.prepararJogo("travessia"); } catch (e) { console.warn(e); } await import("./js/jogo.js?v=17"); })();
 </script>
 </body>
 </html>
