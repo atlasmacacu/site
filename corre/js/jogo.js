@@ -176,7 +176,7 @@ function addObst(o, faixa, z, movel) {
 const velEm = d => RT.velInicial + (RT.velMax - RT.velInicial) * (1 - Math.exp(-d / Math.max(300, RT.aceleracao)));
 // a folga diminui aos poucos com a distância: de 1,15 s no começo até 0,78 s (perto do limite humano: 0,6 s de pulo + reação)
 const difEm = d => Math.max(0, Math.min(1, d / Math.max(1000, RT.dificuldadeAte)));
-const espacoMin = d => velEm(d) * (1.15 - 0.37 * difEm(d)) + 2;
+const espacoMin = d => Math.max(velEm(d), P.v || 0) * (1.15 - 0.37 * difEm(d)) + 2;
 function linhaGoiabas(faixa, z0, n, alturaFn) { for (let i = 0; i < n; i++) { if (goiabas.length >= MAXG) return; const z = z0 - i * 1.6; goiabas.push({ x: FAIXAS[faixa], y: 0.75 + (alturaFn ? alturaFn(i, n) : 0), z, viva: true }); } }
 function addColeta(tipo, faixa, z, extra = {}) {
   let mesh; if (tipo === "poder") mesh = M.iconePoder(extra.poder); else if (tipo === "ficha") mesh = M.fichaMesh(); else if (tipo === "letra") mesh = M.letraMesh(extra.letra); else if (tipo === "boia") mesh = M.iconePoder("boia");
@@ -294,7 +294,7 @@ function gerarCenario(zAte) {
       if (s < 0 && T.rio) x = -rnd(18.5, 30); if (s < 0 && T.mar) x = -rnd(56, 80);
       if (s > 0 && T.estrada) x = rnd(16, 26); if (s > 0 && T.calcadao) x = rnd(11.5, 24);
       if (k === "plantacao" || k === "duna") x = s * rnd(14, 26); if (k === "lagoa") x = s * rnd(8, 20); if (k === "tuiuiu") x = s * rnd(7, 16);
-      if (k === "casario") x = s * rnd(12, 16); if (k === "predio" && T.alto) o.scale.y = 1.6;
+      if (k === "casario") x = s * rnd(12, 16); if (k === "predio" && T.alto) { o.scale.y *= 1.6; o.position.y *= 1.6; } // prédios mais altos no Centro (sem achatar)
       if (Math.abs(x) < 6.5) x = s * 7; colocar(o, x, zCenario, k === "casario" ? 0 : null, s, T);
     }
     if (T.guardaSol && Math.random() < 0.5) colocar(M.guardaSol(), -rnd(7.5, 14.5), zCenario, null, -1, { ...T, mar: false, rio: false });
@@ -351,7 +351,7 @@ const P = { faixa: 1, x: 0, y: 0, vy: 0, z: 0, rolando: 0, noAr: false, chao: 0,
 let estado = "carregando", tJogo = 0, tIntro = 0, ondaDist = 30;
 function novaCorrida() {
   limparMundo();
-  Object.assign(P, { fichasNovas: 0, perguntasFeitas: [], acertos: 0, faixa: 1, x: 0, y: 0, vy: 0, z: -D0, rolando: 0, noAr: false, chao: 0, tropeco: -99, invencivel: 0, dist: D0, pontos: 0, goiabas: 0, v: RT.velInicial, poder: {}, boia: 0, cont: { goiabasC: 0, dist: 0, pontos: 0 }, sobreVagao: false, continuou: 0, animAcao: null });
+  Object.assign(P, { avisouTurbo: false, fichasNovas: 0, perguntasFeitas: [], acertos: 0, faixa: 1, x: 0, y: 0, vy: 0, z: -D0, rolando: 0, noAr: false, chao: 0, tropeco: -99, invencivel: 0, dist: D0, pontos: 0, goiabas: 0, v: RT.velInicial, poder: {}, boia: 0, cont: { goiabasC: 0, dist: 0, pontos: 0 }, sobreVagao: false, continuou: 0, animAcao: null });
   gerarBlocos(-200 - D0); gerarCenario(-180 - D0); gerarPadroes(-180 - D0);
   ondaDist = 60; onda.scale.y = 0.26; onda.visible = false; aguaNivel = 0; SPR.espelho = false; if (nuvemSpr) nuvemSpr.visible = false;
 }
@@ -481,6 +481,8 @@ function atualizarIntro(dt) {
 }
 function atualizarCorrida(dt) {
   const v0 = RT.velInicial + (RT.velMax - RT.velInicial) * (1 - Math.exp(-P.dist / Math.max(300, RT.aceleracao))); P.v = v0;
+  // depois de 500 mil pontos, a corrida acelera ainda mais (até +15)
+  if (P.pontos > 500000) { P.v = v0 + Math.min(15, (P.pontos - 500000) / 100000 * 2); if (!P.avisouTurbo) { P.avisouTurbo = true; dica("500 mil pontos! Agora fica mais rápido!", 2200); } }
   const dz = P.v * dt; P.z -= dz; P.dist += dz;
   const mult = SV.mult * (P.poder.dobro ? 2 : 1); P.pontos += dz * mult;
   // faixa
@@ -596,6 +598,7 @@ function retomar() {
 const PERG = C.perguntas || {};
 const listaPerguntas = () => (PERG.lista || []).filter(q => q && q.p && Array.isArray(q.op) && q.op.filter(Boolean).length >= 2);
 function perguntar() {
+  const LIM = Math.max(1, +PERG.porPartida || 5); if ((P.perguntasFeitas || []).length >= LIM) return fimCorrida(); // no máximo 5 perguntas por corrida
   // "baralho" guardado no aparelho: só repete depois de mostrar todas; nunca repete na mesma corrida
   const todas = listaPerguntas(), usadas = P.perguntasFeitas || (P.perguntasFeitas = []);
   const vistas = Array.isArray(SV.perguntasVistas) ? SV.perguntasVistas : (SV.perguntasVistas = []);

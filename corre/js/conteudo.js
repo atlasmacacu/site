@@ -245,7 +245,7 @@ window.CORRE = {
   },
   {
    "id": "caminhao_goiaba",
-   "nome": "Caminhão de goiaba",
+   "nome": "Ônibus Verdinho",
    "acao": "desviar",
    "modelo": "personalizado",
    "forma": "veiculo",
@@ -255,7 +255,7 @@ window.CORRE = {
    "altura": 2.8,
    "profundidade": 7,
    "listras": false,
-   "texto": "GOIABA",
+   "texto": "VERDINHO",
    "imagem": "",
    "ativo": true,
    "peso": 2,
@@ -2381,7 +2381,458 @@ window.CORRE = {
     ],
     "pag": "80",
     "tema": "Questões ambientais"
+   },
+   {
+    "p": "Qual é o mês mais chuvoso na Sede do município?",
+    "op": [
+     "Fevereiro",
+     "Junho",
+     "Agosto"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "Qual é o mês mais quente na Sede, com média de 27 °C?",
+    "op": [
+     "Fevereiro",
+     "Julho",
+     "Setembro"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "Qual é o mês mais frio na Sede, com média de 21 °C?",
+    "op": [
+     "Julho",
+     "Fevereiro",
+     "Dezembro"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "No verão, de onde vêm mais os ventos no município?",
+    "op": [
+     "Do norte",
+     "Do oeste",
+     "Do leste"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "Qual é o domínio climático das áreas mais altas da Serra dos Órgãos?",
+    "op": [
+     "Subtropical Frio",
+     "Tropical Úmido",
+     "Semiárido Quente"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "Em algumas áreas do município, a chuva acumulada no ano pode passar de…",
+    "op": [
+     "1.750 mm",
+     "175 mm",
+     "17.500 mm"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "O que é um mês seco?",
+    "op": [
+     "Chove menos do que a água que evapora",
+     "Não cai nenhuma gota de chuva",
+     "Faz mais frio do que o normal"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "Em que zona climática do planeta fica Cachoeiras de Macacu?",
+    "op": [
+     "Zona Quente",
+     "Zona Fria",
+     "Zona Polar"
+    ],
+    "pag": "68",
+    "tema": "Clima"
+   },
+   {
+    "p": "Como se chama o maior sistema de rios da região metropolitana do Rio?",
+    "op": [
+     "Bacia Guapi-Macacu",
+     "Bacia do Paraíba do Sul",
+     "Bacia do São Francisco"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Quem construiu o canal de Imunana, na década de 1940?",
+    "op": [
+     "O DNOS",
+     "A REGUA",
+     "O IBGE"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Depois do canal de Imunana, qual rio ganhou saída própria na Baía de Guanabara?",
+    "op": [
+     "Caceribu",
+     "Guapiaçu",
+     "Batatal"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "No alto da bacia do rio Macacu, os rios correm retos porque seguem…",
+    "op": [
+     "as fraturas das rochas",
+     "as estradas antigas",
+     "os canais de irrigação"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Onde ficam as cachoeiras no alto curso do rio Macacu?",
+    "op": [
+     "Onde a rocha é mais fraturada",
+     "Onde o solo é mais arenoso",
+     "Onde a mata foi derrubada"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "No extremo leste do município, na Serra do Sambê, nascem rios da bacia do rio…",
+    "op": [
+     "São João",
+     "Paraíba do Sul",
+     "Guandu"
+    ],
+    "pag": "75",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "De onde vem a água das indústrias de águas minerais do município?",
+    "op": [
+     "De poços profundos nas rochas",
+     "Da Baía de Guanabara",
+     "Do canal de Imunana"
+    ],
+    "pag": "78",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Nos vales dos rios, os sedimentos que guardam água podem ter até…",
+    "op": [
+     "100 metros de espessura",
+     "1 metro de espessura",
+     "10 quilômetros de espessura"
+    ],
+    "pag": "78",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "O Poço Samambaia, o Poço das Bruxas e a Lagoa Azul foram esculpidos…",
+    "op": [
+     "pela erosão dos rios",
+     "por máquinas de mineração",
+     "pelo vento do mar"
+    ],
+    "pag": "85",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Sobre qual rocha corre a Cachoeira das Sete Quedas?",
+    "op": [
+     "Gnaisse",
+     "Arenito",
+     "Calcário"
+    ],
+    "pag": "85",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "O que a Mata Atlântica, os brejos e os manguezais fazem com a água?",
+    "op": [
+     "Armazenam e escoam",
+     "Esquentam e secam",
+     "Salgam e poluem"
+    ],
+    "pag": "74",
+    "tema": "Hidrografia"
+   },
+   {
+    "p": "Com que outro município fica a divisa no Pico da Caledônia?",
+    "op": [
+     "Nova Friburgo",
+     "Itaboraí",
+     "Guapimirim"
+    ],
+    "pag": "84",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Qual é a altitude da Pedra do Focinho de Porco?",
+    "op": [
+     "1.763 metros",
+     "763 metros",
+     "2.763 metros"
+    ],
+    "pag": "84",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Qual destas é Monumento Natural Municipal, com 300 m de altura?",
+    "op": [
+     "Pedra do Colégio",
+     "Pico da Caledônia",
+     "Pedra do Faraó"
+    ],
+    "pag": "84",
+    "tema": "Relevo"
+   },
+   {
+    "p": "De onde vem o nome Serra dos Órgãos?",
+    "op": [
+     "Dos tubos dos órgãos das igrejas",
+     "Dos órgãos do corpo humano",
+     "Dos órgãos do governo"
+    ],
+    "pag": "63",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Os picos da Mulher de Pedra são sustentados por qual rocha?",
+    "op": [
+     "Granito",
+     "Argila",
+     "Areia"
+    ],
+    "pag": "58",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Quais são as rochas mais antigas do município?",
+    "op": [
+     "Os gnaisses do Grupo São Fidélis",
+     "Os granitos do Pico da Caledônia",
+     "Os sienitos da Serra do Soarinho"
+    ],
+    "pag": "56",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Como se chama o supercontinente que juntou a América do Sul e a África?",
+    "op": [
+     "Gondwana",
+     "Pangeia Norte",
+     "Atlântida"
+    ],
+    "pag": "56",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Que rocha aparece na rampa de voo livre da Serra do Soarinho?",
+    "op": [
+     "Sienito",
+     "Mármore",
+     "Arenito"
+    ],
+    "pag": "85",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Os diques de diabásio registram a abertura de qual oceano?",
+    "op": [
+     "Atlântico Sul",
+     "Pacífico",
+     "Índico"
+    ],
+    "pag": "58",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Os maciços do Soarinho, de Tanguá e de Rio Bonito foram formados por…",
+    "op": [
+     "um ponto quente no interior da Terra",
+     "um meteoro que caiu na região",
+     "um antigo vulcão no fundo do mar"
+    ],
+    "pag": "62",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Como se chamam os blocos de rocha e terra acumulados no pé das escarpas?",
+    "op": [
+     "Tálus",
+     "Dunas",
+     "Recifes"
+    ],
+    "pag": "60",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Quanto a escarpa da Serra do Mar recua, a cada 10 milhões de anos?",
+    "op": [
+     "Cerca de 10 km",
+     "Cerca de 10 m",
+     "Cerca de 1.000 km"
+    ],
+    "pag": "63",
+    "tema": "Relevo"
+   },
+   {
+    "p": "No degrau mais baixo do relevo do município, entre 50 e 250 m, ficam…",
+    "op": [
+     "colinas e morros baixos",
+     "altos platôs",
+     "picos aguçados"
+    ],
+    "pag": "66",
+    "tema": "Relevo"
+   },
+   {
+    "p": "Quais horizontes do solo são mais escuros, por causa da matéria orgânica?",
+    "op": [
+     "O e A",
+     "B e C",
+     "C e D"
+    ],
+    "pag": "70",
+    "tema": "Solos"
+   },
+   {
+    "p": "Qual solo, muito profundo, é muito usado para pastagens no município?",
+    "op": [
+     "Latossolo",
+     "Cambissolo",
+     "Gleissolo"
+    ],
+    "pag": "72",
+    "tema": "Solos"
+   },
+   {
+    "p": "Por que o Gleissolo fica acinzentado?",
+    "op": [
+     "Fica encharcado e o ferro não oxida",
+     "Recebe cinzas das queimadas",
+     "É formado por areia da praia"
+    ],
+    "pag": "73",
+    "tema": "Solos"
+   },
+   {
+    "p": "Onde os solos do município têm mais aptidão para a agricultura?",
+    "op": [
+     "Nas áreas mais baixas",
+     "Nas escarpas da serra",
+     "Nos topos dos picos"
+    ],
+    "pag": "71",
+    "tema": "Solos"
+   },
+   {
+    "p": "Qual é a cobertura de Mata Atlântica que resta no município?",
+    "op": [
+     "Cerca de 50%",
+     "Cerca de 5%",
+     "Cerca de 95%"
+    ],
+    "pag": "74",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "No ranking dos municípios fluminenses de mata preservada, Cachoeiras fica em…",
+    "op": [
+     "4º lugar",
+     "40º lugar",
+     "último lugar"
+    ],
+    "pag": "74",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "Como se chama a vegetação no começo da recuperação da mata?",
+    "op": [
+     "Capoeira",
+     "Restinga",
+     "Manguezal"
+    ],
+    "pag": "74",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "Em 2022, onde desceu uma corrida de detritos com lama, pedras e troncos?",
+    "op": [
+     "No rio Xixá, em Faraó de Cima",
+     "No rio Macacu, na Sede",
+     "No canal de Imunana"
+    ],
+    "pag": "82",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "Em 2022, onde houve inundação no município?",
+    "op": [
+     "Em São José da Boa Morte",
+     "No Pico da Caledônia",
+     "Na Pedra do Faraó"
+    ],
+    "pag": "82",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "Quem recupera matas ciliares do rio Macacu no Setenta?",
+    "op": [
+     "O INEA",
+     "O DNOS",
+     "A Ceasa"
+    ],
+    "pag": "74",
+    "tema": "Questões ambientais"
+   },
+   {
+    "p": "Além da goiaba, quais produções do município estão entre as maiores do estado?",
+    "op": [
+     "Aipim e batata-doce",
+     "Uva e maçã",
+     "Trigo e cevada"
+    ],
+    "pag": "35",
+    "tema": "Núcleos urbanos"
+   },
+   {
+    "p": "Em que ano foi inaugurada a primeira seção da ferrovia até Cachoeiras de Macacu?",
+    "op": [
+     "1860",
+     "1960",
+     "1760"
+    ],
+    "pag": "39",
+    "tema": "Núcleos urbanos"
+   },
+   {
+    "p": "Como a ferrovia se chamava antes de virar Leopoldina?",
+    "op": [
+     "Estrada de Ferro de Cantagalo",
+     "Estrada de Ferro Central",
+     "Estrada de Ferro Madeira-Mamoré"
+    ],
+    "pag": "39",
+    "tema": "Núcleos urbanos"
    }
-  ]
+  ],
+  "porPartida": 5
  }
 };
