@@ -154,13 +154,26 @@ function gerarBlocos(zAte) {
 const trilhosTrem = []; let fimLinha = Infinity;
 const extensao = o => o.len || o.comp || 0.5;
 function noCaminhoDoTrem(faixa, z, comp) { return trilhosTrem.some(t => t.f === faixa && z + 1 >= t.b && z - comp - 1 <= t.a); }
+// bloqueios que não dá para pular nem passar por baixo: só desviando (ônibus, vagão sem rampa)
+const duro = o => !o.v && o.tipo !== "rampa" && (o.acao === "desviar" || o.tipo === "vagao") && !o.temRampa;
+// faixas sem bloqueio entre z=b e z=a (com folga), contando também o encontro com trens vindo na contramão
+function faixasLivres(a, b, ignorar, folga = 4) {
+  return [0, 1, 2].filter(f => !obst.some(q => q !== ignorar && q.faixa === f && duro(q) && q.z + folga >= b && q.z - extensao(q) - folga <= a)
+    && !trensZona.some(t => t.f === f && t.a + folga >= b && t.b - folga <= a));
+}
 function addObst(o, faixa, z, movel) {
   Object.assign(o, { faixa, z });
   if (!movel && noCaminhoDoTrem(faixa, z, extensao(o))) return o; // não entra no jogo
+  // nunca fecha as três faixas ao mesmo tempo: sempre sobra um caminho
+  if (!movel && duro(o) && !faixasLivres(z, z - extensao(o)).some(f => f !== faixa)) return o;
   o.mesh.position.set(FAIXAS[faixa], 0, z); cena.add(o.mesh); obst.push(o);
   if (!movel) fimLinha = Math.min(fimLinha, z - extensao(o));
   return o;
 }
+// velocidade que a Lontrilha terá ao chegar em cada distância, e o espaço mínimo entre duas fileiras:
+// tempo de um pulo (0,6 s) + tempo para reagir de novo (0,4 s), mais uma folga
+const velEm = d => RT.velInicial + (RT.velMax - RT.velInicial) * (1 - Math.exp(-d / Math.max(300, RT.aceleracao)));
+const espacoMin = d => velEm(d) * 1.0 + 3;
 function linhaGoiabas(faixa, z0, n, alturaFn) { for (let i = 0; i < n; i++) { if (goiabas.length >= MAXG) return; const z = z0 - i * 1.6; goiabas.push({ x: FAIXAS[faixa], y: 0.75 + (alturaFn ? alturaFn(i, n) : 0), z, viva: true }); } }
 function addColeta(tipo, faixa, z, extra = {}) {
   let mesh; if (tipo === "poder") mesh = M.iconePoder(extra.poder); else if (tipo === "ficha") mesh = M.fichaMesh(); else if (tipo === "letra") mesh = M.letraMesh(extra.letra); else if (tipo === "boia") mesh = M.iconePoder("boia");
@@ -170,7 +183,7 @@ function addColeta(tipo, faixa, z, extra = {}) {
 const OBS = (C.obstaculos || []).filter(o => o && o.ativo !== false);
 function catalogo(acao, t) { if (PRV.obst) return (C.obstaculos || []).filter(o => o && o.id === PRV.obst && o.acao === acao); return OBS.filter(o => o.acao === acao && (!o.temas || !o.temas.length || o.temas.includes(grupo(t))) && (+o.peso || 0) > 0); }
 function sorteiaObs(l) { let tot = l.reduce((a, o) => a + (+o.peso || 1), 0), r = Math.random() * tot; for (const o of l) { r -= (+o.peso || 1); if (r <= 0) return o; } return l[l.length - 1]; }
-function criaObs(def) { if (!def) return M.cerca(tema); return def.modelo === "cerca" || def.modelo === "cavalete" ? M.cerca(tema, def.modelo) : def.modelo === "porteira" ? M.porteira() : M.obstaculoEditor(def); }
+function criaObs(def) { const o = !def ? M.cerca(tema) : def.modelo === "cerca" || def.modelo === "cavalete" ? M.cerca(tema, def.modelo) : def.modelo === "porteira" ? M.porteira() : M.obstaculoEditor(def); o.acao = def ? def.acao : "pular"; return o; }
 function escolhePadrao(t, d) {
   const ok = { pular: catalogo("pular", t).length > 0, rolar: catalogo("rolar", t).length > 0, desviar: catalogo("desviar", t).length > 0, vagoes: true, trem: d > 250, misto: catalogo("pular", t).length > 0 && catalogo("rolar", t).length > 0 };
   if (PRV.obst) { const o = OBS.find(x => x.id === PRV.obst); if (o) return o.acao; }
@@ -179,7 +192,7 @@ function escolhePadrao(t, d) {
 }
 function gerarPadroes(zAte) {
   while (zGerado > zAte) {
-    if (zGerado > fimLinha - 7) zGerado = fimLinha - 7; // começa depois do fim da fileira anterior
+    const esp = espacoMin(-zGerado); if (zGerado > fimLinha - esp) zGerado = fimLinha - esp; // começa depois do fim da fileira anterior, com espaço para pousar e reagir
     const d = -zGerado, dif = Math.min(1, (d - D0 * 0.5) / Math.max(500, RT.dificuldadeAte)), z = zGerado, t = temaDaDistancia(d);
     let usado = 22 - dif * 6;
     if (d < D0 + 60) { linhaGoiabas(1, z, 10); zGerado -= 24; continue; }
@@ -198,8 +211,9 @@ function gerarPadroes(zAte) {
       linhaGoiabas(fs[2], z + 2, 7); usado = Math.max(usado, maior + 12 - dif * 4);
     } else if (pad === "vagoes") { // vagões parados, um com rampa
       const len = Math.round(rnd(10, 18)), fs = [0, 1, 2].sort(() => Math.random() - 0.5), n = Math.random() < 0.35 + dif * 0.3 ? 2 : 1;
-      for (let i = 0; i < n; i++) { const f = fs[i], zz = z - (i ? rnd(0, 6) : 0); addObst(M.vagao(len, false), f, zz);
-        if (i === 0 && Math.random() < 0.6) { const rp = addObst(M.rampa(5), f, zz + 5); rp.liga = true; linhaGoiabas(f, zz - 1, Math.floor(len / 1.6), () => 2.9); } }
+      for (let i = 0; i < n; i++) { const f = fs[i], zz = z - (i ? rnd(0, 6) : 0), comRampa = i === 0 && Math.random() < 0.6, vg = M.vagao(len, false); vg.temRampa = comRampa;
+        const ok = addObst(vg, f, zz); if (!obst.includes(ok)) continue;
+        if (comRampa) { const rp = addObst(M.rampa(5), f, zz + 5); rp.liga = true; linhaGoiabas(f, zz - 1, Math.floor(len / 1.6), () => 2.9); } }
       linhaGoiabas(fs[2], z + 2, 8);
       usado = len + 14 - dif * 4;
     } else if (pad === "trem") { // trem vindo na contramão
@@ -207,11 +221,12 @@ function gerarPadroes(zAte) {
       const v = 9 + dif * 8, len = Math.round(rnd(12, 20)), V = Math.max(RT.velInicial, P.v || RT.velInicial), z0 = z - 40, zm = z0 + v * Math.max(0, P.z - z0) / (V + v);
       const outro = trensZona.find(tz => tz.a <= zm + 12 && tz.b >= zm - len - 12);
       const f = outro ? outro.f : Math.floor(Math.random() * 3), livreF = [0, 1, 2].filter(x => x !== f)[Math.floor(Math.random() * 2)];
-      const o = addObst(M.vagao(len, true), f, z0, true); o.v = v; trensZona.push({ a: zm + 12, b: zm - len - 12, f });
+      const o = addObst(M.vagao(len, true), f, z0, true); o.v = v; trensZona.push({ a: zm + 14, b: zm - len - 24, f });
       const caminho = { f, a: zm + 25, b: z0 - len - 3 }; trilhosTrem.push(caminho);
       for (let k = obst.length - 1; k >= 0; k--) { const q = obst[k]; if (q === o || q.v || q.faixa !== f) continue; if (q.z + 1 >= caminho.b && q.z - extensao(q) - 1 <= caminho.a) { cena.remove(q.mesh); obst.splice(k, 1); } }
-      for (let k = obst.length - 1; k >= 0; k--) { const q = obst[k]; if (q === o || q.faixa !== livreF) continue; const qa = q.z + 2, qb = q.z - (q.len || q.comp || 1) - 2;
-        const meu = q.v ? q.z : null; if ((q.tipo === "vagao" || q.tipo === "rampa") && qa >= zm - len - 14 && qb <= zm + 14) { cena.remove(q.mesh); obst.splice(k, 1); } }
+      // na faixa de fuga não fica nada no trecho do encontro (a estimativa varia com a velocidade, então a folga é grande)
+      for (let k = obst.length - 1; k >= 0; k--) { const q = obst[k]; if (q === o || q.faixa !== livreF) continue; const qa = q.z + 2, qb = q.z - extensao(q) - 2;
+        if (qa >= zm - len - 24 && qb <= zm + 18) { cena.remove(q.mesh); obst.splice(k, 1); } }
       linhaGoiabas(livreF, z + 2, 10);
       usado = 26;
     } else { // misto: pular + rolar + bloqueio

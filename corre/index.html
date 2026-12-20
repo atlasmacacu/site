@@ -103,7 +103,7 @@
   const p = new URLSearchParams(location.search);
   if (!["teste", "previa", "editor"].some(k => p.has(k))) import("../assets/js/conta.js?v=3").catch(e => console.warn("conta", e)); // conta do site (não atrasa o jogo)
   try { await EDICAO.prepararJogo("corre"); } catch (e) { console.warn(e); } // aplica o que o editor publicou (ou o rascunho, na prévia)
-  await import("./js/jogo.js?v=7");
+  await import("./js/jogo.js?v=8");
 </script>
 </body>
 </html>
