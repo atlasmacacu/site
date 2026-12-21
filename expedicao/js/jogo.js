@@ -207,14 +207,14 @@ async function baixar(url) {
 }
 async function etapa(nome) { CARGA.feitos++; CARGA.etapa = nome; progressoCarga(); await new Promise(r => setTimeout(r, 16)); }
 async function carregarFolha(id) {
-  const meta = JSON.parse(await (await baixar(`img/${id}.json?v=3`)).text());
-  const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=3`)); await img.decode().catch(() => {});
+  const meta = JSON.parse(await (await baixar(`img/${id}.json?v=4`)).text());
+  const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=4`)); await img.decode().catch(() => {});
   FOLHA[id] = { meta, img };
 }
 const FPS = { nada: 16, lado: 11, frente: 10, costas: 10, comemora: 12, acena: 12, pulo: 18, poder: 13, dano: 16 };
 function desenharSprite(c, id, anim, t, x, y, h) {
   const s = FOLHA[id]; if (!s) return; const a = s.meta.anims[anim]; if (!a) return;
-  const [qx, qy, qw, qh] = a.q[Math.floor(t * (a.fps || FPS[anim] || 12)) % a.q.length], k = h / s.meta.altura;
+  const [qx, qy, qw, qh] = a.q[Math.floor(t * (a.fps || FPS[anim] || 12)) % a.q.length], k = h / (a.alt || s.meta.altura);
   c.drawImage(s.img, qx, qy, qw, qh, x - a.ax * k, y - a.ay * k, qw * k, qh * k);
 }
 
@@ -689,7 +689,7 @@ async function criarPersonagens() {
 function quadro(id, anim, t, flip, umaVez, corte = 1) {
   const p = PERS[id], a = p.meta.anims[anim] || p.meta.anims.frente; let i = Math.floor(t * (a.fps || FPS[anim] || 12));
   i = umaVez ? Math.min(i, a.q.length - 1) : i % a.q.length;
-  const [x, y, w, h0] = a.q[i], k = ALTURA / p.meta.altura, h = corte < 1 ? Math.max(4, (a.ay * corte)) : h0;
+  const [x, y, w, h0] = a.q[i], k = ALTURA / (a.alt || p.meta.altura), h = corte < 1 ? Math.max(4, (a.ay * corte)) : h0;
   p.tex.repeat.set((flip ? -w : w) / p.W, h / p.H); p.tex.offset.set((flip ? x + w : x) / p.W, 1 - (y + h) / p.H);
   p.spr.center.set(flip ? 1 - a.ax / w : a.ax / w, corte < 1 ? 0 : 1 - a.ay / h); p.spr.scale.set(w * k, h * k, 1);
 }

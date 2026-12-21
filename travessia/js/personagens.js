@@ -253,7 +253,7 @@ const PROM = {};
 // carrega a folha de um personagem (uma vez só); resolve quando a imagem está pronta
 export function carregarPersonagem(id) {
   if (!VEL[id]) return Promise.resolve();
-  return PROM[id] || (PROM[id] = fetch(`img/p_${id}.json?v=7`).then(r => r.json()).then(meta => new Promise(ok => {
+  return PROM[id] || (PROM[id] = fetch(`img/p_${id}.json?v=8`).then(r => r.json()).then(meta => new Promise(ok => {
     const img = new Image(); img.onload = () => { FOLHAS[id] = { meta, img }; ok(); }; img.onerror = () => ok(); img.src = `img/p_${id}.webp?v=7`;
   })).catch(() => {}));
 }
