@@ -5,9 +5,9 @@
 import * as Nuvem from "./edicao-nuvem.js?v=1";
 const JOGO = "expedicao", EDC = window.EDICAO, clone = EDC.clone;
 const params = new URLSearchParams(location.search);
-const CAP = (() => { const c = +(params.get("cap") || localStorage.getItem("expedicao_cap") || 1); return c >= 1 && c <= 4 ? c : 1; })();
+const CAP = (() => { const c = +(params.get("cap") || localStorage.getItem("expedicao_cap") || 1); return c >= 1 && c <= 5 ? c : 1; })();
 try { localStorage.setItem("expedicao_cap", CAP); } catch {}
-const NOMES_CAP = { 1: "1 · Águas (Hidrosfera)", 2: "2 · Atmosfera", 3: "3 · Litosfera", 4: "4 · Pirosfera" };
+const NOMES_CAP = { 1: "1 · Águas (Hidrosfera)", 2: "2 · Atmosfera", 3: "3 · Litosfera", 4: "4 · Pirosfera", 5: "5 · Biosfera" };
 
 /* ================================================================ interface básica */
 document.head.insertAdjacentHTML("beforeend", `<link rel="stylesheet" href="css/editor.css?v=1"><meta name="robots" content="noindex,nofollow">`);
@@ -22,7 +22,7 @@ raiz.innerHTML = `
 <div id="ed-app" style="display:none">
   <header id="ed-topo">
     <span class="marca">Editor <i>·</i> <span>Expedição Macacu</span></span>
-    <select id="ed-cap" title="Capítulo em edição">${[1, 2, 3, 4].map(n => `<option value="${n}"${n === CAP ? " selected" : ""}>Capítulo ${NOMES_CAP[n]}</option>`).join("")}</select>
+    <select id="ed-cap" title="Capítulo em edição">${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === CAP ? " selected" : ""}>Capítulo ${NOMES_CAP[n]}</option>`).join("")}</select>
     <span id="ed-status">Salvo</span>
     <button id="ed-desfazer" title="Desfazer (Ctrl+Z)">↶</button><button id="ed-refazer" title="Refazer (Ctrl+Y)">↷</button>
     <span class="esp"></span>
@@ -53,7 +53,7 @@ function perguntar(txt, valor = "", sim = "OK") { return new Promise(r => modal(
 /* ================================================================ login e permissões */
 let back = null, papel = null, M = null, X3 = null;   // M = motor do jogo; X3 = extras 3D (modelos/texturas)
 const ORIG = { fases: {} }, TRAB = { fases: {} };       // fases originais (dos arquivos) e de trabalho (com as edições)
-for (const n of [1, 2, 3, 4]) { const F = window[EDC.FASES[n]]; if (F) ORIG.fases[n] = clone(F); }
+for (const n of [1, 2, 3, 4, 5]) { const F = window[EDC.FASES[n]]; if (F) ORIG.fases[n] = clone(F); }
 const EST = { estilo: {}, modelos: [], subst: {}, hud: {} };
 let iniciado = false;
 (async () => {
@@ -84,7 +84,7 @@ async function iniciar() {
   // cópia de segurança deste computador (se a internet caiu antes de salvar)
   try { const bk = JSON.parse(localStorage.getItem("atlasmacacu_ed_backup_" + JOGO) || "null"); if (bk && bk.quando > ultimoSalvo + 2000 && !EDC.igual(bk.E, E)) { E = bk.E; origem = "backup"; } } catch {}
   E = E || {};
-  for (const n of [1, 2, 3, 4]) { TRAB.fases[n] = clone(ORIG.fases[n] || {}); EDC.aplicarOps(TRAB.fases[n], (E.fases || {})[n]); }
+  for (const n of [1, 2, 3, 4, 5]) { TRAB.fases[n] = clone(ORIG.fases[n] || {}); EDC.aplicarOps(TRAB.fases[n], (E.fases || {})[n]); }
   EDC.aplicarFases(E);
   EST.estilo = clone(E.estilo || {}); EST.modelos = clone(E.modelos || []); EST.subst = clone(E.subst || {}); EST.hud = clone(E.hud || {});
   window.EDICAO_ATUAL = E;
@@ -114,7 +114,7 @@ function fecharAviso() { $("#ed-aviso").classList.remove("vis"); }
 /* ================================================================ pacote de edição (diferença em relação aos arquivos) */
 function montarPacote() {
   const E = { v: 1, jogo: JOGO };
-  const fases = {}; for (const n of [1, 2, 3, 4]) { if (!ORIG.fases[n]) continue; const ops = EDC.diferenca(ORIG.fases[n], TRAB.fases[n]); if (ops.length) fases[n] = ops; }
+  const fases = {}; for (const n of [1, 2, 3, 4, 5]) { if (!ORIG.fases[n]) continue; const ops = EDC.diferenca(ORIG.fases[n], TRAB.fases[n]); if (ops.length) fases[n] = ops; }
   if (Object.keys(fases).length) E.fases = fases;
   if (M) {
     const DO = window.__dadosOriginais, D = M.D;
@@ -229,7 +229,7 @@ function telaDe(x, y, z) { const v = new M.THREE.Vector3(x, y, z).project(M.cam)
 const unPorPx = () => 2 * CAM.d * Math.tan(19 * Math.PI / 180) / M.renderer.domElement.clientHeight;
 
 /* ================================================================ pinos: tudo que tem posição nas fases */
-const ROTULOS = { cartas: "Cartas", gotas: "Itens principais", falas: "Falas", desafios: "Desafios e perguntas", esgoto: "Esgotos", lixo: "Lixo", nucleos: "Núcleos urbanos", fogo: "Queimadas", divisor: "Divisor de águas", agro: "Agrotóxico", vidas: "Vidas extras", estacoes: "Estações meteorológicas", escolas: "Escolas", sirenes: "Sirenes", mudas: "Mudas", climas: "Climas", amostras: "Amostras", tempo: "Tempo", degraus: "Degraus", trincheiras: "Trincheiras", geossitios: "Geossítios", escarpa: "Escarpa", eras: "Eras", sinais: "Sinais", projetos: "Projetos", quintal: "Quintal", raiox: "Raio-X", surpresa: "Surpresa", inicio: "Início do jogador", heroiPos: "Onde está o herói", nascente: "Nascente", topo: "Topo", margem: "Margem", encontroRios: "Encontro dos rios", item: "Nome do item", litoNomes: "Nomes das rochas", feira: "Feira", trilha: "Trilha", areia: "Areia", encosta: "Encosta", boato: "Boato", capoeira: "Capoeira", fogoMeta: "Meta das queimadas" };
+const ROTULOS = { cartas: "Cartas", gotas: "Itens principais", falas: "Falas", desafios: "Desafios e perguntas", esgoto: "Esgotos", lixo: "Lixo", nucleos: "Núcleos urbanos", fogo: "Queimadas", divisor: "Divisor de águas", agro: "Agrotóxico", vidas: "Vidas extras", estacoes: "Estações meteorológicas", escolas: "Escolas", sirenes: "Sirenes", mudas: "Mudas", climas: "Climas", amostras: "Amostras", tempo: "Tempo", degraus: "Degraus", trincheiras: "Trincheiras", geossitios: "Geossítios", escarpa: "Escarpa", eras: "Eras", sinais: "Sinais", projetos: "Projetos", quintal: "Quintal", raiox: "Raio-X", surpresa: "Surpresa", inicio: "Início do jogador", heroiPos: "Onde está o herói", nascente: "Nascente", topo: "Topo", margem: "Margem", encontroRios: "Encontro dos rios", item: "Nome do item", litoNomes: "Nomes das rochas", feira: "Feira", trilha: "Trilha", areia: "Areia", encosta: "Encosta", boato: "Boato", capoeira: "Capoeira", fogoMeta: "Meta das queimadas", surpresas: "Surpresas", ajudantes: "Ajudantes", presentes: "Presentes das esferas", flores: "Flor, fruto, semente", teia: "Teia alimentar", mico: "Mico-leão-dourado", invasoras: "Espécies invasoras", ucs: "Unidades de conservação", gente: "Gente da teia", noite: "Noite na mata", boatos: "Caça-boatos", anta: "Escolta da anta", fim: "Textos de conclusão", diarioMeta: "Meta do diário de campo", mudasId: "Desafio das mudas", heroi: "Herói", desafioHeroi: "Desafio que chama o herói", heroiN: "Itens para o herói aparecer", estrada: "Travessia segura", revoada: "Censo das aves", municipio: "Contorno do município", surpresas5: "Surpresas" };
 const CORES_PINO = ["#e0782f", "#2f6fa3", "#3c7d3a", "#8e44ad", "#c0392b", "#16a085", "#d4a017", "#5d4037", "#e91e63", "#455a64"];
 const rotulo = k => ROTULOS[k] || k;
 function tituloDe(o, alt = "") { if (o == null) return alt; if (typeof o !== "object") return String(o).slice(0, 50); const t = o.titulo || o.nome || o.n || o.local || o.pergunta || o.q || o.id || o.txt || o.texto; return t ? String(t).slice(0, 60) : alt; }
@@ -244,7 +244,7 @@ function coletarPontos(F) {
     }
     if (!o || typeof o !== "object") return;
     for (const [kx, ky] of [["x", "y"], ["rx", "ry"]]) if (typeof o[kx] === "number" && typeof o[ky] === "number" && o[kx] >= -5 && o[kx] <= 1010) out.push({ cam, kx, ky });
-    for (const k of Object.keys(o)) if (!["x", "y", "rx", "ry"].includes(k)) visitar(o[k], [...cam, k]);
+    for (const k of Object.keys(o)) if (!["x", "y", "rx", "ry", "poli", "municipio"].includes(k)) visitar(o[k], [...cam, k]);
   };
   visitar(F, []); return out;
 }

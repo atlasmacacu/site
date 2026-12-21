@@ -636,11 +636,14 @@ function alturasTerreno() { for (let k = 0; k < GW * GH; k++) pos[k * 3 + 1] = v
 function ajustar() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 function povoar(px, pz) {
   const R2 = RAIO_POV * RAIO_POV; let n = 0;
+  const FL5L = [], fl5 = F && F.numero === 5 && FLORA5.malhas.ipeAmarelo;
   for (const lista of [D.arv, ARV_ROCHA]) for (const a of lista) { const [x, z, s] = a;
     const dx = x - px, dz = z - pz; if (dx * dx + dz * dz > R2 || !visto(x, z)) continue; if (n >= MAX_ARV) break; if (ROCHAS.length && rochaParede(x, z)) continue;
+    if (fl5) { if (PG5.cortadas.size && PG5.cortadas.has(a)) continue; const t5 = especieArv5(x, z); FL5L.push([x, z, s, t5]); if (t5) continue; }
     qt.setFromAxisAngle(EIXO_Y, (x * 13.7 + z) % 6.28); sc.set(s, s, s); ps.set(x, chao(x, z) - 0.05, z);
     arvores.setMatrixAt(n, mtx.compose(ps, qt, sc)); arvores.setColorAt(n, a[3] != null ? corTmp.setHex(a[3]) : SUBST.arvore && !SUBST.arvore.cores ? corBranca : corArv[Math.floor((x * 7 + z * 3) % 5)]); n++;
   }
+  if (fl5) povoarFlora5(FL5L);
   arvores.count = n; arvores.instanceMatrix.needsUpdate = true; if (arvores.instanceColor) arvores.instanceColor.needsUpdate = true;
   if (eucs && D.euc) { let e = 0; for (const [x, z, s] of D.euc) { const dx = x - px, dz = z - pz; if (dx * dx + dz * dz > R2 || !visto(x, z)) continue; if (e >= MAX_EUC) break;
       qt.setFromAxisAngle(EIXO_Y, (x * 7.1 + z) % 6.28); sc.set(s, s, s); ps.set(x, chao(x, z) - 0.05, z); eucs.setMatrixAt(e++, mtx.compose(ps, qt, sc)); }
@@ -1641,19 +1644,20 @@ function forca5() {
   if (!G || F.numero !== 5) return 0;
   const nd = F.desafios.filter(d => G.desafios[d.id].feito).length, ng = F.gotas.filter(g => g.feita).length, ne = F.cartas.filter(c => c.tipo === "especie" && c.pego).length;
   const ce = F.cartas.filter(c => c.tipo === "especie").length || 1;
-  return Math.min(100, Math.round(100 * (0.6 * nd / F.desafios.length + 0.15 * ng / F.gotas.length + 0.25 * Math.min(1, ne / ce))));
+  return Math.max(0, Math.min(100, Math.round(100 * (0.6 * nd / F.desafios.length + 0.15 * ng / F.gotas.length + 0.25 * Math.min(1, ne / ce))) - (G.perda5 || 0)));
 }
 const ajudanteLivre = id => { const a = (F.ajudantes || []).find(x => x.id === id); return a && forca5() >= a.min; };
 function criarObjetos5() {
   P5.texCartaE = iconeCarta("#3f9b4f", "ESPÉCIE");
   for (const c of F.cartas) if (c.tipo === "especie" || c.tipo === "gente") c.spr.material.map = P5.texCartaE;
-  for (const a of F.ajudantes || []) { const s = sprite(texBicho(a.cor, a.id), 2.4); s.visible = false; s.material.depthTest = false; s.renderOrder = 21; cena.add(s); P5.bichos[a.id] = s; }
+  criarExtras5();
   const d = F.anta; if (d) { P5.destino = fixar(sprite(iconeMarca("#3f9b4f", "★"), 3), d.destino[0], d.destino[1], 0.2); P5.destino.visible = false; cena.add(P5.destino); }
   document.body.classList.add("cap5");
 }
 function iniciarFase5() {
   P5.bicho = null; P5.anta = null; for (const id in P5.bichos) P5.bichos[id].visible = false; if (P5.destino) P5.destino.visible = false;
   G.forcaVista = 0; G.viradaFeita = false;
+  if (E5.ativo) pararEstrada5(); if (R5.ativo) pararRevoada5(); reiniciarPerigos5();
 }
 // um ajudante aparece ao lado da personagem por alguns segundos
 function aparecerBicho(id, txt) {
@@ -1680,14 +1684,14 @@ function atualizarFase5(dt, p) {
   // ajudante pulando ao lado
   if (P5.bicho) {
     const b = P5.bicho; b.t += dt; b.vida -= dt; const s = P5.bichos[b.id];
-    const x = p.x + 1.8, z = p.z + 1.2; s.position.set(x, chao(x, z) + 0.3 + Math.abs(Math.sin(b.t * 6)) * 0.8, z);
+    const x = p.x + 1.8, z = p.z + 1.2, voa = P5.vb[b.id] && P5.vb[b.id].voa; s.position.set(x, chao(x, z) + (voa ? 1.4 + Math.sin(b.t * 3) * 0.3 : 0), z); s.rotation.y = Math.atan2(-(p.z - z), p.x - x);
     if (b.vida <= 0) { s.visible = false; P5.bicho = null; }
   }
   // escolta da anta: ela segue o rastro da personagem
   if (P5.anta) {
     const a = P5.anta, alvo = G.rastro[Math.max(0, G.rastro.length - 28)] || [p.x, p.z], dx = alvo[0] - a.x, dz = alvo[1] - a.z, d = Math.hypot(dx, dz);
     if (d > 80) { a.x = alvo[0]; a.z = alvo[1]; } else if (d > 3) { const v = Math.min(d, 18 * dt) / d; a.x += dx * v; a.z += dz * v; }
-    const s = P5.bichos.anta; s.visible = true; s.position.set(a.x, chao(a.x, a.z) + 0.3 + Math.abs(Math.sin(G.t * 5)) * 0.3, a.z);
+    const s = P5.bichos.anta; s.visible = true; s.position.set(a.x, chao(a.x, a.z), a.z); if (d > 0.5) s.rotation.y = Math.atan2(-dz, dx);
     if (P5.destino) P5.destino.position.y = chao(F.anta.destino[0], F.anta.destino[1]) + 0.2 + Math.sin(G.t * 3) * 0.3;
     if (Math.hypot(a.x - F.anta.destino[0], a.z - F.anta.destino[1]) < 7) {
       const it = a.it; P5.anta = null; s.visible = false; P5.destino.visible = false; if (G.alvoEscolhido === "anta") G.alvoEscolhido = null;
@@ -1712,16 +1716,33 @@ function alvoDesafio5(d, p) {
   if (d.id === "diario") { const c = F.cartas.filter(c => c.tipo === "especie" && !c.pego).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0]; return c ? [c.x, c.y] : null; }
   if (d.id === "corredor") { const m = F.mudaObj.filter(m => !m.plantada).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return m ? [m.x, m.z] : null; }
   if (d.id === "anta" && P5.anta) return F.anta.destino;
+  if (d.id === "caca") { const l = [...PG5.lacos.filter(l => !l.ok), ...PG5.gaiolas.filter(g => !g.ok)].sort((a, b) => Math.hypot(a.o.x - p.x, a.o.y - p.z) - Math.hypot(b.o.x - p.x, b.o.y - p.z))[0]; return l ? [l.o.x, l.o.y] : null; }
+  if (d.id === "fiscal") return PG5.desm ? [PG5.desm.o.x, PG5.desm.o.y] : null;
+  if (d.id === "queimada") { const f = fogoPerto5(p, 1e9); return f ? [f.x, f.z] : null; }
+  if (d.id === "estrada") { if (E5.seguindo) return E5.seguindo.a.para; if (E5.ativo) { const b = E5.bichos.find(b => !b.ok); return b ? [b.x, b.z] : null; } return F.estrada.inicio; }
+  if (d.id === "revoada") return R5.ativo ? (R5.aves.find(a => a.est === "pousada") ? [R5.aves.find(a => a.est === "pousada").x, R5.aves.find(a => a.est === "pousada").z] : F.revoada.centro) : [430, 222];
   return undefined;
 }
 function progresso5(d) {
+  const md = G.med5 && G.med5[d.id] ? " " + MED5[G.med5[d.id]] : "";
+  if (d.id === "caca") return ` (${PG5.lacos.filter(l => l.ok).length}/${PG5.lacos.length} laços, ${PG5.gaiolas.filter(g => g.ok).length}/${PG5.gaiolas.length} aves)`;
+  if (d.id === "fiscal") return ` (${G.fiscais5 || 0}/2${PG5.desm ? ", alerta agora!" : ""})${md}`;
+  if (d.id === "queimada") return ` (${G.apagou5 || 0}/2${PG5.fogos.length ? ", fogo agora!" : ""})${md}`;
+  if (d.id === "estrada" || d.id === "revoada") { const r = progresso5b(d); return (r || "") + md; }
+  return progresso5b(d);
+}
+function progresso5b(d) {
   if (d.id === "diario") return ` (${F.cartas.filter(c => c.tipo === "especie" && c.pego).length}/${F.diarioMeta || 15} espécies)`;
   if (d.id === "corredor") return ` (${F.mudaObj.filter(m => m.plantada).length}/${F.mudaObj.length} mudas)`;
   if (d.id === "anta" && P5.anta) return " (siga até a estrela verde)";
+  if (d.id === "estrada") return ` (${E5.salvos}/${(F.estrada.animais || []).length} animais)`;
+  if (d.id === "revoada") return R5.ativo ? ` (${R5.fotos}/${F.revoada.meta} fotos)` : "";
   return "";
 }
 function objetivo5() {
   const p = G.p;
+  if (PG5.desm) return { tit: "🚨 Desmatamento ilegal!", txt: "Uma máquina está derrubando a mata. Chegue perto e chame a fiscalização antes que o tempo acabe.", alvo: [PG5.desm.o.x, PG5.desm.o.y] };
+  if (PG5.fogos.length) { const f = fogoPerto5(p, 1e9); return { tit: "🔥 Queimada no corredor!", txt: "Chegue perto e aperte H para chamar a Hidrosfera, a Atmosfera ou a Litosfera. Não encoste no fogo!", alvo: [f.x, f.z] }; }
   if (P5.anta) return { tit: "A jardineira da floresta", txt: "Leve a anta até a estrela verde, na mata grande perto do Parque dos Três Picos. Evite as estradas.", alvo: F.anta.destino };
   if (!G.heroiVisivel) { const o = itensDe("presentes").filter(i => !i.ok).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
     return { tit: "Missão: presentes das esferas", txt: `Receba os presentes da Hidrosfera, da Atmosfera, da Litosfera e da Pirosfera, perto de Japuíba e do Soarinho (${itensDe("presentes").filter(i => i.ok).length}/4).`, alvo: o ? [o.x, o.y] : null }; }
@@ -1730,11 +1751,470 @@ function objetivo5() {
 }
 function missoes5() {
   const f = forca5();
-  let h = `<p class="missoes-tit" style="margin-top:14px">Ajudantes da Biosfera · Força da teia ${f}%</p>`;
+  let h = medalhasTxt5() ? `<p class="missoes-tit" style="margin-top:14px">Medalhas: ${medalhasTxt5()}</p><p style="font-size:12px;margin:2px 0 6px">Ouro, prata ou bronze nos desafios com tempo e nas surpresas. Dá para tentar de novo e melhorar.</p>` : "";
+  h += `<p class="missoes-tit" style="margin-top:14px">Ajudantes da Biosfera · Força da teia ${f}%${G.perda5 ? ` (−${G.perda5}% por mata perdida)` : ""}</p>`;
   for (const a of F.ajudantes || []) h += `<div class="missao${f >= a.min ? " ok" : ""}"><span class="st">${f >= a.min ? "✓" : "🔒"}</span><div><b>${esc(a.nome)}</b><span>${f >= a.min ? esc(a.poder[0].toUpperCase() + a.poder.slice(1)) + "." : `Chega com ${a.min}% de Força da teia.`}</span></div></div>`;
   return h;
 }
 
+
+
+/* ---------- capítulo 5: bichos, pessoas e plantas em 3D (low-poly, no estilo das árvores do mapa) ---------- */
+const M5 = { mats: {}, vivos: [], gente: [], especies: [], fauna: [] };
+function m5mat(c) { return M5.mats[c] || (M5.mats[c] = new THREE.MeshLambertMaterial({ color: c, flatShading: true })); }
+function m5(g, geo, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(geo, m5mat(c)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; g.add(m); return m; }
+const G5 = { ico: new THREE.IcosahedronGeometry(1, 0), box: new THREE.BoxGeometry(1, 1, 1), cil: new THREE.CylinderGeometry(1, 1, 1, 6), cone: new THREE.ConeGeometry(1, 1, 6), esf: new THREE.IcosahedronGeometry(1, 1) };
+// perna: grupo com pivô no quadril, para balançar ao andar
+function m5perna(g, c, x, y, z, comp, esp) { const p = new THREE.Group(); p.position.set(x, y, z); m5(p, G5.cil, c, 0, -comp / 2, 0, esp, comp, esp); g.add(p); return p; }
+// quadrúpede genérico: corpo, cabeça, quatro pernas e cauda
+function m5quad(o) {
+  const g = new THREE.Group(), L = o.comp, A = o.alt, Wd = o.larg, pe = o.pernas;
+  m5(g, G5.ico, o.cor, 0, pe + A / 2, 0, L / 2, A / 2, Wd / 2);
+  const cab = new THREE.Group(); cab.position.set(L / 2 + o.cab * 0.4, pe + A * 0.7, 0); g.add(cab);
+  m5(cab, G5.ico, o.corCab || o.cor, 0, 0, 0, o.cab, o.cab * 0.85, o.cab * 0.8);
+  if (o.focinho) m5(cab, G5.ico, o.corFoc || o.corCab || o.cor, o.cab * 0.9, -o.cab * 0.15, 0, o.focinho, o.focinho * 0.7, o.focinho * 0.7);
+  if (o.orelha) for (const s of [-1, 1]) m5(cab, G5.cone, o.corOrelha || o.corCab || o.cor, -o.cab * 0.2, o.cab * 0.8, s * o.cab * 0.45, o.orelha * 0.5, o.orelha, o.orelha * 0.5);
+  m5(cab, G5.ico, 0x151515, o.cab * 0.55, o.cab * 0.3, o.cab * 0.42, 0.07, 0.07, 0.07); m5(cab, G5.ico, 0x151515, o.cab * 0.55, o.cab * 0.3, -o.cab * 0.42, 0.07, 0.07, 0.07);
+  const pernas = []; for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) pernas.push(m5perna(g, o.corPerna || o.cor, sx * L * 0.32, pe + 0.05, sz * Wd * 0.32, pe + 0.05, o.espPerna || 0.1));
+  let cauda = null; if (o.cauda) { cauda = new THREE.Group(); cauda.position.set(-L / 2, pe + A * 0.65, 0); m5(cauda, G5.cil, o.corCauda || o.cor, -o.cauda / 2, 0, 0, o.espCauda || 0.06, o.cauda, o.espCauda || 0.06).rotation.z = Math.PI / 2 - (o.angCauda || 0.5); g.add(cauda); }
+  g.userData = { pernas, cab, cauda, tipo: "quad" }; return g;
+}
+function m5ave(o) {
+  const g = new THREE.Group(), r = o.r;
+  const corpo = new THREE.Group(); g.add(corpo);
+  m5(corpo, G5.ico, o.cor, 0, 0, 0, r * 1.25, r * 0.9, r * 0.85);
+  m5(corpo, G5.ico, o.corCab || o.cor, r * 1.05, r * 0.55, 0, r * 0.6, r * 0.6, r * 0.6);
+  if (o.peito) m5(corpo, G5.ico, o.peito, r * 0.75, r * 0.05, 0, r * 0.6, r * 0.62, r * 0.66);
+  const bico = m5(corpo, G5.cone, o.corBico || 0x333333, r * 1.05 + r * 0.6 + o.bico / 2, r * 0.5, 0, r * (o.bicoEsp || 0.22), o.bico, r * (o.bicoEsp || 0.22)); bico.rotation.z = -Math.PI / 2;
+  for (const s of [-1, 1]) m5(corpo, G5.ico, 0x111111, r * 1.35, r * 0.7, s * r * 0.33, r * 0.1, r * 0.1, r * 0.1);
+  m5(corpo, G5.box, o.corCauda || o.corAsa || o.cor, -r * 1.4, r * 0.1, 0, r * 0.9, r * 0.12, r * 0.6);
+  const asas = []; for (const s of [-1, 1]) { const a = new THREE.Group(); a.position.set(0, r * 0.35, s * r * 0.5); m5(a, G5.box, o.corAsa || o.cor, 0, 0, s * r * 0.9, r * 1.2, r * 0.1, r * 1.8); corpo.add(a); asas.push({ a, s }); }
+  if (o.pernas !== false) for (const s of [-1, 1]) m5(g, G5.cil, o.corPerna || 0x7a5a2a, 0, -r * 0.9, s * r * 0.3, 0.04, r * (o.pernaComp || 0.9), 0.04);
+  corpo.position.y = o.pernas === false ? 0 : r * 0.4;
+  g.userData = { asas, corpo, tipo: "ave", voa: !!o.voa }; return g;
+}
+function m5gente(o) {
+  const g = new THREE.Group(), pe = 0.95;
+  const pernas = [m5perna(g, o.calca, 0, pe, 0.16, pe, 0.11), m5perna(g, o.calca, 0, pe, -0.16, pe, 0.11)];
+  m5(g, G5.box, o.camisa, 0, pe + 0.42, 0, 0.36, 0.86, 0.6);
+  const bracos = []; for (const s of [-1, 1]) { const b = m5perna(g, o.camisa, 0, pe + 0.8, s * 0.38, 0.78, 0.09); b.children[0].scale.y = 0.78; bracos.push(b); m5(b, G5.ico, o.pele, 0, -0.82, 0, 0.09, 0.09, 0.09); }
+  const cab = new THREE.Group(); cab.position.set(0, pe + 1.12, 0); g.add(cab);
+  m5(cab, G5.esf, o.pele, 0, 0, 0, 0.26, 0.3, 0.26);
+  m5(cab, G5.esf, o.cabelo, -0.04, 0.1, 0, 0.27, 0.25, 0.28);
+  for (const s of [-1, 1]) m5(cab, G5.ico, 0x151515, 0.24, 0.02, s * 0.09, 0.035, 0.035, 0.035);
+  if (o.chapeu) { m5(cab, G5.cil, o.chapeu, 0, 0.24, 0, 0.46, 0.04, 0.46); m5(cab, G5.cil, o.chapeu, 0, 0.34, 0, 0.24, 0.2, 0.24); }
+  if (o.bone) { m5(cab, G5.esf, o.bone, -0.02, 0.18, 0, 0.27, 0.15, 0.27); m5(cab, G5.box, o.bone, 0.26, 0.15, 0, 0.26, 0.04, 0.3); }
+  if (o.mochila) m5(g, G5.box, o.mochila, -0.3, pe + 0.5, 0, 0.22, 0.55, 0.45);
+  if (o.colete) m5(g, G5.box, o.colete, 0.02, pe + 0.5, 0, 0.38, 0.6, 0.62);
+  if (o.cesto) m5(g, G5.cil, 0xb08850, 0.15, pe + 0.18, 0.45, 0.2, 0.25, 0.2);
+  if (o.camera) m5(g, G5.box, 0x222222, 0.25, pe + 0.6, 0, 0.12, 0.14, 0.2);
+  g.userData = { pernas, bracos, cab, tipo: "gente" }; g.scale.setScalar(o.esc || 1.05); return g;
+}
+// catálogo de bichos (cores aproximadas das espécies reais)
+const BICHOS5 = {
+  anta: () => m5quad({ comp: 1.9, alt: 0.95, larg: 0.8, pernas: 0.55, cor: 0x4a3e38, cab: 0.42, focinho: 0.26, orelha: 0.2, cauda: 0.12, espPerna: 0.12 }),
+  capivara: () => m5quad({ comp: 1.2, alt: 0.7, larg: 0.62, pernas: 0.3, cor: 0x8a6a45, cab: 0.36, focinho: 0.22, orelha: 0.1, espPerna: 0.1 }),
+  onca: () => m5quad({ comp: 1.6, alt: 0.62, larg: 0.5, pernas: 0.55, cor: 0xb8874c, corCab: 0xc08f52, cab: 0.3, focinho: 0.14, corFoc: 0xe8d2b0, orelha: 0.14, cauda: 0.9, angCauda: 0.9, espCauda: 0.07 }),
+  tatu: () => { const g = m5quad({ comp: 0.8, alt: 0.42, larg: 0.45, pernas: 0.14, cor: 0x9a8a70, cab: 0.16, focinho: 0.16, orelha: 0.12, cauda: 0.45, espCauda: 0.05, angCauda: 0.2 }); for (let k = -2; k <= 2; k++) m5(g, G5.box, 0x7a6a55, k * 0.13, 0.36, 0, 0.04, 0.3, 0.42); return g; },
+  gamba: () => m5quad({ comp: 0.7, alt: 0.36, larg: 0.32, pernas: 0.18, cor: 0x55504a, corCab: 0xe4ddd0, cab: 0.18, focinho: 0.13, corFoc: 0xf0b0a0, orelha: 0.12, corOrelha: 0x222222, cauda: 0.6, corCauda: 0xd8c8b8, angCauda: 0.1 }),
+  jacare: () => { const g = m5quad({ comp: 2.0, alt: 0.3, larg: 0.6, pernas: 0.14, cor: 0x5d6b3a, cab: 0.26, focinho: 0.45, cauda: 1.4, espCauda: 0.15, angCauda: 1.5, espPerna: 0.08 }); return g; },
+  lontra: () => m5quad({ comp: 1.0, alt: 0.34, larg: 0.32, pernas: 0.14, cor: 0x5a3a22, corCab: 0x6a4a30, cab: 0.2, focinho: 0.12, corFoc: 0xd8c0a0, orelha: 0.06, cauda: 0.7, espCauda: 0.09, angCauda: 1.3 }),
+  macaco: () => { const g = m5quad({ comp: 0.6, alt: 0.55, larg: 0.36, pernas: 0.38, cor: 0x6a4a2a, corCab: 0xd8b890, cab: 0.22, focinho: 0.09, cauda: 0.8, angCauda: -0.6, espCauda: 0.05 }); m5(g.userData.cab, G5.esf, 0x2a1a10, -0.04, 0.14, 0, 0.2, 0.12, 0.2); return g; },
+  mico: () => { const g = m5quad({ comp: 0.42, alt: 0.36, larg: 0.26, pernas: 0.24, cor: 0xe08a1e, cab: 0.18, focinho: 0.07, corFoc: 0x6a3a20, cauda: 0.7, angCauda: -0.4, espCauda: 0.045 }); m5(g.userData.cab, G5.ico, 0xf0a030, -0.06, 0, 0, 0.27, 0.27, 0.28); g.scale.setScalar(1.5); return g; },
+  preguica: () => m5quad({ comp: 0.7, alt: 0.5, larg: 0.42, pernas: 0.3, cor: 0x8a7a60, corCab: 0xc8b898, cab: 0.2, focinho: 0.08, corFoc: 0x3a2a1a, espPerna: 0.08 }),
+  tucano: () => m5ave({ r: 0.28, cor: 0x141414, corCab: 0x141414, peito: 0xf0c020, corBico: 0x2a2a2a, bico: 0.6, bicoEsp: 0.34, voa: true }),
+  araponga: () => m5ave({ r: 0.22, cor: 0xf4f4f0, corCab: 0x2fa090, corBico: 0x222222, bico: 0.16, voa: true }),
+  saira: () => m5ave({ r: 0.16, cor: 0x2fbf6f, corCab: 0x3fb0d0, peito: 0x30b8c8, corAsa: 0x1a1a1a, corBico: 0x111111, bico: 0.1, voa: true }),
+  beijaflor: () => { const g = m5ave({ r: 0.12, cor: 0x1f8a5a, corCab: 0x5a3ab0, corBico: 0x111111, bico: 0.32, bicoEsp: 0.12, voa: true, pernas: false }); g.scale.setScalar(1.8); return g; },
+  garca: () => m5ave({ r: 0.3, cor: 0xf8f8f8, corBico: 0xe8b820, bico: 0.4, corPerna: 0x222222, pernaComp: 3.2 }),
+  martim: () => m5ave({ r: 0.16, cor: 0x3a6a8a, peito: 0xb84a20, corBico: 0x111111, bico: 0.26, voa: true }),
+  gaviao: () => m5ave({ r: 0.32, cor: 0x3a3028, corCab: 0x5a4a3a, peito: 0xd8d0c0, corBico: 0x222222, bico: 0.14, voa: true }),
+  morcego: () => { const g = m5ave({ r: 0.14, cor: 0x3a2e28, corAsa: 0x2a201c, corBico: 0x3a2e28, bico: 0.05, voa: true, pernas: false }); return g; },
+  borboleta: () => { const g = new THREE.Group(); m5(g, G5.cil, 0x1a1a1a, 0, 0, 0, 0.03, 0.3, 0.03).rotation.z = Math.PI / 2; const asas = []; for (const s of [-1, 1]) { const a = new THREE.Group(); m5(a, G5.box, 0x2a7aff, 0, 0, s * 0.22, 0.34, 0.02, 0.42); g.add(a); asas.push({ a, s }); } g.userData = { asas, corpo: g, tipo: "ave", voa: true, borboleta: true }; g.scale.setScalar(1.6); return g; },
+  jatai: () => { const g = new THREE.Group(); const asas = []; for (let k = 0; k < 6; k++) { const b = new THREE.Group(); b.position.set(Math.cos(k) * 0.6, Math.sin(k * 2) * 0.3, Math.sin(k) * 0.6); m5(b, G5.ico, 0xd8a020, 0, 0, 0, 0.09, 0.07, 0.07); m5(b, G5.box, 0xddeeff, 0, 0.07, 0, 0.12, 0.01, 0.2); g.add(b); } g.userData = { asas, corpo: g, tipo: "enxame" }; return g; },
+  sapo: () => { const g = new THREE.Group(); m5(g, G5.ico, 0x8a6a2a, 0, 0.15, 0, 0.25, 0.15, 0.2); m5(g, G5.ico, 0x8a6a2a, 0.18, 0.22, 0, 0.14, 0.11, 0.16); for (const s of [-1, 1]) m5(g, G5.ico, 0x111111, 0.24, 0.3, s * 0.08, 0.04, 0.04, 0.04); g.userData = { tipo: "sapo" }; g.scale.setScalar(1.6); return g; },
+  cobra: () => { const g = new THREE.Group(); for (let k = 0; k < 8; k++) m5(g, G5.ico, k % 2 ? 0x5a4a30 : 0x7a6a48, k * 0.18 - 0.6, 0.08, Math.sin(k * 0.9) * 0.18, 0.11, 0.08, 0.1); g.userData = { tipo: "cobra" }; return g; },
+};
+// que modelo mostrar ao lado de cada carta de espécie, de cada ajudante e de cada pessoa
+const ESP_MODELO5 = { "Lontra": "lontra", "Anta": "anta", "Tatu-galinha": "tatu", "Beija-flor-de-fronte-violeta": "beijaflor", "Abelha jataí": "jatai", "Araponga": "araponga", "Tucano-de-bico-preto": "tucano",
+  "Morcego-das-frutas": "morcego", "Bugio": "macaco", "Macaco-prego": "macaco", "Gambá-de-orelha-preta": "gamba", "Onça-parda": "onca", "Bicho-preguiça": "preguica", "Capivara": "capivara",
+  "Jacaré-de-papo-amarelo": "jacare", "Jararaca": "cobra", "Saíra-sete-cores": "saira", "Borboleta-azul": "borboleta", "Perereca": "sapo", "Sapinho-de-folhiço": "sapo", "Sagui-de-tufo-branco": "mico" };
+const GENTE5 = {
+  "Agricultora familiar": { camisa: 0xd8584a, calca: 0x3a4a7a, pele: 0x8a5a3a, cabelo: 0x1a1208, chapeu: 0xd8c080, cesto: true },
+  "Pescador do rio Macacu": { camisa: 0x4a8ab8, calca: 0x5a5a5a, pele: 0xc08a60, cabelo: 0x2a1a10, chapeu: 0xe0d0a0 },
+  "Viveirista": { camisa: 0x3f9b4f, calca: 0x6a5a3a, pele: 0x6a4028, cabelo: 0x101010, bone: 0x2a6a3a },
+  "Guarda-parque": { camisa: 0x5a6a3a, calca: 0x4a4a32, pele: 0xd0a07a, cabelo: 0x3a2a1a, bone: 0x3a4a28 },
+  "Jovem monitor do ANTologia": { camisa: 0xf2c230, calca: 0x2a3a5a, pele: 0x7a4a2a, cabelo: 0x101010, mochila: 0x2a6a8a, camera: true, esc: 0.95 },
+  "Professora": { camisa: 0x9a4ab0, calca: 0x2a2a3a, pele: 0xe0b090, cabelo: 0x6a3a1a, mochila: 0xe0782f },
+  "Biólogo do S.O.S Vida Silvestre": { camisa: 0xf6f6f0, calca: 0x3a5a3a, pele: 0xa06a40, cabelo: 0x1a1208, colete: 0xe06a1e, bone: 0x2a5a2a },
+  "Coletora de sementes": { camisa: 0xe0a040, calca: 0x5a3a2a, pele: 0x5a3420, cabelo: 0x0a0a0a, chapeu: 0xc8a870, cesto: true },
+  "Morador antigo": { camisa: 0xe8e0d0, calca: 0x5a4a3a, pele: 0xc89068, cabelo: 0xe8e8e8, chapeu: 0x8a6a3a },
+  "Estudante": { camisa: 0x3a7ad8, calca: 0x2a2a4a, pele: 0x8a5a38, cabelo: 0x1a1008, mochila: 0xd84a6a, esc: 0.9 },
+};
+function novoBicho5(tipo) { const f = BICHOS5[tipo]; return f ? f() : null; }
+// um ser vivo no mapa: anda, voa ou fica parado, e só é desenhado perto da personagem e fora da névoa
+function vivo5(obj, x, z, o = {}) {
+  const v = { obj, x, z, x0: x, z0: z, raio: o.raio ?? 0, alt: o.alt ?? 0, vel: o.vel ?? 1.2, t: Math.random() * 10, ang: Math.random() * 6.28, alvo: null, parado: 0, olhar: o.olhar || false, sempre: o.sempre || false, voa: !!(obj.userData && obj.userData.voa && o.voar !== false) };
+  obj.position.set(x, chao(x, z) + v.alt, z); obj.visible = false; cena.add(obj); M5.vivos.push(v); return v;
+}
+function animar5(v, dt, anda) {
+  const u = v.obj.userData || {}; v.t += dt;
+  if (u.pernas) { const a = anda ? Math.sin(v.t * 9) * 0.6 : 0; u.pernas.forEach((p, i) => p.rotation.z = (i % 2 ? a : -a) * (u.tipo === "gente" ? 1 : (i < 2 ? 1 : -1))); }
+  if (u.bracos) u.bracos.forEach((b, i) => b.rotation.z = anda ? (i ? 1 : -1) * Math.sin(v.t * 9) * 0.5 : Math.sin(v.t * 1.5 + i) * 0.05);
+  if (u.cauda) u.cauda.rotation.y = Math.sin(v.t * 3) * 0.3;
+  if (u.cab && !anda && u.tipo !== "gente") u.cab.rotation.z = Math.sin(v.t * 1.3) * 0.08;
+  if (u.asas) { const vo = v.voa || u.borboleta; u.asas.forEach(({ a, s }) => a.rotation.x = vo ? s * Math.sin(v.t * (u.borboleta ? 10 : 16)) * 0.8 : s * 0.15); }
+  if (u.tipo === "enxame") v.obj.children.forEach((b, k) => b.position.set(Math.cos(v.t * 3 + k) * 0.6, Math.sin(v.t * 5 + k * 2) * 0.3, Math.sin(v.t * 3 + k) * 0.6));
+}
+function atualizarVivos5(dt, p) {
+  for (const v of M5.vivos) {
+    if (v.preso) continue;
+    const d = Math.hypot(v.x - p.x, v.z - p.z), ve = v.sempre || (d < 110 && visto(v.x, v.z)); v.obj.visible = ve && !v.oculto; if (!v.obj.visible) continue;
+    let anda = false;
+    if (v.raio > 0) {
+      if (!v.alvo || v.parado > 0) { v.parado -= dt; if (v.parado <= 0 && !v.alvo) { const a = Math.random() * 6.28, r = Math.random() * v.raio; v.alvo = [v.x0 + Math.cos(a) * r, v.z0 + Math.sin(a) * r]; } }
+      if (v.alvo && v.parado <= 0) { const dx = v.alvo[0] - v.x, dz = v.alvo[1] - v.z, L = Math.hypot(dx, dz); if (L < 0.3) { v.alvo = null; v.parado = 1 + Math.random() * 4; } else { const s = Math.min(L, v.vel * dt); v.x += dx / L * s; v.z += dz / L * s; v.ang = Math.atan2(-dz, dx); anda = true; } }
+    }
+    if (v.olhar && d < 14) v.ang = Math.atan2(-(p.z - v.z), p.x - v.x);
+    const y = chao(v.x, v.z) + v.alt + (v.voa ? Math.sin(v.t * 2) * 0.4 : 0);
+    v.obj.position.set(v.x, y, v.z); v.obj.rotation.y = v.ang; animar5(v, dt, anda);
+  }
+}
+// árvores e plantas de outras espécies (ipês, quaresmeira, embaúba, juçara, helicônia, bromélia) misturadas à mata do capítulo 5
+const FLORA5 = { malhas: {}, max: 1400 };
+function geoFlora5(tipo) {
+  const partes = [], cores = [];
+  const add = (geo, cor, tf) => { const q = (geo.index ? geo.toNonIndexed() : geo.clone()); tf(q); partes.push(q); const c = new THREE.Color(cor); for (let k = 0; k < q.attributes.position.count; k++) cores.push(c.r, c.g, c.b); };
+  const tronco = (h, r, cor = 0x6a4a2a) => add(new THREE.CylinderGeometry(r * 0.7, r, h, 5), cor, q => q.translate(0, h / 2, 0));
+  const copa = (r, y, cor, sy = 1, x = 0, z = 0) => add(new THREE.IcosahedronGeometry(r, 0), cor, q => { q.scale(1, sy, 1); q.translate(x, y, z); });
+  if (tipo === "ipeAmarelo" || tipo === "ipeRosa" || tipo === "quaresmeira") { const c = { ipeAmarelo: 0xf6d21e, ipeRosa: 0xf080c0, quaresmeira: 0x8a4ac8 }[tipo]; tronco(1.4, 0.12); copa(0.85, 1.75, c, 0.8); copa(0.6, 1.5, c, 0.8, -0.5, 0.2); copa(0.55, 1.6, c, 0.8, 0.45, -0.3); }
+  if (tipo === "embauba") { tronco(2.4, 0.08, 0xd8d0c0); for (let k = 0; k < 6; k++) add(new THREE.ConeGeometry(0.55, 0.12, 5), 0xb8c8b0, q => { q.rotateZ(Math.PI / 2.4); q.rotateY(k * 1.05); q.translate(Math.cos(k * 1.05) * 0.4, 2.3, -Math.sin(k * 1.05) * 0.4); }); }
+  if (tipo === "jucara") { tronco(2.6, 0.06, 0x8a8070); for (let k = 0; k < 7; k++) add(new THREE.BoxGeometry(1.1, 0.04, 0.22), 0x3f8a3a, q => { q.translate(0.55, 0, 0); q.rotateZ(-0.5); q.rotateY(k * 0.9); q.translate(0, 2.6, 0); }); add(new THREE.IcosahedronGeometry(0.14, 0), 0x3a1a4a, q => q.translate(0.1, 2.3, 0.1)); }
+  if (tipo === "heliconia") { for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(0.12, 0.7, 0.35), 0x3f9a4a, q => { q.translate(0, 0.35, 0); q.rotateY(k * 1.5); q.rotateZ(0.15); }); for (let k = 0; k < 3; k++) add(new THREE.ConeGeometry(0.08, 0.22, 4), 0xe0402a, q => { q.rotateZ(Math.PI / 2); q.translate(0.12, 0.6 + k * 0.12, 0); q.rotateY(k * 2); }); }
+  if (tipo === "bromelia") { for (let k = 0; k < 7; k++) add(new THREE.ConeGeometry(0.07, 0.5, 3), k % 2 ? 0x4a9a4a : 0x7ab040, q => { q.translate(0, 0.25, 0); q.rotateZ(0.7); q.rotateY(k * 0.9); }); add(new THREE.ConeGeometry(0.1, 0.35, 5), 0xe04a6a, q => q.translate(0, 0.3, 0)); }
+  let n = 0; for (const q of partes) n += q.attributes.position.count;
+  const pa = new Float32Array(n * 3); let o = 0; for (const q of partes) { pa.set(q.attributes.position.array, o); o += q.attributes.position.array.length; }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pa, 3)); g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(cores), 3)); g.computeVertexNormals(); return g;
+}
+function criarFlora5() {
+  for (const t of ["ipeAmarelo", "ipeRosa", "quaresmeira", "embauba", "jucara", "heliconia", "bromelia"]) {
+    const m = new THREE.InstancedMesh(geoFlora5(t), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), FLORA5.max);
+    m.count = 0; m.frustumCulled = false; m.castShadow = t !== "bromelia" && t !== "heliconia"; m.receiveShadow = true; cena.add(m); FLORA5.malhas[t] = m;
+  }
+}
+const hash5 = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
+// escolhe a espécie de cada árvore do mapa (a maioria continua como mata comum)
+function especieArv5(x, z) { const h = hash5(x, z); return h < 0.035 ? "ipeAmarelo" : h < 0.06 ? "ipeRosa" : h < 0.09 ? "quaresmeira" : h < 0.15 ? "embauba" : h < 0.22 ? "jucara" : null; }
+function povoarFlora5(lista) {
+  const cont = {}; for (const t in FLORA5.malhas) cont[t] = 0;
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), mx = new THREE.Matrix4(), eixo = new THREE.Vector3(0, 1, 0);
+  const por = (t, x, z, e, rot) => { const m = FLORA5.malhas[t]; if (!m || cont[t] >= FLORA5.max) return; q.setFromAxisAngle(eixo, rot); s.set(e, e, e); pos.set(x, chao(x, z) - 0.05, z); m.setMatrixAt(cont[t]++, mx.compose(pos, q, s)); };
+  for (const [x, z, e, t] of lista) {
+    if (t) por(t, x, z, e * 1.05, (x * 7.3 + z) % 6.28);
+    const h2 = hash5(z, x); if (h2 < 0.22) por(h2 < 0.11 ? "heliconia" : "bromelia", x + 1.1, z - 0.8, 0.9 + h2 * 2, h2 * 30);
+  }
+  for (const t in FLORA5.malhas) { const m = FLORA5.malhas[t]; m.count = cont[t]; m.instanceMatrix.needsUpdate = true; }
+}
+
+/* ---------- capítulo 5: fauna e gente em 3D, poder da Biosfera, Travessia segura e Censo das aves ---------- */
+const E5 = { ativo: false, carros: [], bichos: [], seguindo: null, salvos: 0, marca: null, estrela: null };
+const R5 = { ativo: false, t: 0, fotos: 0, aves: [], marca: null, prox: 0 };
+const B5 = { patches: [], arv: null, flor: null, n: 0, nf: 0, cool: 0 };
+const FAUNA5 = [
+  ["capivara", 352, 512, 5], ["capivara", 356, 506, 5], ["capivara", 346, 516, 5], ["capivara", 440, 178, 4], ["capivara", 444, 172, 4],
+  ["garca", 424, 213, 3], ["garca", 418, 222, 3], ["garca", 431, 205, 3], ["jacare", 421, 217, 3], ["jacare", 427, 209, 2],
+  ["tucano", 440, 185, 12, 7], ["tucano", 560, 232, 14, 8], ["tucano", 702, 262, 12, 7], ["araponga", 590, 246, 8, 6], ["araponga", 822, 300, 8, 6],
+  ["saira", 682, 182, 6, 4], ["saira", 830, 262, 6, 4], ["saira", 622, 302, 6, 4], ["gaviao", 600, 352, 22, 13], ["gaviao", 850, 232, 20, 12],
+  ["borboleta", 562, 160, 4, 1.4], ["borboleta", 548, 340, 4, 1.4], ["borboleta", 506, 462, 4, 1.4], ["borboleta", 640, 502, 4, 1.4], ["borboleta", 782, 420, 4, 1.4], ["borboleta", 462, 690, 4, 1.4],
+  ["mico", 650, 705, 4], ["mico", 660, 712, 4], ["mico", 642, 720, 4], ["mico", 655, 698, 4], ["macaco", 668, 258, 4], ["macaco", 672, 264, 4], ["macaco", 860, 302, 5], ["macaco", 846, 458, 5],
+  ["anta", 470, 170, 7], ["anta", 482, 160, 7], ["onca", 800, 190, 7], ["gamba", 608, 628, 3], ["gamba", 500, 700, 3], ["tatu", 370, 300, 4], ["tatu", 560, 420, 4],
+  ["preguica", 768, 286, 0, 3], ["beijaflor", 548, 346, 1.5, 1.3], ["beijaflor", 553, 338, 1.5, 1.3], ["beijaflor", 702, 412, 1.5, 1.3], ["lontra", 642, 502, 3], ["lontra", 630, 540, 3],
+  ["martim", 432, 200, 3, 2], ["martim", 646, 506, 3, 2], ["sapo", 344, 220, 1.5], ["sapo", 426, 216, 1.5],
+];
+function criarExtras5() {
+  criarFlora5();
+  // ajudantes da Biosfera: modelos 3D no lugar das figurinhas
+  P5.vb = {};
+  for (const a of F.ajudantes || []) { const o = novoBicho5(a.id) || novoBicho5("tatu"); if (a.id === "anta") o.scale.setScalar(1.1); o.visible = false; cena.add(o); P5.bichos[a.id] = o; P5.vb[a.id] = { obj: o, t: 0, voa: !!(o.userData && o.userData.voa) }; }
+  // bichos ao lado das cartas de espécie
+  for (const c of F.cartas) if (c.tipo === "especie" && ESP_MODELO5[c.titulo]) { const o = novoBicho5(ESP_MODELO5[c.titulo]); const voa = o.userData && o.userData.voa; vivo5(o, c.x + 2.2, c.y + 1.2, { raio: voa ? 0 : 2, alt: voa ? 1.6 : 0, vel: 0.8 }); }
+  // gente da teia: uma pessoa ao lado de cada conversa
+  for (const g of F.gente || []) { const o = m5gente(GENTE5[g.titulo] || { camisa: 0x888888, calca: 0x444444, pele: 0xc08a60, cabelo: 0x222222 }); vivo5(o, g.x + 1.7, g.y + 0.9, { olhar: true }); }
+  // fauna espalhada pelo mapa
+  for (const [t, x, z, raio = 0, alt = 0] of FAUNA5) { const o = novoBicho5(t); if (!o) continue; vivo5(o, x, z, { raio, alt, vel: t === "anta" || t === "capivara" ? 0.9 : t === "tatu" || t === "gamba" ? 1.4 : 2.2 }); }
+  // ao longo da descida de canoa
+  const cv = surp5("canoa"); if (cv) cv.vistas.forEach((v, k) => { const tipo = ["garca", "martim", "capivara", "jacare", "garca"][k] || "garca", q = cv.traj[Math.min(cv.traj.length - 1, Math.round(v.f * (cv.traj.length - 1)))]; vivo5(novoBicho5(tipo), q[0] + 3, q[1] + 1.5, { raio: 0 }); });
+  // Travessia segura e Censo das aves: marcadores de início
+  if (F.estrada) { E5.marca = fixar(sprite(iconeMarca("#e0782f", "!"), 3), F.estrada.inicio[0], F.estrada.inicio[1], 0.2); cena.add(E5.marca); }
+  if (F.revoada) { R5.marca = fixar(sprite(iconeMarca("#2f6fa3", "!"), 3), 430, 222, 0.2); cena.add(R5.marca); }
+  // poder da Biosfera: a mata que brota
+  B5.arv = new THREE.InstancedMesh(tGeoArv, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 900); B5.arv.count = 0; B5.arv.frustumCulled = false; B5.arv.castShadow = true; cena.add(B5.arv);
+  B5.flor = new THREE.InstancedMesh(geoFlora5("bromelia"), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 600); B5.flor.count = 0; B5.flor.frustumCulled = false; cena.add(B5.flor);
+  const t = document.createElement("div"); t.id = "tempo5"; t.className = "oculto"; document.body.appendChild(t);
+  criarPerigos5();
+  for (const j of F.jequitiba || []) { const g = jequitiba5(); fixar(g, j.arvore[0], j.arvore[1], -0.3); cena.add(g); P5.jequitiba = g; }
+}
+// o jequitibá-rosa milenar: emergente, bem acima das outras copas (as árvores comuns do mapa têm uns 2 de altura)
+function jequitiba5() {
+  const g = new THREE.Group(), tronco = 0x8a7462, folha = [0x2f6a2a, 0x3a7a30, 0x46863a, 0x2a5e26];
+  m5(g, G5.cil, tronco, 0, 6, 0, 0.75, 12, 0.75); m5(g, G5.cil, tronco, 0, 0.9, 0, 1.25, 1.8, 1.25);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28, r = m5(g, G5.cone, tronco, Math.cos(a) * 1.1, 0.8, Math.sin(a) * 1.1, 0.5, 1.8, 0.25); r.rotation.y = -a; r.rotation.z = Math.cos(a) * 0.5; r.rotation.x = -Math.sin(a) * 0.5; }
+  for (const [x, z, ry] of [[1.4, 0.3, 0.6], [-1.2, 0.8, 2.3], [0.2, -1.4, 4.1]]) { const b = m5(g, G5.cil, tronco, x * 0.6, 10.6, z * 0.6, 0.22, 3.2, 0.22); b.rotation.z = x * 0.35; b.rotation.x = -z * 0.35; }
+  const copas = [[0, 13.2, 0, 3.6, 1.9], [2.6, 12.4, 1.0, 2.6, 1.5], [-2.4, 12.6, -0.8, 2.7, 1.5], [0.8, 12.2, -2.4, 2.4, 1.4], [-1.0, 12.3, 2.4, 2.4, 1.4], [0.3, 14.6, 0.4, 2.2, 1.3]];
+  copas.forEach(([x, y, z, r, sy], i) => m5(g, G5.ico, folha[i % 4], x, y, z, r, sy, r));
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.userData.base = 0; return g;
+}
+/* ----- poder da Biosfera ----- */
+function chaoVerde5(x, z, r) {
+  const N = 10, P = [], I = [], cor = new THREE.Color(0x4f9a3a);
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const a = (i / N - 0.5) * 2 * r, b = (j / N - 0.5) * 2 * r; P.push(x + a, chao(x + a, z + b) + 0.08, z + b); }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const k = i * (N + 1) + j; const c1 = [(i + 0.5) / N - 0.5, (j + 0.5) / N - 0.5]; if (Math.hypot(...c1) > 0.5) continue; I.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: cor, transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -3, depthWrite: false })); m.renderOrder = 2; cena.add(m); return m;
+}
+function brotar5(x, z, silencio) {
+  if (B5.patches.length >= 120) { const v = B5.patches.shift(); cena.remove(v.chao); }
+  const arvs = []; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + Math.random(), r = 0.6 + Math.random() * 2.2; if (B5.n < 900) arvs.push({ i: B5.n++, x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, e: 0.7 + Math.random() * 0.5 }); }
+  const flores = []; for (let k = 0; k < 4; k++) { const a = Math.random() * 6.28, r = Math.random() * 2.8; if (B5.nf < 600) flores.push({ i: B5.nf++, x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, e: 0.8 + Math.random() * 0.6 }); }
+  B5.patches.push({ x, z, t: 0, chao: chaoVerde5(x, z, 3.4), arvs, flores });
+  B5.arv.count = B5.n; B5.flor.count = B5.nf; G.pontos += 15; som("item");
+  if (!silencio && !G.brotouAviso) { G.brotouAviso = true; aviso("Poder da Biosfera: a mata brota onde você passa! Use nos pontos do corredor verde para ligar os pedaços de mata.", 5); }
+}
+function atualizarBrotos5(dt) {
+  B5.cool = Math.max(0, B5.cool - dt);
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), mx = new THREE.Matrix4(), eixo = new THREE.Vector3(0, 1, 0); let mudou = false;
+  for (const p of B5.patches) { if (p.t >= 1.6) continue; p.t += dt; mudou = true; const k = Math.min(1, p.t / 1.4), e = 1 - Math.pow(1 - k, 3);
+    p.chao.material.opacity = 0.75 * k;
+    for (const a of p.arvs) { q.setFromAxisAngle(eixo, a.x * 3); s.setScalar(Math.max(0.01, a.e * e)); pos.set(a.x, chao(a.x, a.z) - 0.05, a.z); B5.arv.setMatrixAt(a.i, mx.compose(pos, q, s)); B5.arv.setColorAt(a.i, corTmp.setHex([0x3f8a3a, 0x4f9a40, 0x2f7a32, 0x5aa048][a.i % 4])); }
+    for (const f of p.flores) { q.setFromAxisAngle(eixo, f.z * 2); s.setScalar(Math.max(0.01, f.e * e)); pos.set(f.x, chao(f.x, f.z) - 0.02, f.z); B5.flor.setMatrixAt(f.i, mx.compose(pos, q, s)); }
+  }
+  if (mudou) { B5.arv.instanceMatrix.needsUpdate = true; if (B5.arv.instanceColor) B5.arv.instanceColor.needsUpdate = true; B5.flor.instanceMatrix.needsUpdate = true; }
+}
+/* ----- Travessia segura (RJ-116) ----- */
+function pontoPista5(d) {
+  const P = F.estrada.pista; if (!E5.L) { E5.L = [0]; for (let i = 1; i < P.length; i++) E5.L.push(E5.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); }
+  const L = E5.L, tot = L[L.length - 1]; d = ((d % tot) + tot) % tot; let i = 1; while (i < L.length - 1 && L[i] < d) i++;
+  const t = (d - L[i - 1]) / Math.max(0.001, L[i] - L[i - 1]), a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], m = Math.hypot(dx, dz) || 1;
+  return { x: a[0] + dx * t, z: a[1] + dz * t, tx: dx / m, tz: dz / m, tot };
+}
+function carro5(cor) {
+  const g = new THREE.Group(); m5(g, G5.box, cor, 0, 0.45, 0, 2.2, 0.55, 1.05); m5(g, G5.box, 0x9ab8d0, -0.1, 0.88, 0, 1.2, 0.4, 0.95);
+  for (const [x, z] of [[0.7, 0.5], [0.7, -0.5], [-0.7, 0.5], [-0.7, -0.5]]) m5(g, G5.cil, 0x1a1a1a, x, 0.22, z, 0.22, 0.12, 0.22).rotation.x = Math.PI / 2;
+  cena.add(g); return g;
+}
+function iniciarEstrada5() {
+  if (E5.ativo) return; E5.ativo = true; E5.seguindo = null;
+  if (!E5.carros.length) { const cores = [0xd8402a, 0x2a6ad8, 0xf2c230, 0xf6f6f0, 0x3a3a3a]; for (let k = 0; k < 5; k++) E5.carros.push({ obj: carro5(cores[k]), d: k * 17, dir: k % 2 ? -1 : 1, vel: 10 + (k % 3) * 2.2 }); }
+  for (const c of E5.carros) c.obj.visible = true;
+  if (!E5.bichos.length) for (const a of F.estrada.animais) { const o = novoBicho5(a.tipo); o.scale.multiplyScalar(1.15); cena.add(o); const est = fixar(sprite(iconeMarca("#3f9b4f", "★"), 2.4), a.para[0], a.para[1], 0.2); cena.add(est); E5.bichos.push({ a, obj: o, x: a.de[0], z: a.de[1], ok: false, t: 0, est }); }
+  for (const b of E5.bichos) { b.obj.visible = !b.ok; b.est.visible = !b.ok; }
+  aviso("Travessia segura! Chegue perto de um animal, aperte a AÇÃO e guie-o até a estrela verde do outro lado. Cuidado com os carros!", 6);
+}
+function pararEstrada5(msg) { E5.ativo = false; for (const c of E5.carros) c.obj.visible = false; for (const b of E5.bichos) { if (!b.ok) { b.x = b.a.de[0]; b.z = b.a.de[1]; } b.obj.visible = false; b.est.visible = false; } E5.seguindo = null; if (msg) aviso(msg, 4); }
+function atualizarEstrada5(dt, p) {
+  if (E5.marca) { E5.marca.visible = !DES("estrada").feito && !E5.ativo; E5.marca.position.y = chao(F.estrada.inicio[0], F.estrada.inicio[1]) + 0.2 + Math.sin(G.t * 3) * 0.3; }
+  if (!E5.ativo) return;
+  if (Math.hypot(p.x - F.estrada.inicio[0], p.z - F.estrada.inicio[1]) > 75) return pararEstrada5("Você se afastou da RJ-116. Volte ao ponto de exclamação laranja para continuar a Travessia segura.");
+  for (const c of E5.carros) {
+    c.d += c.vel * dt * c.dir; const q = pontoPista5(c.d), off = 1.4 * c.dir, x = q.x - q.tz * off, z = q.z + q.tx * off;
+    c.obj.position.set(x, chao(x, z) + 0.05, z); c.obj.rotation.y = Math.atan2(-q.tz * c.dir, q.tx * c.dir); c.x = x; c.z = z;
+    if (Math.hypot(x - p.x, z - p.z) < 1.8 && p.inv <= 0) { E5.batidas = (E5.batidas || 0) + 1; machucar("Cuidado! Os carros passam rápido na RJ-116. Atravesse quando a pista estiver livre."); if (E5.seguindo) { const b = E5.seguindo; b.x = b.a.de[0]; b.z = b.a.de[1]; E5.seguindo = null; aviso(`O ${b.a.nome.toLowerCase()} se assustou e voltou para a mata. Tente de novo!`, 3); } }
+    for (const b of E5.bichos) if (b === E5.seguindo && Math.hypot(x - b.x, z - b.z) < 1.5) { b.x = b.a.de[0]; b.z = b.a.de[1]; E5.seguindo = null; aviso(`Ufa! O carro quase pegou o ${b.a.nome.toLowerCase()}. Ele voltou para a mata: tente de novo.`, 3.5); }
+  }
+  for (const b of E5.bichos) {
+    if (b.ok) continue; b.t += dt; let anda = false;
+    if (b === E5.seguindo) { const alvo = G.rastro[Math.max(0, G.rastro.length - 10)] || [p.x, p.z], dx = alvo[0] - b.x, dz = alvo[1] - b.z, d = Math.hypot(dx, dz); if (d > 1.2) { const v = Math.min(d, 9 * dt) / d; b.x += dx * v; b.z += dz * v; b.obj.rotation.y = Math.atan2(-dz, dx); anda = true; } }
+    b.obj.position.set(b.x, chao(b.x, b.z), b.z); animar5(b, dt, anda); b.est.position.y = chao(b.a.para[0], b.a.para[1]) + 0.2 + Math.sin(G.t * 3) * 0.3;
+    if (b === E5.seguindo && Math.hypot(b.x - b.a.para[0], b.z - b.a.para[1]) < 3) {
+      b.ok = true; E5.seguindo = null; E5.salvos++; b.est.visible = false; G.pontos += 150; som("desafio");
+      const v = vivo5(b.obj, b.x, b.z, { raio: 3 }); v.obj.visible = true; G.desafios.estrada.n = E5.salvos;
+      if (E5.salvos >= E5.bichos.length) { pararEstrada5(); concluirDesafio("estrada", F.fim.estrada); const bt = E5.batidas || 0; medalha5("estrada", bt === 0 ? "ouro" : bt === 1 ? "prata" : "bronze", bt === 0 ? "sem nenhum susto" : `${bt} susto${bt > 1 ? "s" : ""} com carros`); }
+      else aviso(`${b.a.nome} atravessou em segurança! Faltam ${E5.bichos.length - E5.salvos}.`, 3);
+    }
+  }
+}
+/* ----- Censo das aves (alagados da REGUA) ----- */
+function iniciarRevoada5() {
+  if (R5.ativo) return; R5.ativo = true; R5.t = F.revoada.tempo; R5.fotos = 0; R5.prox = 0.5;
+  if (!R5.aves.length) for (const t of F.revoada.aves) { const o = novoBicho5(t); o.scale.multiplyScalar(1.3); o.visible = false; cena.add(o); const anel = sprite(iconeMarca("#2f6fa3", "📷"), 1.8); anel.visible = false; cena.add(anel); R5.aves.push({ tipo: t, obj: o, anel, est: "livre", t: 0 }); }
+  for (const a of R5.aves) { a.est = "livre"; a.obj.visible = false; a.anel.visible = false; }
+  $("tempo5").classList.remove("oculto"); aviso(`Censo das aves! Fotografe ${F.revoada.meta} aves que pousarem nos alagados antes que elas voem. Chegue perto e aperte a AÇÃO.`, 6);
+}
+function pararRevoada5(msg) { R5.ativo = false; $("tempo5").classList.add("oculto"); for (const a of R5.aves) { a.obj.visible = false; a.anel.visible = false; a.est = "livre"; } if (msg) aviso(msg, 5); }
+const NOME_AVE5 = { garca: "a garça", martim: "o martim-pescador", saira: "a saíra-sete-cores", tucano: "o tucano", araponga: "a araponga", gaviao: "o gavião" };
+function atualizarRevoada5(dt, p) {
+  if (R5.marca) { R5.marca.visible = !DES("revoada").feito && !R5.ativo; R5.marca.position.y = chao(430, 222) + 0.2 + Math.sin(G.t * 3) * 0.3; }
+  if (!R5.ativo) return;
+  if (modo === "jogo") R5.t -= dt; $("tempo5").textContent = `📷 ${R5.fotos}/${F.revoada.meta} · ⏱ ${Math.max(0, Math.ceil(R5.t))} s`;
+  if (R5.t <= 0) return pararRevoada5(`O tempo acabou: ${R5.fotos} de ${F.revoada.meta} aves. Volte ao ponto azul nos alagados para tentar de novo!`);
+  const c = F.revoada.centro; R5.prox -= dt;
+  if (R5.prox <= 0 && R5.aves.filter(a => a.est === "pousada").length < 3) { const a = R5.aves.find(a => a.est === "livre"); if (a) { const ang = Math.random() * 6.28, r = 4 + Math.random() * F.revoada.raio; a.x = c[0] + Math.cos(ang) * r; a.z = c[1] + Math.sin(ang) * r; a.est = "chegando"; a.t = 0; a.obj.visible = true; } R5.prox = 2.5 + Math.random() * 2; }
+  for (const a of R5.aves) {
+    if (a.est === "livre") continue; a.t += dt; const y0 = chao(a.x, a.z);
+    if (a.est === "chegando") { const k = Math.min(1, a.t / 1.5); a.obj.position.set(a.x - (1 - k) * 12, y0 + (1 - k) * 10, a.z); a.voa = true; if (k >= 1) { a.est = "pousada"; a.t = 0; a.anel.visible = true; } }
+    else if (a.est === "pousada") { a.obj.position.set(a.x, y0, a.z); a.voa = false; a.anel.position.set(a.x, y0 + 2.6 + Math.sin(G.t * 4) * 0.2, a.z); if (a.t > 8) { a.est = "voando"; a.t = 0; a.anel.visible = false; } }
+    else if (a.est === "voando") { a.obj.position.set(a.x + a.t * 10, y0 + a.t * 8, a.z); a.voa = true; if (a.t > 1.6) { a.est = "livre"; a.obj.visible = false; } }
+    a.obj.rotation.y = a.est === "pousada" ? Math.atan2(-(p.z - a.z), p.x - a.x) : 0; animar5(a, dt, false);
+  }
+}
+/* ----- contexto e ação ----- */
+function contexto5(p) {
+  if (voando() || emSurpresa()) return null;
+  const cp = contextoPerigo5(p); if (cp) return cp;
+  if (R5.ativo) { const a = R5.aves.filter(a => a.est === "pousada").sort((u, v) => Math.hypot(u.x - p.x, u.z - p.z) - Math.hypot(v.x - p.x, v.z - p.z))[0]; if (a && Math.hypot(a.x - p.x, a.z - p.z) < 3.5) return { tipo: "foto5", alvo: a, txt: `Fotografar ${NOME_AVE5[a.tipo] || "a ave"}`, rotulo: "Foto" }; }
+  else if (F.revoada && !DES("revoada").feito && Math.hypot(430 - p.x, 222 - p.z) < 5) return { tipo: "revoada5", txt: "Começar o Censo das aves", rotulo: "Censo" };
+  if (E5.ativo) { if (!E5.seguindo) { const b = E5.bichos.find(b => !b.ok && Math.hypot(b.x - p.x, b.z - p.z) < 2.8); if (b) return { tipo: "guiar5", alvo: b, txt: `Guiar o ${b.a.nome.toLowerCase()} até a estrela`, rotulo: "Guiar" }; } }
+  else if (F.estrada && !DES("estrada").feito && Math.hypot(F.estrada.inicio[0] - p.x, F.estrada.inicio[1] - p.z) < 5) return { tipo: "estrada5", txt: "Começar a Travessia segura", rotulo: "Começar" };
+  return null;
+}
+function acao5(c) {
+  if (acaoPerigo5(c)) return true;
+  if (c.tipo === "estrada5") { iniciarEstrada5(); return true; }
+  if (c.tipo === "guiar5") { E5.seguindo = c.alvo; som("item"); aviso(`O ${c.alvo.a.nome.toLowerCase()} está seguindo você. Olhe para os dois lados antes de atravessar!`, 3); return true; }
+  if (c.tipo === "revoada5") { iniciarRevoada5(); return true; }
+  if (c.tipo === "foto5") { const a = c.alvo; a.est = "voando"; a.t = 0; a.anel.visible = false; R5.fotos++; G.pontos += 60; som("item");
+    const fl = $("flash5"); fl.classList.remove("oculto"); fl.style.animation = "none"; void fl.offsetWidth; fl.style.animation = ""; setTimeout(() => fl.classList.add("oculto"), 600);
+    G.desafios.revoada.n = R5.fotos;
+    if (R5.fotos >= F.revoada.meta) { const sob = Math.ceil(R5.t); pararRevoada5(); concluirDesafio("revoada", F.fim.revoada); medalha5("revoada", sob >= 45 ? "ouro" : sob >= 20 ? "prata" : "bronze", `${sob} s de sobra`); } else aviso(`Foto de ${NOME_AVE5[a.tipo] || "uma ave"}! ${R5.fotos}/${F.revoada.meta}.`, 2); return true; }
+  if (c.tipo === "brotar") { if (B5.cool > 0) return true; B5.cool = 0.7; const [wx, wz] = dirMundo(G.p); brotar5(G.p.x + (wx || 0) * 2.5, G.p.z + (wz || 0) * 2.5); G.p.jato = true; setTimeout(() => { if (G && G.p) G.p.jato = false; }, 400); return true; }
+  return false;
+}
+function atualizarExtras5(dt, p) {
+  atualizarVivos5(dt, p); atualizarBrotos5(dt); atualizarEstrada5(dt, p); atualizarRevoada5(dt, p); atualizarPerigos5(dt, p); atualizarFuga5(dt);
+  for (const id in P5.vb || {}) { const v = P5.vb[id]; if (v.obj.visible) animar5(v, dt, true); }
+}
+
+/* ---------- capítulo 5: perigos (caça e tráfico, jararacas, desmatamento ilegal, queimadas) e medalhas ---------- */
+const PG5 = { lacos: [], gaiolas: [], cobras: [], desm: null, fogos: [], cortadas: new Set(), tocos: null, nt: 0, proxDesm: 150, proxFogo: 0, eventosFogo: 0, avisoCobra: false };
+const MED5 = { ouro: "🥇", prata: "🥈", bronze: "🥉" }, MED5_PTS = { ouro: 300, prata: 150, bronze: 50 }, MED5_NOME = { ouro: "ouro", prata: "prata", bronze: "bronze" };
+function medalha5(id, nivel, detalhe) {
+  G.med5 = G.med5 || {}; const ordem = ["bronze", "prata", "ouro"];
+  if (G.med5[id] && ordem.indexOf(G.med5[id]) >= ordem.indexOf(nivel)) return;
+  G.med5[id] = nivel; G.pontos += MED5_PTS[nivel]; som("desafio");
+  aviso(`${MED5[nivel]} Medalha de ${MED5_NOME[nivel]}${detalhe ? ` (${detalhe})` : ""}! +${MED5_PTS[nivel]} pontos.`, 4);
+}
+function medalhasTxt5() { const m = G.med5 || {}, n = k => Object.values(m).filter(v => v === k).length; return Object.keys(m).length ? `${MED5.ouro} ${n("ouro")} · ${MED5.prata} ${n("prata")} · ${MED5.bronze} ${n("bronze")}` : ""; }
+function texChama5() { return canvasTex(64, 96, (c) => { const g = c.createLinearGradient(0, 96, 0, 0); g.addColorStop(0, "#d8301a"); g.addColorStop(0.5, "#f08a1a"); g.addColorStop(1, "#f6d23a"); c.fillStyle = g; c.beginPath(); c.moveTo(32, 2); c.bezierCurveTo(62, 40, 58, 94, 32, 94); c.bezierCurveTo(6, 94, 2, 40, 32, 2); c.fill(); c.fillStyle = "rgba(255,245,200,.8)"; c.beginPath(); c.ellipse(32, 70, 10, 18, 0, 0, 7); c.fill(); }); }
+function modeloLaco5() { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 5, 12), m5mat(0xb89a6a)); t.rotation.x = Math.PI / 2; t.position.y = 0.06; g.add(t); m5(g, G5.cil, 0x6a4a2a, 0.5, 0.45, 0, 0.05, 0.9, 0.05); const c = m5(g, G5.cil, 0xb89a6a, 0.25, 0.75, 0, 0.02, 0.6, 0.02); c.rotation.z = 1.0; return g; }
+function modeloGaiola5(ave) {
+  const g = new THREE.Group(); m5(g, G5.box, 0x6a4a2a, 0, 0.05, 0, 0.9, 0.1, 0.9); m5(g, G5.box, 0x6a4a2a, 0, 1.15, 0, 0.9, 0.08, 0.9);
+  for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; m5(g, G5.cil, 0x9a9a9a, Math.cos(a) * 0.42, 0.6, Math.sin(a) * 0.42, 0.02, 1.1, 0.02); }
+  const b = novoBicho5(ave); b.scale.multiplyScalar(0.9); b.position.y = 0.15; g.add(b); g.userData.ave = b; return g;
+}
+function trator5() {
+  const g = new THREE.Group(); m5(g, G5.box, 0xe0b020, 0, 0.8, 0, 2.0, 0.8, 1.2); m5(g, G5.box, 0x3a3a3a, -0.4, 1.55, 0, 0.9, 0.75, 1.0);
+  for (const [x, r] of [[0.65, 0.42], [-0.65, 0.6]]) for (const z of [0.65, -0.65]) m5(g, G5.cil, 0x1a1a1a, x, r, z, r, 0.3, r).rotation.x = Math.PI / 2;
+  m5(g, G5.box, 0x9a9a9a, 1.25, 0.55, 0, 0.3, 0.6, 1.4); return g;
+}
+function criarPerigos5() {
+  const P = F.perigos; if (!P) return;
+  for (const o of P.lacos) { const m = modeloLaco5(); fixar(m, o.x, o.y, 0); cena.add(m); PG5.lacos.push({ o, m, ok: false }); }
+  for (const o of P.gaiolas) { const m = modeloGaiola5(o.ave); fixar(m, o.x, o.y, 0); cena.add(m); PG5.gaiolas.push({ o, m, ok: false }); }
+  for (const o of P.cobras) { const v = vivo5(novoBicho5("cobra"), o.x, o.y, { raio: 2.5, vel: 0.5 }); PG5.cobras.push({ o, v, cool: 0 }); }
+  PG5.texFogo = texChama5();
+  PG5.tocos = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.16, 0.35, 5), m5mat(0x7a5a3a), 400); PG5.tocos.count = 0; PG5.tocos.frustumCulled = false; cena.add(PG5.tocos);
+  const a = document.createElement("div"); a.id = "alerta5"; a.className = "oculto"; document.body.appendChild(a);
+}
+function reiniciarPerigos5() {
+  PG5.proxDesm = 150 + Math.random() * 60; PG5.proxFogo = 0; PG5.eventosFogo = 0;
+  if (PG5.desm) fimDesm5(false, true); for (const f of PG5.fogos) cena.remove(f.spr); PG5.fogos = [];
+  const al = $("alerta5"); if (al) al.classList.add("oculto");
+}
+/* ----- laços, gaiolas e jararacas ----- */
+function checarCaca5() {
+  const nl = PG5.lacos.filter(l => l.ok).length, ng = PG5.gaiolas.filter(g => g.ok).length, d = G.desafios.caca; if (!d) return;
+  d.n = nl + ng; if (!d.feito && nl >= PG5.lacos.length && ng >= PG5.gaiolas.length) concluirDesafio("caca", F.fim.caca);
+}
+function atualizarPerigos5(dt, p) {
+  const t = G.t;
+  for (const l of PG5.lacos) { if (l.ok) continue; const d = Math.hypot(l.o.x - p.x, l.o.y - p.z); l.m.visible = d < 16 && visto(l.o.x, l.o.y);
+    if (d < 0.9 && p.pulo <= 0 && !voando()) { l.ok = true; l.m.visible = false; machucar("Você pisou num laço de caça (−1 vida)! Os laços ferem e matam os animais da mata. Olhe o chão e desarme os outros com a AÇÃO."); checarCaca5(); } }
+  for (const g of PG5.gaiolas) { if (g.ok) continue; g.m.visible = Math.hypot(g.o.x - p.x, g.o.y - p.z) < 60 && visto(g.o.x, g.o.y); const a = g.m.userData.ave; if (a) a.position.y = 0.15 + Math.abs(Math.sin(t * 4)) * 0.08; }
+  for (const c of PG5.cobras) { c.cool = Math.max(0, c.cool - dt); const d = Math.hypot(c.v.x - p.x, c.v.z - p.z);
+    if (d < 7 && !PG5.avisoCobra) { PG5.avisoCobra = true; aviso("🐍 Jararaca na trilha! Não mexa com ela: desvie ou pule (Espaço) e mantenha distância.", 4); }
+    if (d < 1.0 && p.pulo <= 0 && c.cool <= 0 && !voando()) { c.cool = 3; machucar("Jararaca! Ela se defendeu (−1 vida). Mantenha distância de cobras: o certo é se afastar e avisar os Bombeiros (193) se ela estiver perto das casas."); } }
+  atualizarDesm5(dt, p); atualizarFogo5(dt, p);
+}
+/* ----- desmatamento ilegal ----- */
+function arvoresPerto5(x, z, r) { const out = []; for (const a of D.arv) if (Math.abs(a[0] - x) < r && Math.abs(a[1] - z) < r && Math.hypot(a[0] - x, a[1] - z) < r) out.push(a); return out; }
+function cortar5(a) { if (PG5.cortadas.has(a)) return; PG5.cortadas.add(a); if (PG5.tocos.count < 400) { const m = new THREE.Matrix4().makeTranslation(a[0], chao(a[0], a[1]) + 0.1, a[1]); PG5.tocos.setMatrixAt(PG5.tocos.count++, m); PG5.tocos.instanceMatrix.needsUpdate = true; } }
+function iniciarDesm5() {
+  const lugares = F.perigos.desmate, o = lugares[Math.floor(Math.random() * lugares.length)];
+  const tr = trator5(); fixar(tr, o.x + 2, o.y, 0); cena.add(tr);
+  PG5.desm = { o, tr, t: 45, arv: arvoresPerto5(o.x, o.y, 9).sort((a, b) => Math.hypot(a[0] - o.x, a[1] - o.y) - Math.hypot(b[0] - o.x, b[1] - o.y)), k: 0, corte: 0 };
+  revelar(o.x, o.y, 14); som("dano");
+  aviso("🚨 Alerta de desmatamento ilegal! Uma máquina está derrubando a mata. Siga a seta e chame a fiscalização antes que o tempo acabe!", 6);
+}
+function fimDesm5(ok, silencio) {
+  const e = PG5.desm; if (!e) return; PG5.desm = null; $("alerta5").classList.add("oculto");
+  if (silencio) { cena.remove(e.tr); return; }
+  if (ok) {
+    const gp = m5gente(GENTE5["Guarda-parque"]); vivo5(gp, e.o.x + 3.5, e.o.y + 1.5, { olhar: true });
+    setTimeout(() => cena.remove(e.tr), 2500); G.pontos += 200; G.fiscais5 = (G.fiscais5 || 0) + 1; const d = G.desafios.fiscal; d.n = G.fiscais5;
+    medalha5("fiscal", e.t >= 30 ? "ouro" : e.t >= 15 ? "prata" : "bronze", `chegou com ${Math.ceil(e.t)} s de sobra`);
+    if (!d.feito && G.fiscais5 >= 2) concluirDesafio("fiscal", F.fim.fiscal); else aviso("A fiscalização chegou e parou a derrubada! A mata ficou de pé.", 4);
+  } else {
+    for (const a of e.arv) cortar5(a); povoar(G.p.x, G.p.z); cena.remove(e.tr); G.perda5 = Math.min(15, (G.perda5 || 0) + 5);
+    aviso("A mata foi derrubada antes da fiscalização chegar (−5% na Força da teia). Faça a mata brotar de novo com a Biosfera e fique atento ao próximo alerta!", 6);
+  }
+  PG5.proxDesm = 200 + Math.random() * 100;
+}
+function atualizarDesm5(dt, p) {
+  const d = G.desafios.fiscal; if (!d) return;
+  if (!PG5.desm) { if (d.feito || !G.heroiNoTime || modo !== "jogo" || emSurpresa()) return; PG5.proxDesm -= dt; if (PG5.proxDesm <= 0) iniciarDesm5(); return; }
+  const e = PG5.desm; if (modo === "jogo") e.t -= dt;
+  const al = $("alerta5"); al.classList.remove("oculto"); al.textContent = `🚨 Desmatamento ilegal · ${Math.max(0, Math.ceil(e.t))} s · ${Math.round(Math.hypot(e.o.x - p.x, e.o.y - p.z) * 40.5 / 100) / 10} km`;
+  e.tr.rotation.y = Math.sin(G.t * 2) * 0.2;
+  e.corte += dt; if (e.corte > 45 / Math.max(1, e.arv.length) && e.k < e.arv.length) { e.corte = 0; cortar5(e.arv[e.k++]); if (e.k % 4 === 0) povoar(p.x, p.z); }
+  if (e.t <= 0) fimDesm5(false);
+}
+/* ----- queimadas no corredor ----- */
+function novoFogo5(x, z) { const s = sprite(PG5.texFogo, 2.6); s.center.set(0.5, 0); s.position.set(x, chao(x, z), z); cena.add(s); const f = { x, z, spr: s, t: 0, prox: 6 + Math.random() * 3 }; PG5.fogos.push(f); return f; }
+function fogoPerto5(p, r) { let b = null, bd = r; for (const f of PG5.fogos) { const d = Math.hypot(f.x - p.x, f.z - p.z); if (d < bd) { bd = d; b = f; } } return b; }
+function apagar5(fogo, h) {
+  const todos = PG5.fogos.filter(f => Math.hypot(f.x - fogo.x, f.z - fogo.z) < 22), esp = PG5.espalhou || 0;
+  for (const f of todos) cena.remove(f.spr); PG5.fogos = PG5.fogos.filter(f => !todos.includes(f));
+  aviso(`${NOMES[h]} apagou ${todos.length > 1 ? `os ${todos.length} focos` : "o fogo"}!`, 3);
+  if (!PG5.fogos.length) { $("alerta5").classList.add("oculto"); PG5.espalhou = 0; G.pontos += 150; G.apagou5 = (G.apagou5 || 0) + 1; const d = G.desafios.queimada; d.n = G.apagou5;
+    medalha5("queimada", esp === 0 ? "ouro" : esp <= 2 ? "prata" : "bronze", esp === 0 ? "sem deixar espalhar" : `o fogo pulou ${esp} vez${esp > 1 ? "es" : ""}`);
+    if (!d.feito && G.apagou5 >= 2) concluirDesafio("queimada", F.fim.queimada); PG5.proxFogo = 160 + Math.random() * 100; }
+}
+function atualizarFogo5(dt, p) {
+  const d = G.desafios.queimada; if (!d) return;
+  const pronto = B5.patches.length >= 3 || (F.mudaObj || []).filter(m => m.plantada).length >= 3;
+  if (!PG5.fogos.length) {
+    if (d.feito || !pronto || modo !== "jogo" || emSurpresa() || PG5.desm) return;
+    if (!PG5.proxFogo) PG5.proxFogo = 70 + Math.random() * 40;
+    PG5.proxFogo -= dt; if (PG5.proxFogo > 0) return;
+    const alvos = [...B5.patches.filter(b => b.t >= 1.6 && !b.queimado).map(b => [b.x, b.z]), ...(F.mudaObj || []).filter(m => m.plantada).map(m => [m.x, m.z])];
+    if (!alvos.length) return; const [x, z] = alvos[Math.floor(Math.random() * alvos.length)]; PG5.espalhou = 0; novoFogo5(x + 1, z); revelar(x, z, 14); som("dano");
+    aviso("🔥 Queimada no corredor verde! Corra até lá e aperte H para chamar a Hidrosfera, a Atmosfera ou a Litosfera. Não encoste no fogo!", 6); return;
+  }
+  const al = $("alerta5"); if (!PG5.desm) { al.classList.remove("oculto"); const f0 = fogoPerto5(p, 1e9); al.textContent = `🔥 Queimada: ${PG5.fogos.length} foco${PG5.fogos.length > 1 ? "s" : ""} · ${Math.round(Math.hypot(f0.x - p.x, f0.z - p.z) * 40.5 / 100) / 10} km`; }
+  for (const f of [...PG5.fogos]) {
+    f.t += dt; f.spr.scale.set(3.6 + Math.sin(G.t * 9 + f.x) * 0.35, 4.8 + Math.sin(G.t * 7 + f.z) * 0.6, 1);
+    if (Math.hypot(f.x - p.x, f.z - p.z) < 1.8 && !voando()) machucar("Fogo! Não encoste nas chamas (−1 vida). Aperte H e chame um herói para apagar.");
+    if (modo === "jogo") f.prox -= dt;
+    if (f.prox <= 0 && PG5.fogos.length < 8) { f.prox = 7 + Math.random() * 4; const a = Math.random() * 6.28; novoFogo5(f.x + Math.cos(a) * 3.5, f.z + Math.sin(a) * 3.5); PG5.espalhou = (PG5.espalhou || 0) + 1;
+      const b = B5.patches.find(b => !b.queimado && Math.hypot(b.x - f.x, b.z - f.z) < 4); if (b) { b.queimado = true; b.chao.material.color.setHex(0x3a2e22); for (const a2 of b.arvs) { B5.arv.setMatrixAt(a2.i, new THREE.Matrix4().makeScale(0.001, 0.001, 0.001)); } B5.arv.instanceMatrix.needsUpdate = true; G.perda5 = Math.min(15, (G.perda5 || 0) + 2); } }
+  }
+}
+/* ----- contexto e ação ----- */
+function contextoPerigo5(p) {
+  for (const l of PG5.lacos) if (!l.ok && Math.hypot(l.o.x - p.x, l.o.y - p.z) < 2.6) return { tipo: "laco5", alvo: l, txt: "Desarmar o laço de caça", rotulo: "Desarmar" };
+  for (const g of PG5.gaiolas) if (!g.ok && Math.hypot(g.o.x - p.x, g.o.y - p.z) < 2.8) return { tipo: "gaiola5", alvo: g, txt: "Abrir a gaiola e soltar a ave", rotulo: "Soltar" };
+  if (PG5.desm && Math.hypot(PG5.desm.o.x - p.x, PG5.desm.o.y - p.z) < 7) return { tipo: "fiscal5", txt: "Chamar a fiscalização", rotulo: "Denunciar" };
+  return null;
+}
+function acaoPerigo5(c) {
+  if (c.tipo === "laco5") { c.alvo.ok = true; c.alvo.m.visible = false; G.pontos += 80; som("item"); aviso(`Laço desarmado! (${PG5.lacos.filter(l => l.ok).length}/${PG5.lacos.length})`, 2.5); checarCaca5(); return true; }
+  if (c.tipo === "gaiola5") { const g = c.alvo; g.ok = true; G.pontos += 100; som("desafio"); const a = g.m.userData.ave; g.m.remove(a); g.m.visible = false;
+    const v = vivo5(a, g.o.x, g.o.y, { alt: 2, sempre: true }); v.voa = true; v.fuga = 0; PG5.fugindo = PG5.fugindo || []; PG5.fugindo.push(v);
+    aviso(`Ave solta! (${PG5.gaiolas.filter(x => x.ok).length}/${PG5.gaiolas.length}) Tirar aves da natureza para vender é tráfico de animais, um crime ambiental.`, 4); checarCaca5(); return true; }
+  if (c.tipo === "fiscal5") { fimDesm5(true); return true; }
+  return false;
+}
+function atualizarFuga5(dt) { for (const v of PG5.fugindo || []) { v.fuga += dt; v.x += dt * 6; v.alt += dt * 4; if (v.fuga > 4) { v.oculto = true; } } }
 
 /* ---------- capítulo 5: três surpresas da Biosfera (canoa, trilha noturna, copa das árvores) ---------- */
 const S5 = { objs: [], frutos: [], cameras: [], canoa: null, flores: [], voadores: [], reuniao: [] };
@@ -1796,6 +2276,7 @@ function acaoSurp5(c) {
     G.s5 = { tipo: "noite", s, t: 0, achados: 0, x0: s.x, z0: s.y };
     $("noite5").classList.remove("oculto");
     S5.cameras = s.cameras.map((k) => { const sp = sprite(texCamera5(), 1.6); sp.position.set(k.x, chao(k.x, k.y) + 0.8, k.y); cena.add(sp); return { sp, k, ok: false }; });
+    S5.camB = s.cameras.map(k => ESP_MODELO5[k.especie] ? vivo5(novoBicho5(ESP_MODELO5[k.especie]), k.x + 1.6, k.y + 1, { raio: 1.5, sempre: true }) : null);
     aviso(`Trilha noturna! Ache as ${s.cameras.length} armadilhas fotográficas e veja quem passou por elas de noite.`, 5);
   }
   if (s.tipo === "copa") {
@@ -1833,7 +2314,7 @@ function atualizarSurp5(dt, ix) {
   }
   if (e.tipo === "copa") {
     const q = e.s.pts, L = e.L; e.d += dt * 6;
-    if (e.d >= L[L.length - 1]) { for (const f of S5.frutos) cena.remove(f.sp); S5.frutos = [];
+    if (e.d >= L[L.length - 1]) { const fr = e.pegos / Math.max(1, S5.frutos.length); for (const f of S5.frutos) cena.remove(f.sp); S5.frutos = []; setTimeout(() => medalha5("copa", fr >= 0.85 ? "ouro" : fr >= 0.6 ? "prata" : "bronze", `${e.pegos} frutos`), 200);
       const c = Object.assign({}, e.s.fim); c.texto = `Você pegou ${e.pegos} frutos! ` + c.texto; G.pontos += e.pegos * 20; return fimSurp5(e.s, c); }
     let i = 1; while (i < L.length - 1 && L[i] < e.d) i++;
     const t = (e.d - L[i - 1]) / Math.max(0.001, L[i] - L[i - 1]), a = q[i - 1], b = q[i], dx = b[0] - a[0], dz = b[1] - a[1], m = Math.hypot(dx, dz) || 1;
@@ -1856,13 +2337,57 @@ function atualizarNoite5(dt) {
       mostrarCarta({ tipo: "especie", tag: `Flagra da armadilha fotográfica ${e.achados}/${S5.cameras.length}`, titulo: c.k.especie, texto: c.k.txt, foto: base.foto, legenda: base.legenda });
     }
   }
-  if (e.achados >= S5.cameras.length) { $("noite5").classList.add("oculto"); for (const c of S5.cameras) cena.remove(c.sp); S5.cameras = []; return fimSurp5(e.s, e.s.fim); }
+  if (e.achados >= S5.cameras.length) { const tt = e.t; setTimeout(() => medalha5("noite", tt <= 60 ? "ouro" : tt <= 120 ? "prata" : "bronze", `${Math.round(tt)} s`), 200); $("noite5").classList.add("oculto"); for (const c of S5.cameras) cena.remove(c.sp); S5.cameras = []; limparCamB5(); return fimSurp5(e.s, e.s.fim); }
   if (Math.hypot(p.x - e.x0, p.z - e.z0) > 45) {
-    $("noite5").classList.add("oculto"); for (const c of S5.cameras) cena.remove(c.sp); S5.cameras = []; G.s5 = null;
+    $("noite5").classList.add("oculto"); for (const c of S5.cameras) cena.remove(c.sp); S5.cameras = []; limparCamB5(); G.s5 = null;
     aviso("Você saiu da trilha e o dia amanheceu. Volte à estrela laranja para tentar de novo!", 5);
   }
 }
+function limparCamB5() { for (const v of S5.camB || []) if (v) { cena.remove(v.obj); const i = M5.vivos.indexOf(v); if (i >= 0) M5.vivos.splice(i, 1); } S5.camB = []; }
 const emSurp5 = () => !!(G && G.s5 && G.s5.tipo !== "noite");
+
+
+/* ---------- capítulo 5: a unidade de conservação pisca no mapa e ganha um mapinha na carta ---------- */
+const UC5 = { faixas: [], t: 0, dist: null };
+function faixaUC5(anel, larg, cor) {
+  const q = []; for (let k = 0; k < anel.length - 1; k++) { const [ax, az] = anel[k], [bx, bz] = anel[k + 1], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 1.5)); for (let t = 0; t < m; t++) q.push([ax + (bx - ax) * t / m, az + (bz - az) * t / m]); }
+  q.push(anel[anel.length - 1]);
+  const P = [], I = [];
+  q.forEach(([x, z], k) => { const a = q[Math.max(0, k - 1)], b = q[Math.min(q.length - 1, k + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
+    const y = chao(x, z) + 0.4; P.push(x - tz * larg, y, z + tx * larg, x + tz * larg, y, z - tx * larg); if (k) { const n = k * 2; I.push(n - 2, n, n - 1, n - 1, n, n + 1); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 }));
+  m.renderOrder = 4; cena.add(m); return m;
+}
+function piscarUC5(u) {
+  if (!u.poli) return;
+  const cor = u.grupo === "integral" ? 0x3fd96a : 0xf2c230;
+  const ms = u.poli.map(a => faixaUC5(a, 1.1, cor));
+  UC5.faixas.push({ ms, t: 0 }); UC5.dist = { antes: G.dist, t: 0 };
+  aviso(`${u.titulo}: o limite da unidade está piscando no mapa (${u.grupo === "integral" ? "verde = proteção integral" : "amarelo = uso sustentável"}).`, 5);
+}
+function atualizarUC5(dt) {
+  for (const f of UC5.faixas) { f.t += dt; const op = f.t < 7 ? 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(f.t * 7)) : 0.4; for (const m of f.ms) m.material.opacity = op; }
+  if (UC5.dist && modo === "jogo") { UC5.dist.t += dt; const t = UC5.dist.t; G.dist = t < 5 ? Math.max(UC5.dist.antes, Math.min(110, UC5.dist.antes + t * 30)) : UC5.dist.antes; if (t >= 5) UC5.dist = null; }
+}
+function mapinhaUC5(u) {
+  const W = 420, H = 410, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const k = Math.min(W / 1000, H / 978.4), ox = (W - 1000 * k) / 2, oy = (H - 978.4 * k) / 2, P = ([x, y]) => [ox + x * k, oy + y * k];
+  const tracar = (anel) => { c.beginPath(); anel.forEach((p, i) => { const [x, y] = P(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); };
+  c.fillStyle = "#f6efdc"; c.fillRect(0, 0, W, H);
+  for (const a of F.municipio || []) { tracar(a); c.fillStyle = "#dfe8c8"; c.fill(); c.strokeStyle = "#1d1d1b"; c.lineWidth = 2; c.stroke(); }
+  for (const o of TEMA.itens.filter(i => i.id === "ucs")) if (o.ok && o !== u) for (const a of o.poli || []) { tracar(a); c.fillStyle = o.grupo === "integral" ? "rgba(63,155,79,.35)" : "rgba(224,160,40,.3)"; c.fill(); }
+  for (const a of u.poli || []) { tracar(a); c.fillStyle = u.grupo === "integral" ? "#3f9b4f" : "#e0a028"; c.fill(); c.strokeStyle = "#1d1d1b"; c.lineWidth = 1.5; c.stroke(); }
+  const [mx, my] = P([u.x, u.y]); c.fillStyle = "#e0782f"; c.strokeStyle = "#fff"; c.lineWidth = 3; c.beginPath(); c.arc(mx, my, 7, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = "#1d1d1b"; c.font = "700 15px Montserrat, sans-serif"; c.fillText("Cachoeiras de Macacu", 10, H - 12);
+  return cv.toDataURL("image/png");
+}
+function cartaUC5(u) {
+  const grupo = u.grupo === "integral" ? "Proteção integral" : "Uso sustentável";
+  return { tipo: "atlas", tag: `Unidade de conservação · ${grupo}`, titulo: u.titulo,
+    texto: `No mapinha, a área ${u.grupo === "integral" ? "verde" : "amarela"} mostra a unidade dentro do município; as que você já visitou aparecem mais claras. ${TEMA.itens.filter(i => i.id === "ucs" && i.ok).length + 1} de ${F.ucs.length} unidades conhecidas.`,
+    foto: mapinhaUC5(u), legenda: "Mapa: limites das unidades de conservação (Atlas Macacu e shapefiles do município).", pagina: "89 a 91" };
+}
 
 /* ---------- capítulo 5: o grande final no Pico da Caledônia ---------- */
 function nomeJogador5() { const n = ($("nome") && $("nome").value.trim()) || (window.CARREIRA && CARREIRA.nomeSalvo()) || ""; return n.split(" ")[0] || ""; }
@@ -1884,13 +2409,13 @@ function florescer5() {
     const x = a[0] + (Math.random() - 0.5) * 1.5, z = a[1] + (Math.random() - 0.5) * 1.5; s.position.set(x, chao(x, z) + 2.2 + Math.random() * 1.5, z); s.scale.setScalar(0.01); cena.add(s);
     S5.flores.push({ s, d: Math.hypot(a[0] - p.x, a[1] - p.z) / 160 * 5, k: 0.9 + Math.random() * 0.9 });
   }
-  S5.voadores = (F.ajudantes || []).map((h, k) => { const s = sprite(texBicho(h.cor, h.id), 2.2); s.material.depthTest = false; s.renderOrder = 7; cena.add(s); return { s, a: k / F.ajudantes.length * Math.PI * 2, r: 9 + (k % 3) * 3, h: 6 + (k % 4) * 1.5 }; });
+  S5.voadores = (F.ajudantes || []).map((h, k) => { const s = novoBicho5(h.id) || novoBicho5("tucano"); s.scale.multiplyScalar(1.8); cena.add(s); return { s, a: k / F.ajudantes.length * Math.PI * 2, r: 9 + (k % 3) * 3, h: 6 + (k % 4) * 1.5, v: { obj: s, t: k, voa: true } }; });
   aviso("A mata está florescendo! Os ajudantes da Biosfera vieram comemorar.", 6);
 }
 function atualizarFlor5(dt) {
   const e = G.s5, p = G.p; e.t += dt;
   for (const f of S5.flores) { const k = clamp((e.t - f.d) / 1.2, 0, 1); f.s.scale.setScalar(k * f.k); }
-  for (const v of S5.voadores) { v.a += dt * 0.6; v.s.position.set(p.x + Math.cos(v.a) * v.r, chao(p.x, p.z) + v.h + Math.sin(e.t * 2 + v.a) * 0.8, p.z + Math.sin(v.a) * v.r); }
+  for (const v of S5.voadores) { v.a += dt * 0.6; v.s.position.set(p.x + Math.cos(v.a) * v.r, chao(p.x, p.z) + v.h + Math.sin(e.t * 2 + v.a) * 0.8, p.z + Math.sin(v.a) * v.r); v.s.rotation.y = -v.a - Math.PI / 2; animar5(v.v, dt, true); }
   G.dist = Math.min(80, 30 + e.t * 7);
   if (e.t > 8.5 && !e.falou) {
     e.falou = true; const n = nomeJogador5();
@@ -1969,7 +2494,7 @@ function criarTemas() {
   if (F.capoeira) add("capoeira", F.capoeira, "decisao", F.capoeira.passos, { txt: "Conversar com o produtor" });
   if (F.numero === 5) {
     Object.assign(TEMA.tex, { presente: iconeMarca("#6da7d3", "★"), flor: iconeMarca("#ef6f9b", "✿"), teia: iconeMarca("#3f9b4f", "?"), uc: iconeMarca("#2e7d3a", "♣"), gente: iconeMarca("#e0782f", "!"), noite: iconeMarca("#3a3a6a", "☾"), boato: iconeMarca("#c8413b", "?"), anta: iconeMarca("#5a4a3a", "!") });
-    const grupo = (lista, id, tex, txt) => { for (const o of lista || []) add(id, o, "decisao", o.passos, { tex, txt: txt(o), carta: o.carta, bicho: o.bicho, quem: o.quem }); };
+    const grupo = (lista, id, tex, txt) => { for (const o of lista || []) add(id, o, "decisao", o.passos, { tex, txt: txt(o), carta: o.carta, bicho: o.bicho, quem: o.quem, poli: o.poli, grupo: o.grupo, titulo: o.titulo, src: o }); };
     grupo(F.presentes, "presentes", "presente", o => `Receber o presente: ${o.titulo.replace("Presente da ", "")}`);
     grupo(F.flores, "flores", "flor", o => o.titulo);
     if (F.teia) add("teia", F.teia, "decisao", F.teia.passos, { tex: "teia", txt: "Montar a teia alimentar" });
@@ -1979,6 +2504,7 @@ function criarTemas() {
     grupo(F.gente, "gente", "gente", o => `Conversar: ${o.titulo}`);
     grupo(F.noite, "noite", "noite", o => o.titulo);
     grupo(F.boatos, "boatos", "boato", o => `Checar: ${o.titulo}`);
+    grupo(F.jequitiba, "jequitiba", "uc", o => `Conhecer: ${o.titulo}`);
     if (F.anta) add("anta", F.anta, "decisao", F.anta.passos, { tex: "anta", txt: "Acompanhar a anta da REGUA" });
   }
   for (const pj of F.projetos || []) { const s = placaTexto(`${pj.nome.toUpperCase()} · ${pj.desc.split("·")[0].trim()}`, "#5a8f3a", 0.022); s.renderOrder = 5; fixar(s, pj.x, pj.y, 0.6); cena.add(s); TEMA.itens.push({ id: "placa", x: pj.x, y: pj.y, tipo: "placa", spr: s, ok: true }); }
@@ -1991,7 +2517,9 @@ function temaPerto(p) {
   return it ? { tipo: "tema", alvo: it, txt: it.txt, rotulo: "Ver", dica: true } : null;
 }
 function feitoTema(it) {
-  if (it.carta) mostrarCarta(it.carta);
+  if (F.numero === 5 && it.id === "gente") aviso(`Nova carta da Gente da teia: ${it.titulo}.`, 3);
+  else if (F.numero === 5 && it.id === "ucs") { mostrarCarta(cartaUC5(it)); piscarUC5(it); }
+  else if (it.carta) mostrarCarta(it.carta);
   it.ok = true; it.spr.material.map = TEMA.tex.ok; if (it.fum) it.fum.visible = false; G.pontos += 100;
   const id = it.tipo === "entrega" ? it.req : it.id, l = itensDe(id), n = l.filter(x => x.ok).length;
   if (G.desafios[id]) G.desafios[id].n = n;
@@ -2325,10 +2853,10 @@ function chamarAjuda() {
   if (!G || modo !== "jogo" || voando()) return;
   const lista = ajudantesDoCapitulo(); if (!lista.length) return;
   if (AJUDA.cool > 0) return aviso(`Os ajudantes estão descansando. Chame de novo em ${Math.ceil(AJUDA.cool)} s.`, 2.5);
-  const p = G.p, fogo = F.numero === 4 && fogoPerto(p, 12);
+  const p = G.p, fogo = (F.numero === 4 && fogoPerto(p, 12)) || (F.numero === 5 && fogoPerto5(p, 16));
   const PODER = { hidrosfera: fogo ? "apaga o fogo com o jato d'água" : "água fresca: +1 vida", atmosfera: fogo ? "chama a chuva sobre o fogo" : "sopro do alto: abre a névoa em volta", litosfera: fogo ? "faz um aceiro de pedras" : "escudo de pedra: 20 s sem se machucar", pirosfera: "luz e calor para as plantas: +40 pontos" };
   escolher({ tag: "Chamar ajuda", titulo: "Quem vem ajudar?", texto: `Os heróis dos capítulos anteriores ajudam por alguns segundos e voltam. O herói deste capítulo continua sendo a ${NOMES[F.heroi]}.`, livre: true,
-    op: [...lista.map(h => ({ t: `${NOMES[h]}: ${PODER[h]}`, h })), { t: "Cancelar", h: null }] }, (o) => { if (o.h) usarAjudante(o.h, fogo); });
+    op: [...lista.filter(h => !(fogo && F.numero === 5 && h === "pirosfera")).map(h => ({ t: `${NOMES[h]}: ${PODER[h]}`, h })), { t: "Cancelar", h: null }] }, (o) => { if (o.h) usarAjudante(o.h, fogo); });
 }
 function aparecerAjudante(id, x, z) {
   if (AJUDA.e) PERS[AJUDA.e.id].spr.visible = false;
@@ -2337,6 +2865,7 @@ function aparecerAjudante(id, x, z) {
 }
 function usarAjudante(h, fogo) {
   AJUDA.cool = 40; const p = G.p;
+  if (fogo && F.numero === 5) { aparecerAjudante(h, fogo.x + 2.5, fogo.z + 1.5); AJUDA.e.vida = 5; apagar5(fogo, h); return; }
   if (fogo) { aparecerAjudante(h, fogo.x + 2.5, fogo.z + 1.5); AJUDA.e.vida = 5; apagarCom(fogo, h); return; }
   aparecerAjudante(h, p.x + 1.6, p.z + 1.2);
   if (h === "hidrosfera") { if (G.vidas < G.vmax) { G.vidas++; aviso("A Hidrosfera trouxe água fresca: +1 vida!", 3); } else { G.pontos += 30; aviso("Água fresca! As vidas já estavam cheias (+30 pontos).", 3); } }
@@ -2834,7 +3363,7 @@ function novaPartida() {
   F.marcaHeroi.visible = false;
   reiniciarEsgotos();
   for (const n of F.nucleos) { n.mat.color.set(0x7c6b3e); n.mat.opacity = 0.42; n.limpo = false; n.limpoT = 0; }
-  G.bonus1000 = G.bonusTodas = false; G.vizVisto = "";
+  G.metasNasc = new Set(); G.vizVisto = "";
   F.lixoObj.forEach(l => { l.pego = false; l.o.visible = true; l.brilho.visible = true; });
   F.fogoObj.forEach(f => { f.vida = 1; f.s.visible = f.fum.visible = true; f.s.scale.set(4.2, 5.6, 1); });
   F.placa.visible = false;
@@ -2926,12 +3455,13 @@ function contexto() {
   const cano = F.esgoto.find(e => e.aberto && Math.hypot(e.x - p.x, e.y - p.z) < 6);
   if (cano) return { tipo: "cano", alvo: cano, txt: "Fechar o cano de esgoto" };
   const muda = F.mudaObj.find(m => !m.plantada && Math.hypot(m.x - p.x, m.z - p.z) < 4);
-  if (muda) return { tipo: "muda", alvo: muda, txt: F.numero === 5 ? "Plantar a muda nativa do corredor" : F.numero === 4 ? "Plantar a muda de Mata Atlântica" : F.numero === 2 ? "Plantar a muda na encosta" : "Plantar a muda de mata ciliar" };
+  if (muda) return { tipo: "muda", alvo: muda, txt: F.numero === 5 ? (p.id === "biosfera" ? "Fazer a mata brotar no corredor" : "Plantar a muda nativa do corredor") : F.numero === 4 ? "Plantar a muda de Mata Atlântica" : F.numero === 2 ? "Plantar a muda na encosta" : "Plantar a muda de mata ciliar" };
   if (F.margem && !DES("margem").feito && Math.hypot(F.margem.x - p.x, F.margem.y - p.z) < 16) return { tipo: "placa", txt: "Fincar a placa da margem direita" };
-  if (F.numero === 5) { const t5 = temaPerto(p); if (t5) return t5; }
+  if (F.numero === 5) { const c5 = contexto5(p); if (c5) return c5; const t5 = temaPerto(p); if (t5) return t5; }
   if (F.numero === 4) { const c4 = contexto4(p); if (c4) return c4; const c2 = contexto2(p); if (c2) return c2; }
   if (F.numero === 3) { const c3 = contexto3(p); if (c3) return c3; const c2 = contexto2(p); if (c2) return c2; }
   if (F.numero === 2) { const c2 = contexto2(p); if (c2) return c2; }
+  if (F.numero === 5 && p.id === "biosfera") return { tipo: "brotar", txt: "Fazer a mata brotar" };
   if (p.id === "hidrosfera") return { tipo: "jato", txt: "Jato d'água (segure)" };
   return { tipo: "pulo", txt: "Pular" };
 }
@@ -2941,17 +3471,29 @@ function acao(apertou) {
   if (!apertou) { G.p.jato = false; return; }
   const c = contexto(), p = G.p;
   if (c.tipo === "cano") return fecharCano(c.alvo);
-  if (c.tipo === "muda") return plantar(c.alvo);
+  if (c.tipo === "muda") { if (F.numero === 5 && p.id === "biosfera") brotar5(c.alvo.x, c.alvo.z, true); return plantar(c.alvo); }
   if (c.tipo === "placa") return fincarPlaca();
   if (c.tipo === "chamarHeroi") { trocarPara(F.heroi); return aviso(`${NOMES[F.heroi]} no comando: essa missão é dela!`, 2.5); }
   if (acaoSurpresa(c)) return;
   if (acaoParapente(c)) return;
   if (F.numero === 3 && acao3(c)) return;
   if (F.numero === 4 && acao4(c)) return;
+  if (F.numero === 5 && acao5(c)) return;
   if (F.numero === 5 && acaoTema(c)) return;
   if (acao2(c)) return;
   if (c.tipo === "pulo" && p.pulo <= 0 && p.dano <= 0) { p.pulo = 0.75; som("pulo"); }
   if (c.tipo === "jato") { p.jato = true; som("jato"); }
+}
+// metas das nascentes (todos os capítulos): 5 conclui o desafio; depois, níveis com bônus crescentes até todas
+const METAS_NASC = [[100, 500], [300, 1000], [500, 1500], [1000, 3000], [1500, 4000], [2000, 5000]];
+function proximaMetaNasc() { const n = G.nasc.size; for (const [m] of METAS_NASC) if (n < m) return m; return D.nascentes.length; }
+function metasNascentes() {
+  const n = G.nasc.size; G.metasNasc = G.metasNasc || new Set();
+  for (const [m, b] of METAS_NASC) if (n >= m && !G.metasNasc.has(m)) {
+    G.metasNasc.add(m); G.pontos += b; som("desafio");
+    aviso(`Nível das nascentes: ${m.toLocaleString("pt-BR")} descobertas! Bônus de ${b.toLocaleString("pt-BR")} pontos. Próxima meta: ${proximaMetaNasc().toLocaleString("pt-BR")}.`, 5);
+  }
+  if (n >= D.nascentes.length && !G.metasNasc.has("todas")) { G.metasNasc.add("todas"); G.pontos += 10000; som("desafio"); aviso(`Todas as ${D.nascentes.length.toLocaleString("pt-BR")} nascentes! Bônus máximo de 10.000 pontos.`, 6); }
 }
 function fecharCano(e) {
   e.aberto = false; G.pontos += 60; som("item"); e.tampa.visible = true;
@@ -3148,8 +3690,7 @@ function atualizar(dt) {
     if (Math.hypot(x - p.x, z - p.z) < 2.4) {
       G.nasc.add(i); G.pontos += 40; som("item"); nascMesh.setColorAt(n, new THREE.Color(0xffffff)); nascMesh.instanceColor.needsUpdate = true;
       const d = DES("nascentes"); d.n = Math.min(5, G.nasc.size);
-      if (G.nasc.size >= 1000 && !G.bonus1000) { G.bonus1000 = true; G.pontos += 5000; som("desafio"); aviso("1.000 nascentes descobertas! Bônus de 5.000 pontos.", 5); }
-      if (G.nasc.size >= D.nascentes.length && !G.bonusTodas) { G.bonusTodas = true; G.pontos += 5000; som("desafio"); aviso(`Todas as ${D.nascentes.length.toLocaleString("pt-BR")} nascentes! O bônus dobrou: mais 5.000 pontos.`, 6); }
+      metasNascentes();
       if (!d.feito && G.nasc.size >= 5) concluirDesafio("nascentes", "Você descobriu 5 nascentes! O Atlas registra 2.531 nascentes no município (p. 77), e o mapa do jogo mostra as 2.529 do levantamento: elas são surgências naturais de águas subterrâneas.");
       else if (!d.feito) aviso(`Nascente descoberta (${G.nasc.size}/5). Altitude: ${Math.round(altEm(x, z)).toLocaleString("pt-BR")} m. A água subterrânea brota aqui e forma um riacho.`);
       else if (d.falta && G.nasc.size <= 20) aviso(`Nascente descoberta! Já são ${G.nasc.size.toLocaleString("pt-BR")}.`, 2);
@@ -3182,7 +3723,7 @@ function atualizar(dt) {
   if (F.numero === 2) atualizarFase2(dt, p, gx, gz);
   if (F.numero === 3) atualizarFase3(dt, p, gx, gz);
   if (F.numero === 4) atualizarFase4(dt, p, gx, gz);
-  if (F.numero === 5) { atualizarFase5(dt, p); atualizarNoite5(dt); atualizarReuniao5(dt); }
+  if (F.numero === 5) { atualizarFase5(dt, p); atualizarNoite5(dt); atualizarReuniao5(dt); atualizarUC5(dt); atualizarExtras5(dt, p); }
   if (TEMA.itens.length) atualizarTemas(dt, p);
   atualizarEscolas(p); atualizarAjuda(dt); atualizarFarois(p);
   if (dd.encontro && !dd.encontro.feito && Math.hypot(F.encontroRios[0][0] - p.x, F.encontroRios[0][1] - p.z) < 26)
@@ -3274,6 +3815,7 @@ function mostrarCarta(c) {
   $("toast-tag").style.background = c.tipo === "atlas" ? "" : c.tipo === "patrimonio" || c.tipo === "especie" ? "#3f9b4f" : c.tipo === "gente" ? "#e0782f" : "var(--azul)";
   if (c.tipo === "patrimonio") checarPatrimonio();
   $("toast-tit").textContent = c.titulo; $("toast-txt").textContent = c.texto;
+  if (c.cientifico) { const i = document.createElement("i"); i.className = "nome-cient"; i.textContent = c.cientifico; $("toast-txt").append(document.createElement("br"), "Nome científico: ", i); }
   const abre = F.gotas.filter(g => g.chaves.includes(c.titulo) && !g.feita && F.cartas.some(x => x.titulo === c.titulo && x === c));
   const liberou = abre.filter(g => g.chaves.every(t => F.cartas.find(x => x.titulo === t).pego));
   $("toast-pag").textContent = (c.pagina ? `Atlas Macacu, p. ${c.pagina}. ` : "") + (liberou.length ? `${F.item.Um} liberada: ${liberou.map(g => g.tema).join(", ")}!` : abre.length ? `Esta carta é chave da ${F.item.um} “${abre[0].tema}”.` : "");
@@ -3431,7 +3973,7 @@ function abrirMissoes() {
   }
   h += `<p class="missoes-tit" style="margin-top:14px">${F.numero === 5 ? "Desafios da Biosfera" : F.numero === 4 ? "Desafios da Pirosfera" : F.numero === 3 ? "Desafios da Litosfera" : F.numero === 2 ? "Desafios do clima" : "Desafios da bacia"} (${Object.values(G.desafios).filter(d => d.feito).length}/${F.desafios.length})</p>`;
   for (const d of F.desafios) {
-    const s = G.desafios[d.id], prog = d.id === "nascentes" ? ` (${G.nasc.size}/5)` : d.id === "limpo" ? ` (${F.nucleos.map(n => `${n.nome} ${n.limpo ? "✓" : "○"}`).join(", ")}; ${F.esgoto.filter(e => !e.aberto).length}/${F.esgoto.length} canos, ${F.lixoObj.filter(l => l.pego).length}/${F.lixoObj.length} lixos)` : d.id === "fogo" ? ` (${F.fogoObj.filter(f => f.vida <= 0).length}/${F.fogoObj.length} focos)` : d.id === "patrimonio" ? ` (${F.cartas.filter(c => c.tipo === "patrimonio" && c.pego).length}/${F.cartas.filter(c => c.tipo === "patrimonio").length})` : d.id === "agro" ? ` (${F.mudaObj.filter(m => m.plantada).length}/6 mudas)` : progressoTema(d) !== null ? progressoTema(d) : F.numero === 5 ? progresso5(d) : F.numero === 4 ? progresso4(d) : F.numero === 3 ? progresso3(d) : F.numero === 2 ? progresso2(d) : "";
+    const s = G.desafios[d.id], prog = d.id === "nascentes" ? (G.nasc.size < 5 ? ` (${G.nasc.size}/5)` : ` (${G.nasc.size.toLocaleString("pt-BR")}; próximo nível: ${proximaMetaNasc().toLocaleString("pt-BR")})`) : d.id === "limpo" ? ` (${F.nucleos.map(n => `${n.nome} ${n.limpo ? "✓" : "○"}`).join(", ")}; ${F.esgoto.filter(e => !e.aberto).length}/${F.esgoto.length} canos, ${F.lixoObj.filter(l => l.pego).length}/${F.lixoObj.length} lixos)` : d.id === "fogo" ? ` (${F.fogoObj.filter(f => f.vida <= 0).length}/${F.fogoObj.length} focos)` : d.id === "patrimonio" ? ` (${F.cartas.filter(c => c.tipo === "patrimonio" && c.pego).length}/${F.cartas.filter(c => c.tipo === "patrimonio").length})` : d.id === "agro" ? ` (${F.mudaObj.filter(m => m.plantada).length}/6 mudas)` : progressoTema(d) !== null ? progressoTema(d) : F.numero === 5 ? progresso5(d) : F.numero === 4 ? progresso4(d) : F.numero === 3 ? progresso3(d) : F.numero === 2 ? progresso2(d) : "";
     h += `<div class="missao${s.feito ? " ok" : ""}"><span class="st">${s.feito ? "✓" : ""}</span><div><b>${esc(d.nome)}${prog}</b><span>${esc(d.txt)}</span></div>${s.feito ? "" : `<button data-alvo="${d.id}" class="${G.alvoEscolhido === d.id ? "ativo" : ""}">Seguir</button>`}</div>`;
   }
   if (F.numero === 5) h += missoes5();
@@ -3641,7 +4183,7 @@ async function fimDeJogo(venceu) {
   if (proxCap) { $("btn-proximo").textContent = `Seguir para o capítulo ${proxCap.n}`; $("btn-proximo").onclick = () => irCap(proxCap.n); }
   $("fim-tit").innerHTML = venceu ? `Capítulo ${F.numero} <b>concluído!</b>` : "Fim da <b>expedição</b>";
   $("l-fim-gotas").textContent = F.item.Varias;
-  $("fim-sub").textContent = (venceu ? (F.numero === 5 ? `A teia da vida está costurada! A Biosfera chegou ao Pico da Caledônia com a Força da teia em ${forca5()}%. Água, ar, rocha, calor e vida: a expedição está completa. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 4 ? `As cinco esferas juntas no Pico da Caledônia! Água, ar, rocha e calor fazem a paisagem do município. Agora a vida vai nascer desse encontro: o capítulo 5 é da Biosfera. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 3 ? `Você, a Hidrosfera, a Atmosfera e a Litosfera completaram todas as pedrinhas e desafios e chegaram ao Pico da Caledônia! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 2 ? `Você, a Hidrosfera e a Atmosfera completaram todas as nuvenzinhas e desafios e chegaram ao alto da serra! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : `Você e a Hidrosfera completaram todas as gotas e desafios e chegaram à nascente do rio Macacu! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.`) : "As vidas acabaram. Leia as cartas com atenção e tente de novo!") + (nivel === 2 ? " Modo difícil: pontos ×1,5." : "") + ` Nascentes descobertas: ${G.nasc.size.toLocaleString("pt-BR")} de ${D.nascentes.length.toLocaleString("pt-BR")}${G.bonusTodas ? " (bônus em dobro!)" : G.bonus1000 ? " (bônus de 1.000 nascentes!)" : ""}.`;
+  $("fim-sub").textContent = (venceu ? (F.numero === 5 ? `A teia da vida está costurada! A Biosfera chegou ao Pico da Caledônia com a Força da teia em ${forca5()}%.${medalhasTxt5() ? ` Medalhas: ${medalhasTxt5()}.` : ""} Água, ar, rocha, calor e vida: a expedição está completa. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 4 ? `As cinco esferas juntas no Pico da Caledônia! Água, ar, rocha e calor fazem a paisagem do município. Agora a vida vai nascer desse encontro: o capítulo 5 é da Biosfera. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 3 ? `Você, a Hidrosfera, a Atmosfera e a Litosfera completaram todas as pedrinhas e desafios e chegaram ao Pico da Caledônia! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 2 ? `Você, a Hidrosfera e a Atmosfera completaram todas as nuvenzinhas e desafios e chegaram ao alto da serra! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : `Você e a Hidrosfera completaram todas as gotas e desafios e chegaram à nascente do rio Macacu! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.`) : "As vidas acabaram. Leia as cartas com atenção e tente de novo!") + (nivel === 2 ? " Modo difícil: pontos ×1,5." : "") + ` Nascentes descobertas: ${G.nasc.size.toLocaleString("pt-BR")} de ${D.nascentes.length.toLocaleString("pt-BR")}${G.metasNasc && G.metasNasc.has("todas") ? " (todas: bônus máximo!)" : G.metasNasc && G.metasNasc.size ? ` (nível ${Math.max(...[...G.metasNasc].filter(x => typeof x === "number")).toLocaleString("pt-BR")} alcançado)` : ""}.`;
   $("fim-pontos").textContent = pontos.toLocaleString("pt-BR"); $("fim-tempo").textContent = fmtTempo(G.tempo);
   $("fim-acertos").textContent = `${ng}/${F.gotas.length}`; $("fim-cartas").textContent = `${nc}/${F.cartas.length}`; $("fim-desafios").textContent = `${nd}/${F.desafios.length}`;
   $("revisao").innerHTML = G.erros.length ? `<div class="revisao"><h3>Para revisar</h3><ul>${G.erros.map(e => `<li><b>${esc(e.q)}</b> Resposta: <em>${esc(e.certa)}</em>. ${esc(e.ex)}</li>`).join("")}</ul></div>` : "";
@@ -3714,5 +4256,5 @@ if (EDITOR) pronto.then(() => {
   for (const l of ROT) l.s.visible = true;
   ajustar(); window.__motorPronto?.(MOTOR);
 });
-window.__jogo = { P5, S5, forca5, finalCap5, abrirDiploma, diplomaLiberado, AGUAS, get farol() { return farol; }, get cena() { return cena; }, get cam() { return cam; }, THREE, contexto, ROCHAS, RX, verificarHeroi, encontrarHeroi, finalFase, infoSurpresa, ESC, ESG, AJUDA, chamarAjuda, usarAjudante, TEMA, SURP, escolher, ligarCamada, P4, trocarPara, tipoLugar, novoFogo, faisca: () => faisca(G.p), L3, abrirTempo, trocarTatuagem, ponteEm: (x, z) => ponteEm(x, z), aguaP: (x, z) => aguaP(x, z), aguaEm: (x, z) => aguaEm(x, z), get D() { return D; }, get cena() { return cena; }, get renderer() { return renderer; }, get cam() { return cam; }, get G() { return G; }, get modo() { return modo; }, F, avancar, trocar, acao, abrirMissoes, fecharMissoes, mudarExagero,
+window.__jogo = { P5, S5, E5, R5, B5, M5, PG5, medalhasTxt5, forca5, finalCap5, abrirDiploma, diplomaLiberado, AGUAS, get farol() { return farol; }, get cena() { return cena; }, get cam() { return cam; }, THREE, contexto, ROCHAS, RX, verificarHeroi, encontrarHeroi, finalFase, infoSurpresa, ESC, ESG, AJUDA, chamarAjuda, usarAjudante, TEMA, SURP, escolher, ligarCamada, P4, trocarPara, tipoLugar, novoFogo, faisca: () => faisca(G.p), L3, abrirTempo, trocarTatuagem, ponteEm: (x, z) => ponteEm(x, z), aguaP: (x, z) => aguaP(x, z), aguaEm: (x, z) => aguaEm(x, z), get D() { return D; }, get cena() { return cena; }, get renderer() { return renderer; }, get cam() { return cam; }, get G() { return G; }, get modo() { return modo; }, F, avancar, trocar, acao, abrirMissoes, fecharMissoes, mudarExagero,
   HD, CAMPO, AMB, PARA, ir: (x, z) => { G.p.x = x; G.p.z = z; povoar(x, z); G.ultimoPovoar = { x, z }; }, nivel: n => nivel = n, AGUAS, tempo: e => { if (G.clima) { G.clima.i = TEMPOS.findIndex(t => t.e === e); G.clima.t = 0; } } };

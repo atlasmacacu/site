@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=6">
-<link rel="stylesheet" href="css/jogo3d.css?v=22">
+<link rel="stylesheet" href="css/jogo3d.css?v=24">
 
 
 <!-- App do jogo: instalar com ícone próprio e prévia do link (ver data/apps.json) -->
@@ -333,7 +333,7 @@
 <script src="js/fase2.js?v=8"></script>
 <script src="js/fase3.js?v=4"></script>
 <script src="js/fase4.js?v=5"></script>
-<script src="js/fase5.js?v=3"></script>
+<script src="js/fase5.js?v=5"></script>
 <script src="js/carreira.js?v=4"></script>
 <script src="js/edicao.js?v=3"></script>
 <script type="module">
@@ -342,9 +342,9 @@
   if (!["editor", "previa", "hudedit"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=3").catch(() => {}); import("../assets/js/recordes.js?v=2").catch(() => {}); }
   // o jogo aplica a edição publicada (se houver) antes de começar; o editor (editor.html) usa o rascunho
   (async () => {
-    if (new URLSearchParams(location.search).has("editor")) { await import("./js/editor.js?v=2"); return; }
+    if (new URLSearchParams(location.search).has("editor")) { await import("./js/editor.js?v=5"); return; }
     try { await EDICAO.prepararJogo("expedicao"); } catch (e) { console.warn(e); }
-    await import("./js/jogo.js?v=48");
+    await import("./js/jogo.js?v=50");
   })();
 </script>
 </body>
