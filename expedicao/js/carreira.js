@@ -9,8 +9,7 @@
  *   "carreira" — o jogo abre no próximo capítulo do jogador; os seguintes ficam travados até ele concluir.
  *   "livre"    — escolher qualquer capítulo que já está no ar.
  *
- * Para lançar o capítulo 5: crie js/fase5.js (window.FASE5), carregue-o no index.html antes deste
- * arquivo e apague "embreve: true" dele abaixo. O nome e o texto do capítulo 5 são provisórios.
+ * Um capítulo novo: crie js/faseN.js (window.FASEN), carregue-o no index.html antes deste arquivo e acrescente-o em CAPS.
  */
 (function () {
   const CHAVE = "expedicao_carreira", MODO = "expedicao_modo", VER = "10.12.2";
@@ -19,7 +18,7 @@
     { n: 2, nome: "Os humores da Atmosfera", heroi: "atmosfera", desc: "Tempo e clima, chuvas, riscos e mudanças globais. Continua o mapa do capítulo 1." },
     { n: 3, nome: "A pele da Terra", heroi: "litosfera", desc: "Litosfera: rochas, tempo geológico, relevo, solos e geopatrimônio." },
     { n: 4, nome: "O calor que vem de dentro", heroi: "pirosfera", desc: "Pirosfera: magma, tempo geológico, queimadas e Mata Atlântica." },
-    { n: 5, nome: "Capítulo 5", heroi: "lontrilha", desc: "Em breve, a última parte da expedição.", embreve: true }
+    { n: 5, nome: "A teia da vida", heroi: "biosfera", desc: "Biosfera: biodiversidade, teia alimentar, unidades de conservação e a gente que vive com a mata." }
   ];
   const noAr = c => !c.embreve && !!window[c.n === 1 ? "FASE" : "FASE" + c.n];
   const limpa = nome => String(nome || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
@@ -39,7 +38,7 @@
   function liberado(nome, n) { if (!disponiveis().includes(n)) return false; return !!feitos(nome)[n] || n === proximo(nome); }
   function juntar(a, b) {   // junta dois registros de capítulos feitos, ficando com o melhor de cada
     const o = Object.assign({}, b || {}, a || {});
-    for (const n of Object.keys(b || {})) if (a && a[n]) o[n] = Object.assign({}, b[n], a[n], { pontos: Math.max(+a[n].pontos || 0, +b[n].pontos || 0), cartas: Math.max(+a[n].cartas || 0, +b[n].cartas || 0) });
+    for (const n of Object.keys(b || {})) if (a && a[n]) o[n] = Object.assign({}, b[n], a[n], { pontos: Math.max(+a[n].pontos || 0, +b[n].pontos || 0), cartas: Math.max(+a[n].cartas || 0, +b[n].cartas || 0), carreira: !!(a[n].carreira || b[n].carreira) });
     return o;
   }
 
@@ -69,7 +68,7 @@
     const k = chaveDe(nome); if (!k) return;
     const d = ler(); const j = d.jogadores[k] || (d.jogadores[k] = { feitos: {} });
     const antes = j.feitos[n] || {}, agora = Object.assign({ data: new Date().toISOString().slice(0, 10) }, info || {});
-    agora.pontos = Math.max(+antes.pontos || 0, +agora.pontos || 0); agora.cartas = Math.max(+antes.cartas || 0, +agora.cartas || 0);
+    agora.pontos = Math.max(+antes.pontos || 0, +agora.pontos || 0); agora.carreira = !!(antes.carreira || agora.carreira); agora.cartas = Math.max(+antes.cartas || 0, +agora.cartas || 0);
     j.feitos[n] = Object.assign({}, antes, agora); if (!contaAtual()) j.nome = String(nome).trim();
     gravar(d); subir(j.feitos);
   }

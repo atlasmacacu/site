@@ -7,8 +7,8 @@ import { salvar, listar, online } from "./ranking.js?v=3";
    ===================================================================== */
 const CFG = window.JOGO_CONFIG || {};
 // capítulo escolhido no menu (?cap=2 ou o último escolhido)
-const CAP = (() => { let c = 1; try { c = +(new URLSearchParams(location.search).get("cap") || (window.CARREIRA ? CARREIRA.capInicial() : localStorage.getItem("expedicao_cap")) || 1); } catch {} return c === 4 && window.FASE4 ? 4 : c === 3 && window.FASE3 ? 3 : c === 2 && window.FASE2 ? 2 : 1; })();
-const F = CAP === 4 ? window.FASE4 : CAP === 3 ? window.FASE3 : CAP === 2 ? window.FASE2 : window.FASE;
+const CAP = (() => { let c = 1; try { c = +(new URLSearchParams(location.search).get("cap") || (window.CARREIRA ? CARREIRA.capInicial() : localStorage.getItem("expedicao_cap")) || 1); } catch {} return c === 5 && window.FASE5 ? 5 : c === 4 && window.FASE4 ? 4 : c === 3 && window.FASE3 ? 3 : c === 2 && window.FASE2 ? 2 : 1; })();
+const F = CAP === 5 ? window.FASE5 : CAP === 4 ? window.FASE4 : CAP === 3 ? window.FASE3 : CAP === 2 ? window.FASE2 : window.FASE;
 // perfil do aparelho: "celular" (leve) ou "pc" (mais detalhe). Só muda gráficos; regras e colisões são iguais.
 function recomendarPerfil() { const toque = matchMedia("(pointer:coarse)").matches, pequeno = Math.min(screen.width, screen.height) < 820, mem = navigator.deviceMemory || 8; return toque || pequeno || mem <= 4 ? "celular" : "pc"; }
 const PERFIL = (() => { let p = null; try { p = new URLSearchParams(location.search).get("modo") || localStorage.getItem("expedicao_perfil"); } catch {} return p === "celular" || p === "pc" ? p : recomendarPerfil(); })();
@@ -19,7 +19,7 @@ F.agro ??= { rio: [], mudas: F.mudas || [], nuvens: [], dir: [] };
 F.item ??= { um: "gota", varias: "gotas", Um: "Gota", Varias: "Gotas", dono: "da Hidrosfera" };
 F.desafioHeroi ??= "limpo"; F.mudasId = F.mudasId || (F.numero === 2 ? "encostas" : "agro");
 F.amostras ??= []; F.trincheiras ??= []; F.geossitios ??= []; F.degraus ??= []; F.escarpa ??= []; F.tempo ??= []; F.sinais ??= []; F.eras ??= [];
-const NOMES = { lontrilha: "Lontrilha", hidrosfera: "Hidrosfera", atmosfera: "Atmosfera", litosfera: "Litosfera", pirosfera: "Pirosfera" };
+const NOMES = { lontrilha: "Lontrilha", hidrosfera: "Hidrosfera", atmosfera: "Atmosfera", litosfera: "Litosfera", pirosfera: "Pirosfera", biosfera: "Biosfera" };
 const DES = id => (G && G.desafios[id]) || { feito: true, n: 0, falta: true };   // desafio que não existe neste capítulo
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -187,7 +187,7 @@ function som(tipo) {
    ===================================================================== */
 const FOLHA = {};
 // carregamento com barra de progresso (bytes baixados + etapas de montagem do mapa)
-const TAM = { "mapa/dados.json": 1457942, "mapa/textura.jpg": 2126727, "img/lontrilha.webp": 1.2e6, "img/hidrosfera.webp": 0.78e6, "img/atmosfera.webp": CAP >= 2 ? 0.53e6 : 0, "img/litosfera.webp": CAP >= 3 ? 0.6e6 : 0, "img/pirosfera.webp": CAP >= 4 ? 0.79e6 : 0, "mapa/lito.png": 0.03e6, "mapa/altitude.png": 231010, "mapa/clima.png": 0.07e6, "mapa/grade.png": 0.04e6, "mapa/agua.png": 21134, "mapa/afl.png": 0.012e6, "mapa/viz.png": 0.004e6, "mapa/detalhe.png": 0.045e6 };
+const TAM = { "mapa/dados.json": 1457942, "mapa/textura.jpg": 2126727, "img/lontrilha.webp": 1.2e6, "img/hidrosfera.webp": 0.78e6, "img/atmosfera.webp": CAP >= 2 ? 0.53e6 : 0, "img/litosfera.webp": CAP >= 3 ? 0.6e6 : 0, "img/pirosfera.webp": CAP >= 4 ? 0.79e6 : 0, "img/biosfera.webp": CAP >= 5 ? 2.52e6 : 0, "mapa/lito.png": 0.03e6, "mapa/altitude.png": 231010, "mapa/clima.png": 0.07e6, "mapa/grade.png": 0.04e6, "mapa/agua.png": 21134, "mapa/afl.png": 0.012e6, "mapa/viz.png": 0.004e6, "mapa/detalhe.png": 0.045e6 };
 const CARGA = { lido: {}, feitos: 0, etapas: 10, etapa: "baixando o mapa", pct: 0 };
 function progressoCarga() {
   let tot = 0, lido = 0; for (const k in TAM) { tot += TAM[k]; lido += Math.min(TAM[k], CARGA.lido[k] || 0); }
@@ -675,7 +675,7 @@ function mudarExagero() {
 const PERS = {};
 const ALTURA = 2.6;
 async function criarPersonagens() {
-  for (const id of ["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera"]) {
+  for (const id of ["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera", "biosfera"]) {
     if (!FOLHA[id]) continue; const meta = FOLHA[id].meta;
     const tex = new THREE.Texture(FOLHA[id].img); tex.needsUpdate = true; tex.colorSpace = THREE.SRGBColorSpace;
     const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.08, fog: false, depthTest: false, depthWrite: false }));
@@ -705,7 +705,7 @@ function ondas(e, y) {
 }
 function atualizarOndas(dt) { for (const o of ONDAS) { if (o.v <= 0) { o.m.visible = false; continue; } o.v -= dt * 0.9; o.m.visible = true; o.m.scale.setScalar(1 + (1 - o.v) * 2.2); o.m.material.opacity = 0.55 * o.v; } }
 function posicionarPersonagem(e) {
-  const p = PERS[e.id], voa = (G.voo || G.para) && e === G.p, hy = voa ? (G.voo ? G.voo.y : G.para.y) : chaoP(e.x, e.z), atmo = e.id === "atmosfera";
+  const p = PERS[e.id], voa = (G.voo || G.para) && e === G.p, hy = voa ? (G.voo ? G.voo.y : G.para.y) : (e === G.p && G.s5 && G.s5.tipo === "copa") ? G.s5.y : chaoP(e.x, e.z), atmo = e.id === "atmosfera";
   let anim = e.face, t = e.t, umaVez = false;
   if (e.pulo > 0) { anim = "pulo"; t = (0.75 - e.pulo); umaVez = true; }
   else if (e.dano > 0) { anim = "dano"; t = 0.8 - e.dano; umaVez = true; }
@@ -809,6 +809,7 @@ function criarObjetos() {
   });
   if (F.numero === 2) texGotaChave = iconeNuvem("#9aa8bf", "cadeado");
   if (F.numero === 3) { texGota = iconePedra("#c9b79c", "?"); texGotaBloq = iconePedra("#9a948b", "…"); texGotaFinal = iconePedra("#e0a45a", "!"); texHeroiMarca = iconePedra("#b98b5e", "★"); texGotaChave = iconePedra("#8f8a82", "cadeado"); }
+  if (F.numero === 5) { texGota = iconePedra("#6cc24a", "?"); texGotaBloq = iconePedra("#8fa88a", "…"); texGotaFinal = iconePedra("#3f9b4f", "!"); texHeroiMarca = iconePedra("#3f9b4f", "★"); texGotaChave = iconePedra("#7f9a7a", "cadeado"); }
   if (F.numero === 4) { texGota = iconePedra("#f08a3a", "?"); texGotaBloq = iconePedra("#a0846c", "…"); texGotaFinal = iconePedra("#ffb02e", "!"); texHeroiMarca = iconePedra("#e2552b", "★"); texGotaChave = iconePedra("#8f7a6a", "cadeado"); }
   texVida = canvasTex(96, 96, (c) => { c.fillStyle = "#e0483f"; c.strokeStyle = "#1d1d1b"; c.lineWidth = 5; c.beginPath(); c.moveTo(48, 84); c.bezierCurveTo(4, 52, 10, 10, 48, 30); c.bezierCurveTo(86, 10, 92, 52, 48, 84); c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.ellipse(32, 38, 7, 11, -0.5, 0, 7); c.fill(); });
   texMuda = canvasTex(96, 128, (c) => { c.fillStyle = "#7a5634"; c.beginPath(); c.ellipse(48, 112, 34, 12, 0, 0, 7); c.fill(); c.strokeStyle = "#3d7a2c"; c.lineWidth = 7; c.beginPath(); c.moveTo(48, 110); c.lineTo(48, 52); c.stroke(); c.fillStyle = "#5caa3c"; c.beginPath(); c.ellipse(30, 56, 18, 9, -0.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(66, 46, 18, 9, 0.5, 0, 7); c.fill(); c.fillStyle = "#fff"; c.strokeStyle = "#1d1d1b"; c.lineWidth = 4; c.beginPath(); c.arc(48, 18, 15, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#1d1d1b"; c.font = "900 22px Montserrat, sans-serif"; c.textAlign = "center"; c.fillText("+", 48, 26); });
@@ -842,6 +843,7 @@ function criarObjetos() {
   if (F.numero === 2) { F.marcaHeroi.scale.set(3, 2.4, 1); criarObjetosClima(); }
   if (F.numero === 3) { F.marcaHeroi.scale.set(3, 2.4, 1); for (const g of F.gotas) g.spr.scale.set(3.4, 2.7, 1); criarObjetos3(); }
   if (F.numero === 4) { F.marcaHeroi.scale.set(3, 2.4, 1); for (const g of F.gotas) g.spr.scale.set(3.4, 2.7, 1); criarObjetos4(); }
+  if (F.numero === 5) { F.marcaHeroi.scale.set(3, 2.4, 1); for (const g of F.gotas) g.spr.scale.set(3.4, 2.7, 1); criarObjetos5(); }
   criarTemas(); criarSurpresa(); criarEscolas(); criarRochas();
   // nascentes do Atlas (p. 77)
   nascMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.55, 0.3, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }), 400);
@@ -1623,6 +1625,320 @@ function objetivo4() {
 }
 
 /* =====================================================================
+   CAPÍTULO 5: A TEIA DA VIDA (Biosfera, Força da teia, ajudantes e escolta da anta)
+   ===================================================================== */
+const P5 = { bichos: {}, bicho: null, anta: null, destino: null, texCartaE: null };
+function texBicho(cor, nome) {
+  // ícone redondo do ajudante (o emoji é só um apoio visual; o nome aparece no aviso)
+  const EMO = { tatu: "🐾", beijaflor: "🐦", jatai: "🐝", araponga: "🐦", tucano: "🦜", morcego: "🦇", macaco: "🐒", gamba: "🐾", anta: "🌿" };
+  return canvasTex(128, 150, (c) => {
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(64, 142, 30, 6, 0, 0, 7); c.fill();
+    c.fillStyle = cor; c.strokeStyle = "#1d1d1b"; c.lineWidth = 6; c.beginPath(); c.arc(64, 70, 52, 0, 7); c.fill(); c.stroke();
+    c.font = "56px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(EMO[nome] || "🌿", 64, 72);
+  });
+}
+function forca5() {
+  if (!G || F.numero !== 5) return 0;
+  const nd = F.desafios.filter(d => G.desafios[d.id].feito).length, ng = F.gotas.filter(g => g.feita).length, ne = F.cartas.filter(c => c.tipo === "especie" && c.pego).length;
+  const ce = F.cartas.filter(c => c.tipo === "especie").length || 1;
+  return Math.min(100, Math.round(100 * (0.6 * nd / F.desafios.length + 0.15 * ng / F.gotas.length + 0.25 * Math.min(1, ne / ce))));
+}
+const ajudanteLivre = id => { const a = (F.ajudantes || []).find(x => x.id === id); return a && forca5() >= a.min; };
+function criarObjetos5() {
+  P5.texCartaE = iconeCarta("#3f9b4f", "ESPÉCIE");
+  for (const c of F.cartas) if (c.tipo === "especie" || c.tipo === "gente") c.spr.material.map = P5.texCartaE;
+  for (const a of F.ajudantes || []) { const s = sprite(texBicho(a.cor, a.id), 2.4); s.visible = false; s.material.depthTest = false; s.renderOrder = 21; cena.add(s); P5.bichos[a.id] = s; }
+  const d = F.anta; if (d) { P5.destino = fixar(sprite(iconeMarca("#3f9b4f", "★"), 3), d.destino[0], d.destino[1], 0.2); P5.destino.visible = false; cena.add(P5.destino); }
+  document.body.classList.add("cap5");
+}
+function iniciarFase5() {
+  P5.bicho = null; P5.anta = null; for (const id in P5.bichos) P5.bichos[id].visible = false; if (P5.destino) P5.destino.visible = false;
+  G.forcaVista = 0; G.viradaFeita = false;
+}
+// um ajudante aparece ao lado da personagem por alguns segundos
+function aparecerBicho(id, txt) {
+  const a = (F.ajudantes || []).find(x => x.id === id); if (!a) return;
+  if (!ajudanteLivre(id)) { aviso(`Quando a Força da teia chegar a ${a.min}%, o ajudante ${a.nome} vem ajudar. Por enquanto, a Lontrilha faz sozinha!`, 3.5); return; }
+  if (P5.bicho) P5.bichos[P5.bicho.id].visible = false;
+  P5.bicho = { id, t: 0, vida: 3.5 }; P5.bichos[id].visible = true; som("item");
+  aviso(txt || `${a.nome} veio ajudar: ${a.poder}!`, 3);
+}
+function iniciarEscolta(it) {
+  P5.anta = { x: it.x + 2, z: it.y + 2, it, avisouRua: false };
+  P5.bichos.anta.visible = true; P5.destino.visible = true; G.alvoEscolhido = "anta";
+  aviso("A anta está seguindo você! Leve-a até a estrela verde, na mata grande. Fuja das estradas.", 5);
+}
+function atualizarFase5(dt, p) {
+  const f = forca5(), el = $("forca-bar"); if (el) { el.style.width = f + "%"; $("forca-txt").textContent = f + "%"; }
+  // novos ajudantes liberados
+  if (f > (G.forcaVista || 0)) {
+    for (const a of F.ajudantes || []) if (a.min > (G.forcaVista || 0) && a.min <= f) aviso(`Força da teia: ${f}%! Novo ajudante: ${a.nome} (${a.poder}).`, 4);
+    G.forcaVista = f;
+  }
+  // a virada da Lontrilha
+  if (!G.viradaFeita && G.heroiNoTime && f >= 50 && modo === "jogo") { G.viradaFeita = true; falar(F.falas.virada); }
+  // ajudante pulando ao lado
+  if (P5.bicho) {
+    const b = P5.bicho; b.t += dt; b.vida -= dt; const s = P5.bichos[b.id];
+    const x = p.x + 1.8, z = p.z + 1.2; s.position.set(x, chao(x, z) + 0.3 + Math.abs(Math.sin(b.t * 6)) * 0.8, z);
+    if (b.vida <= 0) { s.visible = false; P5.bicho = null; }
+  }
+  // escolta da anta: ela segue o rastro da personagem
+  if (P5.anta) {
+    const a = P5.anta, alvo = G.rastro[Math.max(0, G.rastro.length - 28)] || [p.x, p.z], dx = alvo[0] - a.x, dz = alvo[1] - a.z, d = Math.hypot(dx, dz);
+    if (d > 80) { a.x = alvo[0]; a.z = alvo[1]; } else if (d > 3) { const v = Math.min(d, 18 * dt) / d; a.x += dx * v; a.z += dz * v; }
+    const s = P5.bichos.anta; s.visible = true; s.position.set(a.x, chao(a.x, a.z) + 0.3 + Math.abs(Math.sin(G.t * 5)) * 0.3, a.z);
+    if (P5.destino) P5.destino.position.y = chao(F.anta.destino[0], F.anta.destino[1]) + 0.2 + Math.sin(G.t * 3) * 0.3;
+    if (Math.hypot(a.x - F.anta.destino[0], a.z - F.anta.destino[1]) < 7) {
+      const it = a.it; P5.anta = null; s.visible = false; P5.destino.visible = false; if (G.alvoEscolhido === "anta") G.alvoEscolhido = null;
+      for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(tGeoArv, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); m.scale.setScalar(0.9); fixar(m, it.x + (F.anta.destino[0] - it.x) * (k + 1) / 5, it.y + (F.anta.destino[1] - it.y) * (k + 1) / 5, -0.05); cena.add(m); }
+      feitoTema(it);
+    }
+  }
+}
+// cartas de espécie: o Diário de campo
+function diario5() {
+  if (F.numero !== 5) return; const n = F.cartas.filter(c => c.tipo === "especie" && c.pego).length, d = G.desafios.diario; d.n = n;
+  if (!d.feito && n >= (F.diarioMeta || 15)) concluirDesafio("diario", `Você registrou ${n} espécies! Continue a coleção: o GBIF tem registros de cerca de 4.600 espécies em Cachoeiras de Macacu. Fotos do iNaturalist, feitas por cientistas cidadãos.`);
+  else if (!d.feito && n % 5 === 0) aviso(`Diário de campo: ${n} espécies registradas. Faltam ${(F.diarioMeta || 15) - n} para concluir o desafio.`, 3);
+}
+function plantar5(m, r) {
+  if (ajudanteLivre("tatu")) aparecerBicho("tatu", "O tatu-galinha cavou a cova! Ao cavar, ele também areja o solo.");
+  G.desafios.corredor.n = F.mudaObj.length - r;
+  if (r) return aviso(`Muda nativa plantada no corredor! Faltam ${r}. Com o corredor, os bichos passam de um pedaço de mata para o outro.`, 4);
+  concluirDesafio("corredor", "O corredor verde ligou os pedaços de mata! Agora bichos e sementes podem circular, e a floresta fica mais forte. É assim que a REGUA e o Projeto Ação Macacu, do Instituto Asa, restauram a mata no município. Nas estradas, o S.O.S Vida Silvestre monitora as travessias de fauna na RJ-116 para que os bichos cruzem sem ser atropelados.");
+}
+function alvoDesafio5(d, p) {
+  if (d.id === "diario") { const c = F.cartas.filter(c => c.tipo === "especie" && !c.pego).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0]; return c ? [c.x, c.y] : null; }
+  if (d.id === "corredor") { const m = F.mudaObj.filter(m => !m.plantada).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return m ? [m.x, m.z] : null; }
+  if (d.id === "anta" && P5.anta) return F.anta.destino;
+  return undefined;
+}
+function progresso5(d) {
+  if (d.id === "diario") return ` (${F.cartas.filter(c => c.tipo === "especie" && c.pego).length}/${F.diarioMeta || 15} espécies)`;
+  if (d.id === "corredor") return ` (${F.mudaObj.filter(m => m.plantada).length}/${F.mudaObj.length} mudas)`;
+  if (d.id === "anta" && P5.anta) return " (siga até a estrela verde)";
+  return "";
+}
+function objetivo5() {
+  const p = G.p;
+  if (P5.anta) return { tit: "A jardineira da floresta", txt: "Leve a anta até a estrela verde, na mata grande perto do Parque dos Três Picos. Evite as estradas.", alvo: F.anta.destino };
+  if (!G.heroiVisivel) { const o = itensDe("presentes").filter(i => !i.ok).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
+    return { tit: "Missão: presentes das esferas", txt: `Receba os presentes da Hidrosfera, da Atmosfera, da Litosfera e da Pirosfera, perto de Japuíba e do Soarinho (${itensDe("presentes").filter(i => i.ok).length}/4).`, alvo: o ? [o.x, o.y] : null }; }
+  if (!G.heroiNoTime) return { tit: "Biosfera", txt: "Encontre a Biosfera na REGUA, no vale do Guapiaçu, onde a mata está voltando.", alvo: F.heroiPos };
+  return null;
+}
+function missoes5() {
+  const f = forca5();
+  let h = `<p class="missoes-tit" style="margin-top:14px">Ajudantes da Biosfera · Força da teia ${f}%</p>`;
+  for (const a of F.ajudantes || []) h += `<div class="missao${f >= a.min ? " ok" : ""}"><span class="st">${f >= a.min ? "✓" : "🔒"}</span><div><b>${esc(a.nome)}</b><span>${f >= a.min ? esc(a.poder[0].toUpperCase() + a.poder.slice(1)) + "." : `Chega com ${a.min}% de Força da teia.`}</span></div></div>`;
+  return h;
+}
+
+
+/* ---------- capítulo 5: três surpresas da Biosfera (canoa, trilha noturna, copa das árvores) ---------- */
+const S5 = { objs: [], frutos: [], cameras: [], canoa: null, flores: [], voadores: [], reuniao: [] };
+function texCamera5() {
+  return canvasTex(96, 96, (c) => {
+    c.fillStyle = "#3d4a2f"; c.strokeStyle = "#1d1d1b"; c.lineWidth = 5; c.beginPath(); c.roundRect(14, 22, 68, 52, 10); c.fill(); c.stroke();
+    c.fillStyle = "#1d1d1b"; c.beginPath(); c.arc(48, 48, 15, 0, 7); c.fill(); c.fillStyle = "#7fb0d8"; c.beginPath(); c.arc(48, 48, 8, 0, 7); c.fill();
+    c.fillStyle = "#e04030"; c.beginPath(); c.arc(72, 32, 5, 0, 7); c.fill();
+  });
+}
+function texFruto5(cor) { return canvasTex(48, 48, (c) => { c.fillStyle = cor; c.strokeStyle = "#1d1d1b"; c.lineWidth = 3; c.beginPath(); c.arc(24, 26, 15, 0, 7); c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.arc(18, 20, 4, 0, 7); c.fill(); }); }
+function texFlor5(cor) { return canvasTex(48, 48, (c) => { for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; c.fillStyle = cor; c.beginPath(); c.arc(24 + Math.cos(a) * 11, 24 + Math.sin(a) * 11, 9, 0, 7); c.fill(); } c.fillStyle = "#f6d23a"; c.beginPath(); c.arc(24, 24, 7, 0, 7); c.fill(); }); }
+function surp5(tipo) { return (F.surpresas || []).find(s => s.tipo === tipo); }
+function criarSurp5() {
+  for (const s of F.surpresas || []) {
+    const pl = placaTexto(s.placa, "#e0782f", 0.024); pl.renderOrder = 5; fixar(pl, s.x + 1.5, s.y, 0.6); cena.add(pl); s.pl = pl;
+  }
+  // canoa parada na margem
+  const cv = surp5("canoa");
+  if (cv) {
+    const g = new THREE.Group(), cor = new THREE.MeshLambertMaterial({ color: 0x8a5a2b });
+    const casco = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 0.95), cor); casco.position.y = 0.2; g.add(casco);
+    for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.9, 4), cor); b.rotation.z = -k * Math.PI / 2; b.rotation.x = Math.PI / 4; b.position.set(k * 2.0, 0.22, 0); b.scale.set(1, 1, 0.7); g.add(b); }
+    const remo = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 2.4), new THREE.MeshLambertMaterial({ color: 0xd8b070 })); remo.position.set(0.3, 0.6, 0); remo.rotation.x = 0.5; g.add(remo);
+    S5.canoa = g; g.position.set(cv.traj[0][0] + 1.5, chao(cv.traj[0][0], cv.traj[0][1]) + 0.1, cv.traj[0][1]); cena.add(g);
+  }
+  // plataformas e cabos da copa
+  const cp = surp5("copa");
+  if (cp) {
+    const tronco = new THREE.MeshLambertMaterial({ color: 0x6b4a2b }), tabua = new THREE.MeshLambertMaterial({ color: 0xc89a5a }), lin = [];
+    cp.pts = cp.caminho.map(([x, z]) => [x, z, chao(x, z) + cp.alt]);
+    for (const [x, z, y] of cp.pts) {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, cp.alt + 1, 6), tronco); t.position.set(x, y - cp.alt / 2, z); cena.add(t);
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.25, 10), tabua); d.position.set(x, y - 0.1, z); cena.add(d);
+    }
+    for (let i = 1; i < cp.pts.length; i++) { const a = cp.pts[i - 1], b = cp.pts[i]; lin.push(a[0], a[2] + 2.4, a[1], b[0], b[2] + 2.4, b[1]); }
+    const gl = new THREE.BufferGeometry(); gl.setAttribute("position", new THREE.Float32BufferAttribute(lin, 3)); cena.add(new THREE.LineSegments(gl, new THREE.LineBasicMaterial({ color: 0x333333 })));
+  }
+}
+function infoSurp5() {
+  const L = F.surpresas || [], n = L.filter(s => s.feito).length;
+  return { nome: `Surpresas da Biosfera (${n}/${L.length}): ${L.map(s => s.nome).join(", ")}`, alvos: L.filter(s => !s.feito).length ? L.filter(s => !s.feito) : L };
+}
+function contextoSurp5(p) {
+  if (G.s5 || voando()) return null;
+  const s = (F.surpresas || []).find(s => Math.hypot(s.x - p.x, s.y - p.z) < 5);
+  if (!s) return null;
+  return { tipo: "surpresa5", alvo: s, txt: s.acao, rotulo: s.rotulo, dica: true };
+}
+function acaoSurp5(c) {
+  if (c.tipo !== "surpresa5") return false;
+  const s = c.alvo, p = G.p; G.distAntes = G.dist; som("item");
+  if (s.tipo === "canoa") {
+    const q = s.traj, L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+    G.s5 = { tipo: "canoa", s, d: 0, L, vistos: 0 }; G.dist = Math.max(G.dist, 34);
+    aviso("Remando pelo rio Guapiaçu! Fique de olho nas margens.", 4);
+  }
+  if (s.tipo === "noite") {
+    G.s5 = { tipo: "noite", s, t: 0, achados: 0, x0: s.x, z0: s.y };
+    $("noite5").classList.remove("oculto");
+    S5.cameras = s.cameras.map((k) => { const sp = sprite(texCamera5(), 1.6); sp.position.set(k.x, chao(k.x, k.y) + 0.8, k.y); cena.add(sp); return { sp, k, ok: false }; });
+    aviso(`Trilha noturna! Ache as ${s.cameras.length} armadilhas fotográficas e veja quem passou por elas de noite.`, 5);
+  }
+  if (s.tipo === "copa") {
+    const q = s.pts, L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+    G.s5 = { tipo: "copa", s, d: 0, L, lat: 0, pegos: 0, y: q[0][2] + 0.2 }; G.dist = Math.max(G.dist, 30);
+    S5.frutos = [];
+    const tf = [texFruto5("#5b2a6e"), texFruto5("#e0782f"), texFruto5("#c8302a")];
+    for (let i = 1; i < q.length; i++) for (const f of [0.3, 0.55, 0.8]) {
+      const a = q[i - 1], b = q[i], dx = b[0] - a[0], dz = b[1] - a[1], m = Math.hypot(dx, dz) || 1, lat = [-1.6, 0, 1.6][Math.floor(Math.random() * 3)];
+      const x = a[0] + dx * f - dz / m * lat, z = a[1] + dz * f + dx / m * lat, y = a[2] + (b[2] - a[2]) * f + 1.2;
+      const sp = sprite(tf[(i + Math.round(f * 10)) % 3], 0.9); sp.position.set(x, y, z); cena.add(sp); S5.frutos.push({ sp, x, z, ok: false });
+    }
+    aviso("Arvorismo! Use ← e → (ou o joystick) para pegar os frutos no caminho e espalhar as sementes.", 5);
+  }
+  return true;
+}
+function fimSurp5(s, carta) {
+  s.feito = true; G.s5 = null; G.dist = G.distAntes || G.dist; G.pontos += 250; som("desafio");
+  if (s.pl) s.pl.visible = false;
+  if ((F.surpresas || []).every(x => x.feito)) G.surpFeita = true;
+  mostrarCarta(Object.assign({ tipo: "atlas", tag: "Surpresa da Biosfera" }, carta));
+}
+function atualizarSurp5(dt, ix) {
+  const e = G.s5, p = G.p;
+  if (e.tipo === "canoa") {
+    const q = e.s.traj, L = e.L; e.d += dt * 7;
+    if (e.d >= L[L.length - 1]) { S5.canoa.position.set(q[0][0] + 1.5, chao(q[0][0], q[0][1]) + 0.1, q[0][1]); S5.canoa.rotation.y = 0; return fimSurp5(e.s, e.s.fim); }
+    let i = 1; while (i < L.length - 1 && L[i] < e.d) i++;
+    const t = (e.d - L[i - 1]) / Math.max(0.001, L[i] - L[i - 1]); p.x = q[i - 1][0] + (q[i][0] - q[i - 1][0]) * t; p.z = q[i - 1][1] + (q[i][1] - q[i - 1][1]) * t;
+    p.face = "frente"; p.anda = false; p.t += dt * 0.4;
+    S5.canoa.position.set(p.x, chao(p.x, p.z) + 0.05, p.z); S5.canoa.rotation.y = -Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]);
+    const frac = e.d / L[L.length - 1], v = e.s.vistas[e.vistos];
+    if (v && frac >= v.f) { e.vistos++; aviso(`👀 ${v.txt}`, 4.5); }
+    return;
+  }
+  if (e.tipo === "copa") {
+    const q = e.s.pts, L = e.L; e.d += dt * 6;
+    if (e.d >= L[L.length - 1]) { for (const f of S5.frutos) cena.remove(f.sp); S5.frutos = [];
+      const c = Object.assign({}, e.s.fim); c.texto = `Você pegou ${e.pegos} frutos! ` + c.texto; G.pontos += e.pegos * 20; return fimSurp5(e.s, c); }
+    let i = 1; while (i < L.length - 1 && L[i] < e.d) i++;
+    const t = (e.d - L[i - 1]) / Math.max(0.001, L[i] - L[i - 1]), a = q[i - 1], b = q[i], dx = b[0] - a[0], dz = b[1] - a[1], m = Math.hypot(dx, dz) || 1;
+    e.lat = clamp(e.lat + (ix || 0) * dt * 5, -2, 2);
+    p.x = a[0] + dx * t - dz / m * e.lat; p.z = a[1] + dz * t + dx / m * e.lat; e.y = a[2] + (b[2] - a[2]) * t + 0.2 - Math.sin(t * Math.PI) * 0.6;
+    p.face = "lado"; p.flip = dx < 0; p.anda = true; p.t += dt;
+    for (const f of S5.frutos) if (!f.ok && Math.hypot(f.x - p.x, f.z - p.z) < 1.3) { f.ok = true; f.sp.visible = false; e.pegos++; som("item"); }
+    return;
+  }
+}
+// trilha noturna: o jogador anda normalmente, com a tela escura
+function atualizarNoite5(dt) {
+  const e = G.s5; if (!e || e.tipo !== "noite") return; const p = G.p; e.t += dt;
+  for (const c of S5.cameras) {
+    c.sp.position.y = chao(c.k.x, c.k.y) + 0.8 + Math.sin(G.t * 3 + c.k.x) * 0.08;
+    if (!c.ok && Math.hypot(c.k.x - p.x, c.k.y - p.z) < 2.6) {
+      c.ok = true; c.sp.visible = false; e.achados++; G.pontos += 40; som("item");
+      const fl = $("flash5"); fl.classList.remove("oculto"); fl.style.animation = "none"; void fl.offsetWidth; fl.style.animation = ""; setTimeout(() => fl.classList.add("oculto"), 700);
+      const base = F.cartas.find(x => x.titulo === c.k.especie) || {};
+      mostrarCarta({ tipo: "especie", tag: `Flagra da armadilha fotográfica ${e.achados}/${S5.cameras.length}`, titulo: c.k.especie, texto: c.k.txt, foto: base.foto, legenda: base.legenda });
+    }
+  }
+  if (e.achados >= S5.cameras.length) { $("noite5").classList.add("oculto"); for (const c of S5.cameras) cena.remove(c.sp); S5.cameras = []; return fimSurp5(e.s, e.s.fim); }
+  if (Math.hypot(p.x - e.x0, p.z - e.z0) > 45) {
+    $("noite5").classList.add("oculto"); for (const c of S5.cameras) cena.remove(c.sp); S5.cameras = []; G.s5 = null;
+    aviso("Você saiu da trilha e o dia amanheceu. Volte à estrela laranja para tentar de novo!", 5);
+  }
+}
+const emSurp5 = () => !!(G && G.s5 && G.s5.tipo !== "noite");
+
+/* ---------- capítulo 5: o grande final no Pico da Caledônia ---------- */
+function nomeJogador5() { const n = ($("nome") && $("nome").value.trim()) || (window.CARREIRA && CARREIRA.nomeSalvo()) || ""; return n.split(" ")[0] || ""; }
+function finalCap5() {
+  const p = G.p, ids = ["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera", "biosfera"].filter(id => PERS[id] && id !== p.id && !(G.seg && G.seg.id === id));
+  if (AJUDA.e) { PERS[AJUDA.e.id].spr.visible = false; PERS[AJUDA.e.id].sombra.visible = false; AJUDA.e = null; }
+  S5.reuniao = ids.map((id, k) => { const a = k / ids.length * Math.PI * 2 + 0.4; return { id, x: p.x + Math.cos(a) * 3.2, z: p.z + Math.sin(a) * 3.2, face: "frente", flip: false, anda: false, t: 0, pulo: 0, dano: 0, inv: 0, jato: false, tj: 0, festa: true }; });
+  for (const e of S5.reuniao) PERS[e.id].spr.visible = true;
+  atualizarReuniao5(0);
+  G.distAntes = G.dist; G.dist = Math.max(G.dist, 26);
+  falar(F.falas.reuniao, () => florescer5());
+}
+function florescer5() {
+  G.s5 = { tipo: "flor", t: 0 }; G.dist = 30; som("desafio");
+  const p = G.p, cores = ["#f08ab0", "#f6efdc", "#f6d23a", "#c47ad8", "#e0782f"], tex = cores.map(texFlor5);
+  const perto = D.arv.filter(a => Math.hypot(a[0] - p.x, a[1] - p.z) < 160);
+  for (let i = 0; i < Math.min(420, perto.length); i++) {
+    const a = perto[Math.floor(Math.random() * perto.length)], s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[i % tex.length], transparent: true, depthWrite: false }));
+    const x = a[0] + (Math.random() - 0.5) * 1.5, z = a[1] + (Math.random() - 0.5) * 1.5; s.position.set(x, chao(x, z) + 2.2 + Math.random() * 1.5, z); s.scale.setScalar(0.01); cena.add(s);
+    S5.flores.push({ s, d: Math.hypot(a[0] - p.x, a[1] - p.z) / 160 * 5, k: 0.9 + Math.random() * 0.9 });
+  }
+  S5.voadores = (F.ajudantes || []).map((h, k) => { const s = sprite(texBicho(h.cor, h.id), 2.2); s.material.depthTest = false; s.renderOrder = 7; cena.add(s); return { s, a: k / F.ajudantes.length * Math.PI * 2, r: 9 + (k % 3) * 3, h: 6 + (k % 4) * 1.5 }; });
+  aviso("A mata está florescendo! Os ajudantes da Biosfera vieram comemorar.", 6);
+}
+function atualizarFlor5(dt) {
+  const e = G.s5, p = G.p; e.t += dt;
+  for (const f of S5.flores) { const k = clamp((e.t - f.d) / 1.2, 0, 1); f.s.scale.setScalar(k * f.k); }
+  for (const v of S5.voadores) { v.a += dt * 0.6; v.s.position.set(p.x + Math.cos(v.a) * v.r, chao(p.x, p.z) + v.h + Math.sin(e.t * 2 + v.a) * 0.8, p.z + Math.sin(v.a) * v.r); }
+  G.dist = Math.min(80, 30 + e.t * 7);
+  if (e.t > 8.5 && !e.falou) {
+    e.falou = true; const n = nomeJogador5();
+    falar(F.falas.voce.map(([q, t]) => { let x = n ? t.replace(/\{nome\}/g, n) : t.replace(/\{nome\}, /g, "").replace(/, \{nome\}/g, ""); return [q, x.charAt(0).toUpperCase() + x.slice(1)]; }), () => { G.s5 = null; G.dist = G.distAntes || G.dist; G.finalVisto = true; finalFase(); });
+  }
+}
+function atualizarReuniao5(dt) { for (const e of S5.reuniao) { e.tj += dt; posicionarPersonagem(e); } }
+
+/* ---------- diploma: só para quem concluiu os 5 capítulos no modo carreira ---------- */
+function diplomaLiberado(nome) {
+  if (!window.CARREIRA || !nome) return false;
+  if (params.has("diploma")) return true;
+  if (TESTE || params.has("previa") || CARREIRA.modo() !== "carreira") return false;
+  const f = CARREIRA.feitos(nome); return [1, 2, 3, 4, 5].every(n => f[n] && f[n].carreira);
+}
+async function desenharDiploma(nome) {
+  const W = 1754, H = 1240, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const f = (window.CARREIRA && CARREIRA.feitos(nome)) || {}, caps = window.CARREIRA ? CARREIRA.CAPS : [];
+  const pts = [1, 2, 3, 4, 5].reduce((s, n) => s + (+(f[n] && f[n].pontos) || 0), 0), cts = [1, 2, 3, 4, 5].reduce((s, n) => s + (+(f[n] && f[n].cartas) || 0), 0);
+  try { await document.fonts.ready; } catch {}
+  c.fillStyle = "#f6efdc"; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "#1d1d1b"; c.lineWidth = 14; c.strokeRect(40, 40, W - 80, H - 80);
+  c.strokeStyle = "#3f9b4f"; c.lineWidth = 6; c.strokeRect(70, 70, W - 140, H - 140);
+  c.fillStyle = "#1d1d1b"; c.textAlign = "center";
+  c.font = "700 34px Montserrat, sans-serif"; c.fillText("ATLAS MACACU · EXPEDIÇÃO MACACU", W / 2, 160);
+  c.font = "900 96px Montserrat, sans-serif"; c.fillStyle = "#3f9b4f"; c.fillText("Diploma da Teia da Vida", W / 2, 285);
+  c.fillStyle = "#1d1d1b"; c.font = "500 36px Montserrat, sans-serif"; c.fillText("Certificamos que", W / 2, 370);
+  c.font = "800 88px Montserrat, sans-serif"; c.fillText(nome, W / 2, 470, W - 300);
+  c.font = "500 34px Montserrat, sans-serif";
+  const linhas = ["concluiu os cinco capítulos da Expedição Macacu no modo carreira, ao lado da Lontrilha,", "da Hidrosfera, da Atmosfera, da Litosfera, da Pirosfera e da Biosfera, e descobriu que", "também faz parte da teia da vida de Cachoeiras de Macacu."];
+  linhas.forEach((l, i) => c.fillText(l, W / 2, 545 + i * 48));
+  const ids = ["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera", "biosfera"];
+  const imgs = await Promise.all(ids.map(id => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `img/${id}_menu.webp`; })));
+  imgs.forEach((im, i) => { if (!im) return; const bw = 180, bh = 200, k = Math.min(bw / im.width, bh / im.height), w = im.width * k, h = im.height * k, cx = W / 2 - 2.5 * 210 + i * 210; c.drawImage(im, cx - w / 2, 905 - h, w, h); });
+  c.font = "700 32px Montserrat, sans-serif";
+  c.fillText([`${pts.toLocaleString("pt-BR")} pontos`, `${cts} cartas`, ...caps.filter(k => f[k.n]).map(k => k.nome)].join(" · "), W / 2, 965, W - 240);
+  c.font = "500 28px Montserrat, sans-serif"; c.fillText(`Concluído em ${new Date().toLocaleDateString("pt-BR")} · atlasmacacu.com.br`, W / 2, 1035);
+  c.font = "italic 500 28px Montserrat, sans-serif"; c.fillStyle = "#3f9b4f"; c.fillText("“Você também é Biosfera: cuide da água, do ar, das rochas, do fogo e da vida.”", W / 2, 1110, W - 240);
+  return cv;
+}
+async function abrirDiploma(nome) {
+  const ov = $("ov-diploma"), cv = await desenharDiploma(nome), box = $("dip-img");
+  box.innerHTML = ""; cv.style.width = "100%"; cv.style.height = "auto"; cv.style.maxHeight = "74vh"; cv.style.objectFit = "contain"; box.appendChild(cv); ov.classList.remove("oculto");
+  $("dip-baixar").onclick = () => { const a = document.createElement("a"); a.download = `diploma-expedicao-macacu-${nome.replace(/\s+/g, "-").toLowerCase()}.png`; a.href = cv.toDataURL("image/png"); a.click(); };
+  $("dip-fechar").onclick = () => ov.classList.add("oculto");
+}
+
+/* =====================================================================
    DESAFIOS TEMÁTICOS (cap. 3 e 4) e SURPRESAS DE CADA CAPÍTULO
    ===================================================================== */
 const TEMA = { itens: [], tex: {} };
@@ -1651,28 +1967,46 @@ function criarTemas() {
     it.fum = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFumaca, transparent: true, opacity: 0.5, depthWrite: false })); it.fum.scale.set(3.5, 5, 1); fixar(it.fum, it.x + 1.5, it.y, 4); cena.add(it.fum);
   }
   if (F.capoeira) add("capoeira", F.capoeira, "decisao", F.capoeira.passos, { txt: "Conversar com o produtor" });
+  if (F.numero === 5) {
+    Object.assign(TEMA.tex, { presente: iconeMarca("#6da7d3", "★"), flor: iconeMarca("#ef6f9b", "✿"), teia: iconeMarca("#3f9b4f", "?"), uc: iconeMarca("#2e7d3a", "♣"), gente: iconeMarca("#e0782f", "!"), noite: iconeMarca("#3a3a6a", "☾"), boato: iconeMarca("#c8413b", "?"), anta: iconeMarca("#5a4a3a", "!") });
+    const grupo = (lista, id, tex, txt) => { for (const o of lista || []) add(id, o, "decisao", o.passos, { tex, txt: txt(o), carta: o.carta, bicho: o.bicho, quem: o.quem }); };
+    grupo(F.presentes, "presentes", "presente", o => `Receber o presente: ${o.titulo.replace("Presente da ", "")}`);
+    grupo(F.flores, "flores", "flor", o => o.titulo);
+    if (F.teia) add("teia", F.teia, "decisao", F.teia.passos, { tex: "teia", txt: "Montar a teia alimentar" });
+    grupo(F.mico, "mico", "flor", o => o.titulo);
+    grupo(F.invasoras, "invasoras", "teia", o => o.titulo);
+    grupo(F.ucs, "ucs", "uc", o => `Unidade de conservação: ${o.titulo}`);
+    grupo(F.gente, "gente", "gente", o => `Conversar: ${o.titulo}`);
+    grupo(F.noite, "noite", "noite", o => o.titulo);
+    grupo(F.boatos, "boatos", "boato", o => `Checar: ${o.titulo}`);
+    if (F.anta) add("anta", F.anta, "decisao", F.anta.passos, { tex: "anta", txt: "Acompanhar a anta da REGUA" });
+  }
   for (const pj of F.projetos || []) { const s = placaTexto(`${pj.nome.toUpperCase()} · ${pj.desc.split("·")[0].trim()}`, "#5a8f3a", 0.022); s.renderOrder = 5; fixar(s, pj.x, pj.y, 0.6); cena.add(s); TEMA.itens.push({ id: "placa", x: pj.x, y: pj.y, tipo: "placa", spr: s, ok: true }); }
 }
 function iniciarTemas() { for (const it of TEMA.itens) if (it.tipo !== "placa") { it.ok = false; it.spr.material.map = TEMA.tex[it.tex]; if (it.fum) it.fum.visible = true; } }
 function itensDe(id) { return TEMA.itens.filter(i => i.id === id && i.tipo !== "entrega"); }
 function temaPerto(p) {
-  const it = TEMA.itens.filter(i => !i.ok && (i.tipo === "decisao" || (i.tipo === "entrega" && itensDe(i.req).every(x => x.ok))) && Math.hypot(i.x - p.x, i.y - p.z) < 5)
+  const it = TEMA.itens.filter(i => !i.ok && !(i.id === "anta" && P5.anta) && (i.tipo === "decisao" || (i.tipo === "entrega" && itensDe(i.req).every(x => x.ok))) && Math.hypot(i.x - p.x, i.y - p.z) < 5)
     .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0];
   return it ? { tipo: "tema", alvo: it, txt: it.txt, rotulo: "Ver", dica: true } : null;
 }
 function feitoTema(it) {
+  if (it.carta) mostrarCarta(it.carta);
   it.ok = true; it.spr.material.map = TEMA.tex.ok; if (it.fum) it.fum.visible = false; G.pontos += 100;
   const id = it.tipo === "entrega" ? it.req : it.id, l = itensDe(id), n = l.filter(x => x.ok).length;
   if (G.desafios[id]) G.desafios[id].n = n;
   if (id === "feira" && it.tipo !== "entrega") return n < l.length ? aviso(`Bom manejo! Faltam ${l.length - n} lavoura(s). Depois, leve a colheita à feira em Papucaia.`, 4) : aviso("Colheita pronta! Leve-a para a feira em Papucaia (siga a seta).", 4);
   if (n < l.length) return aviso(`Muito bem! Faltam ${l.length - n}.`, 3);
-  concluirDesafio(id, TEMA_FIM[id] || "");
+  concluirDesafio(id, TEMA_FIM[id] || (F.fim || {})[id] || "");
 }
 function acaoTema(c) {
   if (c.tipo !== "tema") return false;
   const it = c.alvo;
   if (it.tipo === "entrega") { if (it.ok) return true; it.ok = true; G.depois.push(() => { it.ok = false; feitoTema(it); }); mostrarCarta({ tipo: "atlas", tag: "Solo que alimenta a feira", titulo: "Da roça para a feira", texto: "Aipim, banana, goiaba, inhame e milho dos assentamentos chegam à feira. Comprar de quem planta perto ajuda o agricultor do município e diminui o transporte dos alimentos.", pagina: "31 e 35" }); return true; }
-  escolherSeq(it.passos, () => feitoTema(it)); return true;
+  if (it.id === "anta") { if (P5.anta) return true; escolherSeq(it.passos, () => iniciarEscolta(it)); return true; }
+  if (it.quem && PERS[it.quem]) aparecerAjudante(it.quem, it.x + 2, it.y + 1.5);
+  if (it.bicho) aparecerBicho(it.bicho);
+  escolherSeq(it.passos, () => { feitoTema(it); if (it.id === F.desafioHeroi) verificarHeroi(); }); return true;
 }
 function atualizarTemas(dt, p) {
   for (const it of TEMA.itens) {
@@ -1697,20 +2031,22 @@ function progressoTema(d) { const l = itensDe(d.id); if (!l.length) return null;
 const SURP = { placa: null, boia: null, corda: null, balao: null, feita: false };
 const NOME_SURP = { boia: "Descida de boia no rio Macacu", escalada: "Escalada da Pedra do Colégio", balao: "Balão de ar quente (com a Pirosfera)" };
 function infoSurpresa() {
+  if (F.numero === 5) return infoSurp5();
   if (F.numero === 2) return (D.rampas || []).length ? { nome: "Voo de parapente nas rampas do Soarinho e da Cavada", alvos: D.rampas } : null;
   return F.surpresa ? { nome: NOME_SURP[F.surpresa.tipo] || F.surpresa.nome, alvos: [F.surpresa] } : null;
 }
 function alvoSurpresa(p) { const I = infoSurpresa(); if (!I) return null; const a = I.alvos.slice().sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0]; return [a.x, a.y]; }
 function atualizarFarois(p) {
   for (const o of ROCHAS) if (o.mesh) o.mesh.visible = visto(o.x, o.z);
-  for (const f of SURP.farois || []) { const d = Math.hypot(f.x - p.x, f.y - p.z); f.f.visible = !G.surpFeita && d < 320 && d > 3; f.f.position.y = chao(f.x, f.y) + 5 + Math.sin(G.t * 2 + f.x) * 0.4; }
+  for (const f of SURP.farois || []) { const d = Math.hypot(f.x - p.x, f.y - p.z); f.f.visible = !G.surpFeita && !(f.a && f.a.feito) && d < 320 && d > 3; f.f.position.y = chao(f.x, f.y) + 5 + Math.sin(G.t * 2 + f.x) * 0.4; }
   const I = infoSurpresa();
   if (I && !G.surpFeita && !G.surpDica && G.t > 80 && modo === "jogo") { G.surpDica = true; aviso(`★ Este capítulo tem uma surpresa: ${I.nome}. Abra a lista de missões (☰ ou Tab) e toque em “Seguir”.`, 7); }
   if (I && !G.surpFeita && !G.surpAvisada && SURP.farois && SURP.farois.some(f => Math.hypot(f.x - p.x, f.y - p.z) < 45)) { G.surpAvisada = true; aviso(`★ Surpresa por perto: ${I.nome}! Siga a estrela laranja.`, 5); }
 }
 function criarSurpresa() {
   SURP.farois = []; const I = infoSurpresa();
-  for (const a of I ? I.alvos : []) { const f = sprite(iconeMarca("#e0782f", "★"), 2.8); f.material.depthTest = false; f.renderOrder = 6; f.position.set(a.x, chao(a.x, a.y) + 5, a.y); cena.add(f); SURP.farois.push({ f, x: a.x, y: a.y }); }
+  for (const a of I ? I.alvos : []) { const f = sprite(iconeMarca("#e0782f", "★"), 2.8); f.material.depthTest = false; f.renderOrder = 6; f.position.set(a.x, chao(a.x, a.y) + 5, a.y); cena.add(f); SURP.farois.push({ f, x: a.x, y: a.y, a }); }
+  if (F.numero === 5) criarSurp5();
   const S = F.surpresa; if (!S) return;
   const rot = { boia: "BOIA · CORREDEIRAS", escalada: "ESCALADA · PEDRA DO COLÉGIO", balao: "BALÃO DE AR QUENTE" }[S.tipo];
   SURP.placa = placaTexto(rot, "#e0782f", 0.024); SURP.placa.renderOrder = 5; fixar(SURP.placa, S.x + 1.5, S.y, 0.6); cena.add(SURP.placa);
@@ -1727,8 +2063,9 @@ function criarSurpresa() {
     SURP.parado = b.clone(); SURP.parado.visible = true; fixar(SURP.parado, S.x - 2, S.y + 1, 0); cena.add(SURP.parado);
   }
 }
-const emSurpresa = () => !!(G && (G.boia || G.esc));
+const emSurpresa = () => !!(G && (G.boia || G.esc || emSurp5()));
 function contextoSurpresa(p) {
+  if (F.numero === 5) return contextoSurp5(p);
   const S = F.surpresa; if (!S) return null;
   if (G.para && G.para.balao) return { tipo: "balao", txt: "Queimador: segure para subir, solte para descer e pousar", rotulo: "Subir" };
   if (emSurpresa() || voando()) return null;
@@ -1738,6 +2075,7 @@ function contextoSurpresa(p) {
   return { tipo: "surpresa", txt, rotulo: { boia: "Boia", escalada: "Escalar", balao: "Voar" }[S.tipo], dica: true };
 }
 function acaoSurpresa(c) {
+  if (F.numero === 5) return acaoSurp5(c);
   if (c.tipo === "balao") return true;
   if (c.tipo === "balaoSem") { aviso("O balão sobe porque o ar quente é mais leve que o ar frio. Sem a Pirosfera para aquecer o ar, ele não sai do chão!", 4); return true; }
   if (c.tipo !== "surpresa") return false;
@@ -1982,13 +2320,13 @@ function atualizarEscolas(p) {
 
 // ---------- ajudantes: heróis dos capítulos anteriores aparecem quando chamados ----------
 const AJUDA = { cool: 0, e: null };
-function ajudantesDoCapitulo() { return ["hidrosfera", "atmosfera", "litosfera"].slice(0, Math.max(0, F.numero - 1)); }
+function ajudantesDoCapitulo() { return ["hidrosfera", "atmosfera", "litosfera", "pirosfera"].slice(0, Math.max(0, F.numero - 1)); }
 function chamarAjuda() {
   if (!G || modo !== "jogo" || voando()) return;
   const lista = ajudantesDoCapitulo(); if (!lista.length) return;
   if (AJUDA.cool > 0) return aviso(`Os ajudantes estão descansando. Chame de novo em ${Math.ceil(AJUDA.cool)} s.`, 2.5);
   const p = G.p, fogo = F.numero === 4 && fogoPerto(p, 12);
-  const PODER = { hidrosfera: fogo ? "apaga o fogo com o jato d'água" : "água fresca: +1 vida", atmosfera: fogo ? "chama a chuva sobre o fogo" : "sopro do alto: abre a névoa em volta", litosfera: fogo ? "faz um aceiro de pedras" : "escudo de pedra: 20 s sem se machucar" };
+  const PODER = { hidrosfera: fogo ? "apaga o fogo com o jato d'água" : "água fresca: +1 vida", atmosfera: fogo ? "chama a chuva sobre o fogo" : "sopro do alto: abre a névoa em volta", litosfera: fogo ? "faz um aceiro de pedras" : "escudo de pedra: 20 s sem se machucar", pirosfera: "luz e calor para as plantas: +40 pontos" };
   escolher({ tag: "Chamar ajuda", titulo: "Quem vem ajudar?", texto: `Os heróis dos capítulos anteriores ajudam por alguns segundos e voltam. O herói deste capítulo continua sendo a ${NOMES[F.heroi]}.`, livre: true,
     op: [...lista.map(h => ({ t: `${NOMES[h]}: ${PODER[h]}`, h })), { t: "Cancelar", h: null }] }, (o) => { if (o.h) usarAjudante(o.h, fogo); });
 }
@@ -2004,6 +2342,7 @@ function usarAjudante(h, fogo) {
   if (h === "hidrosfera") { if (G.vidas < G.vmax) { G.vidas++; aviso("A Hidrosfera trouxe água fresca: +1 vida!", 3); } else { G.pontos += 30; aviso("Água fresca! As vidas já estavam cheias (+30 pontos).", 3); } }
   if (h === "atmosfera") { revelar(p.x, p.z, 70); aviso("Sopro do alto! A Atmosfera abriu a névoa em volta.", 3); }
   if (h === "litosfera") { p.inv = 20; aviso("Escudo de pedra da Litosfera: 20 s sem se machucar!", 3); }
+  if (h === "pirosfera") { G.pontos += 40; aviso("A Pirosfera trouxe luz e calor: as plantas fazem fotossíntese e crescem (+40 pontos).", 3); }
 }
 function atualizarAjuda(dt) {
   if (AJUDA.cool > 0) AJUDA.cool -= dt;
@@ -2101,6 +2440,7 @@ function montarCapitulos() {
   if (CAP === 2) document.body.classList.add("cap2");
   if (CAP === 3) document.body.classList.add("cap3");
   if (CAP === 4) document.body.classList.add("cap3", "cap4");
+  if (CAP === 5) document.body.classList.add("cap5");
 }
 
 /* =====================================================================
@@ -2505,7 +2845,8 @@ function novaPartida() {
   if (F.numero === 2) iniciarFase2();
   if (F.numero === 3) iniciarFase3();
   if (F.numero === 4) iniciarFase4();
-  iniciarTemas(); G.boia = G.esc = null; AJUDA.cool = 0; if (AJUDA.e) { PERS[AJUDA.e.id].spr.visible = false; AJUDA.e = null; } $("t-ajuda").classList.toggle("oculto", !ajudantesDoCapitulo().length); if (SURP.parado) SURP.parado.visible = true;
+  iniciarTemas();
+  if (F.numero === 5) iniciarFase5(); G.boia = G.esc = null; AJUDA.cool = 0; if (AJUDA.e) { PERS[AJUDA.e.id].spr.visible = false; AJUDA.e = null; } $("t-ajuda").classList.toggle("oculto", !ajudantesDoCapitulo().length); if (SURP.parado) SURP.parado.visible = true;
   atualizarHud(true);
 }
 const personagemAtivo = () => G.p;
@@ -2585,8 +2926,9 @@ function contexto() {
   const cano = F.esgoto.find(e => e.aberto && Math.hypot(e.x - p.x, e.y - p.z) < 6);
   if (cano) return { tipo: "cano", alvo: cano, txt: "Fechar o cano de esgoto" };
   const muda = F.mudaObj.find(m => !m.plantada && Math.hypot(m.x - p.x, m.z - p.z) < 4);
-  if (muda) return { tipo: "muda", alvo: muda, txt: F.numero === 4 ? "Plantar a muda de Mata Atlântica" : F.numero === 2 ? "Plantar a muda na encosta" : "Plantar a muda de mata ciliar" };
+  if (muda) return { tipo: "muda", alvo: muda, txt: F.numero === 5 ? "Plantar a muda nativa do corredor" : F.numero === 4 ? "Plantar a muda de Mata Atlântica" : F.numero === 2 ? "Plantar a muda na encosta" : "Plantar a muda de mata ciliar" };
   if (F.margem && !DES("margem").feito && Math.hypot(F.margem.x - p.x, F.margem.y - p.z) < 16) return { tipo: "placa", txt: "Fincar a placa da margem direita" };
+  if (F.numero === 5) { const t5 = temaPerto(p); if (t5) return t5; }
   if (F.numero === 4) { const c4 = contexto4(p); if (c4) return c4; const c2 = contexto2(p); if (c2) return c2; }
   if (F.numero === 3) { const c3 = contexto3(p); if (c3) return c3; const c2 = contexto2(p); if (c2) return c2; }
   if (F.numero === 2) { const c2 = contexto2(p); if (c2) return c2; }
@@ -2606,6 +2948,7 @@ function acao(apertou) {
   if (acaoParapente(c)) return;
   if (F.numero === 3 && acao3(c)) return;
   if (F.numero === 4 && acao4(c)) return;
+  if (F.numero === 5 && acaoTema(c)) return;
   if (acao2(c)) return;
   if (c.tipo === "pulo" && p.pulo <= 0 && p.dano <= 0) { p.pulo = 0.75; som("pulo"); }
   if (c.tipo === "jato") { p.jato = true; som("jato"); }
@@ -2620,6 +2963,7 @@ function plantar(m) {
   m.plantada = true; m.s.visible = false; G.pontos += 60; som("item");
   m.arv = new THREE.Mesh(tGeoArv, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); m.arv.scale.setScalar(1.25); fixar(m.arv, m.x, m.z, -0.05); cena.add(m.arv);
   const r = F.mudaObj.filter(x => !x.plantada).length;
+  if (F.numero === 5) return plantar5(m, r);
   if (F.numero === 4) {
     G.desafios.recuperar.n = F.mudaObj.length - r;
     const pj = (F.projetos || []).slice().sort((a, b) => Math.hypot(a.x - m.x, a.y - m.z) - Math.hypot(b.x - m.x, b.y - m.z))[0];
@@ -2663,7 +3007,8 @@ function trocar() {
     atmosfera: "Atmosfera: no alto de morros e serras, use a ação para PLANAR. Em outros lugares, a ação é o sopro que abre a névoa.",
     litosfera: "Litosfera: escala paredões que ninguém sobe e, com a ação, mostra a tatuagem: mapa geológico, de relevo e de solos.",
     pirosfera: "Pirosfera: com a ação, faz um raio-X das rochas e desperta o magma nos marcos do tempo. Mas, andando pela mata, às vezes solta faíscas!",
-    lontrilha: F.numero === 4 ? "Lontrilha: pula e planta as mudas de Mata Atlântica. Não chegue perto do fogo: troque para o herói certo!" : F.numero === 3 ? "Lontrilha: pula, martela as amostras de rocha, cava as trincheiras e observa o geopatrimônio." : F.numero === 2 ? "Lontrilha: pula, instala os aparelhos nas escolas, aciona as sirenes e planta as mudas." : "Lontrilha: pula e fecha os canos de esgoto." };
+    biosfera: "Biosfera: a vida que nasce do encontro das esferas. A cada desafio, a Força da teia sobe e novos ajudantes aparecem.",
+    lontrilha: F.numero === 5 ? "Lontrilha: pula, planta as mudas do corredor e conversa com as pessoas. Ela também é parte da teia da vida!" : F.numero === 4 ? "Lontrilha: pula e planta as mudas de Mata Atlântica. Não chegue perto do fogo: troque para o herói certo!" : F.numero === 3 ? "Lontrilha: pula, martela as amostras de rocha, cava as trincheiras e observa o geopatrimônio." : F.numero === 2 ? "Lontrilha: pula, instala os aparelhos nas escolas, aciona as sirenes e planta as mudas." : "Lontrilha: pula e fecha os canos de esgoto." };
   aviso(txt[G.p.id], 4);
 }
 function machucar(motivo) {
@@ -2692,6 +3037,7 @@ function atualizar(dt) {
   else if (G.para) { atualizarParapente(dt, ix, iz, m); }
   else if (G.boia) { atualizarBoia(dt); }
   else if (G.esc) { atualizarEscalada(dt); }
+  else if (G.s5 && G.s5.tipo !== "noite") { if (G.s5.tipo === "flor") atualizarFlor5(dt); else atualizarSurp5(dt, ix); }
   else if (p.anda) {
     let forca = Math.min(1, m);
     if (joy.on) forca = Math.min(1, 0.55 + 0.45 * Math.min(1, (m - 0.12) / 0.6));   // joystick: velocidade estável, sem saltos
@@ -2745,7 +3091,7 @@ function atualizar(dt) {
   for (const c of F.cartas) {
     if (c.pego) continue; c.spr.visible = visto(c.x, c.y); if (!c.spr.visible) continue;
     c.spr.position.y = chao(c.x, c.y) + 0.6 + Math.sin(G.t * 2.5 + c.x) * 0.25;
-    if (Math.hypot(c.x - p.x, c.y - p.z) < 2.8) { c.pego = true; c.spr.visible = false; G.cartasPegas++; G.pontos += 50; som("carta"); if (G.explorando && F.cartas.every(x => x.pego)) G.depois.push(() => falar([["lontrilha", "Encontrei todas as cartas deste capítulo! Agora sim: rumo à próxima aventura."]], () => fimDeJogo(true))); return mostrarCarta(c); }
+    if (Math.hypot(c.x - p.x, c.y - p.z) < 2.8) { c.pego = true; c.spr.visible = false; G.cartasPegas++; G.pontos += 50; som("carta"); if (G.explorando && F.cartas.every(x => x.pego)) G.depois.push(() => falar([["lontrilha", "Encontrei todas as cartas deste capítulo! Agora sim: rumo à próxima aventura."]], () => fimDeJogo(true))); if (c.tipo === "especie") G.depois.push(diario5); return mostrarCarta(c); }
   }
   // gotas (só abrem com as cartas-chave)
   for (const g of F.gotas) {
@@ -2757,7 +3103,7 @@ function atualizar(dt) {
     const perto = Math.hypot(g.x - p.x, g.y - p.z) < 2.8;
     if (!perto) { g.avisou = false; continue; }
     if (falta.length) { if (!g.avisou) { g.avisou = true; aviso(`${F.item.Um} trancada! Para abrir, encontre ${falta.length > 1 ? "as cartas" : "a carta"} ${falta.map(t => `“${t}”`).join(" e ")}. A seta laranja mostra onde.`, 5); } continue; }
-    if (!G.heroiNoTime) { if (!g.avisou) { g.avisou = true; aviso(F.numero === 4 ? "As brasas são da Pirosfera! Primeiro encontre os 3 sinais do ponto quente na Serra do Soarinho." : F.numero === 3 ? "As pedrinhas são da Litosfera! Primeiro colete 4 amostras de rocha com o martelo para ela acordar." : F.numero === 2 ? "As nuvenzinhas são da Atmosfera! Primeiro meça o tempo nas 3 estações meteorológicas para ela aparecer." : "As gotas são da Hidrosfera! Primeiro limpe os rios de Papucaia, Japuíba e da Sede para ela aparecer.", 4); } continue; }
+    if (!G.heroiNoTime) { if (!g.avisou) { g.avisou = true; aviso(F.numero === 5 ? "As sementes são da Biosfera! Primeiro receba os 4 presentes das esferas, perto de Japuíba e do Soarinho." : F.numero === 4 ? "As brasas são da Pirosfera! Primeiro encontre os 3 sinais do ponto quente na Serra do Soarinho." : F.numero === 3 ? "As pedrinhas são da Litosfera! Primeiro colete 4 amostras de rocha com o martelo para ela acordar." : F.numero === 2 ? "As nuvenzinhas são da Atmosfera! Primeiro meça o tempo nas 3 estações meteorológicas para ela aparecer." : "As gotas são da Hidrosfera! Primeiro limpe os rios de Papucaia, Japuíba e da Sede para ela aparecer.", 4); } continue; }
     if (g.final && pendentes().length) { if (!g.avisou) { g.avisou = true; aviso(`A ${F.item.um} ${F.numero >= 3 ? "do Pico da Caledônia" : F.numero === 2 ? "do alto da serra" : "da nascente"} é a última! Ainda falta: ${pendentes().join("; ")}.`, 6); } continue; }
     if (g.espera <= 0) return abrirPergunta(g);
   }
@@ -2836,6 +3182,7 @@ function atualizar(dt) {
   if (F.numero === 2) atualizarFase2(dt, p, gx, gz);
   if (F.numero === 3) atualizarFase3(dt, p, gx, gz);
   if (F.numero === 4) atualizarFase4(dt, p, gx, gz);
+  if (F.numero === 5) { atualizarFase5(dt, p); atualizarNoite5(dt); atualizarReuniao5(dt); }
   if (TEMA.itens.length) atualizarTemas(dt, p);
   atualizarEscolas(p); atualizarAjuda(dt); atualizarFarois(p);
   if (dd.encontro && !dd.encontro.feito && Math.hypot(F.encontroRios[0][0] - p.x, F.encontroRios[0][1] - p.z) < 26)
@@ -2908,7 +3255,7 @@ function checarRioLimpo() {
 function concluirDesafio(id, txt) {
   const d = G.desafios[id]; if (!d || d.feito) return; d.feito = true; G.pontos += 300; som("desafio");
   if (G.alvoEscolhido === id) G.alvoEscolhido = null;
-  const nome = F.desafios.find(x => x.id === id).nome, quem = F.numero === 4 ? (G.heroiNoTime ? "pirosfera" : "litosfera") : F.numero === 3 ? (G.heroiNoTime ? "litosfera" : "lontrilha") : F.numero === 2 && G.heroiNoTime ? "atmosfera" : "hidrosfera";
+  const nome = F.desafios.find(x => x.id === id).nome, quem = F.numero === 5 ? (G.heroiNoTime ? "biosfera" : "lontrilha") : F.numero === 4 ? (G.heroiNoTime ? "pirosfera" : "litosfera") : F.numero === 3 ? (G.heroiNoTime ? "litosfera" : "lontrilha") : F.numero === 2 && G.heroiNoTime ? "atmosfera" : "hidrosfera";
   if (modo !== "jogo") { G.depois.push(() => concluirDesafioAgora(quem, nome, txt)); return; }
   concluirDesafioAgora(quem, nome, txt);
 }
@@ -2921,13 +3268,13 @@ function concluirDesafioAgora(quem, nome, txt) {
    ===================================================================== */
 let desde = 0, fila = [], aoFim = null;
 function mostrarCarta(c) {
-  if (G && (c.tag || "").startsWith("Surpresa")) G.surpFeita = true;
+  if (G && F.numero !== 5 && (c.tag || "").startsWith("Surpresa")) G.surpFeita = true;
   if (["dialogo", "escolha", "tempo", "carta", "pergunta"].includes(modo)) { G.depois.push(() => mostrarCarta(c)); return; }
-  $("toast-tag").textContent = c.tag || (c.tipo === "atlas" ? "Carta do Atlas" : c.tipo === "patrimonio" ? "Patrimônio natural" : "Conceito básico");
-  $("toast-tag").style.background = c.tipo === "atlas" ? "" : c.tipo === "patrimonio" ? "#5a8f3a" : "var(--azul)";
+  $("toast-tag").textContent = c.tag || (c.tipo === "atlas" ? "Carta do Atlas" : c.tipo === "patrimonio" ? "Patrimônio natural" : c.tipo === "especie" ? "Diário de campo" : c.tipo === "gente" ? "Gente da teia" : "Conceito básico");
+  $("toast-tag").style.background = c.tipo === "atlas" ? "" : c.tipo === "patrimonio" || c.tipo === "especie" ? "#3f9b4f" : c.tipo === "gente" ? "#e0782f" : "var(--azul)";
   if (c.tipo === "patrimonio") checarPatrimonio();
   $("toast-tit").textContent = c.titulo; $("toast-txt").textContent = c.texto;
-  const abre = F.gotas.filter(g => g.chaves.includes(c.titulo) && !g.feita);
+  const abre = F.gotas.filter(g => g.chaves.includes(c.titulo) && !g.feita && F.cartas.some(x => x.titulo === c.titulo && x === c));
   const liberou = abre.filter(g => g.chaves.every(t => F.cartas.find(x => x.titulo === t).pego));
   $("toast-pag").textContent = (c.pagina ? `Atlas Macacu, p. ${c.pagina}. ` : "") + (liberou.length ? `${F.item.Um} liberada: ${liberou.map(g => g.tema).join(", ")}!` : abre.length ? `Esta carta é chave da ${F.item.um} “${abre[0].tema}”.` : "");
   const f = $("toast-foto");
@@ -2983,7 +3330,7 @@ $("btn-seguir").onclick = () => {
     g.spr.visible = false; G.p.festa = true; G.p.tj = 0; setTimeout(() => { if (G) G.p.festa = false; }, 1200);
     if (g.final) { for (const s of [G.seg, G.seg2, G.seg3, G.seg4]) if (s) s.festa = true; const sub = Math.round(altEm(G.p.x, G.p.z) - G.altInicio);
       const ult = F.numero === 2 ? `Desde Papucaia, subimos ${sub.toLocaleString("pt-BR")} metros: a temperatura caiu cerca de ${Math.round(sub * 0.006)} °C!` : `Desde Papucaia, subimos ${sub.toLocaleString("pt-BR")} metros de altitude seguindo o rio!`;
-      return falar([...F.falas.final, ["lontrilha", ult]], finalFase); }
+      return falar([...F.falas.final, ["lontrilha", ult]], F.numero === 5 ? finalCap5 : finalFase); }
     verificarHeroi();
   }
 };
@@ -3014,6 +3361,7 @@ function objetivo() {
   if (G.explorando) { const c = F.cartas.filter(x => !x.pego).sort((a, b) => Math.hypot(a.x - G.p.x, a.y - G.p.z) - Math.hypot(b.x - G.p.x, b.y - G.p.z))[0];
     return { tit: "Exploração livre", txt: `Cartas: ${G.cartasPegas}/${F.cartas.length}. Abra a pausa para concluir o capítulo quando quiser.`, alvo: c ? [c.x, c.y] : null }; }
   if (F.numero === 4) { const o4 = objetivo4(); if (o4) return o4; }
+  if (F.numero === 5) { const o5 = objetivo5(); if (o5) return o5; }
   if (G.alvoEscolhido === "surpresa") { const I = infoSurpresa(); if (I && !G.surpFeita) return { tit: "Surpresa do capítulo", txt: `${I.nome}: siga a estrela laranja (★).`, alvo: alvoSurpresa(G.p) }; G.alvoEscolhido = null; }
   if (G.alvoEscolhido) {
     const d = F.desafios.find(x => x.id === G.alvoEscolhido);
@@ -3063,6 +3411,7 @@ function alvoDesafio(d) {
   if (d.id === "patrimonio") { const c = F.cartas.filter(c => c.tipo === "patrimonio" && !c.pego).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.z) - Math.hypot(b.x - p.x, b.y - p.z))[0]; return c ? [c.x, c.y] : [p.x, p.z]; }
   if (d.id === "fogo") { const f = F.fogoObj.filter(f => f.vida > 0).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return f ? [f.x, f.z] : [d.x, d.y]; }
   { const a = alvoTema(d, p); if (a !== undefined) return a; }
+  if (F.numero === 5) { const a = alvoDesafio5(d, p); if (a !== undefined) return a; }
   if (F.numero === 4) { const a = alvoDesafio4(d, p); if (a !== undefined) return a; }
   if (F.numero === 3) { const a = alvoDesafio3(d, p); if (a !== undefined) return a; }
   if (F.numero === 2) { const a = alvoDesafio2(d, p); if (a !== undefined) return a; }
@@ -3080,11 +3429,12 @@ function abrirMissoes() {
     const ch = g.chaves.map(t => `${F.cartas.find(c => c.titulo === t).pego ? "✓" : "○"} ${t}`).join(" · ");
     h += `<div class="missao${g.feita ? " ok" : ""}"><span class="st">${g.feita ? "✓" : g.final ? "!" : "?"}</span><div><b>${esc(g.tema)}</b><span>${g.feita ? "Respondida" : esc("Cartas-chave: " + ch) + (bloq ? `. Encontre também a ${NOMES[F.heroi]}.` : "")}</span></div>${g.feita ? "" : `<button data-alvo="${g.id}" class="${G.alvoEscolhido === g.id ? "ativo" : ""}">Seguir</button>`}</div>`;
   }
-  h += `<p class="missoes-tit" style="margin-top:14px">${F.numero === 4 ? "Desafios da Pirosfera" : F.numero === 3 ? "Desafios da Litosfera" : F.numero === 2 ? "Desafios do clima" : "Desafios da bacia"} (${Object.values(G.desafios).filter(d => d.feito).length}/${F.desafios.length})</p>`;
+  h += `<p class="missoes-tit" style="margin-top:14px">${F.numero === 5 ? "Desafios da Biosfera" : F.numero === 4 ? "Desafios da Pirosfera" : F.numero === 3 ? "Desafios da Litosfera" : F.numero === 2 ? "Desafios do clima" : "Desafios da bacia"} (${Object.values(G.desafios).filter(d => d.feito).length}/${F.desafios.length})</p>`;
   for (const d of F.desafios) {
-    const s = G.desafios[d.id], prog = d.id === "nascentes" ? ` (${G.nasc.size}/5)` : d.id === "limpo" ? ` (${F.nucleos.map(n => `${n.nome} ${n.limpo ? "✓" : "○"}`).join(", ")}; ${F.esgoto.filter(e => !e.aberto).length}/${F.esgoto.length} canos, ${F.lixoObj.filter(l => l.pego).length}/${F.lixoObj.length} lixos)` : d.id === "fogo" ? ` (${F.fogoObj.filter(f => f.vida <= 0).length}/${F.fogoObj.length} focos)` : d.id === "patrimonio" ? ` (${F.cartas.filter(c => c.tipo === "patrimonio" && c.pego).length}/${F.cartas.filter(c => c.tipo === "patrimonio").length})` : d.id === "agro" ? ` (${F.mudaObj.filter(m => m.plantada).length}/6 mudas)` : progressoTema(d) !== null ? progressoTema(d) : F.numero === 4 ? progresso4(d) : F.numero === 3 ? progresso3(d) : F.numero === 2 ? progresso2(d) : "";
+    const s = G.desafios[d.id], prog = d.id === "nascentes" ? ` (${G.nasc.size}/5)` : d.id === "limpo" ? ` (${F.nucleos.map(n => `${n.nome} ${n.limpo ? "✓" : "○"}`).join(", ")}; ${F.esgoto.filter(e => !e.aberto).length}/${F.esgoto.length} canos, ${F.lixoObj.filter(l => l.pego).length}/${F.lixoObj.length} lixos)` : d.id === "fogo" ? ` (${F.fogoObj.filter(f => f.vida <= 0).length}/${F.fogoObj.length} focos)` : d.id === "patrimonio" ? ` (${F.cartas.filter(c => c.tipo === "patrimonio" && c.pego).length}/${F.cartas.filter(c => c.tipo === "patrimonio").length})` : d.id === "agro" ? ` (${F.mudaObj.filter(m => m.plantada).length}/6 mudas)` : progressoTema(d) !== null ? progressoTema(d) : F.numero === 5 ? progresso5(d) : F.numero === 4 ? progresso4(d) : F.numero === 3 ? progresso3(d) : F.numero === 2 ? progresso2(d) : "";
     h += `<div class="missao${s.feito ? " ok" : ""}"><span class="st">${s.feito ? "✓" : ""}</span><div><b>${esc(d.nome)}${prog}</b><span>${esc(d.txt)}</span></div>${s.feito ? "" : `<button data-alvo="${d.id}" class="${G.alvoEscolhido === d.id ? "ativo" : ""}">Seguir</button>`}</div>`;
   }
+  if (F.numero === 5) h += missoes5();
   const IS = infoSurpresa();
   if (IS) h += `<p class="missoes-tit" style="margin-top:14px">Surpresa do capítulo</p><div class="missao${G.surpFeita ? " ok" : ""}"><span class="st">${G.surpFeita ? "✓" : "★"}</span><div><b>${esc(IS.nome)}</b><span>${G.surpFeita ? "Feita!" : "Procure a estrela laranja (★) no mapa e aperte a ação perto dela."}</span></div>${G.surpFeita ? "" : `<button data-alvo="surpresa" class="${G.alvoEscolhido === "surpresa" ? "ativo" : ""}">Seguir</button>`}</div>`;
   $("lista-missoes").innerHTML = h;
@@ -3285,12 +3635,13 @@ async function fimDeJogo(venceu) {
   salvarNevoa();
   // carreira: guarda o capítulo concluído no nome de quem jogou e oferece o próximo
   const proxCap = venceu && window.CARREIRA ? CARREIRA.CAPS.find(k => k.n === CAP + 1 && CARREIRA.noAr(k)) : null;
-  if (venceu && window.CARREIRA && !TESTE && !params.has("previa") && $("nome").value.trim()) { CARREIRA.concluir($("nome").value.trim(), CAP, { pontos, cartas: nc }); try { sessionStorage.removeItem("expedicao_escolha"); } catch {} }
+  if (venceu && window.CARREIRA && !TESTE && !params.has("previa") && $("nome").value.trim()) { CARREIRA.concluir($("nome").value.trim(), CAP, { pontos, cartas: nc, carreira: CARREIRA.modo() === "carreira" }); try { sessionStorage.removeItem("expedicao_escolha"); } catch {} }
   $("btn-proximo").classList.toggle("oculto", !proxCap);
+  { const nd = (($("nome") && $("nome").value.trim()) || (window.CARREIRA && CARREIRA.nomeSalvo()) || (params.has("diploma") ? "Estudante" : "")), dip = venceu && CAP === 5 && diplomaLiberado(nd); $("btn-diploma").classList.toggle("oculto", !dip); if (dip) { $("btn-diploma").onclick = () => abrirDiploma(nd); setTimeout(() => abrirDiploma(nd), 900); } }
   if (proxCap) { $("btn-proximo").textContent = `Seguir para o capítulo ${proxCap.n}`; $("btn-proximo").onclick = () => irCap(proxCap.n); }
   $("fim-tit").innerHTML = venceu ? `Capítulo ${F.numero} <b>concluído!</b>` : "Fim da <b>expedição</b>";
   $("l-fim-gotas").textContent = F.item.Varias;
-  $("fim-sub").textContent = (venceu ? (F.numero === 4 ? `As cinco esferas juntas no Pico da Caledônia! Água, ar, rocha e calor fazem a paisagem do município. O capítulo 5 chega em breve. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 3 ? `Você, a Hidrosfera, a Atmosfera e a Litosfera completaram todas as pedrinhas e desafios e chegaram ao Pico da Caledônia! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 2 ? `Você, a Hidrosfera e a Atmosfera completaram todas as nuvenzinhas e desafios e chegaram ao alto da serra! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : `Você e a Hidrosfera completaram todas as gotas e desafios e chegaram à nascente do rio Macacu! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.`) : "As vidas acabaram. Leia as cartas com atenção e tente de novo!") + (nivel === 2 ? " Modo difícil: pontos ×1,5." : "") + ` Nascentes descobertas: ${G.nasc.size.toLocaleString("pt-BR")} de ${D.nascentes.length.toLocaleString("pt-BR")}${G.bonusTodas ? " (bônus em dobro!)" : G.bonus1000 ? " (bônus de 1.000 nascentes!)" : ""}.`;
+  $("fim-sub").textContent = (venceu ? (F.numero === 5 ? `A teia da vida está costurada! A Biosfera chegou ao Pico da Caledônia com a Força da teia em ${forca5()}%. Água, ar, rocha, calor e vida: a expedição está completa. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 4 ? `As cinco esferas juntas no Pico da Caledônia! Água, ar, rocha e calor fazem a paisagem do município. Agora a vida vai nascer desse encontro: o capítulo 5 é da Biosfera. Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 3 ? `Você, a Hidrosfera, a Atmosfera e a Litosfera completaram todas as pedrinhas e desafios e chegaram ao Pico da Caledônia! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : F.numero === 2 ? `Você, a Hidrosfera e a Atmosfera completaram todas as nuvenzinhas e desafios e chegaram ao alto da serra! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.` : `Você e a Hidrosfera completaram todas as gotas e desafios e chegaram à nascente do rio Macacu! Bônus de ${bonus.toLocaleString("pt-BR")} pontos pelas vidas e pelo tempo.`) : "As vidas acabaram. Leia as cartas com atenção e tente de novo!") + (nivel === 2 ? " Modo difícil: pontos ×1,5." : "") + ` Nascentes descobertas: ${G.nasc.size.toLocaleString("pt-BR")} de ${D.nascentes.length.toLocaleString("pt-BR")}${G.bonusTodas ? " (bônus em dobro!)" : G.bonus1000 ? " (bônus de 1.000 nascentes!)" : ""}.`;
   $("fim-pontos").textContent = pontos.toLocaleString("pt-BR"); $("fim-tempo").textContent = fmtTempo(G.tempo);
   $("fim-acertos").textContent = `${ng}/${F.gotas.length}`; $("fim-cartas").textContent = `${nc}/${F.cartas.length}`; $("fim-desafios").textContent = `${nd}/${F.desafios.length}`;
   $("revisao").innerHTML = G.erros.length ? `<div class="revisao"><h3>Para revisar</h3><ul>${G.erros.map(e => `<li><b>${esc(e.q)}</b> Resposta: <em>${esc(e.certa)}</em>. ${esc(e.ex)}</li>`).join("")}</ul></div>` : "";
@@ -3327,7 +3678,7 @@ try { const j = JSON.parse(localStorage.getItem("atlasmacacu_jogador") || "null"
 montarHerois();
 requestAnimationFrame(laco);
 montarCapitulos();
-pronto = carregarMapa(Promise.all(["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera"].slice(0, CAP + 1).map(carregarFolha))).catch(e => { console.error(e); $("carga").textContent = "Não foi possível carregar o mapa 3D. Recarregue a página."; throw e; });
+pronto = carregarMapa(Promise.all(["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera", "biosfera"].slice(0, CAP + 1).map(carregarFolha))).catch(e => { console.error(e); $("carga").textContent = "Não foi possível carregar o mapa 3D. Recarregue a página."; throw e; });
 if (TESTE && !EDITOR && !params.has("hudedit")) pronto.then(() => jogar());
 // ?hudedit=1: o editor abre o jogo parado, com todos os elementos da tela à mostra, para arrumar posição e tamanho
 if (params.has("hudedit")) pronto.then(async () => {
@@ -3363,5 +3714,5 @@ if (EDITOR) pronto.then(() => {
   for (const l of ROT) l.s.visible = true;
   ajustar(); window.__motorPronto?.(MOTOR);
 });
-window.__jogo = { AGUAS, get farol() { return farol; }, get cena() { return cena; }, get cam() { return cam; }, THREE, contexto, ROCHAS, RX, verificarHeroi, encontrarHeroi, finalFase, infoSurpresa, ESC, ESG, AJUDA, chamarAjuda, usarAjudante, TEMA, SURP, escolher, ligarCamada, P4, trocarPara, tipoLugar, novoFogo, faisca: () => faisca(G.p), L3, abrirTempo, trocarTatuagem, ponteEm: (x, z) => ponteEm(x, z), aguaP: (x, z) => aguaP(x, z), aguaEm: (x, z) => aguaEm(x, z), get D() { return D; }, get cena() { return cena; }, get renderer() { return renderer; }, get cam() { return cam; }, get G() { return G; }, get modo() { return modo; }, F, avancar, trocar, acao, abrirMissoes, fecharMissoes, mudarExagero,
+window.__jogo = { P5, S5, forca5, finalCap5, abrirDiploma, diplomaLiberado, AGUAS, get farol() { return farol; }, get cena() { return cena; }, get cam() { return cam; }, THREE, contexto, ROCHAS, RX, verificarHeroi, encontrarHeroi, finalFase, infoSurpresa, ESC, ESG, AJUDA, chamarAjuda, usarAjudante, TEMA, SURP, escolher, ligarCamada, P4, trocarPara, tipoLugar, novoFogo, faisca: () => faisca(G.p), L3, abrirTempo, trocarTatuagem, ponteEm: (x, z) => ponteEm(x, z), aguaP: (x, z) => aguaP(x, z), aguaEm: (x, z) => aguaEm(x, z), get D() { return D; }, get cena() { return cena; }, get renderer() { return renderer; }, get cam() { return cam; }, get G() { return G; }, get modo() { return modo; }, F, avancar, trocar, acao, abrirMissoes, fecharMissoes, mudarExagero,
   HD, CAMPO, AMB, PARA, ir: (x, z) => { G.p.x = x; G.p.z = z; povoar(x, z); G.ultimoPovoar = { x, z }; }, nivel: n => nivel = n, AGUAS, tempo: e => { if (G.clima) { G.clima.i = TEMPOS.findIndex(t => t.e === e); G.clima.t = 0; } } };

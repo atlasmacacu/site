@@ -297,3 +297,21 @@ body.hud-edit #dialogo, body.hud-edit .sobre, body.hud-edit .cartaov, body.hud-e
 body.hud-edit #dialogo, body.hud-edit .sobre, body.hud-edit .cartaov, body.hud-edit .girar { display: none !important; }
 /* 12/12 · celular: informação do rio à esquerda, embaixo do "Onde estou?", para não cobrir a dica de controle */
 @media (pointer:coarse) and (max-height:500px){ #tela-jogo .rio-info{left:12px!important;right:auto!important;top:50px!important;bottom:auto!important;max-width:220px} }
+/* capítulo 5: Força da teia */
+.f5{display:none}
+body.cap5 .forca-hud.f5{display:flex}
+.forca-hud{align-items:center;gap:6px;background:#fff;border:2px solid var(--tinta);border-left:6px solid #3f9b4f;padding:3px 8px}
+.forca-hud small{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#555;font-weight:800;white-space:nowrap}
+.forca-hud>i{flex:1;min-width:60px;height:9px;border:2px solid var(--tinta);background:#eef5ea;position:relative}
+.forca-hud>i>i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#9be07a,#3f9b4f);transition:width .6s}
+.forca-hud b{font-size:13px;min-width:34px;text-align:right}
+#toast-leg{font-size:10px}
+
+/* capítulo 5: trilha noturna, flash da armadilha e diploma */
+#noite5{position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(circle at 50% 56%,rgba(8,14,30,0) 70px,rgba(8,14,30,.55) 150px,rgba(5,9,22,.94) 300px)}
+#flash5{position:fixed;inset:0;pointer-events:none;z-index:7;background:#fff;animation:flash5 .6s ease-out forwards}
+@keyframes flash5{from{opacity:.9}to{opacity:0}}
+#ov-diploma{position:fixed;inset:0;z-index:60;background:rgba(20,20,18,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+#ov-diploma.oculto{display:none}
+#ov-diploma .dip-caixa{background:#fff;border:3px solid #1d1d1b;box-shadow:8px 8px 0 #3f9b4f;max-width:min(960px,96vw);max-height:94vh;overflow:auto;padding:12px}
+#ov-diploma .dip-botoes{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}

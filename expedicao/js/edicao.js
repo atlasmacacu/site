@@ -58,7 +58,7 @@
   }
 
   // ---------- aplicar o pacote ----------
-  const FASES = { 1: "FASE", 2: "FASE2", 3: "FASE3", 4: "FASE4" };
+  const FASES = { 1: "FASE", 2: "FASE2", 3: "FASE3", 4: "FASE4", 5: "FASE5" };
   const RAIZES = ["PERSONAGENS", "FASES", "FASES_EXTRAS", "AJUSTES", "QEP", "CORRE"];   // + Corre, Lontrilha!   // Travessia e Quem está poluindo?: o que o editor pode mudar
   function aplicarFases(E, onde = window) {
     if (!E) return;
