@@ -1,5 +1,5 @@
 import * as THREE from "../mapa/three.module.min.js";
-import { salvar, listar, online } from "./ranking.js?v=3";
+import { salvar, listar, online } from "./ranking.js?v=4";
 
 /* =====================================================================
    EXPEDIÇÃO MACACU 3D – exploração livre pelo relevo de Cachoeiras de Macacu
@@ -4258,3 +4258,31 @@ if (EDITOR) pronto.then(() => {
 });
 window.__jogo = { P5, S5, E5, R5, B5, M5, PG5, medalhasTxt5, forca5, finalCap5, abrirDiploma, diplomaLiberado, AGUAS, get farol() { return farol; }, get cena() { return cena; }, get cam() { return cam; }, THREE, contexto, ROCHAS, RX, verificarHeroi, encontrarHeroi, finalFase, infoSurpresa, ESC, ESG, AJUDA, chamarAjuda, usarAjudante, TEMA, SURP, escolher, ligarCamada, P4, trocarPara, tipoLugar, novoFogo, faisca: () => faisca(G.p), L3, abrirTempo, trocarTatuagem, ponteEm: (x, z) => ponteEm(x, z), aguaP: (x, z) => aguaP(x, z), aguaEm: (x, z) => aguaEm(x, z), get D() { return D; }, get cena() { return cena; }, get renderer() { return renderer; }, get cam() { return cam; }, get G() { return G; }, get modo() { return modo; }, F, avancar, trocar, acao, abrirMissoes, fecharMissoes, mudarExagero,
   HD, CAMPO, AMB, PARA, ir: (x, z) => { G.p.x = x; G.p.z = z; povoar(x, z); G.ultimoPovoar = { x, z }; }, nivel: n => nivel = n, AGUAS, tempo: e => { if (G.clima) { G.clima.i = TEMPOS.findIndex(t => t.e === e); G.clima.t = 0; } } };
+
+/* ---------- mesmo andamento no celular e no computador (conta do Atlas) ----------
+   heróis encontrados e o mapa já descoberto (névoa) vão para contas/{uid}/jogadores/{id}/progresso/expedicao.
+   Os capítulos concluídos já viajam pela carreira. */
+(() => {
+  const dec = s => { try { const b = atob(s || ""); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; } catch { return new Uint8Array(0); } };
+  const enc = a => { let s = ""; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); };
+  const juntaNevoa = (x, y) => {
+    if (!x) return y || ""; if (!y) return x; const a = dec(x), b = dec(y);
+    if (a.length !== b.length) return a.length >= b.length ? x : y;
+    for (let i = 0; i < a.length; i++) if (b[i] > a[i]) a[i] = b[i]; return enc(a);
+  };
+  import("../../assets/js/progresso.js?v=1").then(({ ligar, junta }) => {
+    let prog = null;
+    const ler = () => { const d = { herois: encontrados() }; try { const n = localStorage.getItem("expedicao_mapa1"); if (n && n.length < 150000) d.nevoa = n; } catch {} return d; };
+    prog = ligar({
+      jogo: "expedicao", ler,
+      juntar: (l, n) => { const r = { herois: junta.uniao(l.herois, n && n.herois) }; const nv = juntaNevoa(l.nevoa, n && n.nevoa); if (nv && nv.length < 150000) r.nevoa = nv; return r; },
+      aplicar: d => {
+        try { localStorage.setItem("expedicao_herois", JSON.stringify(d.herois || [])); if (d.nevoa) localStorage.setItem("expedicao_mapa1", d.nevoa); } catch {}
+        try { if ($("herois")) montarHerois(); } catch {}
+        try { if (d.nevoa && NV.a && modo !== "jogo") { lerNevoa(); NV.tex && (NV.tex.needsUpdate = true); desenharMiniNevoa(); } } catch {}
+      }
+    });
+    // guarda na nuvem quando um herói é encontrado e de tempos em tempos durante o jogo (a névoa já é salva a cada 15 s)
+    setInterval(() => { const s = JSON.stringify(ler()); if (s !== prog._ult) { prog._ult = s; prog.salvar(); } }, 20000);
+  }).catch(() => {});
+})();

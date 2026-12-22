@@ -5,7 +5,7 @@ import { Anfitriao, LOC, RECURSOS, NOME_REC, LIDERES, NOME_LIDER, COR_EQ, EQUIPE
 import { icone, estandarte, SIMBOLO_LIDER } from "./simbolos.js";
 import { carimbo } from "./carimbos.js";
 import * as PP from "./passaporte.js";
-import * as RK from "./ranking.js";
+import * as RK from "./ranking.js?v=2";
 import * as MUS from "./musica.js";
 
 const $ = id => document.getElementById(id);

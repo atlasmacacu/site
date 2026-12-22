@@ -4,7 +4,7 @@ import { carregar, imagem, TIPOS } from "./dados.js?v=1";
 import { criar } from "./pecas.js?v=2";
 import { carregarMapa, desenhar } from "./mapa.js?v=1";
 import { rng, embaralha, esc, fmt, hojeSP, numDia } from "./util.js?v=1";
-import * as RK from "./ranking.js?v=1";
+import * as RK from "./ranking.js?v=2";
 
 const $ = id => document.getElementById(id);
 
@@ -13,7 +13,8 @@ const SESS = (() => { try { return JSON.parse(sessionStorage.getItem("atlas_joga
 const SAVE = "atlasmacacu_olhares" + (SESS ? "_" + SESS.id : "");
 let SV = { nivel: 1, pontos: 0, nome: "", turma: "", mudo: false, album: {}, dia: null, concluidas: 0, ultimoConvite: -9, visto: false };
 try { SV = { ...SV, ...JSON.parse(localStorage.getItem(SAVE) || "{}") }; } catch {}
-const guardar = () => { try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} };
+let PROG = null;   // progresso na conta do Atlas (o mesmo em qualquer aparelho)
+const guardar = () => { SV._t = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} PROG && PROG.salvar(); };
 const conta = () => window.AtlasConta?.jogador?.() || null;
 function lerConta() { const j = conta(); if (j && j.apelido) { SV.nome = String(j.apelido).slice(0, 20); SV.turma = (j.turma ? `${j.turma} – ${j.escola}` : j.escola || "").slice(0, 30); guardar(); } }
 addEventListener("atlasjogador", e => { if ((SESS?.id || "") !== (e.detail?.jogador || "")) location.reload(); else lerConta(); });
@@ -376,5 +377,14 @@ $("b-como").onclick = comoJogar;
 $("b-voltar").onclick = () => { fechar(); menu(); };
 $("b-som").onclick = () => { SV.mudo = !SV.mudo; guardar(); $("b-som").classList.toggle("mudo", SV.mudo); };
 menu();
+// junta o "desafio do dia" dos dois aparelhos: o mesmo dia fica com o resultado feito (e o menor tempo); dias diferentes, o mais novo
+const juntaDia = (a, b) => { if (!a) return b || null; if (!b) return a; if (a.dia !== b.dia) return a.dia > b.dia ? a : b; if (!!a.feito !== !!b.feito && ("feito" in a || "feito" in b)) return a.feito ? a : b; return (+a.tempo || 1e9) <= (+b.tempo || 1e9) ? a : b; };
+import("../../assets/js/progresso.js?v=1").then(({ ligar, junta }) => { PROG = ligar({ jogo: "olhares",
+  ler: () => { const { nome, turma, mudo, ...r } = SV; return r; },
+  juntar: (a, b) => { const [n, o] = junta.recente(a, b), r = { ...o, ...n };
+    r.nivel = junta.max(a.nivel, b.nivel); r.pontos = junta.max(a.pontos, b.pontos); r.concluidas = junta.max(a.concluidas, b.concluidas); r.visto = junta.ou(a.visto, b.visto);
+    r.album = {}; for (const k of new Set([...Object.keys(a.album || {}), ...Object.keys(b.album || {})])) r.album[k] = junta.uniao((a.album || {})[k], (b.album || {})[k]);
+    r.dia = juntaDia(a.dia, b.dia); r._t = junta.max(a._t, b._t); return r; },
+  aplicar: e => { SV = { ...SV, ...e }; try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} if ((!J || J.fim) && !$("menu").hidden) menu(); } }); }).catch(() => {});
 // teste automático (?teste): centro do lugar certo de uma peça
 if (new URLSearchParams(location.search).has("teste")) window.__alvo = k => { const p = J.pecas[k], r = $("mesa").getBoundingClientRect(); return [r.left + alvoX(p) + p.tam / 2, r.top + alvoY(p) + p.tam / 2]; };

@@ -3,7 +3,7 @@ import * as M from "./motor.js?v=3";
 import * as Rede from "./rede.js";
 import { Anfitriao, PADRAO, R_VISAO, R_NEBLINA, R_USO, R_ISOLAR, tarefaPorId, locMaisPerto } from "./regras.js";
 import { MINIJOGOS, perguntaAtlas } from "./tarefas.js";
-import { salvar, listar } from "./ranking.js";
+import { salvar, listar } from "./ranking.js?v=2";
 import * as Mus from "./musica.js";
 const THREE = M.THREE, Q = window.QEP;
 const $ = id => document.getElementById(id);

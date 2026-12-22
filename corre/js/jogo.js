@@ -1,7 +1,7 @@
 // ===== CORRE, LONTRILHA! · JOGO =====
 import * as M from "./mundo.js";
 import * as SOM from "./som.js";
-import * as RK from "./ranking.js";
+import * as RK from "./ranking.js?v=2";
 const { THREE, FAIXAS } = M;
 const $ = id => document.getElementById(id);
 const PRM = new URLSearchParams(location.search), TESTE = PRM.has("teste");
@@ -10,9 +10,13 @@ const rnd = (a, b) => a + Math.random() * (b - a), pega = a => a[Math.floor(Math
 
 /* ================================================================= SALVO */
 const PADRAO_SAVE = { goiabas: 0, recorde: 0, mult: 1, conjunto: 0, prog: {}, boias: 1, nivel: { botas: 0, cesto: 0, dobro: 0, nuvem: 0 }, fichas: [], palavra: { dia: "", letras: 0, feita: false }, nome: "", turma: "", partidas: 0, introVista: false, melhorSemana: { semana: "", pontos: 0 } };
-let SV = (() => { try { return { ...PADRAO_SAVE, ...JSON.parse(localStorage.getItem("corre_save") || "{}") }; } catch { return { ...PADRAO_SAVE }; } })();
+// com login ("Quem está jogando?"), cada jogador tem o seu progresso; o primeiro jogador do aparelho herda o que já estava salvo
+const SESS = (() => { try { return JSON.parse(sessionStorage.getItem("atlas_jogador") || "null"); } catch { return null; } })();
+const SAVE = "corre_save" + (SESS ? "_" + SESS.id : "");
+let SV = (() => { try { return { ...PADRAO_SAVE, ...JSON.parse(localStorage.getItem(SAVE) || localStorage.getItem("corre_save") || "{}") }; } catch { return { ...PADRAO_SAVE }; } })();
 SV.nivel = { ...PADRAO_SAVE.nivel, ...SV.nivel };
-const salvar = () => { try { localStorage.setItem("corre_save", JSON.stringify(SV)); } catch {} };
+let PROG = null;   // progresso na conta do Atlas (o mesmo em qualquer aparelho)
+const salvar = () => { SV._t = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} PROG && PROG.salvar(); };
 
 /* ================================================================= CONTEÚDO */
 const C = window.CORRE, TEMAS_ID = ["macacu", "rj", "brasil"];
@@ -693,7 +697,18 @@ function telaAjustes() {
 
 /* ================================================================= CONTA DO SITE */
 function lerConta() { const j = window.AtlasConta?.jogador?.(); if (j && j.apelido) { SV.nome = String(j.apelido).slice(0, 20); SV.turma = (j.turma ? `${j.turma} – ${j.escola}` : j.escola || "").slice(0, 30); salvar(); } }
-addEventListener("atlasjogador", lerConta);
+addEventListener("atlasjogador", e => { if ((SESS?.id || "") !== (e.detail?.jogador || "") && $("tela-menu") && !$("tela-menu").hidden) return location.reload(); lerConta(); });
+import("../../assets/js/progresso.js?v=1").then(({ ligar, junta }) => { PROG = ligar({ jogo: "corre",
+  ler: () => { const { nome, turma, ...r } = SV; return r; },
+  juntar: (a, b) => { const [n, o] = junta.recente(a, b), r = { ...o, ...n };
+    r.recorde = junta.max(a.recorde, b.recorde); r.partidas = junta.max(a.partidas, b.partidas); r.introVista = junta.ou(a.introVista, b.introVista);
+    r.fichas = junta.uniao(a.fichas, b.fichas); r.nivel = junta.objMax(a.nivel, b.nivel);
+    if (junta.max(a.conjunto, b.conjunto) > (+n.conjunto || 0)) { r.conjunto = o.conjunto; r.mult = o.mult; r.prog = o.prog; }
+    const sa = a.melhorSemana || {}, sb = b.melhorSemana || {}; r.melhorSemana = sa.semana === sb.semana ? ((+sa.pontos || 0) >= (+sb.pontos || 0) ? sa : sb) : ((sa.semana || "") > (sb.semana || "") ? sa : sb);
+    const pa = a.palavra || {}, pb = b.palavra || {}; r.palavra = pa.dia === pb.dia ? (pa.feita ? pa : pb.feita ? pb : ((+pa.letras || 0) >= (+pb.letras || 0) ? pa : pb)) : ((pa.dia || "") > (pb.dia || "") ? pa : pb);
+    const mais = (+a.partidas || 0) !== (+b.partidas || 0) ? ((+a.partidas || 0) > (+b.partidas || 0) ? a : b) : n; r.goiabas = +mais.goiabas || 0; r.boias = "boias" in mais ? +mais.boias || 0 : (+n.boias || PADRAO_SAVE.boias);
+    r._t = junta.max(a._t, b._t); return r; },
+  aplicar: e => { Object.assign(SV, e); SV.nivel = { ...PADRAO_SAVE.nivel, ...SV.nivel }; try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} if ($("tela-menu") && !$("tela-menu").hidden) { try { atualizarMenu(); } catch {} } } }); }).catch(() => {});
 
 /* ================================================================= INÍCIO */
 function aplicarTextos() {

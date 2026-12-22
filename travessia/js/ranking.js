@@ -15,15 +15,18 @@ async function firebase() {
 }
 export function online() { return !!CFG.firebase; }
 const ordenar = l => l.sort((a, b) => (b.pontos - a.pontos) || (a.tempo - b.tempo));
+// sem internet na hora do envio, o resultado vai para a fila do site e é reenviado depois (assets/js/progresso.js)
+const filaRanking = (col, reg) => { try { const k = "atlas_fila_ranking", l = JSON.parse(localStorage.getItem(k) || "[]"); l.push({ col, reg, q: Date.now() }); localStorage.setItem(k, JSON.stringify(l.slice(-150))); } catch {} };
 function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "[]"); } catch { return []; } }
 export async function salvar(r) {
   const f = await firebase();
   const reg = { nome: r.nome, turma: r.turma, pontos: r.pontos, tempo: r.tempo, fases: r.fases,
     cartas: r.cartas, personagem: r.personagem, dificuldade: r.dificuldade };
   if (f) {
-    const ref = await f.fs.addDoc(f.fs.collection(f.db, CFG.colecao), { ...reg, ...(window.AtlasConta?.registro?.() || {}), data: f.fs.serverTimestamp() });
-    return { id: ref.id, online: true };
+    try { const ref = await f.fs.addDoc(f.fs.collection(f.db, CFG.colecao), { ...reg, ...(window.AtlasConta?.registro?.() || {}), data: f.fs.serverTimestamp() });
+    return { id: ref.id, online: true }; } catch (e) { console.warn(e); }
   }
+  if (CFG.firebase) filaRanking(CFG.colecao, { ...reg, ...(window.AtlasConta?.registro?.() || {}) });
   const l = lerLocal(); const id = "L" + Date.now();
   l.push({ ...reg, id }); try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(ordenar(l).slice(0, 200))); } catch {}
   return { id, online: false };

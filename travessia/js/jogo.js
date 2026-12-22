@@ -1,4 +1,4 @@
-import { salvar, listar, online } from "./ranking.js?v=3";
+import { salvar, listar, online } from "./ranking.js?v=4";
 import { desenharPersonagem, RASTRO, temAnim, carregarPersonagem, personagemPronto } from "./personagens.js?v=8";
 
 /* =====================================================================

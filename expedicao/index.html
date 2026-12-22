@@ -339,12 +339,12 @@
 <script type="module">
   // conta e "Quem está jogando?" do site (não carrega no editor nem nas prévias)
   const _q = new URLSearchParams(location.search);
-  if (!["editor", "previa", "hudedit"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=3").catch(() => {}); import("../assets/js/recordes.js?v=2").catch(() => {}); }
+  if (!["editor", "previa", "hudedit"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=4").catch(() => {}); import("../assets/js/recordes.js?v=2").catch(() => {}); }
   // o jogo aplica a edição publicada (se houver) antes de começar; o editor (editor.html) usa o rascunho
   (async () => {
     if (new URLSearchParams(location.search).has("editor")) { await import("./js/editor.js?v=5"); return; }
     try { await EDICAO.prepararJogo("expedicao"); } catch (e) { console.warn(e); }
-    await import("./js/jogo.js?v=50");
+    await import("./js/jogo.js?v=51");
   })();
 </script>
 </body>

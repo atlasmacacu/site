@@ -1,4 +1,4 @@
-import { salvar, listar, online, placarSoma, placarLista, placarMeu, pontosDoDia } from "./ranking.js";
+import { salvar, listar, online, placarSoma, placarLista, placarMeu, pontosDoDia } from "./ranking.js?v=2";
 
 const CFG = window.JOGO_CONFIG || {};
 const LISTA = window.PALAVRAS || [];
@@ -33,7 +33,12 @@ addEventListener("atlasjogador", async e => {
 });
 let est = { tentativas: [], fim: false, acertou: false, inicio: 0, tempo: 0, salvo: false };
 try { est = { ...est, ...JSON.parse(localStorage.getItem(CHAVE) || "{}") }; } catch {}
-const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch {} };
+let PROG = null;   // a partida do dia também fica na conta do Atlas (o mesmo tabuleiro em qualquer aparelho)
+const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch {} PROG && PROG.salvar(); };
+import("../../assets/js/progresso.js?v=1").then(({ ligar }) => { PROG = ligar({ jogo: "palavras",
+  ler: () => ({ dia: DIA, est }),
+  juntar: (a, b) => (b && b.dia === a.dia && b.est && ((b.est.fim && !a.est.fim) || (b.est.tentativas || []).length > (a.est.tentativas || []).length)) ? b : a,
+  aplicar: e => { est = { ...est, ...e.est }; try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch {} if (!atual.length) location.reload(); } }); }).catch(() => {});
 let atual = [];   // só as letras digitadas nas casas que ainda não foram acertadas
 
 /* casas já acertadas em tentativas anteriores ficam fixas na linha seguinte */

@@ -1,4 +1,4 @@
-import { salvar, listar, online } from "./ranking.js";
+import { salvar, listar, online } from "./ranking.js?v=2";
 
 const CFG = window.JOGO_CONFIG || {};
 const NS = "http://www.w3.org/2000/svg";
@@ -382,6 +382,7 @@ function sortear(ids, n) {
     vistos = [...jaSaiu, ...escolhidos];
   }
   try { localStorage.setItem(chave, JSON.stringify(vistos)); } catch {}
+  PROG && PROG.salvar();
   return embaralhar(escolhidos);
 }
 
@@ -534,3 +535,17 @@ $("btn-inicio").onclick = () => mostrar("tela-inicio");
 $("btn-ver-ranking").onclick = () => { mostrar("tela-ranking"); abrirRanking(escala); };
 $("btn-rank-voltar").onclick = () => mostrar("tela-inicio");
 $("btn-rank-jogar").onclick = () => { marcarEscala(abaRanking); mostrar("tela-inicio"); $("nome").focus(); };
+
+/* ---------- mesmo baralho no celular e no computador (conta do Atlas) ----------
+   os lugares que já saíram em cada escala ficam em contas/{uid}/jogadores/{id}/progresso/ondefica */
+let PROG = null;
+import("../../assets/js/progresso.js?v=1").then(({ ligar }) => {
+  const PRE = "atlasmacacu_vistos_";
+  const ler = () => { const d = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(PRE)) d[k.slice(PRE.length)] = JSON.parse(localStorage.getItem(k) || "[]"); } } catch {} return d; };
+  PROG = ligar({
+    jogo: "ondefica", ler,
+    // o baralho que já andou mais (mais lugares vistos) vale; se um recomeçou, fica o do outro aparelho só quando for maior
+    juntar: (l, n) => { const r = { ...(n || {}) }; for (const k in l) if (!r[k] || (l[k] || []).length >= r[k].length) r[k] = l[k]; return r; },
+    aplicar: d => { try { for (const k in d) if (Array.isArray(d[k])) localStorage.setItem(PRE + k, JSON.stringify(d[k].slice(0, 5000))); } catch {} }
+  });
+}).catch(() => {});

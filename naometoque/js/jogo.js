@@ -1,6 +1,7 @@
 // "Não me toque": um personagem por linha, por coluna e por região (cor), sem encostar nem na diagonal.
 import { gerar } from "./gerador.js?v=3";
-import * as RK from "./ranking.js?v=2";
+import * as RK from "./ranking.js?v=3";
+import { ligar, junta } from "../../assets/js/progresso.js?v=1";
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -60,7 +61,8 @@ const SOM = { x: () => bip([660], "sine", 0.05, 0.08), certo: () => bip([523, 65
 /* ---------- dados salvos ---------- */
 let SV = { fase: 1, nome: "", turma: "", mudo: false, recorde: 0, pontos: 0, dia: null, atual: null, tutorial: false };
 try { SV = { ...SV, ...JSON.parse(localStorage.getItem(SAVE) || "{}") }; } catch {}
-const guardar = () => { try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} };
+let PROG = null;   // progresso na conta do Atlas (o mesmo em qualquer aparelho)
+const guardar = () => { SV._t = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} PROG && PROG.salvar(); };
 // jogador conectado: nome e turma vêm da conta, e o ranking guarda de qual jogador é cada resultado
 const conta = () => window.AtlasConta?.jogador?.() || null;
 function lerConta() { const j = conta(); if (j && j.apelido) { SV.nome = String(j.apelido).slice(0, 20); SV.turma = (j.turma ? `${j.turma} – ${j.escola}` : j.escola || "").slice(0, 30); guardar(); } }
@@ -420,3 +422,11 @@ $("b-como").onclick = () => novaPartida("tutorial");
 $("b-voltar").onclick = menu;
 $("b-som").onclick = () => { SV.mudo = !SV.mudo; guardar(); $("b-som").classList.toggle("mudo", SV.mudo); };
 menu();
+// junta o "desafio do dia" dos dois aparelhos: o mesmo dia fica com o resultado feito (e o menor tempo); dias diferentes, o mais novo
+const juntaDia = (a, b) => { if (!a) return b || null; if (!b) return a; if (a.dia !== b.dia) return a.dia > b.dia ? a : b; if (!!a.feito !== !!b.feito && ("feito" in a || "feito" in b)) return a.feito ? a : b; return (+a.tempo || 1e9) <= (+b.tempo || 1e9) ? a : b; };
+PROG = ligar({ jogo: "naometoque",
+  ler: () => { const { nome, turma, mudo, ...r } = SV; return r; },
+  juntar: (a, b) => { const [n, o] = junta.recente(a, b), r = { ...o, ...n };
+    r.fase = junta.max(a.fase, b.fase); r.recorde = junta.max(a.recorde, b.recorde); r.pontos = junta.max(a.pontos, b.pontos); r.tutorial = junta.ou(a.tutorial, b.tutorial);
+    r.dia = juntaDia(a.dia, b.dia); r.atual = n.fase === r.fase ? n.atual : o.fase === r.fase ? o.atual : null; r._t = junta.max(a._t, b._t); return r; },
+  aplicar: e => { SV = { ...SV, ...e }; try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} if ((!J || J.fim) && !$("menu").hidden) menu(); } });

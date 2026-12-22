@@ -324,6 +324,7 @@ export function jogador() { return atual && usuario ? {uid: usuario.uid, id: atu
   if (!(await ativa())) return;
   window.AtlasConta = {registro, jogador, ativa: true, avatar: imgAvatar};
   try { await firebase(); } catch (e) { console.warn('Conta indisponível', e); return; }
+  import('./progresso.js?v=1').catch(() => {});   // reenvia resultados de ranking que ficaram na fila sem internet
   // limpa um login por redirecionamento que tenha ficado pela metade (versão anterior)
   A.getRedirectResult(auth).catch(() => {});
   A.onAuthStateChanged(auth, async u => {
