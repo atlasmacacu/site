@@ -90,6 +90,9 @@ function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 /* carrega o arquivo de mapa de cada escala só quando for usado */
+// lista para o modo sem internet: o service worker (sw.js) guarda todas as escalas de quem já abriu o jogo
+// (ao criar uma escala nova, acrescente o arquivo aqui)
+const ESCALAS_OFFLINE = ["js/escalas/brasil.js", "js/escalas/cachoeiras.js", "js/escalas/cont-africa.js", "js/escalas/cont-america.js", "js/escalas/cont-asia.js", "js/escalas/cont-europa.js", "js/escalas/cont-oceania.js", "js/escalas/mundo.js", "js/escalas/rj.js", "js/escalas/uf-ac.js", "js/escalas/uf-al.js", "js/escalas/uf-am.js", "js/escalas/uf-ap.js", "js/escalas/uf-ba.js", "js/escalas/uf-ce.js", "js/escalas/uf-es.js", "js/escalas/uf-go.js", "js/escalas/uf-ma.js", "js/escalas/uf-mg.js", "js/escalas/uf-ms.js", "js/escalas/uf-mt.js", "js/escalas/uf-pa.js", "js/escalas/uf-pb.js", "js/escalas/uf-pe.js", "js/escalas/uf-pi.js", "js/escalas/uf-pr.js", "js/escalas/uf-rn.js", "js/escalas/uf-ro.js", "js/escalas/uf-rr.js", "js/escalas/uf-rs.js", "js/escalas/uf-sc.js", "js/escalas/uf-se.js", "js/escalas/uf-sp.js", "js/escalas/uf-to.js"];
 const carregando = {};
 function carregar(key) {
   window.ESCALAS = window.ESCALAS || {};
