@@ -11,14 +11,15 @@ const SAVE = "atlasmacacu_naometoque" + (SESS ? "_" + SESS.id : "");
 
 /* ---------- personagens ---------- */
 const TEMAS = {
-  lontra: { nome: "Lontrilha", q: { parado: 6, festa: 5, erro: 3 } },
+  lontra: { nome: "Lontrilha", q: { parado: 6, festa: 6, erro: 4 } },
   lito: { nome: "Litosfera", q: { parado: 6, festa: 6, erro: 4 } },
   hidro: { nome: "Hidrosfera", q: { parado: 6, festa: 6, erro: 4 } },
   atmo: { nome: "Atmosfera", q: { parado: 6, festa: 6, erro: 4 } },
   piro: { nome: "Pirosfera", q: { parado: 6, festa: 6, erro: 4 } },
+  bio: { nome: "Biosfera", q: { parado: 6, festa: 6, erro: 4 } },
   patri: { nome: "Patrimônios" }
 };
-const CICLO = ["lito", "hidro", "atmo", "piro", "patri", "lontra"];
+const CICLO = ["lito", "hidro", "atmo", "piro", "bio", "patri", "lontra"];
 const temaDaFase = f => f <= 10 ? "lontra" : CICLO[Math.floor((f - 11) / 10) % CICLO.length];
 const tamDaFase = f => f <= 2 ? 4 : f <= 5 ? 5 : f <= 10 ? 6 : f <= 20 ? 7 : f <= 40 ? 8 : f <= 70 ? 9 : 10;
 // começo mais fácil, como no Meowdoku: nas 10 primeiras fases já vem um personagem descoberto
@@ -39,7 +40,7 @@ const ICONES = [
 function sprite(tema, anim, uma = false, k = 0) {
   if (tema === "patri") return `<div class="icone">${ICONES[k % ICONES.length]}</div>`;
   const n = TEMAS[tema].q[anim], d = anim === "parado" ? 0.95 : anim === "festa" ? 0.75 : 0.6;
-  return `<div class="sp${uma ? " uma" : ""}" style="--n:${n};--d:${d}s;background-image:url(img/${tema}-${anim}.webp)"></div>`;
+  return `<div class="sp${uma ? " uma" : ""}" style="--n:${n};--d:${d}s;background-image:url(img/${tema}-${anim}.webp?v=2)"></div>`;
 }
 
 /* ---------- som (curtinho, gerado na hora) ---------- */
@@ -412,7 +413,7 @@ function menu() {
   $("b-fase").textContent = "nível " + SV.fase;
   const feito = SV.dia && SV.dia.dia === hojeSP() && SV.dia.feito;
   $("b-dia-st").textContent = feito ? "feito · " + fmt(SV.dia.tempo) : "8 × 8";
-  $("desfile").innerHTML = ["lito", "hidro", "lontra", "atmo", "piro"].map(t => sprite(t, "parado")).join("");
+  $("desfile").innerHTML = ["lito", "hidro", "atmo", "lontra", "piro", "bio"].map(t => sprite(t, "parado")).join("");
   $("b-som").classList.toggle("mudo", !!SV.mudo);
 }
 $("b-jogar").onclick = () => novaPartida(SV.tutorial ? "fase" : "tutorial");

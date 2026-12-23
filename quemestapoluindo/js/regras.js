@@ -1,7 +1,7 @@
 // ===== REGRAS DA PARTIDA (rodam no aparelho de quem criou a sala: o "anfitrião") =====
 // O anfitrião sorteia os papéis, confere as ações (tarefas, sabotagens, isolamentos, votos), conta o tempo das crises,
 // move os jogadores do computador e decide quem venceu. Os outros aparelhos só mostram o estado e enviam ações.
-import * as M from "./motor.js?v=3";
+import * as M from "./motor.js?v=4";
 const Q = () => window.QEP;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const sorteia = l => l[Math.floor(Math.random() * l.length)];

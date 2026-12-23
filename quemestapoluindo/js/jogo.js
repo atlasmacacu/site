@@ -1,7 +1,7 @@
 // ===== QUEM ESTÁ POLUINDO? (cliente: menus, mapa, jogadores, tarefas, reuniões e relatório) =====
-import * as M from "./motor.js?v=3";
+import * as M from "./motor.js?v=4";
 import * as Rede from "./rede.js";
-import { Anfitriao, PADRAO, R_VISAO, R_NEBLINA, R_USO, R_ISOLAR, tarefaPorId, locMaisPerto } from "./regras.js";
+import { Anfitriao, PADRAO, R_VISAO, R_NEBLINA, R_USO, R_ISOLAR, tarefaPorId, locMaisPerto } from "./regras.js?v=2";
 import { MINIJOGOS, perguntaAtlas } from "./tarefas.js";
 import { salvar, listar } from "./ranking.js?v=2";
 import * as Mus from "./musica.js";
@@ -631,7 +631,7 @@ function desenharMenuAnim(t) {
   if (!$("ov-pers").classList.contains("oculto")) { $("pers").querySelectorAll("button").forEach(b => retratoCv(b.querySelector("canvas"), b.dataset.id, null, b.dataset.id === EU.avatar ? t : 0)); const { c, W, H } = nitido($("pers-grande")); M.desenharSprite(c, EU.avatar, ["frente", "lado", "costas"][Math.floor(t / 3) % 3], t, W / 2, H - 10, H * 0.8); }
 }
 // desfile dos personagens no fundo do menu (como os tripulantes flutuando no Among Us)
-const DESFILE = Object.keys(M.NOMES).map((id, i) => ({ id, x: i * 0.22, v: 0.035 + (i % 3) * 0.012, s: 0.8 + (i % 2) * 0.35, y: [0.86, 0.93, 0.8, 0.9, 0.84][i] }));
+const DESFILE = Object.keys(M.NOMES).map((id, i) => ({ id, x: i * 0.22, v: 0.035 + (i % 3) * 0.012, s: 0.8 + (i % 2) * 0.35, y: [0.86, 0.93, 0.8, 0.9, 0.84, 0.88][i] }));
 function desenharDesfile(t, dt) {
   const cv = $("qm-fundo"), W = innerWidth, H = innerHeight, R = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * R) || cv.height !== Math.round(H * R)) { cv.width = Math.round(W * R); cv.height = Math.round(H * R); }

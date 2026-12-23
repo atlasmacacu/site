@@ -408,15 +408,15 @@ function criarAgua() {
 }
 
 /* ---------- personagens (folhas de sprites da Expedição) com acessórios ---------- */
-export const NOMES = { lontrilha: "Lontrilha", hidrosfera: "Hidrosfera", atmosfera: "Atmosfera", litosfera: "Litosfera", pirosfera: "Pirosfera" };
+export const NOMES = { lontrilha: "Lontrilha", hidrosfera: "Hidrosfera", atmosfera: "Atmosfera", litosfera: "Litosfera", pirosfera: "Pirosfera", biosfera: "Biosfera" };
 export const FOLHA = {};
 const FPS = { lado: 11, frente: 10, costas: 10, comemora: 12, acena: 12, pulo: 18, poder: 13, dano: 16 };
 export const ALTURA = 2.6;
 async function carregarFolhas() {
   await Promise.all(Object.keys(NOMES).map(async id => {
     // folhas em alta resolução (256 px de altura) próprias deste jogo
-    const meta = JSON.parse(await (await baixar(`img/${id}.json?v=5`, 3e4, BASE_QEP)).text());
-    const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=5`, 8e5, BASE_QEP)); await img.decode().catch(() => {});
+    const meta = JSON.parse(await (await baixar(`img/${id}.json?v=6`, 3e4, BASE_QEP)).text());
+    const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=6`, 8e5, BASE_QEP)); await img.decode().catch(() => {});
     FOLHA[id] = { meta, img, cabeca: medirCabecas(meta, img) };
   }));
 }
