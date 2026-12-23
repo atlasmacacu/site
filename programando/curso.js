@@ -105,6 +105,7 @@ function montarDoc(arqs, opc = {}) {
   doc += `<script>window.onerror=function(m,s,l){parent.postMessage({pcaErro:String(m),linhaDoc:l,pid:${JSON.stringify(opc.pid || "")}},"*");return true};
 (function(){var P=${JSON.stringify(opc.pid || "")},n=0;function fmt(v){if(typeof v==="string")return v;try{var j=JSON.stringify(v);return j===undefined?String(v):j}catch(e){return String(v)}}
 ["log","error"].forEach(function(t){var o=console[t];console[t]=function(){if(n++<300)try{parent.postMessage({pcaLog:P,tipo:t,texto:Array.prototype.map.call(arguments,fmt).join(" ")},"*")}catch(e){}return o.apply(console,arguments)}})})();<\/script>\n`;
+  if (opc.tablet) doc += TRES_LEVE;
   for (const a of jsNomes) {
     if (arqs[a] === undefined) continue;
     doc += `<script>\n`;
@@ -119,6 +120,7 @@ function montarDoc(arqs, opc = {}) {
       if(document.readyState==="complete")setTimeout(rodar,250);else window.addEventListener("load",function(){setTimeout(rodar,250)});})();
     <\/script>`;
   }
+  if (opc.tablet) doc += controlesTela(opc.teclas);
   doc += `</body></html>`;
   return { doc, mapa };
 }
@@ -138,6 +140,224 @@ const DICAS_ERRO = [
   [/Cannot read propert/, "O código tentou usar algo que não existe. Confira o nome do id no HTML."],
   [/Assignment to constant/, "Uma caixa criada com <code>const</code> não pode mudar. Use <code>let</code>."]
 ];
+
+/* ---------------- computador ou tablet ---------------- */
+const temToque = () => { try { return matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches; } catch (e) { return false; } };
+const lerAparelho = () => { try { return localStorage.getItem("pca_aparelho") || ""; } catch (e) { return ""; } };
+const modoTablet = () => lerAparelho() ? lerAparelho() === "tablet" : temToque();
+function trocarAparelho(a) { try { localStorage.setItem("pca_aparelho", a); } catch (e) {} document.documentElement.classList.toggle("ap-tablet", modoTablet()); rota(); toast(a === "tablet" ? "Modo tablet" : "Modo computador", a === "tablet" ? "Montar com blocos, teclado de código e controles na tela" : "Editor completo, teclado do computador"); }
+document.documentElement.classList.toggle("ap-tablet", modoTablet());
+const seletorAparelho = () => `<div class="aparelho" role="group" aria-label="Aparelho"><span>Estou usando</span><button data-ap="pc" aria-pressed="${!modoTablet()}">Computador</button><button data-ap="tablet" aria-pressed="${modoTablet()}">Tablet</button></div>`;
+function ligarAparelho(raiz) { raiz.querySelectorAll("[data-ap]").forEach(x => x.onclick = () => { if ((x.dataset.ap === "tablet") !== modoTablet()) trocarAparelho(x.dataset.ap); }); }
+
+/* teclas que os jogos das práticas usam: viram botões na tela do tablet */
+const TECLAS_TELA = [["ArrowLeft", '<svg viewBox="0 0 20 20" width="24" height="24" aria-hidden="true"><polygon points="14,3 14,17 4,10" fill="currentColor"/></svg>'], ["ArrowUp", '<svg viewBox="0 0 20 20" width="24" height="24" aria-hidden="true"><polygon points="3,14 17,14 10,4" fill="currentColor"/></svg>'], ["ArrowDown", '<svg viewBox="0 0 20 20" width="24" height="24" aria-hidden="true"><polygon points="3,6 17,6 10,16" fill="currentColor"/></svg>'], ["ArrowRight", '<svg viewBox="0 0 20 20" width="24" height="24" aria-hidden="true"><polygon points="6,3 6,17 16,10" fill="currentColor"/></svg>'], [" ", "Espaço"], ["e", "E"], ["q", "Q"], ["r", "R"], ["Shift", "Shift"]];
+function teclasUsadas(b) {
+  const tudo = [...Object.values(b.arqs), ...Object.values(b.solucao || {})].join("\n");
+  if (!/keydown|keyup/.test(tudo)) return [];
+  const tem = k => k.startsWith("Arrow") ? new RegExp(k, "i").test(tudo)
+    : k === " " ? /["'] ["']/.test(tudo)
+    : k === "Shift" ? /shift/i.test(tudo)
+    : new RegExp(`(key|teclas\\[)\\s*(===?\\s*)?["']${k}["']`, "i").test(tudo) || new RegExp(`\\[["']${k}["']\\]`).test(tudo);
+  return TECLAS_TELA.filter(([k]) => tem(k));
+}
+function controlesTela(teclas) {
+  if (!teclas || !teclas.length) return "";
+  const setas = teclas.filter(([k]) => k.startsWith("Arrow")), outras = teclas.filter(([k]) => !k.startsWith("Arrow"));
+  const bt = ([k, t]) => `<button data-k="${k === " " ? "espaco" : k}" class="${k.startsWith("Arrow") ? "s-" + k.slice(5).toLowerCase() : ""}">${t}</button>`;
+  return `<style>#pca-ctl{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:8px;pointer-events:none;z-index:99999;font-family:Montserrat,Arial,sans-serif}
+#pca-ctl .g{pointer-events:auto;display:grid;gap:6px}#pca-ctl .setas{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px)}
+#pca-ctl .s-up{grid-column:2;grid-row:1}#pca-ctl .s-left{grid-column:1;grid-row:2}#pca-ctl .s-down{grid-column:2;grid-row:2}#pca-ctl .s-right{grid-column:3;grid-row:2}
+#pca-ctl .acoes{grid-auto-flow:column;align-items:end}
+#pca-ctl button{display:flex;align-items:center;justify-content:center;min-width:56px;height:56px;border:2px solid rgba(255,255,255,.9);background:rgba(29,29,27,.55);color:#fff;font:800 20px Montserrat,Arial,sans-serif;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;padding:0 10px}
+#pca-ctl button.on{background:rgba(222,130,76,.9)}</style>
+<div id="pca-ctl"><div class="g setas">${setas.map(bt).join("")}</div><div class="g acoes">${outras.map(bt).join("")}</div></div>
+<script>(function(){var c=document.getElementById("pca-ctl");if(!c)return;
+function ev(t,k){var o={key:k,code:k===" "?"Space":k.length===1?"Key"+k.toUpperCase():k,bubbles:true,cancelable:true};var a=document.activeElement&&document.activeElement!==document.body?document.activeElement:document.body;try{a.dispatchEvent(new KeyboardEvent(t,o))}catch(e){}}
+c.querySelectorAll("button").forEach(function(b){var k=b.dataset.k==="espaco"?" ":b.dataset.k,on=false;
+function dn(e){e.preventDefault();if(on)return;on=true;b.classList.add("on");ev("keydown",k)}function up(e){if(!on)return;on=false;b.classList.remove("on");ev("keyup",k)}
+b.addEventListener("pointerdown",dn);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("pointerleave",up);b.addEventListener("contextmenu",function(e){e.preventDefault()})})})();<\/script>`;
+}
+/* 3D mais leve no tablet (antes do código do aluno) */
+const TRES_LEVE = `<script>(function(){if(!window.THREE||!THREE.WebGLRenderer)return;try{var R=THREE.WebGLRenderer;var N=function(p){var r=new R(Object.assign({},p,{antialias:false}));var sp=r.setPixelRatio.bind(r);r.setPixelRatio=function(x){sp(Math.min(x||1,1))};sp(1);return r};N.prototype=R.prototype;THREE.WebGLRenderer=N}catch(e){}})();<\/script>\n`;
+
+/* teclado de código: símbolos que ficam escondidos no teclado da tela */
+const TECLADO_COD = {
+  js: ["( )", "{ }", "[ ]", ";", "=", "\" \"", "+", "-", "<", ">", ".", ",", "!", "&&", "||", "=>", ":", "const ", "let ", "if ( ) {", "} else {", "for (const  of ) {", "function ", "return ", "console.log( )", "document.querySelector(\" \")", "}"],
+  css: ["{ }", ":", ";", "#", ".", "px", "%", "( )", "color: ", "background: ", "font-size: ", "margin: ", "padding: ", "border: ", "display: flex;", "}"],
+  html: ["<", ">", "/", "=", "\" \"", "<p></p>", "<h1></h1>", "<h2></h2>", "<div></div>", "<span></span>", "<button></button>", "<img src=\"\" alt=\"\">", "<a href=\"\"></a>", "<ul></ul>", "<li></li>", "class=\"\"", "id=\"\""]
+};
+function inserirToken(ta, tk) {
+  const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e);
+  let txt = tk, cursor;
+  const par = { "( )": ["(", ")"], "{ }": ["{", "}"], "[ ]": ["[", "]"], "\" \"": ["\"", "\""] }[tk];
+  if (par) { txt = par[0] + sel + par[1]; cursor = s + 1 + sel.length; }
+  else if (/\( \)|\(" "\)/.test(tk)) { const i = tk.indexOf(tk.includes("\" \"") ? "\" \"" : "( )"); txt = tk.replace("( )", "()").replace("\" \"", "\"\""); cursor = s + i + 1; }
+  else if (tk === "if ( ) {") { txt = "if () {"; cursor = s + 4; }
+  else if (tk === "for (const  of ) {") { txt = "for (const  of ) {"; cursor = s + 11; }
+  else if (/^<(\w+)[^>]*><\/\1>$/.test(tk)) { cursor = s + tk.indexOf("></") + 1; }
+  else if (/=""/.test(tk)) { cursor = s + tk.indexOf('""') + 1; }
+  ta.setRangeText(txt, s, e, "end");
+  if (cursor !== undefined) ta.setSelectionRange(cursor, cursor);
+  ta.dispatchEvent(new Event("input"));
+}
+
+/* montar com blocos: as linhas que a pessoa escreveria viram peças para pôr em ordem */
+function difLinhas(a, b) {
+  const n = a.length, m = b.length, T = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = a[i] === b[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  const mant = new Array(m).fill(false); let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { mant[j] = true; i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; }
+  return mant;   // mant[j] = a linha j da solução já existia no início
+}
+const fixaNoMontar = l => !l.trim() || /^\s*(\/\/|\/\*|\*|<!--)/.test(l) || /^\s*[}\])]+[;,)]*\s*$/.test(l);
+function distrator(l, tipo) {
+  const trocas = tipo === "css" ? [[/:/, " = "], [/(\d+)px/, "$1 px"], [/;\s*$/, ""]]
+    : tipo === "html" ? [[/<\/(\w+)>/, (m, t) => `<${t}>`], [/="([^"]*)"/, "=$1"], [/<(\w+)/, (m, t) => `< ${t}`]]
+    : [[/===/, "="], [/<=/, ">="], [/>=/, "<="], [/ < /, " > "], [/ > /, " < "], [/\+\+/, "--"], [/\+ 1\b/, "- 1"], [/\btrue\b/, "false"], [/\bfalse\b/, "true"], [/\.push\(/, ".pop("], [/\.length\b/, ".lenght"], [/\bconst (\w+) = /, "const = $1 "], [/\(([^()]*)\)/, "$1"], [/"([^"]+)"/, "$1"]];
+  for (const [r, t] of trocas) { if (r.test(l)) { const d = l.replace(r, t); if (d !== l) return d; } }
+  return null;
+}
+function prepararMontar(b) {
+  const arqsMontar = [];
+  for (const a of b.edit) {
+    const sol = b.solucao && b.solucao[a]; if (sol === undefined) continue;
+    const ini = String(b.arqs[a] ?? "").split("\n"), fim = String(sol).split("\n");
+    const mant = difLinhas(ini, fim);
+    const tipo = a.endsWith(".css") ? "css" : a.endsWith(".html") ? "html" : "js";
+    const partes = []; let grupo = null;
+    fim.forEach((l, k) => {
+      const mover = !mant[k] && !fixaNoMontar(l);
+      if (mover) { if (!grupo) { grupo = { tipo: "vaga", linhas: [] }; partes.push(grupo); } grupo.linhas.push(l); }
+      else { grupo = null; partes.push({ tipo: "fixa", linha: l, nova: !mant[k] }); }
+    });
+    const vagas = partes.filter(p => p.tipo === "vaga");
+    if (!vagas.length) continue;
+    vagas.forEach((v, k) => {
+      v.id = a + "#" + k; v.lg = tipo;
+      v.pecas = v.linhas.map((t, i) => ({ t, certa: true, i }));
+      if (v.linhas.length < 8) { const base = v.linhas.find(l => distrator(l, tipo)); const d = base && distrator(base, tipo); if (d && !v.linhas.includes(d)) v.pecas.push({ t: d, certa: false, i: -1 }); }
+      for (let i = v.pecas.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v.pecas[i], v.pecas[j]] = [v.pecas[j], v.pecas[i]]; }
+      if (v.pecas.length > 1 && v.pecas.every((p, i) => p.certa && p.i === i)) v.pecas.push(v.pecas.shift());
+      v.postas = [];
+    });
+    arqsMontar.push({ a, partes, vagas });
+  }
+  return arqsMontar.length ? arqsMontar : null;
+}
+function montarBlocosHTML(M) {
+  return M.map(f => {
+    const lg = f.a.endsWith(".css") ? "css" : f.a.endsWith(".html") ? "html" : "js";
+    const linhaHTML = (t, cls) => `<div class="mb-l ${cls || ""}"><code>${realce(t, lg) || "&nbsp;"}</code></div>`;
+    let out = "", fixas = [];
+    const despeja = (fim) => {
+      if (!fixas.length) return;
+      const mostrar = fixas.length <= 5 ? fixas : [...fixas.slice(0, 2), null, ...fixas.slice(-2)];
+      if (fim === "ini" && fixas.length > 3) out += `<div class="mb-gap">⋯ ${fixas.length - 2} linhas já prontas ⋯</div>` + fixas.slice(-2).map(l => linhaHTML(l.linha, "fixa")).join("");
+      else if (fim === "fim" && fixas.length > 3) out += fixas.slice(0, 2).map(l => linhaHTML(l.linha, "fixa")).join("") + `<div class="mb-gap">⋯ ${fixas.length - 2} linhas já prontas ⋯</div>`;
+      else out += mostrar.map(l => l ? linhaHTML(l.linha, "fixa" + (l.nova ? " nova" : "")) : `<div class="mb-gap">⋯ ${fixas.length - 4} linhas já prontas ⋯</div>`).join("");
+      fixas = [];
+    };
+    let primeira = true;
+    for (const p of f.partes) {
+      if (p.tipo === "fixa") { fixas.push(p); continue; }
+      despeja(primeira ? "ini" : "meio"); primeira = false;
+      const n = p.linhas.length;
+      out += `<div class="mb-vaga" data-v="${esc(p.id)}"><div class="mb-alvo" aria-label="Espaço para ${n} ${n === 1 ? "linha" : "linhas"}"></div>
+        <div class="mb-info">Toque nas peças na ordem certa · <b class="mb-cont">0</b> de ${n} ${n === 1 ? "linha" : "linhas"}${p.pecas.some(x => !x.certa) ? " · uma peça está sobrando" : ""}</div>
+        <div class="mb-pecas">${p.pecas.map((x, k) => `<button class="mb-p" data-k="${k}"><code>${realce(x.t, lg)}</code></button>`).join("")}</div></div>`;
+    }
+    despeja("fim");
+    return `<div class="mb-arq"><div class="mb-nome">${esc(f.a)}</div>${out}</div>`;
+  }).join("");
+}
+
+function adaptarTablet(b, el, st, api) {
+  st.tablet = true;
+  const grade = el.querySelector(".p-grade"), edCx = grade.firstElementChild, res = grade.querySelector(".res"), ta = api.ta;
+  ["autocapitalize", "autocomplete", "autocorrect"].forEach(k => ta.setAttribute(k, "off"));
+  ta.setAttribute("enterkeyhint", "enter");
+  el.classList.add("modo-tablet");
+  const M = !S.ganhos[b.id] || !S.codigos[b.id] ? prepararMontar(b) : null;
+  // barra de modos: montar / escrever e abas código / resultado
+  const barra = document.createElement("div"); barra.className = "tb-barra";
+  barra.innerHTML = `${prepararMontar(b) ? `<div class="seg" role="group" aria-label="Como praticar"><button data-m="montar">Montar com blocos</button><button data-m="escrever">Escrever</button></div>` : ""}
+    <div class="seg" role="group" aria-label="Ver"><button data-v="cod">Código</button><button data-v="res">Resultado</button></div>`;
+  grade.before(barra);
+  const blocos = document.createElement("div"); blocos.className = "mb"; edCx.appendChild(blocos);
+  const teclado = document.createElement("div"); teclado.className = "tk"; edCx.querySelector(".ed").after(teclado);
+  const tipoArq = a => a.endsWith(".css") ? "css" : a.endsWith(".html") ? "html" : "js";
+  const desenhaTeclado = () => {
+    teclado.innerHTML = `<button data-t="←" aria-label="Voltar o cursor">←</button><button data-t="→" aria-label="Avançar o cursor">→</button><button data-t="⇥" aria-label="Recuo">⇥</button>` + TECLADO_COD[tipoArq(st.atual)].map(t => `<button data-t="${esc(t)}">${esc(t)}</button>`).join("");
+    teclado.hidden = ta.readOnly;
+  };
+  teclado.addEventListener("pointerdown", e => { if (e.target.closest("button")) e.preventDefault(); });
+  teclado.addEventListener("click", e => {
+    const x = e.target.closest("button"); if (!x || ta.readOnly) return;
+    const t = x.dataset.t, p = ta.selectionStart;
+    if (t === "←") ta.setSelectionRange(Math.max(0, p - 1), Math.max(0, p - 1));
+    else if (t === "→") ta.setSelectionRange(p + 1, p + 1);
+    else if (t === "⇥") { ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
+    else inserirToken(ta, t);
+    ta.focus();
+  });
+  el.querySelectorAll(".arqs button").forEach(x => x.addEventListener("click", desenhaTeclado));
+  const ver = (v, semRodar) => { const mudou = st.ver && st.ver !== v; st.ver = v; barra.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === v)); edCx.hidden = v !== "cod"; res.hidden = v !== "res";
+    if (v === "res" && mudou && !semRodar) api.rodar();   // o resultado começa de novo, já visível (jogos e 3D precisam da tela à mostra)
+  };
+  const modo = m => {
+    st.modoTab = m; barra.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === m));
+    const mont = m === "montar" && st.M;
+    blocos.hidden = !mont; edCx.querySelector(".ed").hidden = !!mont; edCx.querySelector(".arqs").hidden = !!mont; teclado.hidden = !!mont || ta.readOnly;
+    if (!mont) { api.abrirArq(st.atual); desenhaTeclado(); }
+  };
+  barra.querySelectorAll("[data-v]").forEach(x => x.onclick = () => ver(x.dataset.v));
+  barra.querySelectorAll("[data-m]").forEach(x => x.onclick = () => { if (x.dataset.m === "montar" && !st.M) st.M = prepararMontar(b), desenhaBlocos(); modo(x.dataset.m); });
+  // peças
+  const desenhaBlocos = () => {
+    if (!st.M) { blocos.innerHTML = ""; return; }
+    blocos.innerHTML = `<p class="mb-intro">As linhas cinza já estão prontas. Toque nas peças para colocá-las no espaço, na ordem certa. Tocou errado? Toque na peça de novo para tirar.</p>${montarBlocosHTML(st.M)}<div class="mb-acoes"><button class="bt sec" data-mb="embaralhar">Começar de novo</button></div>`;
+    blocos.querySelectorAll(".mb-vaga").forEach(vEl => {
+      const v = st.M.flatMap(f => f.vagas).find(x => x.id === vEl.dataset.v);
+      const alvo = vEl.querySelector(".mb-alvo"), cont = vEl.querySelector(".mb-cont");
+      const atualiza = () => {
+        alvo.innerHTML = v.postas.map((k, j) => `<button class="mb-p posta" data-j="${j}"><code>${realce(v.pecas[k].t, v.lg)}</code></button>`).join("") || `<span class="mb-vazio">toque nas peças abaixo</span>`;
+        vEl.querySelectorAll(".mb-pecas .mb-p").forEach(x => x.hidden = v.postas.includes(+x.dataset.k));
+        cont.textContent = v.postas.length;
+        vEl.classList.toggle("cheia", v.postas.length === v.linhas.length);
+        alvo.querySelectorAll(".posta").forEach(x => x.onclick = () => { v.postas.splice(+x.dataset.j, 1); atualiza(); });
+        conferirCheio();
+      };
+      vEl.querySelectorAll(".mb-pecas .mb-p").forEach(x => x.onclick = () => { if (v.postas.length < v.linhas.length) { v.postas.push(+x.dataset.k); atualiza(); } });
+      v.atualiza = atualiza; atualiza();
+    });
+    blocos.querySelector('[data-mb="embaralhar"]').onclick = () => { st.M = prepararMontar(b); desenhaBlocos(); };
+  };
+  const montarArquivos = () => {
+    for (const f of st.M) {
+      const linhas = [];
+      for (const p of f.partes) { if (p.tipo === "fixa") linhas.push(p.linha); else linhas.push(...p.postas.map(k => p.pecas[k].t)); }
+      st.arqs[f.a] = linhas.join("\n"); (S.codigos[b.id] = S.codigos[b.id] || {})[f.a] = st.arqs[f.a];
+    }
+    salvar();
+  };
+  let conferido = "";
+  const conferirCheio = () => {
+    if (!st.M) return;
+    const vagas = st.M.flatMap(f => f.vagas), cheio = vagas.every(v => v.postas.length === v.linhas.length);
+    const chave = vagas.map(v => v.postas.join(",")).join("|");
+    if (!cheio) { conferido = ""; return; }
+    if (chave === conferido) return; conferido = chave;
+    montarArquivos();
+    ver("res", true);
+    api.mostrar("Testando o que você montou...");
+    if (b.desafio) api.rodar(b.desafio.testes); else api.rodar();
+  };
+  st.M = M; desenhaBlocos(); desenhaTeclado();
+  modo(M ? "montar" : "escrever"); ver("cod");
+  st.aoVerificar = () => ver("res", true);
+  st.aoSolucao = () => { if (barra.querySelector("[data-m]")) modo("escrever"); ver("cod"); };
+}
 
 /* ---------------- componentes ---------------- */
 const ESTADOS = {};   // estado das práticas abertas na página
@@ -200,7 +420,8 @@ function ligarQuiz(b, el, id) {
 function montarPratica(b, el, lic) {
   const pid = b.id;
   const salvo = S.codigos[pid] || {};
-  const st = ESTADOS[pid] = { arqs: Object.fromEntries(Object.keys(b.arqs).map(a => [a, salvo[a] ?? b.arqs[a]])), atual: b.edit[0], mapa: [], tentativas: 0, ja: false };
+  const st = ESTADOS[pid] = { arqs: Object.fromEntries(Object.keys(b.arqs).map(a => [a, salvo[a] ?? b.arqs[a]])), atual: b.edit[0], mapa: [], tentativas: 0, ja: false, tablet: modoTablet() };
+  st.teclas = st.tablet ? teclasUsadas(b) : [];
   const nomes = [...b.edit, ...Object.keys(b.arqs).filter(a => !b.edit.includes(a))];
   const feito = !!S.ganhos[pid];
   el.innerHTML = `
@@ -230,7 +451,7 @@ function montarPratica(b, el, lic) {
   const rodar = (testes) => {
     st.ja = false;
     consPre.innerHTML = ""; cons.hidden = true;
-    const r = montarDoc(st.arqs, { pid, ordemJS: b.ordemJS, testes, cssExtra: b.cssExtra, semBase: b.semBase });
+    const r = montarDoc(st.arqs, { pid, ordemJS: b.ordemJS, testes, cssExtra: b.cssExtra, semBase: b.semBase, tablet: st.tablet, teclas: st.teclas });
     st.mapa = r.mapa;
     iframeCom(el.querySelector(".res iframe"), r.doc);
   };
@@ -238,7 +459,7 @@ function montarPratica(b, el, lic) {
   ta.addEventListener("input", () => {
     numerar(); if (ta.readOnly) return;
     st.arqs[st.atual] = ta.value; (S.codigos[pid] = S.codigos[pid] || {})[st.atual] = ta.value; salvar();
-    mostrar(""); clearTimeout(tmr); tmr = setTimeout(() => rodar(), 400);
+    mostrar(""); clearTimeout(tmr); tmr = setTimeout(() => rodar(), st.tablet ? 1200 : 400);
   });
   ta.addEventListener("scroll", () => num.scrollTop = ta.scrollTop);
   ta.addEventListener("keydown", e => { if (e.key === "Tab" && !ta.readOnly) { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); } });
@@ -246,8 +467,8 @@ function montarPratica(b, el, lic) {
   el.querySelectorAll(".p-acoes button").forEach(x => x.onclick = () => {
     const a = x.dataset.a;
     if (a === "desfazer") { st.arqs[st.atual] = b.arqs[st.atual]; if (S.codigos[pid]) delete S.codigos[pid][st.atual]; salvar(); abrirArq(st.atual); mostrar(""); rodar(); }
-    if (a === "verificar") { mostrar("Verificando..."); rodar(b.desafio.testes); }
-    if (a === "solucao") { for (const k in b.solucao) st.arqs[k] = b.solucao[k]; abrirArq(st.atual); rodar(); mostrar("Esta é <b>uma</b> solução possível. Existem outras! Compare com a sua.", "ok"); }
+    if (a === "verificar") { st.aoVerificar && st.aoVerificar(); mostrar("Verificando..."); rodar(b.desafio.testes); }
+    if (a === "solucao") { for (const k in b.solucao) st.arqs[k] = b.solucao[k]; abrirArq(st.atual); rodar(); mostrar("Esta é <b>uma</b> solução possível. Existem outras! Compare com a sua.", "ok"); st.aoSolucao && st.aoSolucao(); }
   });
   st.aoErro = d => {
     if (st.ja) return; st.ja = true;
@@ -267,7 +488,9 @@ function montarPratica(b, el, lic) {
       if (st.tentativas >= 3) { const s = el.querySelector('[data-a="solucao"]'); if (s) s.hidden = false; }
     }
   };
-  abrirArq(st.atual); rodar();
+  abrirArq(st.atual);
+  if (st.tablet) adaptarTablet(b, el, st, { ta, rodar, abrirArq, mostrar });
+  rodar();
 }
 window.addEventListener("message", e => {
   const d = e.data || {};
@@ -346,6 +569,17 @@ function montarRobo(b, el) {
 /* ---------------- guia do professor (só no modo Professor) ---------------- */
 /* Gabarito e soluções ficam desligados até existir login de professor (por causa dos certificados). */
 let MOSTRAR_GABARITO = false;   // liga quando a conta é de professor aprovado (conta-curso.js)
+function notaTabletProf(l) {
+  const N = (window.NOTAS_TABLET || {})[l.id], pr = l.blocos.filter(b => b.t === "pratica");
+  const NOME_T = { ArrowLeft: "seta esquerda", ArrowUp: "seta para cima", ArrowDown: "seta para baixo", ArrowRight: "seta direita", " ": "Espaço" };
+  const teclas = [...new Set(pr.flatMap(b => teclasUsadas(b).map(t => NOME_T[t[0]] || t[1])))];
+  const partes = [];
+  if (pr.length) partes.push(`<p>No tablet, ${pr.length === 1 ? "a prática pode" : "as práticas podem"} ser ${pr.length === 1 ? "feita" : "feitas"} de dois jeitos: <b>montar com blocos</b> (as linhas aparecem como peças para pôr em ordem, com uma peça a mais para confundir) ou <b>escrever</b>, com o teclado de código. O desafio, as verificações e os pontos são os mesmos.</p><p>Numa turma com computadores e tablets, dá para formar duplas mistas: quem está no tablet monta e explica a ordem; quem está no computador escreve a mesma solução.</p>`);
+  if (teclas.length) partes.push(`<p>O jogo desta lição usa teclado. No tablet, aparecem botões na tela: <b>${teclas.join(", ")}</b>.</p>`);
+  if (N && N.prof) partes.push(`<p>${N.prof}</p>`);
+  else if (N && N.aluno) partes.push(N.aluno);
+  return partes.join("");
+}
 function guiaProfessor(l) {
   const G = (window.GUIAS || {})[l.id];
   const quizzes = l.blocos.filter(b => b.t === "quiz");
@@ -372,6 +606,7 @@ function guiaProfessor(l) {
     ${MOSTRAR_GABARITO ? sec("Gabarito comentado", gab ? `<ul>${gab}</ul>` : "") : ""}
     ${MOSTRAR_GABARITO ? sec("Soluções dos desafios", sols ? `<p class="mut">Se você ainda vai fazer a lição como estudante, deixe para abrir depois.</p>${sols}` : "") : ""}
     ${sec("Notas para a aula", notas)}
+    ${sec("Computador e tablet", notaTabletProf(l))}
     ${G ? sec("Perguntas para conversar com a turma", G.conversa ? `<ul>${G.conversa.map(c => `<li>${c}</li>`).join("")}</ul>` : "") : ""}
     ${G ? sec("Conexões com outras disciplinas", G.conexoes ? tabela(["Disciplina", "Ideia para explorar"], G.conexoes) : "") : ""}
     ${G ? sec("Adaptação por segmento", G.segmentos ? tabela(["Segmento", "Como adaptar"], G.segmentos) : "") : ""}
@@ -439,6 +674,9 @@ function paginaComo() {
       <table class="tab"><thead><tr><th>Nível</th><th>A partir de</th></tr></thead><tbody>${n}</tbody></table>
       <div class="txt"><p>Ao terminar todas as lições de uma unidade, você ganha a <b>medalha</b> daquela unidade.</p></div>
       <div class="nota atencao"><b>Onde fica o seu progresso</b><p>Com login (tela "Quem está jogando?"), os pontos, as medalhas, os certificados e os códigos que você escreveu ficam guardados na sua conta e aparecem em qualquer aparelho. Sem login, ficam só neste navegador.</p></div>
+      <h2>Computador ou tablet</h2>
+      <div class="txt"><p>O curso funciona nos dois. No <b>computador</b>, você escreve o código com o teclado. No <b>tablet</b>, além de escrever, dá para <b>montar com blocos</b>: as linhas do código aparecem como peças, e você toca nelas na ordem certa. O tablet também ganha um teclado de código com os símbolos difíceis de achar ({ } ( ) ; = &lt; &gt;) e botões na tela para jogar os jogos que usam setas e espaço. Os desafios, os pontos, as medalhas e os certificados são os mesmos.</p><p>O curso escolhe sozinho pelo aparelho, mas você pode trocar:</p></div>
+      ${seletorAparelho()}
       <h2>Precisa instalar alguma coisa?</h2>
       <div class="txt"><p>Não. Tudo funciona no navegador (Chrome, Edge ou Firefox). Só na unidade sobre publicar um site será preciso criar uma conta gratuita no GitHub.</p></div>
     </div></div></section>`;
@@ -494,10 +732,11 @@ function paginaLicao(u, l) {
   return `<section class="band lic-cab"><div class="miolo leitura">
     <p class="migalha"><a href="#inicio">Início</a> / <a href="#${u.id}">Unidade ${u.num} · ${esc(u.titulo)}</a> / Lição ${k + 1}</p>
     <h1 class="ttl" style="font-size:clamp(28px,4.4vw,44px)">${esc(l.titulo)}</h1>
+    ${l.blocos.some(b => b.t === "pratica") ? seletorAparelho() : ""}
     ${l.objetivos ? `<div class="objetivos"><b>Nesta lição você vai</b><ul>${pf(l.objetivos).map ? pf(l.objetivos).map(o => `<li>${o}</li>`).join("") : ""}</ul></div>` : ""}
   </div></section>
   <section class="band"><div class="miolo" style="max-width:1180px">
-    <div class="corpo-lic" id="corpo-lic">${l.blocos.map((b, i) => {
+    <div class="corpo-lic" id="corpo-lic">${modoTablet() && (window.NOTAS_TABLET || {})[l.id] ? `<div class="leitura"><div class="nota tablet"><b>No tablet</b>${NOTAS_TABLET[l.id].aluno}</div></div>` : ""}${l.blocos.map((b, i) => {
       const h = blocoHTML(b, l, i);
       const largo = ["pratica", "robo", "camadas"].includes(b.t);
       return h ? `<div class="${largo ? "" : "leitura"}">${h}</div>` : "";
@@ -665,6 +904,7 @@ function rota() {
   else if (l) { html = paginaLicao(ul, l); depois = () => ligarLicao(ul, l); }
   else html = paginaInicio();
   app.innerHTML = html;
+  ligarAparelho(app);
   if (depois) depois();
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
@@ -697,6 +937,7 @@ window.CURSO_API = Object.assign(window.CURSO_API || {}, {
 });
 Object.defineProperty(window.CURSO_API, "S", { get() { return S; }, configurable: true });
 window.addEventListener("hashchange", rota);
+window.CURSO_API.ESTADOS = ESTADOS; window.CURSO_API.modoTablet = modoTablet;
 painel(); rota();
 window.dispatchEvent(new Event("curso-pronto"));
 }

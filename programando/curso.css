@@ -345,3 +345,45 @@ pre code{background:none;padding:0;border-radius:0;font-size:inherit;overflow-wr
 .mapa-cod li::before{content:counter(mp);position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:var(--ink,#1d1d1b);color:#fff;font:800 12px/22px Montserrat,sans-serif;text-align:center}
 .mapa-cod li.voce{margin:0 -14px;padding:6px 14px 6px 44px}
 .mapa-cod li.voce::before{left:14px}
+/* ---------- computador ou tablet ---------- */
+.aparelho{display:inline-flex;align-items:center;gap:0;border:2px solid var(--linha);margin:10px 0 4px;font-size:13px;font-weight:700;background:var(--bg)}
+.aparelho span{padding:6px 10px;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.aparelho button{border:0;border-left:2px solid var(--linha);background:transparent;color:inherit;font:700 13px Montserrat,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer}
+.aparelho button[aria-pressed=true]{background:var(--ink,#1d1d1b);color:var(--bg,#fff)}
+.tb-barra{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:8px 10px;border-bottom:2px solid var(--linha);background:var(--bg2,#f3efe6)}
+.seg{display:inline-flex;border:2px solid var(--linha)}
+.seg button{border:0;background:#fff;color:#1d1d1b;font:700 14px Montserrat,sans-serif;padding:10px 16px;min-height:46px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--linha)}
+.seg button[aria-pressed=true]{background:var(--cor);color:#fff}
+.pratica.modo-tablet .p-grade{grid-template-columns:minmax(0,1fr)}
+.pratica.modo-tablet .res{border-left:0;min-height:0}
+.pratica.modo-tablet .res iframe{min-height:min(62vh,520px)}
+.pratica.modo-tablet .ed{height:min(48vh,380px)}
+.pratica.modo-tablet .ed textarea,.pratica.modo-tablet .ed .num{font-size:15px}
+.pratica.modo-tablet .arqs button{min-height:46px}
+.pratica.modo-tablet .p-acoes .bt{min-height:48px}
+[hidden]{display:none!important}
+.tk{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#2a2f36;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tk button{flex:0 0 auto;min-width:44px;height:44px;padding:0 12px;border:1px solid #4a525c;background:#3a414b;color:#f3f3f3;font:600 15px "JetBrains Mono",monospace;border-radius:6px;cursor:pointer;white-space:nowrap}
+.tk button:active{background:var(--cor)}
+.mb{background:#fff;padding:12px;max-height:none}
+.mb-intro{margin:0 0 10px;font-size:15px}
+.mb-arq{border:2px solid var(--linha);margin-bottom:12px}
+.mb-nome{background:var(--cod);color:#ffcc66;font:600 13px "JetBrains Mono",monospace;padding:6px 10px}
+.mb-l{font:14px/1.5 "JetBrains Mono",monospace;padding:1px 10px;white-space:pre-wrap;word-break:break-word;background:#f4f4f2;color:#6b6b66}
+.mb-l code{background:none;padding:0;font-size:inherit}
+.mb-l.nova{color:#1d1d1b;background:#ecebe6}
+.mb-gap{font-size:12px;color:#888;text-align:center;padding:2px;background:#f4f4f2;border-top:1px dashed #ccc;border-bottom:1px dashed #ccc}
+.mb-vaga{border:2px dashed var(--cor);margin:6px;padding:8px;background:#fffdf6}
+.mb-vaga.cheia{border-style:solid}
+.mb-alvo{min-height:48px;display:flex;flex-direction:column;gap:4px;padding:4px;background:#fff;border:1px solid #ddd}
+.mb-vazio{color:#999;font-size:13px;padding:10px}
+.mb-info{font-size:13px;margin:6px 2px;color:#555}
+.mb-pecas{display:flex;flex-direction:column;gap:6px}
+.mb-p{display:block;width:100%;text-align:left;border:2px solid #1d1d1b;background:#fff;padding:10px 12px;min-height:46px;cursor:pointer;font:14px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;word-break:break-word;color:#1d1d1b;box-shadow:3px 3px 0 rgba(0,0,0,.18)}
+.mb-p code{background:none;padding:0;font-size:inherit;white-space:pre-wrap}
+.mb-p.posta{border-color:var(--cor);box-shadow:none;background:#fff}
+.mb-p:active{transform:translate(2px,2px);box-shadow:none}
+.mb-acoes{display:flex;gap:8px;justify-content:flex-end}
+.nota.tablet{border-left-color:#3b7dd8}
+.mb .tok-s{color:#2e7d32}.mb .tok-k{color:#1f5fbf;font-weight:600}.mb .tok-n{color:#b3541e}.mb .tok-c{color:#8a8a85;font-style:italic}.mb .tok-tg{color:#9c2f6b}.mb .tok-at{color:#6a4fb3}
