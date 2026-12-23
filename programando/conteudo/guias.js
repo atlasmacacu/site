@@ -1628,6 +1628,177 @@ window.GUIAS = {
     ["Ensino Médio e EJA", "Acrescente as perguntas do modo difícil e a escolha de nível."],
     ["Formação de professores", "Crie gotas com perguntas da sua disciplina espalhadas pelo relevo do município."]
   ]
+},
+
+"u2-tipos": {
+  resumo: "Tipos de dados explicados lado a lado. O erro \"6\" + 1 = 61 aparece em todos os jogos que leem o que o jogador digita, e vale a pena viver esse erro em aula.",
+  plano: [
+    ["10 min", "Caixas de tipos", "Escreva no quadro cinco caixas (texto, número, verdadeiro ou falso, lista, objeto) e peça exemplos da turma para cada uma, com coisas do município."],
+    ["5 min", "A armadilha", "Pergunte quanto dá \"6\" + 1. Mostre o resultado e explique."],
+    ["20 min", "Prática", "A ficha de Papucaia."],
+    ["5 min", "Fechamento", "Leitura de código: o que aparece na página?"]
+  ],
+  preparo: "<p>Cartões com valores misturados (\"30\", 30, true, [\"A\",\"B\"]) para a turma classificar.</p>",
+  erros: [
+    ["coloca aspas no número", "Com aspas vira texto: typeof mostra string."],
+    ["escreve True ou TRUE", "Em JavaScript é true, tudo em minúsculas."],
+    ["usa vírgula no decimal (2,5)", "No código, o decimal usa ponto: 2.5."],
+    ["muda a linha const extras = \"6\"", "O desafio pede para consertar a conta, não o valor: use Number(extras)."]
+  ],
+  conversa: ["Em que situações do dia a dia um número vira texto? (telefone, CEP, número da casa)"],
+  conexoes: [
+    ["Matemática", "Números inteiros e decimais; operações e a diferença entre o sinal de mais na soma e na junção."],
+    ["Língua Portuguesa", "Classes de palavras: tipos diferentes têm usos diferentes."],
+    ["Ciências", "Tipos de dados numa pesquisa: medidas (números) e categorias (textos)."]
+  ],
+  segmentos: [
+    ["Anos iniciais", "Só a classificação com cartões."],
+    ["Anos finais", "Lição completa."],
+    ["Ensino Médio e EJA", "Apresente também undefined e null e o operador ===."],
+    ["Formação de professores", "Relacione com planilhas: célula de texto e célula de número."]
+  ]
+},
+
+"u2-dom": {
+  resumo: "Explica de uma vez a ideia que sustenta todos os jogos: o JavaScript encontra e muda as partes da página. Vem antes do laço que monta o tabuleiro.",
+  plano: [
+    ["10 min", "Árvore humana", "Monte a árvore da página com a turma: um estudante é o body, outros são seções, títulos e parágrafos, de mãos dadas com o \"pai\"."],
+    ["10 min", "Achar, mudar, criar", "Leia o código por partes. Peça que a turma diga qual estudante da árvore seria encontrado por cada seletor."],
+    ["20 min", "Prática", "O cartão de Areal."],
+    ["5 min", "Fechamento", "Leitura de código: classe ou id?"]
+  ],
+  preparo: "<p>Etiquetas com nomes de elementos (body, section, h1, p, ul, li) para a árvore humana.</p>",
+  erros: [
+    ["querySelector(\"nome\") sem o #", "Sem # ele procura uma etiqueta chamada nome. Com #, o id."],
+    ["o li não aparece", "Faltou o appendChild: o elemento foi criado, mas não colocado na página."],
+    ["erro Cannot read properties of null", "O querySelector não achou o elemento: confira o seletor."],
+    ["muda o HTML em vez do JavaScript", "O HTML está só para ler: tudo deve ser feito pelo jogo.js."]
+  ],
+  conversa: ["Que partes de um site que você usa mudam sem a página recarregar? (curtidas, notificações, carrinho)"],
+  conexoes: [
+    ["Biologia", "Árvores genealógicas e classificação dos seres vivos: pais e filhos."],
+    ["Língua Portuguesa", "Estrutura de um texto: capítulo, parágrafo, frase."],
+    ["Matemática", "Estruturas em árvore e diagramas."]
+  ],
+  segmentos: [
+    ["Anos iniciais", "Só a árvore humana e a mudança de texto feita pelo professor."],
+    ["Anos finais", "Lição completa."],
+    ["Ensino Médio e EJA", "Mostre a aba Elementos (F12) de um site real e mude um texto ao vivo."],
+    ["Formação de professores", "Use a árvore para discutir a organização de documentos digitais e a acessibilidade."]
+  ]
+},
+
+"u2-console": {
+  resumo: "Ensina a depurar: o erro que não aparece na tela. A faixa de Console das práticas mostra os recados do console.log, e a lição apresenta o F12 de verdade.",
+  plano: [
+    ["5 min", "Abertura", "Mostre o jogo dizendo \"Errou\" para a palavra certa. Peça hipóteses."],
+    ["10 min", "Espiar valores", "Mostre console.log com e sem colchetes; abra o F12 num site qualquer."],
+    ["20 min", "Prática", "O palpite que não acertava."],
+    ["5 min", "Fechamento", "Monte com a turma o roteiro para caçar erros."]
+  ],
+  preparo: "<p>Abra um site com o F12 antes da aula para mostrar a aba Console.</p>",
+  erros: [
+    ["não acha a diferença entre serra e serra com espaço", "Peça para mostrar entre colchetes: o espaço aparece antes do colchete final."],
+    ["muda o palpite em vez de limpar", "O desafio pede para não mudar o que o jogador digitou: crie outra variável."],
+    ["escreve toUppercase", "O nome certo é toUpperCase, com C maiúsculo."],
+    ["procura o console.log na tela do jogo", "Ele aparece na faixa preta embaixo do resultado."]
+  ],
+  conversa: ["Por que é melhor investigar o erro do que trocar o código ao acaso?"],
+  conexoes: [
+    ["Ciências", "Método científico: hipótese, observação e teste."],
+    ["Matemática", "Conferência de contas passo a passo."],
+    ["Língua Portuguesa", "Revisão de texto: espaços e maiúsculas também mudam o sentido."]
+  ],
+  segmentos: [
+    ["Anos iniciais", "Brincadeira do detetive: achar a diferença entre duas palavras quase iguais."],
+    ["Anos finais", "Lição completa."],
+    ["Ensino Médio e EJA", "Use o F12 para ver os erros de um site de verdade e discuta as mensagens em inglês."],
+    ["Formação de professores", "Discuta o erro como parte da aprendizagem e o registro do processo."]
+  ]
+},
+
+"u2-funcoes": {
+  resumo: "Funções com calma, antes da função avaliar do jogo. A diferença entre devolver (return) e mostrar é a principal dificuldade e merece exemplos.",
+  plano: [
+    ["10 min", "Máquina de função", "Um estudante é a máquina \"dobro\": recebe um número num papel e devolve outro papel com a resposta. A turma decide o que fazer com a resposta."],
+    ["10 min", "Leitura", "Os três pedaços de uma função e a diferença entre devolver e mostrar."],
+    ["20 min", "Prática", "Minhas primeiras funções."],
+    ["5 min", "Fechamento", "Leitura de código: quanto dá metade(10) + metade(4)?"]
+  ],
+  preparo: "<p>Papéis pequenos para a máquina de função.</p>",
+  erros: [
+    ["usa escreva dentro da função em vez de return", "A função precisa devolver: troque escreva por return."],
+    ["esquece o return", "Sem return, o resultado é undefined."],
+    ["escreve o return antes do laço terminar", "O return encerra a função: coloque depois do laço."],
+    ["compara a letra minúscula com AEIOU", "As palavras do jogo estão em maiúsculas; a função espera letras maiúsculas."]
+  ],
+  conversa: ["Que tarefas do dia a dia são \"funções\" que recebem algo e devolvem um resultado? (caixa eletrônico, calculadora, máquina de café)"],
+  conexoes: [
+    ["Matemática", "Funções: entrada, regra e saída; f(x) = 2x."],
+    ["Língua Portuguesa", "Verbos de comando e textos instrucionais com nome (receitas)."],
+    ["Física", "Fórmulas como funções: velocidade a partir de distância e tempo."]
+  ],
+  segmentos: [
+    ["Anos iniciais", "Só a máquina de função com papéis."],
+    ["Anos finais", "Lição completa."],
+    ["Ensino Médio e EJA", "Relacione com funções da Matemática e escreva funções com mais de um parâmetro."],
+    ["Formação de professores", "Discuta a decomposição de problemas em partes como estratégia de ensino."]
+  ]
+}
+,
+"u6-l1": {
+  resumo: "Abrir a estrutura de pastas de um jogo real e reconhecer o que cada arquivo faz. Mostra que um projeto grande é feito das mesmas peças das práticas.",
+  plano: [["10 min", "Explorar", "Em duplas, abrir o jogo Onde fica? e, com Ctrl+U, ver o código da página; listar os arquivos que aparecem nos links."], ["15 min", "Leitura", "A árvore de pastas e a tabela de arquivos."], ["15 min", "Caça ao arquivo", "O professor descreve uma mudança (cor, número de rodadas, uma dica) e as duplas dizem qual arquivo abririam."], ["5 min", "Fechamento", "Por que todo projeto precisa de um README?"]],
+  preparo: "<p>Computadores com o site do Atlas aberto. Se possível, mostre o repositório no GitHub projetado.</p>",
+  erros: [["acha que tudo fica num arquivo só", "Volte às três caixinhas das práticas: o projeto real só tem mais arquivos de cada tipo."], ["confunde config.js com style.css", "Visual é CSS; números do funcionamento ficam no config."]],
+  conversa: ["Como vocês organizam os arquivos de um trabalho escolar? Que nomes de pasta ajudariam um colega a achar tudo?"],
+  conexoes: [["Língua Portuguesa", "O README como gênero textual instrucional."], ["Qualquer disciplina", "Organização de arquivos de projetos e trabalhos em grupo."]],
+  segmentos: [["Anos iniciais", "Arrumar uma pasta física com divisórias como analogia."], ["Anos finais", "Lição completa."], ["Ensino Médio e EJA", "Escrever um README para um projeto da própria turma."], ["Formação de professores", "Organização da pasta da disciplina no Drive com a mesma lógica."]]
+},
+"u6-l2": {
+  resumo: "Relacionar dados geográficos reais (shapefile, MDE) com o que aparece nos jogos. É a lição que mais conversa com Geografia, Matemática e Ciências.",
+  plano: [["10 min", "Comparar", "Projetar a página do Atlas com o mapa de localidades e o jogo Onde fica? lado a lado."], ["15 min", "Leitura", "Vetor e matriz; do shapefile ao caminho SVG."], ["15 min", "Relevo", "Na Expedição, observar onde a Lontrilha sobe e comparar com o mapa hipsométrico do Atlas."], ["5 min", "Fechamento", "Quiz."]],
+  preparo: "<p>Atlas impresso ou em PDF aberto nas páginas de localidades e relevo. Expedição Macacu aberta (modo celular se os computadores forem fracos).</p>",
+  erros: [["acha que o mapa foi desenhado à mão", "Mostre o começo do caminho da localidade Agrobrasil: são números calculados a partir de coordenadas."], ["confunde vetor e imagem", "Pergunte: guarda contorno ou guarda um valor em cada quadradinho?"]],
+  conversa: ["O que se perde quando um mapa é simplificado? Isso pode mudar a resposta do jogo?"],
+  conexoes: [["Geografia", "Cartografia: escala, projeção, generalização, dados vetoriais e matriciais."], ["Matemática", "Coordenadas, proporção e escala."], ["Ciências", "Relevo e bacias hidrográficas."], ["Arte", "Simplificação de formas."]],
+  segmentos: [["Anos iniciais", "Comparar uma foto aérea com um desenho simplificado do mesmo lugar."], ["Anos finais", "Lição completa."], ["Ensino Médio e EJA", "Apresentar o QGIS e abrir um shapefile do município."], ["Formação de professores", "Uso dos mapas do Atlas como fonte de dados para projetos."]]
+},
+"u6-l3": {
+  resumo: "Diferenciar o armazenamento local do armazenamento na internet e entender por que as regras de segurança ficam no servidor.",
+  plano: [["10 min", "Dramatização", "Um estudante é o porteiro do ranking com uma lista de regras; os colegas entregam papéis com partidas, algumas impossíveis."], ["15 min", "Leitura", "localStorage x banco on-line; as regras do Onde fica?."], ["15 min", "Ler regras", "Em duplas, inventar partidas e decidir se o porteiro aceita."], ["5 min", "Fechamento", "Quiz de leitura."]],
+  preparo: "<p>Papéis com partidas válidas e impossíveis para a dramatização.</p>",
+  erros: [["acha que esconder o botão protege o ranking", "Tudo no navegador pode ser mudado; só o servidor protege."], ["acha que o Firebase vê tudo do computador", "Ele só recebe o que o jogo envia: nome, turma, acertos, tempo."]],
+  conversa: ["Que dados um jogo escolar precisa guardar? Quais não deveria guardar nunca?"],
+  conexoes: [["Educação digital", "Privacidade e dados pessoais (LGPD)."], ["Matemática", "Desigualdades e condições lógicas (e, ou)."], ["Sociologia e Filosofia", "Regras, confiança e trapaça em comunidades."]],
+  segmentos: [["Anos iniciais", "Só a dramatização do porteiro."], ["Anos finais", "Lição completa."], ["Ensino Médio e EJA", "Ler o arquivo firestore.rules completo de um jogo."], ["Formação de professores", "Cuidados com dados de estudantes em ferramentas on-line."]]
+},
+"u6-l4": {
+  resumo: "Mostrar a separação entre conteúdo e código usando a planilha que atualiza o site do Atlas.",
+  plano: [["10 min", "Observar", "Mostrar uma notícia do site e a linha correspondente na planilha (projetada)."], ["15 min", "Leitura", "Planilha, CSV, site.js e reserva em JSON."], ["15 min", "Projeto no papel", "Em grupos, planejar um quiz da escola cujas perguntas viriam de uma planilha: que colunas ela teria?"], ["5 min", "Fechamento", "Quiz."]],
+  preparo: "<p>Se não for possível mostrar a planilha real, use uma planilha de exemplo com as mesmas colunas.</p>",
+  erros: [["acha que a planilha é o site", "A planilha só guarda o texto; quem monta a página é o código."], ["não entende para que serve o CSV", "Mostre a mesma tabela como texto com vírgulas."]],
+  conversa: ["Que partes do site da escola poderiam ser atualizadas por uma planilha?"],
+  conexoes: [["Matemática", "Tabelas, linhas e colunas."], ["Tecnologia", "Google Planilhas: publicar na web."], ["Qualquer disciplina", "Bancos de questões em planilha."]],
+  segmentos: [["Anos iniciais", "Montar uma tabela de figurinhas e ver que cada linha vira um cartão."], ["Anos finais", "Lição completa."], ["Ensino Médio e EJA", "Publicar uma planilha como CSV e abrir o link no navegador."], ["Formação de professores", "Planilhas compartilhadas como banco de atividades da rede."]]
+},
+"u6-l5": {
+  resumo: "Apresentar o versionamento (commits e histórico) e o caminho do repositório até o celular de quem joga.",
+  plano: [["10 min", "Linha do tempo", "Mostrar o histórico de commits do site do Atlas; a turma escolhe um e adivinha o que mudou."], ["15 min", "Leitura", "Commit, GitHub Pages, domínio e aplicativo instalável."], ["15 min", "Mensagens", "Em duplas, reescrever mensagens de commit ruins para que digam o que muda para quem usa."], ["5 min", "Fechamento", "Instalar um jogo do Atlas no celular (se permitido)."]],
+  preparo: "<p>Repositório do site aberto no GitHub. Lista de mensagens ruins (\"ajustes\", \"teste\", \"agora vai\").</p>",
+  erros: [["acha que o commit apaga a versão antiga", "O histórico guarda todas as versões."], ["confunde domínio com hospedagem", "Domínio é o nome; o GitHub Pages é onde os arquivos ficam."]],
+  conversa: ["Vocês já perderam um trabalho por salvar por cima? Como um histórico teria ajudado?"],
+  conexoes: [["História", "Fontes e registros: o histórico como documento."], ["Língua Portuguesa", "Escrita concisa e objetiva."], ["Tecnologia", "Histórico de versões do Google Documentos."]],
+  segmentos: [["Anos iniciais", "Comparar com um diário de bordo da turma."], ["Anos finais", "Lição completa."], ["Ensino Médio e EJA", "Criar um repositório e fazer commits de uma página simples."], ["Formação de professores", "Histórico de versões nos documentos compartilhados da escola."]]
+},
+"u6-l6": {
+  resumo: "Discutir o uso responsável de IA na programação: o que ela faz bem, onde erra e qual é o papel de quem pede.",
+  plano: [["10 min", "Provocação", "Mostrar um trecho de jogo do Atlas e contar que foi feito com IA. Pergunta: então para que aprender?"], ["15 min", "Leitura", "Tabela do que a IA faz e do que a pessoa precisa fazer; um bom pedido."], ["15 min", "Reescrever pedidos", "Em grupos, transformar pedidos vagos em pedidos com objetivo, contexto, limites e forma de conferir."], ["5 min", "Fechamento", "Roda de conversa sobre autoria e dados pessoais."]],
+  preparo: "<p>Não é obrigatório usar uma IA na aula. Se usar, siga as regras da escola e da rede, e não cole dados pessoais de estudantes.</p>",
+  erros: [["acha que a IA sempre acerta", "Mostre que perguntar de novo à mesma IA não é conferir: compare com o Atlas ou com o IBGE."], ["acha que usar IA é trapaça em qualquer caso", "Discuta transparência: dizer como foi usada e conferir o resultado."]],
+  conversa: ["Quem é o autor de um jogo feito com ajuda de IA?", "Que informações nunca devemos colar numa conversa com IA?"],
+  conexoes: [["Filosofia e Sociologia", "Autoria, ética e trabalho."], ["Língua Portuguesa", "Clareza e precisão em textos instrucionais."], ["Qualquer disciplina", "Checagem de fontes, como na educação midiática."]],
+  segmentos: [["Anos iniciais", "Só a conversa sobre conferir informações."], ["Anos finais", "Lição completa."], ["Ensino Médio e EJA", "Comparar a resposta da IA com uma fonte oficial em um tema da disciplina."], ["Formação de professores", "Combinados da escola sobre IA nas atividades e avaliações."]]
 }
 
 };

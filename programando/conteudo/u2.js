@@ -207,7 +207,7 @@ linha = linha + 1;            // agora linha vale 1` },
         prof: "<p>Com textos, o operador <code>+</code> concatena. A propriedade <code>length</code> devolve o número de caracteres. Atenção ao espaço dentro das aspas ao concatenar, um detalhe que gera muitas dúvidas.</p>" },
       { t: "cod", lang: "js", x: `escreva("A palavra tem " + secreta.length + " letras.");
 // aparece na página: A palavra tem 5 letras.` },
-      { t: "nota", tipo: "dica", x: "<p>Nesta lição, <code>escreva(...)</code> é uma peça pronta, no arquivo <b>ajuda.js</b>: ela coloca um parágrafo na página. Na lição 4, você vai aprender a fazer isso sozinho.</p>" },
+      { t: "nota", tipo: "dica", x: "<p>Nesta lição, <code>escreva(...)</code> é uma peça pronta, no arquivo <b>ajuda.js</b>: ela coloca um parágrafo na página. Na lição <b>A página por dentro</b>, você vai aprender a fazer isso sozinho.</p>" },
       { t: "pratica", id: "u2-p1", titulo: "As caixas do jogo", xp: 30,
         inst: { aluno: "<p>O código já cria a palavra secreta e escreve uma frase. Complete!</p>", prof: "<p>O estudante declara variáveis e usa concatenação para escrever frases na página.</p>" },
         arqs: { "jogo.js": `const secreta = "SERRA";
@@ -497,7 +497,7 @@ ${JS_AVALIAR}` } },
     blocos: [
       { t: "h", x: "As peças" },
       { t: "txt",
-        aluno: "<p>Você já tem o tabuleiro (lição 3), o palpite (lição 4) e a máquina de cores (lição 5). Agora é só ligar uma coisa na outra. Quando o jogador envia um palpite:</p><ol><li>a máquina de cores avalia o palpite;</li><li>as letras vão para a linha certa do tabuleiro, cada uma com a sua cor;</li><li>o jogo passa para a próxima linha;</li><li>se acertou ou se acabaram as tentativas, o jogo termina.</li></ol>",
+        aluno: "<p>Você já tem o tabuleiro (lição Repetição), o palpite (lição Eventos) e a máquina de cores (lição Funções: as cores das letras). Agora é só ligar uma coisa na outra. Quando o jogador envia um palpite:</p><ol><li>a máquina de cores avalia o palpite;</li><li>as letras vão para a linha certa do tabuleiro, cada uma com a sua cor;</li><li>o jogo passa para a próxima linha;</li><li>se acertou ou se acabaram as tentativas, o jogo termina.</li></ol>",
         prof: "<p>Esta lição integra as partes desenvolvidas anteriormente. O ponto novo é o cálculo da posição de cada letra no tabuleiro, que é uma lista simples de 30 casas: a letra <code>i</code> da linha <code>linha</code> está no índice <code>linha × tamanho + i</code>. A variável <code>acabou</code> impede novos palpites depois do fim.</p>" },
       { t: "h3", x: "Achar a casinha certa" },
       { t: "html", x: `<div class="diag"><div style="display:grid;grid-template-columns:repeat(5,44px);gap:4px;justify-content:center">${Array.from({ length: 15 }, (_, k) => `<span style="height:44px;display:flex;align-items:center;justify-content:center;border:2px solid #1d1d1b;font:700 13px 'JetBrains Mono',monospace;background:${Math.floor(k / 5) === 1 ? "#e3eed6" : "transparent"}">${k}</span>`).join("")}</div>

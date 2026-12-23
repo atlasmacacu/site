@@ -293,3 +293,55 @@ dialog input{width:100%;border:2px solid var(--linha);padding:10px;font-size:16p
 .guia details.sol{border:2px solid rgba(138,109,0,.35);margin:10px 0;background:var(--bg)}
 .guia details.sol>summary{font-size:14px;padding:8px 12px}
 @media (prefers-color-scheme:dark){.quando{color:#e0c35a}}
+/* console das práticas */
+.console{border-top:2px solid var(--linha);background:#1d1d1b;color:#e8e6df;max-height:150px;display:flex;flex-direction:column}
+.console .c-cab{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;background:#2c2c29;color:#fff}
+.console .c-cab small{font-weight:600;text-transform:none;letter-spacing:0;color:#b9b6ac;margin-left:6px}
+.console pre{margin:0;padding:6px 10px;overflow:auto;font-family:"JetBrains Mono",monospace;font-size:13px;white-space:pre-wrap;flex:1}
+.console .c-erro{color:#ff9a8a}
+/* mapa do código */
+.mapa-cod{border:2px solid var(--linha);background:var(--bg);margin:18px 0}
+.mapa-cod .m-cab{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 14px;background:var(--cor);border-bottom:2px solid var(--linha)}
+.mapa-cod .m-cab b{text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.mapa-cod .m-cab span{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600}
+.mapa-cod .m-intro{margin:10px 14px 0;font-size:15px}
+.mapa-cod ol{margin:0;padding:8px 14px 12px 38px}
+.mapa-cod li{padding:6px 0;border-bottom:1px dashed rgba(0,0,0,.18);font-size:15px}
+.mapa-cod li:last-child{border-bottom:0}
+.mapa-cod li b{display:block;font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:600}
+.mapa-cod li span{display:block}
+.mapa-cod li.voce{background:var(--ocre2);margin:0 -14px 0 -38px;padding:6px 14px 6px 38px}
+.mapa-cod li em{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;background:var(--tinta,#1d1d1b);color:#fff;padding:1px 6px;margin-top:3px;display:inline-block}
+/* leitura de código */
+.quiz.leitura .q{background:var(--ocre2)}
+.quiz .q-cod{margin:10px 0 0;background:#fff;border:2px solid var(--linha);padding:10px 12px;font-size:14px;overflow:auto;font-weight:400}
+/* glossário */
+.bt-glos{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;color:var(--ink);border:2px solid var(--linha);padding:8px 12px;min-height:40px;display:inline-flex;align-items:center;background:var(--bg)}
+.bt-glos:hover{box-shadow:4px 4px 0 var(--cor)}
+.busca{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--linha);margin:10px 0 14px;background:var(--bg);color:inherit}
+.glos .g-item{border-left:6px solid var(--cor);padding:8px 14px;margin:0 0 10px;background:var(--bg)}
+.glos dt{font-weight:900;text-transform:uppercase;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.glos dt small{font-weight:600;text-transform:none;color:var(--mut);font-size:12px}
+.glos dd{margin:4px 0 0}
+.glos pre{margin:6px 0 0;background:var(--bg2);padding:8px 10px;font-size:13px;overflow:auto}
+button.termo{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:2px dotted var(--cor);cursor:help}
+button.termo:hover{background:var(--ocre2)}
+.termo-pop{position:absolute;z-index:60;max-width:320px;background:var(--bg);border:2px solid var(--linha);box-shadow:5px 5px 0 var(--cor);padding:10px 12px;font-size:15px}
+.termo-pop p{margin:4px 0 6px}
+.termo-pop a{font-weight:700;font-size:13px}
+/* resumo e folha de consulta */
+.resumo-un ul{margin:0;padding-left:20px}
+.resumo-un li{margin:4px 0}
+.tab.cola td:first-child{white-space:nowrap}
+@media print{.topo,.rod,.faixa,.migalha,#imprimir-cola,.toasts{display:none!important}.cola-pag{max-width:none}}
+.arvore{font-size:15px;border:2px solid var(--linha);background:var(--bg);padding:10px 14px;margin:14px 0}
+.arvore div{margin:4px 0 0 18px;border-left:3px solid var(--cor);padding-left:10px}
+.arvore>div{margin-left:0}
+/* código dentro de blocos: sem o fundo do código em linha */
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;overflow-wrap:normal}
+/* mapa do código: números dentro da faixa */
+.mapa-cod ol{list-style:none;counter-reset:mp;padding-left:14px}
+.mapa-cod li{counter-increment:mp;position:relative;padding-left:30px}
+.mapa-cod li::before{content:counter(mp);position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:var(--ink,#1d1d1b);color:#fff;font:800 12px/22px Montserrat,sans-serif;text-align:center}
+.mapa-cod li.voce{margin:0 -14px;padding:6px 14px 6px 44px}
+.mapa-cod li.voce::before{left:14px}

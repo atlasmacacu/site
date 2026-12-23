@@ -52,6 +52,7 @@ const pfProf = v => (v && typeof v === "object" && !Array.isArray(v)) ? (v.prof 
 function painel() {
   const n = nivel(S.xp);
   $("#painel").innerHTML = `
+    <a class="bt-glos" href="#glossario">Glossário</a>
     <a class="bt-prof" href="#professores">Área do professor</a>
     <button class="xp" id="bt-perfil" title="Seu progresso">
       <span><span class="niv">${esc(S.apelido || "Explorador(a)")} · ${n.nome}</span><br>
@@ -101,7 +102,9 @@ function montarDoc(arqs, opc = {}) {
     corpo = mb ? mb[1] : html.replace(/<!DOCTYPE[^>]*>|<\/?html[^>]*>|<head[\s\S]*?<\/head>/gi, "");
   }
   let doc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${FONTE}<style>${opc.semBase ? "" : BASE_CSS}\n${opc.cssExtra || ""}</style>${absImg(headExtra)}<style>\n${absImg(css)}\n</style></head><body>\n${absImg(corpo)}\n`;
-  doc += `<script>window.onerror=function(m,s,l){parent.postMessage({pcaErro:String(m),linhaDoc:l,pid:${JSON.stringify(opc.pid || "")}},"*");return true};<\/script>\n`;
+  doc += `<script>window.onerror=function(m,s,l){parent.postMessage({pcaErro:String(m),linhaDoc:l,pid:${JSON.stringify(opc.pid || "")}},"*");return true};
+(function(){var P=${JSON.stringify(opc.pid || "")},n=0;function fmt(v){if(typeof v==="string")return v;try{var j=JSON.stringify(v);return j===undefined?String(v):j}catch(e){return String(v)}}
+["log","error"].forEach(function(t){var o=console[t];console[t]=function(){if(n++<300)try{parent.postMessage({pcaLog:P,tipo:t,texto:Array.prototype.map.call(arguments,fmt).join(" ")},"*")}catch(e){}return o.apply(console,arguments)}})})();<\/script>\n`;
   for (const a of jsNomes) {
     if (arqs[a] === undefined) continue;
     doc += `<script>\n`;
@@ -153,8 +156,9 @@ function blocoHTML(b, lic, i) {
     case "img": return `<figure><img src="${esc(b.src)}" alt="${esc(b.alt || b.leg || "")}" loading="lazy">${b.leg ? `<figcaption>${pf(b.leg)}</figcaption>` : ""}</figure>`;
     case "cod": return `<div class="cod">${b.rot ? `<span class="rot">${esc(b.rot)}</span>` : ""}<button class="copiar" data-cop="${id}">Copiar</button><pre id="${id}"><code>${realce(b.x, b.lang)}</code></pre></div>`;
     case "tab": return `<div class="scroll"><table class="tab"><thead><tr>${b.cab.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.linhas.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-    case "quiz": return `<div class="quiz" id="${id}"><div class="q"><small>Pergunta rápida · +5 pontos</small>${pf(b.q)}</div><div class="ops">${b.ops.map((o, k) => `<button data-k="${k}">${o}</button>`).join("")}</div><div class="exp" hidden></div></div>`;
+    case "quiz": return `<div class="quiz${b.leitura ? " leitura" : ""}" id="${id}"><div class="q"><small>${b.leitura ? "Leia o código" : "Pergunta rápida"} · +5 pontos</small>${pf(b.q)}${b.cod ? `<pre class="q-cod"><code>${realce(b.cod, b.lang || "js")}</code></pre>` : ""}</div><div class="ops">${b.ops.map((o, k) => `<button data-k="${k}">${o}</button>`).join("")}</div><div class="exp" hidden></div></div>`;
     case "pratica": return `<div class="pratica" id="${id}"></div>`;
+    case "mapa": return `<div class="mapa-cod"><div class="m-cab"><b>Mapa do código</b>${b.arquivo ? `<span>${esc(b.arquivo)}</span>` : ""}</div>${b.intro ? `<p class="m-intro">${b.intro}</p>` : ""}<ol>${b.partes.map(p => `<li class="${p[2] ? "voce" : ""}"><b>${p[0]}</b><span>${p[1]}</span>${p[2] ? `<em>você escreve</em>` : ""}</li>`).join("")}</ol></div>`;
     case "robo": return `<div class="robo" id="${id}"></div>`;
     case "camadas": return `<div class="camadas" id="${id}"></div>`;
     case "passos": return `<ol class="passos">${b.itens.map(p => `<li><div><h4>${esc(p.h)}</h4><div class="txt">${pf(p.x)}</div>${p.mock ? `<div class="mock">${p.mock}</div>` : ""}</div></li>`).join("")}</ol>`;
@@ -206,7 +210,7 @@ function montarPratica(b, el, lic) {
     <div class="p-grade">
       <div><div class="arqs" role="tablist">${nomes.map(a => `<button role="tab" data-a="${a}">${a}${b.edit.includes(a) ? "" : "<small>só ler</small>"}</button>`).join("")}</div>
         <div class="ed"><div class="num">1</div><textarea spellcheck="false" aria-label="Editor de código"></textarea></div></div>
-      <div class="res"><div class="bar"><i></i><i></i><i></i><span>Resultado</span></div><iframe title="Resultado"></iframe></div>
+      <div class="res"><div class="bar"><i></i><i></i><i></i><span>Resultado</span></div><iframe title="Resultado"></iframe><div class="console" hidden><div class="c-cab">Console <small>o que o programa mostrou com console.log</small></div><pre></pre></div></div>
     </div>
     <div class="p-acoes">
       ${b.desafio ? `<button class="bt cor" data-a="verificar">Verificar desafio</button>` : ""}
@@ -221,8 +225,11 @@ function montarPratica(b, el, lic) {
     ta.value = st.arqs[a]; ta.readOnly = !b.edit.includes(a); numerar(); ta.scrollTop = 0; num.scrollTop = 0;
   };
   const mostrar = (h, tipo) => { msg.hidden = !h; msg.className = "msg " + (tipo || ""); msg.innerHTML = h || ""; };
+  const cons = el.querySelector(".console"), consPre = cons.querySelector("pre");
+  st.aoLog = d => { cons.hidden = false; const lin = document.createElement("div"); lin.className = d.tipo === "error" ? "c-erro" : ""; lin.textContent = "› " + d.texto; consPre.appendChild(lin); consPre.scrollTop = consPre.scrollHeight; };
   const rodar = (testes) => {
     st.ja = false;
+    consPre.innerHTML = ""; cons.hidden = true;
     const r = montarDoc(st.arqs, { pid, ordemJS: b.ordemJS, testes, cssExtra: b.cssExtra, semBase: b.semBase });
     st.mapa = r.mapa;
     iframeCom(el.querySelector(".res iframe"), r.doc);
@@ -266,6 +273,7 @@ window.addEventListener("message", e => {
   const d = e.data || {};
   if (d.pcaErro !== undefined && d.pid && ESTADOS[d.pid]) ESTADOS[d.pid].aoErro(d);
   if (d.pcaTeste && ESTADOS[d.pcaTeste]) ESTADOS[d.pcaTeste].aoTeste(d.res);
+  if (d.pcaLog && ESTADOS[d.pcaLog] && ESTADOS[d.pcaLog].aoLog) ESTADOS[d.pcaLog].aoLog(d);
 });
 
 function montarCamadas(b, el) {
@@ -474,6 +482,7 @@ function paginaUnidade(u) {
     ${breve ? `<div class="nota curio"><b>Em construção</b><div class="txt">${pf(u.planejado)}</div></div>` : `
     <h2 style="font-size:20px;text-transform:uppercase">As lições</h2>
     <ol class="licoes">${u.licoes.map((l, k) => `<li><a href="#${l.id}" class="${S.licoes[l.id] ? "feita" : ""}"><span class="n">${S.licoes[l.id] ? "✓" : k + 1}</span><span><b>${esc(l.titulo)}</b><span class="r">${esc(pf(l.resumo))}</span></span><span class="xpl">${l.minutos || 20} min</span></a></li>`).join("")}</ol>
+    ${u.fechamento ? `<div class="cx resumo-un" style="margin-top:22px"><h2>Resumo da unidade</h2><div class="corpo"><ul>${u.fechamento.pontos.map(p => `<li>${p}</li>`).join("")}</ul>${u.fechamento.cola ? `<p style="margin:10px 0 0"><a class="bt sec" href="#cola-${u.id}">Abrir a folha de consulta</a></p>` : ""}</div></div>` : ""}
     <div class="cx" style="margin-top:22px"><h2>Medalha da unidade</h2><div class="corpo" style="display:flex;gap:14px;align-items:center"><div class="medalha ${S.medalhas[u.id] ? "ganha" : ""}" style="--mc:${corDe(u)}"><div class="disco">${esc(u.medalha.sigla)}</div></div><p style="margin:0"><b>${esc(u.medalha.nome)}</b><br><span class="mut">Conclua todas as lições desta unidade.</span></p></div></div>`}
   </div></section>`;
 }
@@ -500,6 +509,73 @@ function paginaLicao(u, l) {
     </div>
   </div></section>`;
 }
+
+/* ---------------- glossário e folhas de consulta ---------------- */
+const GLOS = () => (window.GLOSSARIO || []).slice().sort((a, b) => a.termo.localeCompare(b.termo, "pt"));
+const slugT = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+function paginaGlossario() {
+  definirCor("var(--laranja)");
+  return `<section class="band"><div class="miolo leitura">
+    <p class="migalha"><a href="#inicio">Início</a> / Glossário</p>
+    <h1 class="ttl">Glos<b>sário</b></h1>
+    <p>As palavras do curso explicadas de um jeito simples. Dentro das lições, as palavras sublinhadas abrem a explicação.</p>
+    <input id="busca-glos" class="busca" placeholder="Procure uma palavra" aria-label="Procure uma palavra">
+    <dl class="glos">${GLOS().map(g => `<div class="g-item" id="t-${slugT(g.termo)}" data-busca="${esc((g.termo + " " + (g.aliases || []).join(" ") + " " + g.def).toLowerCase())}"><dt>${esc(g.termo)}${g.unidade !== undefined ? `<small>Unidade ${g.unidade}</small>` : ""}</dt><dd>${g.def}${g.ex ? `<pre><code>${realce(g.ex, g.lang || "js")}</code></pre>` : ""}</dd></div>`).join("")}</dl>
+  </div></section>`;
+}
+function ligarGlossario() {
+  const i = $("#busca-glos");
+  i.oninput = () => { const q = i.value.trim().toLowerCase(); app.querySelectorAll(".g-item").forEach(el => el.hidden = q && !el.dataset.busca.includes(q)); };
+}
+function paginaCola(u) {
+  definirCor(corDe(u));
+  const f = u.fechamento;
+  return `<section class="band"><div class="miolo leitura cola-pag">
+    <p class="migalha"><a href="#inicio">Início</a> / <a href="#${u.id}">Unidade ${u.num}</a> / Folha de consulta</p>
+    <h1 class="ttl" style="font-size:clamp(26px,4vw,40px)">Folha de consulta · <b>${esc(u.titulo)}</b></h1>
+    <p class="mut">Tudo o que a unidade ensinou, numa página. Imprima e deixe ao lado do computador.</p>
+    <p><button class="bt cor" id="imprimir-cola">Imprimir</button></p>
+    <div class="scroll"><table class="tab cola"><thead><tr><th>Código</th><th>O que faz</th></tr></thead><tbody>${f.cola.map(([c, d]) => `<tr><td><code>${esc(c)}</code></td><td>${d}</td></tr>`).join("")}</tbody></table></div>
+  </div></section>`;
+}
+// liga a primeira vez que cada termo do glossário aparece nos textos da lição
+function ligarTermos(raiz) {
+  const lista = (window.GLOSSARIO || []).filter(g => !g.semLink).flatMap(g => [g.termo, ...(g.aliases || [])].map(n => ({ n, g }))).sort((a, b) => b.n.length - a.n.length);
+  if (!lista.length) return;
+  const usados = new Set();
+  const alvo = raiz.querySelectorAll(".txt p, .txt li, .nota p");
+  for (const el of alvo) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("code,a,button,pre,b.termo-x") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nos = []; while (walker.nextNode()) nos.push(walker.currentNode);
+    for (const no of nos) {
+      for (const { n, g } of lista) {
+        if (usados.has(g.termo)) continue;
+        const re = new RegExp("(^|[^\\p{L}])(" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![\\p{L}])", "iu");
+        const m = no.nodeValue.match(re);
+        if (!m) continue;
+        const ini = m.index + m[1].length;
+        const depois = no.splitText(ini); depois.splitText(m[2].length);
+        const bt = document.createElement("button");
+        bt.className = "termo"; bt.type = "button"; bt.textContent = depois.nodeValue; bt.dataset.t = g.termo;
+        depois.replaceWith(bt); usados.add(g.termo);
+        break;
+      }
+    }
+  }
+  raiz.querySelectorAll("button.termo").forEach(bt => bt.onclick = e => {
+    e.stopPropagation();
+    document.querySelectorAll(".termo-pop").forEach(x => x.remove());
+    const g = (window.GLOSSARIO || []).find(x => x.termo === bt.dataset.t);
+    const pop = document.createElement("div"); pop.className = "termo-pop"; pop.setAttribute("role", "dialog");
+    pop.innerHTML = `<b>${esc(g.termo)}</b><p>${g.def}</p><a href="#glossario" data-ir="t-${slugT(g.termo)}">Ver no glossário</a>`;
+    document.body.appendChild(pop);
+    const r = bt.getBoundingClientRect();
+    pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left + window.scrollX)) + "px";
+    pop.style.top = (r.bottom + window.scrollY + 6) + "px";
+  });
+}
+document.addEventListener("click", e => { if (!e.target.closest(".termo-pop")) document.querySelectorAll(".termo-pop").forEach(x => x.remove()); });
+window.addEventListener("hashchange", () => document.querySelectorAll(".termo-pop").forEach(x => x.remove()));
 
 /* ---------------- área do professor ---------------- */
 const OCRE = "#8a6d00";
@@ -577,7 +653,10 @@ function rota() {
   const u = C.unidades.find(x => x.id === h);
   const ul = !u && unidadeDe(h), l = ul && (ul.licoes || []).find(x => x.id === h);
   const lp = h.startsWith("prof-") && C.unidades.flatMap(x => (x.licoes || []).map(y => [x, y])).find(([, y]) => "prof-" + y.id === h);
-  if (h === "professores") { html = paginaProfessores(); depois = ligarCopiar; }
+  const uc = h.startsWith("cola-") && C.unidades.find(x => "cola-" + x.id === h);
+  if (h === "glossario") { html = paginaGlossario(); depois = ligarGlossario; }
+  else if (uc && uc.fechamento) { html = paginaCola(uc); depois = () => { const b = $("#imprimir-cola"); if (b) b.onclick = () => window.print(); }; }
+  else if (h === "professores") { html = paginaProfessores(); depois = ligarCopiar; }
   else if (h === "prof-atlas") html = paginaProfAtlas();
   else if (lp) html = paginaProfGuia(lp[0], lp[1]);
   else if (h === "como-funciona") html = paginaComo();
@@ -589,11 +668,12 @@ function rota() {
   if (depois) depois();
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
-  document.title = (lp ? "Guia: " + lp[1].titulo + " · " : h.startsWith("prof") ? "Área do professor · " : l ? l.titulo + " · " : u ? `Unidade ${u.num} · ` : "") + "Programando com o Atlas";
+  document.title = (h === "glossario" ? "Glossário · " : uc ? "Folha de consulta · " : lp ? "Guia: " + lp[1].titulo + " · " : h.startsWith("prof") ? "Área do professor · " : l ? l.titulo + " · " : u ? `Unidade ${u.num} · ` : "") + "Programando com o Atlas";
   window.dispatchEvent(new Event("curso-rota"));
 }
 function ligarLicao(u, l) {
   ligarBlocos(l);
+  ligarTermos($("#corpo-lic"));
   const bt = $("#concluir");
   bt.onclick = () => {
     S.licoes[l.id] = Date.now(); salvar();
