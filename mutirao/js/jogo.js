@@ -17,6 +17,7 @@ import { carregarMonumentos, monumentoEm } from "./monumentos.js";
 import { registrar } from "./album.js";
 import { passoObra } from "./obra.js";
 import { iniciarAmbiente, passoAmbiente } from "./ambiente.js";
+import "./arquivos.js";   // lista para o modo sem internet (o service worker baixa tudo)
 import { ligarNuvem, salvarNuvem, enviarRankingTalvez } from "./nuvem.js";
 ligarNuvem();
 addEventListener("mm-salvou", () => salvarNuvem());
