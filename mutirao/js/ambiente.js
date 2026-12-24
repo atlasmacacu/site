@@ -65,7 +65,7 @@ export function passoAmbiente(dt) {
   for (const [k, g] of Object.entries(LACOS)) g.gain.setTargetAtTime(alvo[k] || 0, ac.currentTime, 1.2);
   // trovões nos temporais
   if (T.tempestade && (tTrovao -= dt) <= 0 && buf.trovao) { tTrovao = 12 + Math.random() * 25; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf.trovao; g.gain.value = 0.5 + Math.random() * 0.4; s.connect(g); g.connect(gAmb); s.start(); }
-  musica(dt);
+  try { musica(dt); } catch (e) { console.warn("música", e); mus = null; pausa = 300; }
 }
 
 // ---------- música do jogo (composta na hora) ----------
@@ -76,6 +76,7 @@ let mus = null, pausa = 8;
 const hz = n => 220 * Math.pow(2, n / 12);
 function nota(freq, t0, dur, vol, tipo = "sine", destino = gMus) {
   const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+  if (!Number.isFinite(freq) || !Number.isFinite(t0) || !Number.isFinite(dur)) return;
   o.type = tipo; o.frequency.value = freq; f.type = "lowpass"; f.frequency.value = tipo === "sine" ? 2400 : 1200;
   g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.08, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
   o.connect(f); f.connect(g); g.connect(destino); o.start(t0); o.stop(t0 + dur + 0.05);
@@ -88,7 +89,7 @@ function musica(dt) {
   if (!mus) { if ((pausa -= dt) > 0) return; const noite = T.fr < 0.22 || T.fr > 0.8; mus = { esc: noite ? ESC_NOITE : ESC_DIA, raiz: noite ? -3 : [0, 5, -5][Math.floor(Math.random() * 3)], fim: ac.currentTime + 60 + Math.random() * 60, prox: ac.currentTime + 0.5, compasso: 0, grau: 2, bpm: noite ? 54 : 66 }; }
   const b = 60 / mus.bpm;
   while (mus.prox < ac.currentTime + 1.5) {
-    const t0 = mus.prox, seq = [0, 3, 4, 2], raiz = mus.raiz + [0, 5, 7, -3][seq[mus.compasso % 4]];
+    const t0 = mus.prox, seq = [0, 3, 4, 2], raiz = mus.raiz + [0, 5, 7, -3, 2][seq[mus.compasso % 4]];
     if (mus.prox > mus.fim) { mus = null; pausa = 120 + Math.random() * 120; return; }
     acorde(raiz, mus.esc, t0, b * 4.2);
     // melodia: 2 a 5 notas por compasso, passos curtos pela escala, às vezes uma pausa

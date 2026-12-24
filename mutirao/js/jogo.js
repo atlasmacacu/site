@@ -459,6 +459,7 @@ const ctxMissoes = {
   feiraPerto: () => maisPertoDe(VIVO.pontosFeira().map(f => [f.X, f.Z])),
   lixoPerto: () => DES.pertos.lixo(), armadilhaPerto: () => DES.pertos.armadilha(), mosquitoPerto: () => DES.pertos.foco(),
 };
+const errosVistos = {}; const seguro = (n, f) => { try { f(); } catch (e) { if (!errosVistos[n]) { errosVistos[n] = 1; console.warn("erro em " + n, e); } } };
 function quadro(t) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (t - tAnt) / 1000); tAnt = t; R.uni.tempo.value = t / 1000;
@@ -475,8 +476,9 @@ function quadro(t) {
       racha.visible = !alvo.obj && !alvo.planta; racha.position.copy(contorno.position); rachaEstagio(Math.min(3, Math.floor(prog * 4)));
       if (prog >= 1) { quebrarJa(alvo); prog = 0; progK = ""; }
     } else { prog = 0; progK = ""; racha.visible = false; }
-    VIVO.passo(dt, t / 1000);
-    DES.passoDesafios(dt, t / 1000, VIVO.T); NPC.passoNpcs(dt, t / 1000); MIS.avaliar(dt, ctxMissoes); passoObra(dt); passoAmbiente(dt);
+    // cada parte do jogo roda protegida: um erro numa delas não pode congelar a tela
+    seguro("vivo", () => VIVO.passo(dt, t / 1000)); seguro("desafios", () => DES.passoDesafios(dt, t / 1000, VIVO.T)); seguro("npcs", () => NPC.passoNpcs(dt, t / 1000));
+    seguro("missoes", () => MIS.avaliar(dt, ctxMissoes)); seguro("obra", () => passoObra(dt)); seguro("som", () => passoAmbiente(dt));
     if (alvo && alvo.nome && t - tArv > 400) { tArv = t; const a = ARV_BLOCO[alvo.nome]; if (a) registrar("a:" + a[0], a[1]); }
     if (t - tPos > 160 && G.rede) { tPos = t; G.rede.set(`${G.base}/pos/${G.rede.k}`, { x: Math.round(e.x * 100) / 100, y: Math.round(e.y * 100) / 100, z: Math.round(e.z * 100) / 100, r: Math.round(((e.yaw + Math.PI) % 6.283) * 100) / 100, v: Math.round((e.velH || 0) * 10) / 10, i: itemSel() || "", a: e.agir > 0.3 ? 1 : 0 }); }
     if (t - tSalva > 10000) { tSalva = t; salvarEu(); }
