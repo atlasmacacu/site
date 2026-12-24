@@ -53,6 +53,8 @@ export function ligar(op) {
   // espera a conta aparecer (o conta.js carrega depois do jogo) e sincroniza; repete quando o jogador muda
   (async () => { for (let k = 0; k < 40 && !quem(); k++) await esperar(500); if (quem()) puxar(); })();
   addEventListener("atlasjogador", () => { const q = quem(); if (q && q.uid + "/" + q.id !== conta) { pronto = false; puxar(); } });
+  // sem internet o progresso fica no aparelho (na chave do jogador); quando a conexão volta, junta com a conta
+  addEventListener("online", () => { if (quem()) setTimeout(puxar, 1500); });
   addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && quem()) puxar(); else if (document.visibilityState === "hidden") { clearTimeout(tm); enviar(); } });
   return {
     salvar() { clearTimeout(tm); tm = setTimeout(enviar, 2500); },

@@ -37,8 +37,11 @@ async function ativa() {
   if (q === '1') { try { sessionStorage.setItem('atlas_conta_teste', '1'); } catch (e) {} return true; }
   if (q === '0') { try { sessionStorage.removeItem('atlas_conta_teste'); } catch (e) {} return false; }
   try { if (sessionStorage.getItem('atlas_conta_teste') === '1') return true; } catch (e) {}
-  try { const c = await (await fetch(RAIZ + 'data/config.json', {cache: 'no-store'})).json(); return !!(c.conta && c.conta.ativa); }
-  catch (e) { return false; }
+  try {
+    const c = await (await fetch(RAIZ + 'data/config.json', {cache: 'no-store'})).json(), sim = !!(c.conta && c.conta.ativa);
+    try { localStorage.setItem('atlas_conta_ativa', sim ? '1' : '0'); } catch (e) {}
+    return sim;
+  } catch (e) { try { return localStorage.getItem('atlas_conta_ativa') === '1'; } catch (e2) { return false; } }
 }
 
 /* ---------- Firebase (mesmo app dos rankings) ---------- */
@@ -72,10 +75,19 @@ async function confirmaDono() {
 
 /* ---------- dados ---------- */
 const colJog = () => F.collection(db, 'contas', usuario.uid, 'jogadores');
+// a lista de jogadores fica guardada no aparelho para o "Quem está jogando?" funcionar sem internet
+const CACHE_JOG = 'atlas_conta_jogadores';
+let semRede = false;
+const limpo = j => ({id: j.id, apelido: j.apelido || '', avatar: j.avatar || '', escola: j.escola || '', turma: j.turma || '', pin: j.pin || ''});
+function guardaLista() { try { localStorage.setItem(CACHE_JOG, JSON.stringify({uid: usuario.uid, lista: jogadores.map(limpo)})); } catch (e) {} }
+function listaGuardada() { try { const c = JSON.parse(localStorage.getItem(CACHE_JOG) || 'null'); return c && c.uid === usuario.uid && Array.isArray(c.lista) ? c.lista : null; } catch (e) { return null; } }
+const comPrazo = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(Object.assign(new Error('sem resposta'), {code: 'unavailable'})), ms))]);
 async function carregaJogadores() {
-  const s = await F.getDocs(colJog());
+  const s = await comPrazo(F.getDocs(colJog()), 8000);
   jogadores = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => a.apelido.localeCompare(b.apelido, 'pt'));
+  semRede = false; guardaLista();
 }
+const precisaRede = () => { if (!semRede && navigator.onLine !== false) return false; alert('Sem internet agora. Para criar, mudar ou apagar jogadores, conecte o aparelho à internet. Dá para jogar com os jogadores que já existem.'); return true; };
 async function hash(jid, pin) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${usuario.uid}:${jid}:${pin}`));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -173,12 +185,13 @@ function telaQuem() {
       ${lista.map(j => `<button class="ac-jog" type="button" data-j="${esc(j.id)}"><img src="${imgAvatar(j.avatar)}" alt=""><b>${esc(j.apelido)}</b><small>${esc(j.turma || j.escola || 'Por conta própria')}</small>${j.pin ? '<span class="cad" aria-label="com senha">🔒</span>' : ''}</button>`).join('')}
       <button class="ac-jog ac-novo" type="button" id="acNovo"><span>+</span><b>Novo jogador</b><small>primeira vez aqui</small></button>
     </div>
+    ${semRede ? '<p class="ac-nota">Sem internet: o progresso fica guardado neste aparelho e vai para a conta quando a internet voltar.</p>' : ''}
     <div class="ac-linha"><button class="ac-bt link" type="button" id="acGerenciar">Gerenciar jogadores</button><button class="ac-bt link" type="button" id="acSair">Sair da conta (${esc(usuario.email)})</button></div>`);
   fundo.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filtro = b.dataset.f; telaQuem(); });
   fundo.querySelectorAll('[data-j]').forEach(b => b.onclick = () => escolhe(jogadores.find(j => j.id === b.dataset.j)));
-  q('#acNovo').onclick = () => telaNovo();
-  q('#acSair').onclick = async () => { await A.signOut(auth); };
-  q('#acGerenciar').onclick = () => telaGerenciar();
+  q('#acNovo').onclick = () => { if (!precisaRede()) telaNovo(); };
+  q('#acSair').onclick = async () => { if (semRede && !confirm('Sem internet, não será possível entrar de novo até a conexão voltar. Sair mesmo assim?')) return; await A.signOut(auth); };
+  q('#acGerenciar').onclick = () => { if (!precisaRede()) telaGerenciar(); };
 }
 
 /* 3. novo jogador (ou edição) */
@@ -330,16 +343,28 @@ export function jogador() { return atual && usuario ? {uid: usuario.uid, id: atu
   A.onAuthStateChanged(auth, async u => {
     usuario = u; atual = null;
     if (!u) return telaEntrar();
+    // sem internet a escrita fica na fila do Firebase: não espera por ela
+    F.setDoc(F.doc(db, 'contas', u.uid), {email: u.email || '', visto: F.serverTimestamp()}, {merge: true}).catch(() => {});
+    const guardada = listaGuardada();
     try {
-      await F.setDoc(F.doc(db, 'contas', u.uid), {email: u.email || '', visto: F.serverTimestamp()}, {merge: true});
-      await carregaJogadores();
+      if (navigator.onLine === false && guardada) { jogadores = guardada; semRede = true; }
+      else await carregaJogadores();
     } catch (e) {
-      console.error(e);
-      tela('Conta', `<p>Não foi possível carregar os jogadores desta conta (${esc(e.code || e.message || '')}).</p><p class="ac-nota">Conectado como ${esc(u.email)}.</p><div class="ac-linha"><button class="ac-bt" type="button" id="acDenovo">Tentar de novo</button><button class="ac-bt sec" type="button" id="acSair2">Sair e entrar com outra conta</button></div>`);
-      q('#acDenovo').onclick = () => location.reload();
-      q('#acSair2').onclick = () => A.signOut(auth);
-      return;
+      if (guardada) { jogadores = guardada; semRede = true; }
+      else {
+        console.error(e);
+        const off = navigator.onLine === false || /unavailable|offline|network/i.test(String(e.code || e.message || ''));
+        tela('Conta', off
+          ? `<p>Sem internet agora. Na primeira vez em cada aparelho, a lista de jogadores precisa ser carregada com internet; depois disso dá para jogar sem conexão.</p><p class="ac-nota">Conectado como ${esc(u.email)}. Você pode fechar esta janela e jogar sem conta: o progresso fica só neste aparelho.</p><div class="ac-linha"><button class="ac-bt" type="button" id="acDenovo">Tentar de novo</button><button class="ac-bt sec" type="button" id="acFechar">Jogar sem conta</button></div>`
+          : `<p>Não foi possível carregar os jogadores desta conta (${esc(e.code || e.message || '')}).</p><p class="ac-nota">Conectado como ${esc(u.email)}.</p><div class="ac-linha"><button class="ac-bt" type="button" id="acDenovo">Tentar de novo</button><button class="ac-bt sec" type="button" id="acSair2">Sair e entrar com outra conta</button></div>`);
+        q('#acDenovo').onclick = () => location.reload();
+        if (q('#acSair2')) q('#acSair2').onclick = () => A.signOut(auth);
+        if (q('#acFechar')) q('#acFechar').onclick = fecha;
+        return;
+      }
     }
+    // a internet voltou com a página aberta: atualiza a lista guardada
+    if (semRede) addEventListener('online', () => carregaJogadores().catch(() => {}), {once: true});
     let s = null; try { s = JSON.parse(sessionStorage.getItem(SESSAO) || 'null'); } catch (e) {}
     const j = s && s.uid === u.uid && jogadores.find(x => x.id === s.id);
     if (j) define(j); else telaQuem();

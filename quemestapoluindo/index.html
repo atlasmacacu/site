@@ -182,7 +182,7 @@
 <script type="module">
   // conta e "Quem está jogando?" do site (não carrega no editor nem nas prévias)
   const _q = new URLSearchParams(location.search);
-  if (!["editor", "previa", "teste"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=4").catch(() => {}); }
+  if (!["editor", "previa", "teste"].some(k => _q.has(k))) { import("../assets/js/conta.js?v=5").catch(() => {}); }
   (async () => {
     try { await EDICAO.prepararJogo("quemestapoluindo"); } catch (e) { console.warn(e); }
     await import("./js/jogo.js?v=6");
