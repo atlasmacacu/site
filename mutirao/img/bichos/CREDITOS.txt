@@ -1,0 +1,34 @@
+Fotos dos bichos do Mutirão Macacu que não estavam no Brincando
+
+Observações do iNaturalist no Brasil com grau de pesquisa e licença CC BY (recorte quadrado 480 px, webp).
+
+Anta (anta)
+   foto: (c) Christoph Moning, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/247787034
+Capivara (capivara)
+   foto: (c) Dean Hester, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/330132493
+Lontra (lontra)
+   foto: (c) Dan Vickers, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/256923940
+Jacutinga (jacutinga)
+   foto: (c) André Ribeiro Cardoso, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/189791577
+Garça-branca (garca)
+   foto: (c) Donald Davesne, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/49059017
+Gado (boi)
+   foto: (c) Diogo Luiz, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/138306983
+Onça-parda (onca)
+   foto: (c) Miguel José Rangel Junior, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/271559625
+Jararaca (jararaca)
+   foto: (c) Ibere Machado, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/315925096
+
+Sons desses bichos (iNaturalist, recorte de até 8 s, volume normalizado; sons/<id>.mp3). Anta e jararaca ficaram sem som (não há gravação com licença livre).
+Capivara (capivara)
+   som: (c) Rayane Ribeiro, alguns direitos reservados (CC BY-NC) · https://www.inaturalist.org/observations/391614945
+Lontra (lontra)
+   som: (c) elpelado, alguns direitos reservados (CC BY-NC) · https://www.inaturalist.org/observations/406045992
+Jacutinga (jacutinga)
+   som: (c) Pablo Alejandro Pla, alguns direitos reservados (CC BY-NC) · https://www.inaturalist.org/observations/295529124
+Garça-branca (garca)
+   som: (c) Yves Bas, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/339132274
+Gado (boi)
+   som: (c) bkcw8, alguns direitos reservados (CC BY-NC) · https://www.inaturalist.org/observations/417786432
+Onça-parda (onca)
+   som: (c) Logan J.L. Bradley, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/49405380

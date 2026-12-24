@@ -1,0 +1,95 @@
+Sons e fotos do Brincando e Aprendendo em Macacu, reaproveitados no Mutirão Macacu (cópias em mutirao/sons e mutirao/img/bichos)
+
+BICHOS: gravações e fotos de observadores do iNaturalist (observações com grau de pesquisa, licenças CC0 ou CC BY).
+Arquivos: brincando/sons/<id>.mp3 (recorte de 6 a 10 s, volume normalizado) e brincando/img/bichos/<id>.webp (recorte quadrado).
+
+Araponga (araponga)
+   som: (c) Celso Henrique Varela Rios, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/297461030
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/188130333
+Bem-te-vi (bem-te-vi)
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/388892764
+   foto: (c) Helio Lourencini, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/62682215
+Tucano-de-bico-preto (tucano)
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/419847410
+   foto: (c) Fabrício Mil Homens Riella, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/135379259
+Bugio-ruivo (bugio)
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/241976534
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/153323207
+Corujinha-do-mato (coruja)
+   som: (c) Douglas, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/74879972
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/187941138
+Sabiá-laranjeira (sabia)
+   som: (c) Donald Davesne, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/414894243
+   foto: (c) Inacio Oliveira, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/264738449
+Sapo-ferreiro (sapo-ferreiro)
+   som: (c) Rony Ristow, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/143828597
+   foto: (c) Igor Viana Gusmao, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/200349439
+Pererequinha-do-brejo (pererequinha)
+   som: (c) Michel Pick, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/349385453
+   foto: (c) Inacio Oliveira, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/292279144
+Saíra-sete-cores (saira)
+   som: (c) Zac Peterson, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/254892099
+   foto: (c) Daniel S. Katz, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/265981286
+Tiê-sangue (tie-sangue)
+   som: (c) Bruno Henrique Aranda, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/130142724
+   foto: (c) Lindolfo Souto, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/321520905
+Maritaca (maritaca)
+   som: (c) Rodrigo P. Lazaro, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/98299013
+   foto: (c) Donald Davesne, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/405790388
+Jacuaçu (jacu)
+   som: (c) Cajá-manga, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/187886681
+   foto: (c) Lucas Lopes, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/333364301
+Quero-quero (quero-quero)
+   som: (c) Rony Ristow, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/167354592
+   foto: (c) Dean Hester, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/329519539
+João-de-barro (joao-de-barro)
+   som: (c) Paulo C. O. Cunha, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/299816658
+   foto: (c) Donald Davesne, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/317627547
+Sagui-de-tufos-pretos (sagui)
+   som: (c) Celso Henrique Varela Rios, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/249747356
+   foto: (c) Cristina Sininho Sa, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/295533935
+Mico-leão-dourado (mico-leao)
+   som: (c) Carlos Otávio Gussoni, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/419862292
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/180970994
+Macaco-prego (macaco-prego)
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/144102737
+   foto: (c) Marinaldo, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/34937846
+Cigarra (cigarra)
+   som: (c) Douglas, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/139855925
+   foto: (c) mirmeleon, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/19917770
+Grilo (grilo)
+   som: "emmentaler crickets.wav" de Zozzy (CC0), via conjunto ESC-50 / Freesound
+   foto: (c) Helio Lourencini, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/142538629
+Gavião-carijó (gaviao)
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/350426379
+   foto: (c) Jan Ebr &amp; Ivana Ebrová, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/166069716
+Anu-branco (anu-branco)
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/331968144
+   foto: (c) Reinaldo de Oliveira Elias, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/103112007
+Urutau (urutau)
+   som: (c) Conrado Pável de Oliveira, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/304376362
+   foto: (c) Marcelo Schmidt Roberti, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/268765012
+Sanhaço-cinzento (sanhaco)
+   som: (c) Helio Lourencini, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/403361349
+   foto: (c) André Ambrozio, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/148311828
+Pica-pau-de-banda-branca (pica-pau)
+   som: (c) Miguel A. Paixão, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/291604838
+   foto: (c) Cajá-manga, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/174595281
+Seriema (seriema)
+   som: (c) Pedro Henrique Maloso Ramos, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/119896273
+   foto: (c) Donald Davesne, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/380661690
+Gralha-do-campo (gralha)
+   som: (c) agujaceratops, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/247828842
+   foto: (c) Donald Davesne, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/417210128
+Abelha jataí (jatai)
+   foto: (c) Gabriel O. Keller, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/312783963
+
+NATUREZA:
+chuva.mp3      "rain.wav" de sagetyrtle (CC0), Freesound, via ESC-50
+trovao.mp3     "EQCloseLightningBolts20August2007.mp3" de csengeri (CC BY 3.0), Freesound, via ESC-50
+vento.mp3      "Wind In Bamboo.wav" de Benboncan (CC BY 3.0), Freesound, via ESC-50
+fogueira.mp3   "Foc.WAV" de Everard (CC0), Freesound, via ESC-50
+passarinho.mp3 sabiá-laranjeira, (c) Donald Davesne (CC BY) · https://www.inaturalist.org/observations/414894243
+rio.mp3        "Bubbling waterfall, small stream" de Peter Cusack (Public Domain Mark) · archive.org/details/aporee_56612_64760
+cachoeira.mp3  "forte cachoeira 60s" de alexsandro.sounds (CC0) · https://freesound.org/people/alexsandro.sounds/sounds/856683/
+Fotos de cachoeira e rio nas figuras: Cachoeira Sete Quedas (João Carlos, @guiademacacu) e Poço Samambaia (@guiademacacu e Jâmerson Carvalho), cedidas ao Atlas Macacu.

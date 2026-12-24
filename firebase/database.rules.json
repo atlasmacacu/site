@@ -107,6 +107,90 @@
           }
         }
       }
+    },
+    "mm": {
+      "salas": {
+        "$cod": {
+          ".read": "auth != null",
+          ".validate": "$cod.length == 5",
+          "info": {
+            ".write": "auth != null && ((!data.exists() && newData.child('host').val().beginsWith(auth.uid)) || (data.exists() && newData.exists() && (data.child('host').val().beginsWith(auth.uid) || (!data.parent().child('jog').child(data.child('host').val()).exists() && newData.child('host').val().beginsWith(auth.uid)))))",
+            ".validate": "newData.child('host').isString() && newData.child('nome').isString() && newData.child('nome').val().length <= 30 && newData.child('t0').isNumber()"
+          },
+          "jog": {
+            "$k": {
+              ".write": "auth != null && $k.beginsWith(auth.uid)",
+              ".validate": "!newData.exists() || (newData.child('nome').isString() && newData.child('nome').val().length <= 18 && newData.child('av').isString() && newData.child('av').val().length <= 300)"
+            }
+          },
+          "pos": {
+            "$k": {
+              ".write": "auth != null && $k.beginsWith(auth.uid)",
+              ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('z').isNumber())"
+            }
+          },
+          "e": {
+            "$k": {
+              ".write": "auth != null && $k.beginsWith(auth.uid)",
+              ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 20)"
+            }
+          },
+          "b": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 24 && (!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 20 && (!newData.child('txt').exists() || newData.child('txt').val().length <= 40)))"
+            }
+          },
+          "t": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 16 && (!newData.exists() || (newData.isNumber() && newData.val() >= -8 && newData.val() <= 3))"
+            }
+          },
+          "a": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 24 && (!newData.exists() || newData.val() == 1)"
+            }
+          },
+          "p": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 16 && (!newData.exists() || (newData.child('c').isString() && newData.child('c').val().length <= 12 && newData.child('t').isNumber()))"
+            }
+          },
+          "lx": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 24 && (!newData.exists() || newData.val() == 1)"
+            }
+          },
+          "ar": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 24 && (!newData.exists() || newData.val() == 1)"
+            }
+          },
+          "mq": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 24 && (!newData.exists() || newData.val() == 1)"
+            }
+          },
+          "f": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 16 && (!newData.exists() || newData.val() == 1 || newData.val() == 2)"
+            }
+          },
+          "bau": {
+            "$c": {
+              ".write": "auth != null && root.child('mm/salas').child($cod).child('info').exists()",
+              ".validate": "$c.length <= 24"
+            }
+          }
+        }
+      }
     }
   }
 }

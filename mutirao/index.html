@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mutirão Macacu · Atlas Macacu</title>
+<meta name="description" content="Construa e explore Cachoeiras de Macacu com o relevo, os rios, os solos e as rochas reais do Atlas Macacu. Cave, plante, cozinhe e faça mutirão com a turma, cuidando do equilíbrio da bacia.">
+<link rel="stylesheet" href="css/mutirao.css?v=2">
+<!-- App do jogo: instalar com ícone próprio e prévia do link (ver data/apps.json) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a2a">
+<link rel="icon" type="image/png" href="../assets/app/jogos/mutirao-favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/jogos/mutirao-apple.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mutirão Macacu">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Atlas Macacu">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Mutirão Macacu · construa e explore Cachoeiras de Macacu">
+<meta property="og:description" content="Cave, plante, construa e explore o município com o relevo, os rios e os solos reais do Atlas Macacu. Sozinho ou em mutirão com a turma.">
+<meta property="og:url" content="https://www.atlasmacacu.com.br/mutirao/">
+<meta property="og:image" content="https://www.atlasmacacu.com.br/assets/app/jogos/mutirao-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../assets/js/instalar.js?v=6" data-jogo="mutirao" defer></script>
+<!-- /App do jogo -->
+</head>
+<body>
+<canvas id="c3d"></canvas>
+
+<!-- carregando -->
+<div id="carregando" class="tela">
+  <div class="cartao-carga">
+    <div class="logo-mm"><span>Mutirão</span><b>Macacu</b></div>
+    <div class="barra"><i id="carga-barra"></i></div>
+    <p id="carga-txt">Preparando o terreno…</p>
+  </div>
+</div>
+
+<!-- menu -->
+<div id="menu" class="tela" hidden>
+  <div class="menu-caixa">
+    <div class="logo-mm grande"><span>Mutirão</span><b>Macacu</b></div>
+    <p class="sub">Explore Cachoeiras de Macacu em blocos: rios, serras, bichos, encantados e patrimônios do Atlas. Sozinho ou em mutirão com a turma.</p>
+    <div class="botoes">
+      <button id="b-solo" class="bt grande verde">Jogar sozinho</button>
+      <button id="b-online" class="bt grande azul">Mutirão online</button>
+      <div class="botoes-2"><button id="b-album" class="bt amarelo">Álbum do Macacu</button><button id="b-ranking" class="bt">Ranking</button><button id="b-perso" class="bt">Meu personagem</button><button id="b-como" class="bt">Como jogar</button></div>
+    </div>
+    <p class="rodape"><a href="../jogar/">Outros jogos do Atlas</a> · <a href="../">atlasmacacu.com.br</a></p>
+  </div>
+</div>
+
+<!-- personagem -->
+<div id="perso" class="tela lateral" hidden>
+  <div class="painel-lado">
+    <h2>Meu personagem</h2>
+    <label class="campo">Nome<input id="p-nome" maxlength="18" placeholder="Seu apelido"></label>
+    <div id="p-opcoes"></div>
+    <div class="linha-bt"><button id="p-sortear" class="bt">Sortear</button><button id="p-ok" class="bt verde">Pronto</button></div>
+  </div>
+</div>
+
+<!-- online -->
+<div id="online" class="tela" hidden>
+  <div class="menu-caixa">
+    <h2>Mutirão online</h2>
+    <p class="sub">Vários jogadores no mesmo mundo, construindo ao mesmo tempo. É preciso entrar em “Quem está jogando?” no site.</p>
+    <div class="caixa-on">
+      <h3>Entrar num mundo</h3>
+      <div class="linha-in"><input id="on-cod" maxlength="6" placeholder="CÓDIGO" autocapitalize="characters"><button id="on-entrar" class="bt azul">Entrar</button></div>
+    </div>
+    <div class="caixa-on">
+      <h3>Criar um mundo novo</h3>
+      <div class="linha-in"><input id="on-nome" maxlength="30" placeholder="Nome do mundo (ex.: Turma 701)"><button id="on-criar" class="bt verde">Criar</button></div>
+    </div>
+    <div id="on-meus"></div>
+    <p id="on-msg" class="aviso-txt"></p>
+    <button class="bt voltar" data-volta="menu">Voltar</button>
+  </div>
+</div>
+
+<!-- álbum -->
+<div id="album-tela" class="tela" hidden>
+  <div class="menu-caixa larga alb-caixa"><div id="album-corpo"></div><button class="bt voltar" data-volta="menu">Voltar</button></div>
+</div>
+
+<!-- onde morar -->
+<div id="residencia" class="tela" hidden>
+  <div class="res-caixa">
+    <div class="res-topo"><h2>Onde você vai morar?</h2><p class="sub">Escolha uma localidade de Cachoeiras de Macacu. Lá você ganha uma casinha e uma roça para começar. Toque no mapa ou na lista.</p></div>
+    <div class="res-corpo"><canvas id="res-mapa"></canvas><div class="res-lado"><div id="res-lista"></div><div id="res-info"><p class="sub">Escolha um lugar para ver a altitude, o relevo, o solo e o rio mais perto.</p></div><button class="bt" id="res-sortear">Sortear um lugar</button></div></div>
+  </div>
+</div>
+
+<!-- como jogar -->
+<div id="como" class="tela" hidden>
+  <div class="menu-caixa larga">
+    <h2>Como jogar</h2>
+    <div class="como-grade">
+      <div><b>Andar e olhar</b><p>Computador: W A S D e o mouse (clique na tela para prender o mouse). Celular: o controle da esquerda anda; arraste a direita para olhar.</p></div>
+      <div><b>Usar</b><p>Escolha um item na barra de baixo (teclas 1 a 9) e clique, ou toque em <i>Usar</i>. A pá cava, o machado corta eucalipto e bambu, blocos são colocados onde a mira aponta.</p></div>
+      <div><b>Conversar e mexer</b><p>Tecla E (ou o botão da mão) abre baús, oficinas, placas do Atlas e a feira. Tecla Q gira a peça. Tecla M abre o mapa. Tab abre a mochila.</p></div>
+      <div><b>Corações e vidas</b><p>Você tem 5 corações e 3 vidas. Quedas, picada de cobra, água poluída, fogo, afogamento e deslizamentos tiram corações. Coma e beba água limpa para recuperar. Dormir na cama à noite devolve uma vida.</p></div>
+      <div><b>Missões</b><p>Oito capítulos, dos primeiros passos ao mutirão. O quadro no canto mostra a missão da vez e a bússola aponta o lugar (losango dourado).</p></div>
+      <div><b>Moradores e ônibus</b><p>Converse com os moradores (E). Na entrada de cada localidade há uma placa e um ponto de ônibus para viajar aos lugares que você já visitou.</p></div>
+      <div><b>Álbum do Macacu</b><p>Bichos, árvores, encantados, personagens e patrimônios ficam registrados no álbum quando você os encontra (tecla L).</p></div>
+      <div><b>Equilíbrio da bacia</b><p>Tudo o que se faz rio acima chega rio abaixo. Plante mata ciliar, não deixe o solo pelado e não corte mata nativa. A bacia mostra a saúde da água, da mata e do solo.</p></div>
+      <div><b>Explorar</b><p>Visite localidades, leia as placas do Atlas, ache patrimônios, colete amostras de rochas e solos e fotografe os bichos. Suba da baixada à serra.</p></div>
+      <div><b>Ranking e conta</b><p>Entre em “Quem está jogando?” para guardar o progresso na sua conta e aparecer no ranking Guardiões do Macacu (missões, Álbum, patrimônios e geoesferas).</p></div>
+      <div><b>Sons e música</b><p>Os sons do lugar são gravações reais (rio, chuva, vento e bichos). A música é calminha e baixinha; ajuste os dois no Menu.</p></div>
+    </div>
+    <p class="sub creditos">Agradecimento especial aos irmãos <b>Brayan</b> e <b>Raphael</b>, que ajudaram com ideias para o jogo. Eles e a irmã caçula, <b>Marillya Clara</b>, estão no bairro Veneza, em Papucaia. Fotos e sons dos bichos: observadores do iNaturalist (licenças livres; créditos em mutirao/img/bichos e mutirao/sons).</p>
+    <button class="bt voltar" data-volta="menu">Voltar</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" hidden>
+  <div id="topo-hud">
+    <div id="status"><div id="coracoes"></div><div id="bolhas" hidden></div>
+    <div id="vida">
+      <div class="barra-v" data-v="energia"><span>Energia</span><i></i></div>
+      <div class="barra-v" data-v="agua"><span>Água</span><i></i></div>
+      <div class="barra-v" data-v="animo"><span>Ânimo</span><i></i></div>
+    </div></div>
+    <div id="centro-hud"><div id="bussola"><div id="bussola-fita"></div><div id="bussola-marcas"></div></div><div id="titulo" class="some"></div><div id="alertas"></div></div>
+    <div id="direita-hud"><div id="relogio"><b id="rel-hora">7:00</b><span id="rel-est">Primavera · dia 1</span><span id="rel-tempo"></span></div><div id="missao-hud" title="Missões"></div><div id="toast" class="some"></div></div>
+  </div>
+  <div id="lugar"></div>
+  <div id="bacia-mini" title="Equilíbrio da bacia"><div data-b="agua"><i></i><span>Água</span></div><div data-b="mata"><i></i><span>Mata</span></div><div data-b="solo"><i></i><span>Solo</span></div></div>
+  <div id="mira"></div>
+  <div id="alvo-txt"></div>
+  <div id="registro"></div>
+  <div id="fala" hidden></div>
+  <canvas id="minimapa" hidden></canvas>
+  <div id="dano"></div><div id="flash"></div><div id="lente"></div>
+  <div id="esferas-hud"></div>
+  <div id="emotes"><button data-e="Oi!">Oi!</button><button data-e="Vem cá!">Vem cá!</button><button data-e="Ajuda!">Ajuda!</button><button data-e="Boa!">Boa!</button></div>
+  <div id="sala-info"></div>
+  <div id="barra-itens"></div>
+  <div id="peso"></div>
+  <div id="botoes-hud">
+    <button id="h-mochila" title="Mochila (Tab)">Mochila</button>
+    <button id="h-mapa" title="Mapa (M)">Mapa</button>
+    <button id="h-album" title="Álbum (L)">Álbum</button>
+    <button id="h-camera" title="Câmera (C ou F5)">Câmera</button>
+    <button id="h-menu" title="Menu">Menu</button>
+  </div>
+  <!-- toque -->
+  <div id="toque">
+    <div id="joy"><div id="joy-b"></div></div>
+    <div id="olhar"></div>
+    <button id="t-quebrar" class="tbt grande">Quebrar</button>
+    <button id="t-usar" class="tbt grande azul">Usar</button>
+    <button id="t-pular" class="tbt">Pular</button>
+    <button id="t-girar" class="tbt pequeno">Girar</button>
+    <button id="t-cam" class="tbt pequeno">Câmera</button>
+    <button id="t-agachar" class="tbt pequeno">Agachar</button>
+    <button id="t-correr" class="tbt pequeno">Correr</button>
+  </div>
+</div>
+
+<!-- mochila e painéis -->
+<div id="girar" hidden><div><b>Gire o celular</b><p>O Mutirão Macacu é jogado com o celular deitado.</p></div></div>
+<div id="painel" class="modal" hidden>
+  <div class="modal-caixa">
+    <div class="abas">
+      <button data-aba="mochila" class="ativa">Mochila</button>
+      <button data-aba="fazer">Fazer</button>
+      <button data-aba="missoes">Missões</button>
+      <button data-aba="caderno">Caderno</button>
+      <button data-aba="album">Álbum</button>
+      <button data-aba="bacia">Bacia</button>
+      <button data-aba="mapa">Mapa</button>
+      <button class="fechar" data-fecha>×</button>
+    </div>
+    <div id="aba-corpo"></div>
+  </div>
+</div>
+<div id="carta" class="modal" hidden><div class="modal-caixa estreita"><button class="fechar" data-fecha>×</button><div id="carta-corpo"></div></div></div>
+
+<script src="js/config.js?v=1"></script>
+<script type="module" src="js/jogo.js?v=3"></script>
+<script type="module">
+  const _q = new URLSearchParams(location.search);
+  if (!window.MM_PREVIA && !["teste", "previa"].some(k => _q.has(k))) import("../assets/js/conta.js?v=5").catch(e => console.warn("conta", e));
+</script>
+</body>
+</html>

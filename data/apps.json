@@ -100,6 +100,16 @@
     "orientacao": "portrait"
   },
   {
+    "id": "mutirao",
+    "titulo": "Mutirão Macacu",
+    "curto": "Mutirão Macacu",
+    "descricao": "Construa e explore Cachoeiras de Macacu com o relevo, os rios e os solos do Atlas, sozinho ou em mutirão com a turma.",
+    "chamada": "Cave, plante e construa em Cachoeiras de Macacu com a turma.",
+    "cor": "#1f3a2a",
+    "divulgar": "nao",
+    "orientacao": "landscape"
+  },
+  {
     "id": "participa",
     "titulo": "Participa, Macacu!",
     "curto": "Participa",

@@ -1,0 +1,46 @@
+// ===== MUTIRÃO MACACU · MAPA EM BLOCOS (mapa do jogo, minimapa e escolha da casa) =====
+// Desenhado a partir dos próprios dados do jogo (uso da terra, relevo e rios do Atlas), em pixels grandes.
+import { M, S, MUNDO, altitude, bacia, rioNomeado } from "./mapa.js";
+
+let base = null; const PXU = 20; // unidades de jogo por pixel do mapa
+export function baseMapa() {
+  if (base) return base;
+  const C = MUNDO.cores, w = Math.ceil(M.W / PXU), h = Math.ceil(M.H / PXU), c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"), img = x.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const gx = i * PXU + PXU / 2, gz = j * PXU + PXU / 2, cx = Math.min(C.w - 1, Math.floor(gx / 10)), cz = Math.min(C.h - 1, Math.floor(gz / 10)), q = (cz * C.w + cx) * 4, k = (j * w + i) * 4;
+    let r = C.px[q], g = C.px[q + 1], b = C.px[q + 2];
+    if (b > 140 && b > r + 35 && b > g + 5 && !rioNomeado(gx, gz)) { const q2 = (cz * C.w + Math.min(C.w - 1, cx + 2)) * 4; r = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 120 : C.px[q2]; g = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 185 : C.px[q2 + 1]; b = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 90 : C.px[q2 + 2]; }
+    const fora = !bacia(gx, gz);
+    const a0 = altitude(gx, gz), sh = Math.max(-1, Math.min(1, (altitude(gx - PXU, gz - PXU) - a0) / 60));
+    const f = fora ? 0.55 : 1 + sh * 0.18 + Math.min(0.12, a0 / 15000);
+    if (fora) { const m = (r + g + b) / 3; r = r * 0.4 + m * 0.6; g = g * 0.4 + m * 0.6; b = b * 0.4 + m * 0.6; }
+    img.data[k] = Math.min(255, r * f); img.data[k + 1] = Math.min(255, g * f); img.data[k + 2] = Math.min(255, b * f); img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  // rios principais mais grossos
+  x.strokeStyle = "#3f9ae0"; x.lineWidth = 1.6; x.lineJoin = "round";
+  for (const r of M.D.rios) { x.beginPath(); r.p.forEach((p, i) => { const X = p[0] * S / PXU, Z = p[1] * S / PXU; i ? x.lineTo(X, Z) : x.moveTo(X, Z); }); x.stroke(); }
+  base = c; return c;
+}
+// desenha o mapa numa tela: vista = { cx, cz, esc (pixels de tela por unidade de jogo) }
+export function desenharMapa(ctx, w, h, vista, marcas = []) {
+  const b = baseMapa(), e = vista.esc, ox = w / 2 - vista.cx * e, oy = h / 2 - vista.cz * e;
+  ctx.imageSmoothingEnabled = false; ctx.fillStyle = "#4a6a3a"; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(b, ox, oy, M.W * e, M.H * e);
+  const P = (x, z) => [ox + x * e, oy + z * e];
+  for (const m of marcas) { const [x, y] = P(m.x, m.z); if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue; desenharMarca(ctx, x, y, m); }
+  return { ox, oy, e, P };
+}
+function desenharMarca(ctx, x, y, m) {
+  const s = m.tam || 6;
+  if (m.tipo === "eu") { ctx.save(); ctx.translate(x, y); ctx.rotate(m.rot || 0); ctx.fillStyle = "#ffd23b"; ctx.strokeStyle = "#1d2a22"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7, 7); ctx.lineTo(0, 3); ctx.lineTo(-7, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
+  if (m.tipo === "texto") { ctx.font = `900 ${m.f || 11}px Nunito, sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(20,30,24,.8)"; ctx.strokeText(m.txt, x, y); ctx.fillStyle = m.cor || "#fff"; ctx.fillText(m.txt, x, y); return; }
+  ctx.fillStyle = m.cor || "#fff"; ctx.strokeStyle = "#1d2a22"; ctx.lineWidth = 2;
+  if (m.forma === "casa") { ctx.beginPath(); ctx.moveTo(x, y - s - 3); ctx.lineTo(x + s + 2, y - 1); ctx.lineTo(x + s, y - 1); ctx.lineTo(x + s, y + s); ctx.lineTo(x - s, y + s); ctx.lineTo(x - s, y - 1); ctx.lineTo(x - s - 2, y - 1); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  else if (m.forma === "quadrado") { ctx.fillRect(x - s / 2, y - s / 2, s, s); ctx.strokeRect(x - s / 2, y - s / 2, s, s); }
+  else if (m.forma === "x") { ctx.strokeStyle = m.cor; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.stroke(); }
+  else if (m.forma === "estrela") { ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.45 : s * 1.1, a = i / 10 * Math.PI * 2 - Math.PI / 2; i ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.arc(x, y, s / 2 + 1, 0, 7); ctx.fill(); ctx.stroke(); }
+  if (m.txt) { ctx.font = "900 11px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(20,30,24,.85)"; ctx.strokeText(m.txt, x, y - s - 4); ctx.fillStyle = "#fff"; ctx.fillText(m.txt, x, y - s - 4); }
+}

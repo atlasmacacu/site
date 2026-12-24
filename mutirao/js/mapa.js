@@ -1,0 +1,175 @@
+// ===== MUTIRÃO MACACU · DADOS DO TERRITÓRIO =====
+// O relevo, os rios, o uso da terra, a geologia e os solos vêm dos mapas do Atlas Macacu
+// já preparados para o Expedição Macacu (../expedicao/mapa). Aqui eles viram um mundo em escala de jogo.
+//  • 1 unidade do mapa do Expedição ≈ 40,5 m. No Mutirão, 1 unidade do mapa = S unidades de jogo (≈ 4 m cada).
+//  • Altura: metros × K (escala horizontal comprimida, com um leve exagero vertical para a serra impressionar).
+export const S = 10;
+export let K = 0.3;   // blocos por metro de altitude (1 bloco ≈ 4 m na horizontal; leve exagero vertical)
+export const BASE = "../expedicao/mapa/";
+export const NOMES = {
+  usos: ["–", "Floresta (Mata Atlântica)", "Pasto e lavoura", "Área urbana", "Rio", "Afluente", "Afluente", "Afluente", "Área úmida (brejo)", "Afloramento rochoso"],
+  // Atlas Macacu: mapa geológico (p. 54), padrões de relevo (p. 64) e solos (p. 71)
+  geo: ["Depósito sedimentar aluvionar (Quaternário)", "Depósito de tálus", "Rochas plutônicas alcalinas (Soarinho)", "Granito Caju", "Granito Nova Friburgo",
+    "Metagabro (Gleba Ribeira)", "Gnaisses da Suíte Cordeiro", "Granitoides da Suíte Cassorotiba", "Granitoides da Suíte Imbé", "Gnaisses do Complexo Rio Negro",
+    "Quartzito (Grupo São Fidélis)", "Anfibolito (Grupo São Fidélis)", "Biotita gnaisse (Grupo São Fidélis)", "Granada gnaisse (Grupo São Fidélis)"],
+  rel: ["Altos platôs", "Escarpas da Serra dos Órgãos", "Domínio serrano", "Morros altos", "Rampas de colúvio com tálus", "Rampas de alúvio-colúvio", "Colinas", "Morros baixos",
+    "Baixadas alúvio-coluvionares", "Planícies de inundação (várzeas)", "Planícies fluviomarinhas"],
+  solo: ["Afloramento rochoso", "Cambissolo Háplico", "Gleissolo", "Latossolo Vermelho-Amarelo", "Argissolo Vermelho-Amarelo", "Neossolo Litólico", "Neossolo Flúvico", "Planossolo"],
+};
+
+export const M = { D: null, GW: 0, GH: 0, P: 2, DW: 1000, DH: 978.4, alt: null, grade: null, lito: null, agua: null, AGW: 0, AGH: 0, mPorUn: 40.54, W: 0, H: 0, pat: [] };
+
+async function pixels(url) {
+  const img = new Image(); img.crossOrigin = "anonymous"; img.src = url; await img.decode();
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  return { px: x.getImageData(0, 0, img.width, img.height).data, w: img.width, h: img.height };
+}
+
+export async function carregarMapa(progresso = () => {}) {
+  progresso("lendo o mapa do Atlas", 0.05);
+  const D = await (await fetch(BASE + "dados.json?v=16")).json();
+  M.D = D; M.GW = D.GW; M.GH = D.GH; M.P = D.P; M.DW = D.DW; M.DH = D.DH; if (D.unkm) M.mPorUn = 1000 / D.unkm;
+  progresso("relevo, rios e solos", 0.3);
+  const [pa, pg, pl, pf] = await Promise.all([pixels(BASE + "altitude.png?v=7"), pixels(BASE + "grade.png?v=7"), pixels(BASE + "lito.png?v=1"), pixels(BASE + "afl.png?v=6")]);
+  MUNDO.meta = await (await fetch("mundo/meta.json")).json(); for (const [i, j] of MUNDO.meta.tiles) MUNDO.existe.add(i + "," + j);
+  MUNDO.casas = await (await fetch("mundo/casas.json")).json(); indexarCasas();
+  MUNDO.cores = await pixels("mundo/cores.png");
+  const n = M.GW * M.GH;
+  M.afl = new Uint8Array(n); for (let i = 0; i < n; i++) M.afl[i] = pf.px[i * 4];
+  M.alt = new Float32Array(n); M.grade = new Uint8Array(n * 3); M.lito = new Uint8Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    M.alt[i] = (pa.px[i * 4] * 256 + pa.px[i * 4 + 1]) / 10;
+    M.grade[i * 3] = pg.px[i * 4]; M.grade[i * 3 + 1] = pg.px[i * 4 + 1]; M.grade[i * 3 + 2] = pg.px[i * 4 + 2];
+    M.lito[i * 3] = pl.px[i * 4]; M.lito[i * 3 + 1] = pl.px[i * 4 + 1]; M.lito[i * 3 + 2] = pl.px[i * 4 + 2];
+  }
+  M.W = M.DW * S; M.H = M.DH * S; montarRiosNomeados();
+  progresso("patrimônios", 0.45);
+  try {
+    const P = await (await fetch("../patrimonios/dados/patrimonios.json")).json();
+    M.pat = P.itens.filter(p => p.lat && p.lon).map(p => { const [x, z] = latlon(p.lat, p.lon); return { ...p, x, z }; }).filter(p => p.x > 0 && p.z > 0 && p.x < M.W && p.z < M.H);
+  } catch (e) { console.warn("patrimônios", e); }
+  return M;
+}
+
+// lat/lon (graus) → coordenadas de jogo. Ajustado pela Pedra do Colégio e pelo Pico do André do mapa do Expedição.
+export function latlon(lat, lon) {
+  const U = 1000 / M.mPorUn, c = Math.cos(-22.52 * Math.PI / 180);
+  return [(lon + 42.9346) * c * 111.32 * U * S, (-22.3396 - lat) * 110.57 * U * S];
+}
+
+// ---------- amostragem (coordenadas de jogo) ----------
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function bil(arr, w, h, fx, fz, stride = 1, off = 0) {
+  fx = clamp(fx, 0, w - 1.001); fz = clamp(fz, 0, h - 1.001);
+  const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, k = j * w + i;
+  const a = arr[k * stride + off], b = arr[(k + 1) * stride + off], c = arr[(k + w) * stride + off], d = arr[(k + w + 1) * stride + off];
+  return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
+}
+export function celula(x, z) { const gx = clamp(Math.round(x / S / M.P), 0, M.GW - 1), gz = clamp(Math.round(z / S / M.P), 0, M.GH - 1); return gz * M.GW + gx; }
+export const altitude = (x, z) => bil(M.alt, M.GW, M.GH, x / S / M.P, z / S / M.P);       // metros
+// uso antigo (para bichos, queimadas e textos): 1 mata, 2 pasto, 3 urbano, 8 brejo, 9 rocha, 0 água
+const USO_DE = [2, 1, 2, 2, 3, 0, 3, 3, 3, 1, 9, 8, 2, 3, 2, 2];
+export const uso = (x, z) => { const c = classe(x, z); return c === 255 ? 2 : USO_DE[c]; };
+export const relevo = (x, z) => M.grade[celula(x, z) * 3 + 1];
+export const bacia = (x, z) => M.grade[celula(x, z) * 3];
+export const geo = (x, z) => M.lito[celula(x, z) * 3];
+export const rel = (x, z) => M.lito[celula(x, z) * 3 + 1];
+export const solo = (x, z) => M.lito[celula(x, z) * 3 + 2];
+export const aguaMapa = (x, z) => classe(x, z) === 5 ? 1 : 0;
+
+// ruído suave determinístico
+function h2(i, j) { let n = i * 374761393 + j * 668265263; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+export const hash = h2;
+export function ruido(x, z) {
+  const i = Math.floor(x), j = Math.floor(z), tx = x - i, tz = z - j, sx = tx * tx * (3 - 2 * tx), sz = tz * tz * (3 - 2 * tz);
+  const a = h2(i, j), b = h2(i + 1, j), c = h2(i, j + 1), d = h2(i + 1, j + 1);
+  return (a + (b - a) * sx) * (1 - sz) + (c + (d - c) * sx) * sz - 0.5;
+}
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+// altura natural (inteira, em blocos) da superfície: relevo do Atlas + um pouco de ondulação nos morros
+export function alturaNat(x, z) {
+  const c = casaEm(x, z); if (c) return c.piso;
+  return alturaSuave(x, z);
+}
+export function alturaSuave(x, z) {
+  const m = altitude(x, z), r = rel(x, z);
+  const amp = r >= 1 && r <= 3 ? 3 : r <= 5 && r >= 4 ? 1.8 : r === 7 || r === 8 ? 1.2 : 0.35;
+  return Math.round(m * K + ruido(x * 0.03, z * 0.03) * amp + ruido(x * 0.11, z * 0.11) * amp * 0.25);
+}
+export const temRio = (x, z) => classe(x, z) === 5;
+// planícies que alagam nas cheias
+export function alagavel(x, z) { const r = rel(x, z); return r === 9 || r === 10 || r === 11; }
+export const dentro = (x, z) => x > 2 && z > 2 && x < M.W - 2 && z < M.H - 2;
+
+// ---------- mundo detalhado (mapas do Atlas: uso INEA, rios IBGE, vias e imagem de satélite) ----------
+// classes: 0 fora · 1 mata · 2 pasto · 3 solo exposto/lavoura · 4 urbano · 5 água · 6 estrada de terra · 7 asfalto · 8 rua
+//          9 eucalipto · 10 campo de altitude/rocha · 11 brejo · 12 areia · 13 ponte. Bits altos: densidade de árvores (satélite).
+export const MUNDO = { meta: null, existe: new Set(), tiles: new Map(), pend: new Map(), casas: [], cores: null };
+export function tileDe(x, z) { const T = 1024; return [Math.floor(x / T), Math.floor(z / T)]; }
+export function carregarTile(i, j) {
+  const k = i + "," + j; if (MUNDO.tiles.has(k)) return Promise.resolve(MUNDO.tiles.get(k));
+  if (!MUNDO.existe.has(k)) { MUNDO.tiles.set(k, null); return Promise.resolve(null); }
+  if (MUNDO.pend.has(k)) return MUNDO.pend.get(k);
+  const p = pixels(`mundo/c_${i}_${j}.png`).then(d => { const a = new Uint8Array(512 * 512); for (let q = 0; q < a.length; q++) a[q] = d.px[q * 4]; MUNDO.tiles.set(k, a); MUNDO.pend.delete(k); return a; })
+    .catch(e => { console.warn("tile", k, e); MUNDO.tiles.set(k, null); MUNDO.pend.delete(k); return null; });
+  MUNDO.pend.set(k, p); return p;
+}
+export function tilePronto(x, z) { const [i, j] = tileDe(x, z); return MUNDO.tiles.has(i + "," + j); }
+function byteEm(x, z) {
+  const i = Math.floor(x / 1024), j = Math.floor(z / 1024), t = MUNDO.tiles.get(i + "," + j);
+  if (t === undefined) return 255; if (t === null) return 0;
+  return t[(Math.floor(z / 2) - j * 512) * 512 + (Math.floor(x / 2) - i * 512)];
+}
+// Só ficam no mundo os rios com nome (os principais e os afluentes nomeados no mapa do Expedição).
+// Os córregos sem nome viram terra firme, para o jogo ficar mais fácil de percorrer.
+let NOMEADO = null;
+export function montarRiosNomeados() {
+  const G = M.GW, H = M.GH, n = new Uint8Array(G * H), marca = (gx, gz, r) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const x = gx + a, z = gz + b; if (x >= 0 && z >= 0 && x < G && z < H) n[z * G + x] = 1; } };
+  for (let i = 0; i < G * H; i++) if (M.afl[i]) marca(i % G, Math.floor(i / G), 1);
+  for (const r of M.D.rios) for (const p of r.p) marca(Math.round(p[0] / M.P), Math.round(p[1] / M.P), 2);
+  NOMEADO = n;
+}
+export const rioNomeado = (x, z) => !NOMEADO || NOMEADO[Math.min(M.GH - 1, Math.max(0, Math.round(z / S / M.P))) * M.GW + Math.min(M.GW - 1, Math.max(0, Math.round(x / S / M.P)))] === 1;
+export const classe = (x, z) => { const b = byteEm(x, z); if (b === 255) return 255; const c = b & 15;
+  if ((c === 5 || c === 13) && !rioNomeado(x, z)) { if (c === 13) return 6; for (const [a, d] of [[5, 0], [-5, 0], [0, 5], [0, -5], [9, 9], [-9, -9]]) { const q = byteEm(x + a, z + d); if (q !== 255 && (q & 15) !== 5 && (q & 15) !== 13) return (q & 15) === 6 || (q & 15) === 7 || (q & 15) === 8 ? 2 : q & 15; } return 2; }
+  return c; };
+export const densidade = (x, z) => { const b = byteEm(x, z); return b === 255 ? 0 : b >> 4; };
+// casas (geradas ao longo das ruas, onde a imagem de satélite mostra telhados)
+const CASAS_IDX = new Map();
+function indexarCasas() {
+  for (const c of MUNDO.casas) { const [x, z, w, l] = c; const o = { x, z, w, l, rot: c[4], cor: c[5], teto: c[6], and: c[7], x0: Math.round(x - w / 2), z0: Math.round(z - l / 2) }; o.x1 = o.x0 + w - 1; o.z1 = o.z0 + l - 1; o.piso = null;
+    for (let a = Math.floor(o.x0 / 64); a <= Math.floor(o.x1 / 64); a++) for (let b = Math.floor(o.z0 / 64); b <= Math.floor(o.z1 / 64); b++) { const k = a + "," + b; if (!CASAS_IDX.has(k)) CASAS_IDX.set(k, []); CASAS_IDX.get(k).push(o); } }
+}
+export function casaEm(x, z, margem = 0) {
+  const l = CASAS_IDX.get(Math.floor(x / 64) + "," + Math.floor(z / 64)); if (!l) return null;
+  for (const o of l) if (x >= o.x0 - margem && x <= o.x1 + margem && z >= o.z0 - margem && z <= o.z1 + margem) { if (o.piso === null) o.piso = alturaSuave(o.x, o.z); return o; }
+  return null;
+}
+export function casasPerto(x0, z0, x1, z1) { const s = new Set(); for (let a = Math.floor(x0 / 64); a <= Math.floor(x1 / 64); a++) for (let b = Math.floor(z0 / 64); b <= Math.floor(z1 / 64); b++) for (const o of CASAS_IDX.get(a + "," + b) || []) { if (o.piso === null) o.piso = alturaSuave(o.x, o.z); s.add(o); } return [...s]; }
+
+// ---------- nomes de lugar ----------
+export function localidadeMaisProxima(x, z) {
+  let best = null, bd = 1e18;
+  for (const l of M.D.locs) { const dx = l.x * S - x, dz = l.y * S - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = l; } }
+  return best ? { nome: best.n, dist: Math.sqrt(bd) } : { nome: "Cachoeiras de Macacu", dist: 0 };
+}
+export function rioMaisProximo(x, z, raio = 60) {
+  let best = null, bd = raio * raio;
+  for (const r of M.D.rios) for (let i = 0; i < r.p.length; i += 2) { const dx = r.p[i][0] * S - x, dz = r.p[i][1] * S - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = { nome: r.n }; } }
+  if (!best) for (const a of M.D.afluentes) for (const p of [a.nasc, a.foz]) { const dx = p[0] * S - x, dz = p[1] * S - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = { nome: a.nome, info: a }; } }
+  return best;
+}
+
+
+// em qual rio a pessoa está: principal (Macacu, Guapiaçu, São João) ou afluente com nome (mapa do Atlas)
+export function rioAqui(x, z) {
+  const gx = Math.round(x / S / M.P), gz = Math.round(z / S / M.P);
+  let best = null, bd = 28 * 28;
+  for (const r of M.D.rios) for (let i = 0; i < r.p.length; i += 2) { const dx = r.p[i][0] * S - x, dz = r.p[i][1] * S - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = r; } }
+  const bac = M.D.bacias[bacia(x, z)] || "";
+  if (best) return { nome: best.n, tipo: "principal", bacia: bac };
+  for (let r = 0; r <= 1; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const ix = gx + a, iz = gz + b; if (ix < 0 || iz < 0 || ix >= M.GW || iz >= M.GH) continue; const v = M.afl[iz * M.GW + ix]; if (v && M.D.afluentes[v - 1]) { const af = M.D.afluentes[v - 1]; return { nome: af.nome, tipo: "afluente", km: af.km, altNasc: af.altNasc, desagua: af.desagua, bacia: bac }; } }
+  return { nome: "Córrego sem nome", tipo: "corrego", bacia: bac };
+}

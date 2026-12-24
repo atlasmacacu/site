@@ -149,6 +149,22 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
+    // Ranking do "Mutirão Macacu" (Guardiões do Macacu: pontos por missões, álbum, patrimônios e geoesferas)
+    match /ranking_mutirao/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','modo','fase','dia','tempo','erros','pontos','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 20
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.modo in ['fase', 'dia']
+        && request.resource.data.fase is int && request.resource.data.fase >= 0 && request.resource.data.fase <= 100000
+        && request.resource.data.dia is string && request.resource.data.dia.size() <= 10
+        && request.resource.data.tempo is number && request.resource.data.tempo > 0 && request.resource.data.tempo <= 36000
+        && request.resource.data.erros is int && request.resource.data.erros >= 0 && request.resource.data.erros <= 99
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 100000000
+        && request.resource.data.data == request.time;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
+    }
       // ---------- Contas e jogadores ("Quem está jogando?") ----------
     // Resultado de ranking pode levar o jogador (uid + jogador). Se levar, tem de ser da conta conectada.
     function contaOk() {
@@ -180,11 +196,11 @@ service cloud.firestore {
         match /expedicao/{doc} {
           allow read, write: if request.auth != null && request.auth.uid == uid;
         }
-        // progresso dos jogos (Não me Toque!, Olhares de Macacu, Corre, Lontrilha!, Palavra do Atlas, Expedição, Onde fica?), o mesmo em qualquer aparelho
+        // progresso dos jogos (Não me Toque!, Olhares de Macacu, Corre, Lontrilha!, Palavra do Atlas, Expedição, Onde fica?, Mutirão Macacu), o mesmo em qualquer aparelho
         match /progresso/{jogo} {
           allow read: if request.auth != null && request.auth.uid == uid;
           allow write: if request.auth != null && request.auth.uid == uid
-            && jogo in ['naometoque','olhares','corre','palavras','expedicao','ondefica']
+            && jogo in ['naometoque','olhares','corre','palavras','expedicao','ondefica','mutirao']
             && request.resource.data.keys().hasOnly(['dados','atualizado'])
             && request.resource.data.dados is string && request.resource.data.dados.size() <= 200000;
         }
