@@ -170,7 +170,7 @@ export const PLANTAS = {
 
 // valores na feira (moedas)
 export const FEIRA = {
-  vende: { garrafinha_cheia: 1, garrafinha: 1, cal: 2, saco_lixo: 1, curativo: 3, repelente: 3, perneira: 6, binoculo: 8, ferragem: 6, acucar: 3, sal: 2, b_vidro: 4, s_milho: 1, s_feijao: 1, maniva: 1, s_jilo: 1, rama_batata: 1, muda_inhame: 2, muda_banana: 3, muda_goiaba: 4, muda_limao: 4, muda_nativa: 1, balde: 5, camera: 8 },
+  vende: { tabua: 2, garrafinha_cheia: 1, garrafinha: 1, cal: 2, saco_lixo: 1, curativo: 3, repelente: 3, perneira: 6, binoculo: 8, ferragem: 6, acucar: 3, sal: 2, b_vidro: 4, s_milho: 1, s_feijao: 1, maniva: 1, s_jilo: 1, rama_batata: 1, muda_inhame: 2, muda_banana: 3, muda_goiaba: 4, muda_limao: 4, muda_nativa: 1, balde: 5, camera: 8 },
   compra: { lixo: 1, pitanga: 1, jabuticaba: 1, aipim: 1, milho: 1, feijao: 1, jilo: 1, batata: 1, inhame: 2, banana: 1, goiaba: 2, limao: 1, farinha: 3, goiabada: 6, pamonha: 4, bolo_aipim: 5, b_tijolo: 1, b_telha: 1, tabua: 1, lenha: 1, bambu: 1 },
 };
 

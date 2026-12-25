@@ -3,7 +3,7 @@
 // geoesferas companheiras e exploração (localidades, placas do Atlas, patrimônios, rios e nascentes).
 import { M, S, K, NOMES, aguaMapa, uso, solo, geo, rel, altitude, temRio, dentro, hash, localidadeMaisProxima, rioMaisProximo, latlon, rioAqui, classe } from "./mapa.js";
 import { THREE, R, W, chao, nivelAgua, luzDoDia, animarChuva, refazerAgua, sujar, blocoEm, idEm } from "./motor.js";
-import { BLOCOS, ID } from "./blocos.js";
+import { BLOCOS, ID, NOME_ID } from "./blocos.js";
 const chaveFogo = (x, z) => Math.floor(x / 2) * 2 + "," + Math.floor(z / 2) * 2;
 import { ITENS, PLANTAS, FAUNA, CAUSOS, ESFERAS } from "./itens.js";
 import { G, $, esc, aviso, fala, som, dar, tirar, tem, mundoSet, indicesBacia, salvarEu } from "./estado.js";
@@ -267,6 +267,10 @@ function bichosPasso(dt, t) {
     if (!(okAgua && dentro(nx, nz))) { nx = b.x; nz = b.z; }
     if (Math.hypot(nx - b.x, nz - b.z) > 0.01) b.dir = Math.atan2(nx - b.x, nz - b.z);
     b.v = medo ? (b.voa ? 6 : 4) : vel; b.x = nx; b.z = nz;
+    // bichos de árvore (macacos, sagui, bugio...) só ficam no alto se houver copa ali; senão andam no chão
+    if (ARBOREO.has(b.tipo)) { const ck = Math.floor(b.x) + "," + Math.floor(b.z); if (b.ck !== ck) { b.ck = ck; const g = chao(b.x, b.z); let topo = 0;
+      for (let y = g + 14; y >= g; y--) { const id = idEm(Math.floor(b.x), y, Math.floor(b.z)); const nm = id && NOME_ID[id], bl = nm && BLOCOS[nm]; if (bl && (bl.folha || nm.startsWith("tronco"))) { topo = y + 1 - g; break; } }
+      b.alt = topo; } }
     const ch = b.tipo === "lontra" ? Math.max(chao(b.x, b.z), nivelAgua(b.x, b.z) - 0.2) : chao(b.x, b.z), voando = b.voa && b.v > 0.2;
     b.o.position.set(b.x, ch + b.alt + (b.v > 0.1 && !b.voa ? Math.abs(Math.sin(t * 8)) * 0.04 : 0) + (voando ? Math.sin(t * 3 + b.o.userData.k) * 0.3 : 0), b.z); b.o.rotation.y = b.dir;
     animarBicho(b.o, t, b.v, voando);

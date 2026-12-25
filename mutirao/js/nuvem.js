@@ -29,7 +29,7 @@ function junta(a, b) {
   return a;
 }
 const CAMPOS = ["missoes", "desc", "cont", "esferas", "flags"];
-const chaveSolo = () => "mm_eu_" + prefixoJogador() + "SOLO";
+const chaveSolo = () => "mm_eu2_" + prefixoJogador() + "SOLO";
 const lerSolo = () => { try { return JSON.parse(localStorage.getItem(chaveSolo()) || "null"); } catch { return null; } };
 function carreira() {
   const s = G.jogando && (G.cod || "SOLO") === "SOLO" ? G : lerSolo() || {};

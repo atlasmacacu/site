@@ -190,6 +190,7 @@ export const BLOCOS = {
   telao: { n: "Telão", t: "telao", drop: "b_vidro", dur: 1.2 },
   trelica: { n: "Treliça de palco", t: "trelica", drop: "pedra", dur: 3, f: "picareta" },
   luz_palco: { n: "Refletores", t: "luz_palco", drop: "b_vidro", dur: 1 },
+  tronco_caido: { n: "Tronco caído", t: ["tronco_topo", "tronco_musgo", "tronco_topo"], drop: "madeira", dur: 2, f: "machado" },
   tronco_musgo: { n: "Tronco com musgo", t: ["tronco_topo", "tronco_musgo", "tronco_topo"], drop: "madeira", dur: 4, f: "machado", nat: 1 },
   ruina_musgo: { n: "Pedra antiga com musgo", t: "ruina_musgo", drop: "pedra", dur: 6, f: "picareta", patr: 1 },
 };

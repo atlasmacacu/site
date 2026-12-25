@@ -1,5 +1,5 @@
 // ===== MUTIRÃO MACACU · JOGO =====
-import { M, S, K, carregarMapa, latlon, uso, solo, geo, rel, altitude, temRio, dentro, localidadeMaisProxima, NOMES, hash, classe, carregarTile, tileDe, alturaNat, casaEm } from "./mapa.js";
+import { M, S, K, ESCALA_MUNDO, carregarMapa, latlon, uso, solo, geo, rel, altitude, temRio, dentro, localidadeMaisProxima, NOMES, hash, classe, carregarTile, tileDe, alturaNat, casaEm } from "./mapa.js";
 import { THREE, R, W, iniciarMotor, atualizarChunks, chao, idEm, nomeEm, objetoEm, raio, porBloco, sujarBloco, sujarTudo, luzDoDia, animarChamas, ajustar, CH, prontoEm, modeloObjeto } from "./motor.js";
 import { BLOCOS, ID, NOME_ID, FACE_UV, SOLIDO, atlasTextura, uvTile, corMedia } from "./blocos.js";
 import { ITENS, PLANTAS } from "./itens.js";
@@ -97,13 +97,15 @@ async function entrarSolo() { telaCheia(); await conectar(rede.local(), "SOLO", 
 async function criarOnline(nome) {
   telaCheia();
   const r = await rede.online(); const cod = Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
-  const info = { host: r.k, nome: (nome || "Servidor do mutirão").slice(0, 30), t0: r.agora(), t: r.agora(), dono: (G.nome || "").slice(0, 18) };
+  const info = { host: r.k, nome: (nome || "Servidor do mutirão").slice(0, 30), t0: r.agora(), t: r.agora(), dono: (G.nome || "").slice(0, 18), esc: ESCALA_MUNDO };
   await r.set(`mm/salas/${cod}/info`, info); await conectar(r, cod, info); return cod;
 }
 async function entrarOnline(cod) {
   telaCheia();
   const r = await rede.online(); const info = await r.ler(`mm/salas/${cod}/info`);
-  if (!info) throw new Error("Não achei um servidor com esse código."); await conectar(r, cod, info);
+  if (!info) throw new Error("Não achei um servidor com esse código.");
+  if ((info.esc || 1) !== ESCALA_MUNDO) throw new Error("Esse servidor é de uma versão antiga do mapa. Crie um servidor novo.");
+  await conectar(r, cod, info);
 }
 async function conectar(r, cod, infoNova) {
   G.rede = r; G.cod = cod; G.base = `mm/salas/${cod}`;
@@ -122,7 +124,7 @@ async function conectar(r, cod, infoNova) {
   ligarTurma(r);
   for (const t of ["lx", "ar", "mq"]) r.filhos(G.base + "/" + t, (k, v) => DES.removido(t, k, v));
   r.sub(G.base + "/info", v => { if (v) { G.info = v; G.host = r.tipo === "local" || v.host === r.k; } });
-  r.set(`${G.base}/jog/${r.k}`, { nome: (G.nome || "Sem nome").slice(0, 18), av: JSON.stringify(G.avatar).slice(0, 600), t: r.agora() }); r.aoSair(`${G.base}/jog/${r.k}`); r.aoSair(`${G.base}/pos/${r.k}`);
+  publicarJog(r); r.aoSair(`${G.base}/jog/${r.k}`); r.aoSair(`${G.base}/pos/${r.k}`);
   const salvo = carregarEu();
   if (salvo && salvo.v === 2) Object.assign(G, { inv: salvo.inv || {}, origem: salvo.origem || {}, moedas: salvo.moedas ?? 6, barra: salvo.barra || [], desc: Object.assign(G.desc, salvo.desc || {}), missoes: salvo.missoes || {}, cont: Object.assign(G.cont, salvo.cont || {}), esferas: salvo.esferas || {}, esferaAtiva: salvo.esferaAtiva || "", casa: salvo.casa || null, vida: salvo.vida || G.vida,
     saude: salvo.saude ?? 10, vidas: salvo.vidas ?? 3, veneno: salvo.veneno || 0, flags: salvo.flags || {}, residencia: salvo.residencia || "", roca: salvo.roca || null, obra: salvo.obra || null, frutas: salvo.frutas || {}, log: salvo.log || [] });
@@ -146,7 +148,14 @@ function kitInicial() {
 }
 function sair() { salvarEu(); G.jogando = false; G.pausa = true; if (G.rede) { G.rede.remove(`${G.base}/jog/${G.rede.k}`); G.rede.remove(`${G.base}/pos/${G.rede.k}`); } location.reload(); }
 function aplicarAvatar() { const vis = G.boneco ? G.boneco.visible : false; if (G.boneco) R.cena.remove(G.boneco); G.boneco = montarAvatar(G.avatar); G.boneco.visible = vis; R.cena.add(G.boneco); salvarPerfil(); montarMao();
-  if (G.rede && G.jogando) G.rede.set(`${G.base}/jog/${G.rede.k}`, { nome: (G.nome || "").slice(0, 18), av: JSON.stringify(G.avatar).slice(0, 600), t: G.rede.agora() }); }
+  if (G.rede && G.jogando) publicarJog(G.rede); }
+// entra na lista de jogadores do servidor; se a regra do servidor ainda for a antiga (personagem com no máximo
+// 300 letras), manda o personagem resumido para ninguém ficar invisível
+function publicarJog(r) {
+  const nome = (G.nome || "Sem nome").slice(0, 18), cheio = JSON.stringify(G.avatar);
+  const a = G.avatar || {}, curto = JSON.stringify({ pele: a.pele, cabelo: a.cabelo, corCabelo: a.corCabelo, camisa: a.camisa, baixo: a.baixo, corBaixo: a.corBaixo, chapeu: a.chapeu, corChapeu: a.corChapeu });
+  r.set(`${G.base}/jog/${r.k}`, { nome, av: cheio.slice(0, 600), t: r.agora() }).catch(() => r.set(`${G.base}/jog/${r.k}`, { nome, av: curto.slice(0, 300), t: r.agora() }).catch(e => console.warn("jog", e)));
+}
 
 // ---------------- entrada ----------------
 const tecla = {}; let joy = { x: 0, y: 0 }, quebrando = false, agachado = false, correrLig = false, ultW = 0;
@@ -276,6 +285,8 @@ export function quebrarJa(h) {
   const b = BLOCOS[nome];
   const mon = monumentoEm(h.x, h.z); if (mon && h.y >= (mon.base ?? 0) && !W.b.has(k)) { prog = 0; return aviso(`<b>${esc(mon.nome)}</b> é patrimônio do município: não dá para quebrar.`, "alerta", 3); }
   G.cont.quebrou = (G.cont.quebrou || 0) + 1;
+  if (nome === "tronco_caido" && !G.flags.avisoCaido) { G.flags.avisoCaido = 1; aviso("<b>Tronco caído</b>: madeira boa sem derrubar árvore viva! Procure também os <b>talhões de eucalipto</b> plantados nos pastos.", "bom", 5); }
+  if (nome === "tronco_euc" && !G.flags.avisoEuc) { G.flags.avisoEuc = 1; aviso("Eucalipto plantado: é <b>madeira de reflorestamento</b>, pode cortar. Depois, replante para ter madeira de novo.", "bom", 5); }
   if (b.nat && !b.folha && !G.avisoNativa) { G.avisoNativa = true; aviso("Esta é uma árvore da <b>Mata Atlântica</b>. Cortar mata nativa piora a água e o solo da bacia. Prefira eucalipto plantado. (Quebre de novo se quiser mesmo cortar.)", "alerta", 6); prog = 0; return; }
   const v = { m: "ar" };
   if (b.nat && !b.folha) { v.n = 1; G.cont.cortesNativas = (G.cont.cortesNativas || 0) + 1; VIVO.cortouNativa({ x: h.x, z: h.z }); }
@@ -488,6 +499,12 @@ function quadro(t) {
   requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (t - tAnt) / 1000); tAnt = t; R.uni.tempo.value = t / 1000;
   const e = G.eu;
+  // renascer em casa: procura um lugar livre ao lado da cama ou dentro de casa (nunca em cima do telhado)
+  if (G.jogando && G.renascer) { const [px, py, pz] = G.renascer; G.renascer = null; let achou = null;
+    busca: for (let r = 0; r <= 4; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue;
+      for (let dy = -1; dy <= 2; dy++) { const x = px + a, z = pz + b, y = Math.floor(py) + dy; if (!colide(x, y, z) && colide(x, y - 0.2, z)) { achou = [x, y, z]; break busca; } } }
+    if (achou) { e.x = achou[0]; e.y = achou[1]; e.z = achou[2]; e.vy = 0; e.pico = null; }
+    else if (G.inicio) { e.x = G.inicio[0]; e.z = G.inicio[2]; G.reposicionar = true; } }
   if (G.jogando && G.reposicionar) { e.pico = null; e.vy = 0; if (prontoEm(e.x, e.z)) { G.reposicionar = false; let y = chao(e.x, e.z), k = 0; while (colide(e.x, y, e.z) && k++ < 60) y++; e.y = y; } }
   if (G.jogando && !G.pausa && prontoEm(e.x, e.z)) {
     mover(dt);

@@ -2,13 +2,13 @@
 // Desenhado a partir dos próprios dados do jogo (uso da terra, relevo e rios do Atlas), em pixels grandes.
 import { M, S, MUNDO, altitude, bacia, rioNomeado } from "./mapa.js";
 
-let base = null; const PXU = 20; // unidades de jogo por pixel do mapa
+let base = null; const PXU = S * 2; // unidades de jogo por pixel do mapa
 export function baseMapa() {
   if (base) return base;
   const C = MUNDO.cores, w = Math.ceil(M.W / PXU), h = Math.ceil(M.H / PXU), c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d"), img = x.createImageData(w, h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const gx = i * PXU + PXU / 2, gz = j * PXU + PXU / 2, cx = Math.min(C.w - 1, Math.floor(gx / 10)), cz = Math.min(C.h - 1, Math.floor(gz / 10)), q = (cz * C.w + cx) * 4, k = (j * w + i) * 4;
+    const gx = i * PXU + PXU / 2, gz = j * PXU + PXU / 2, cx = Math.min(C.w - 1, Math.floor(gx / S)), cz = Math.min(C.h - 1, Math.floor(gz / S)), q = (cz * C.w + cx) * 4, k = (j * w + i) * 4;
     let r = C.px[q], g = C.px[q + 1], b = C.px[q + 2];
     if (b > 140 && b > r + 35 && b > g + 5 && !rioNomeado(gx, gz)) { const q2 = (cz * C.w + Math.min(C.w - 1, cx + 2)) * 4; r = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 120 : C.px[q2]; g = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 185 : C.px[q2 + 1]; b = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 90 : C.px[q2 + 2]; }
     const fora = !bacia(gx, gz);

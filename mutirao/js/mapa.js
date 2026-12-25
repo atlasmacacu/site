@@ -1,10 +1,14 @@
 // ===== MUTIRÃO MACACU · DADOS DO TERRITÓRIO =====
 // O relevo, os rios, o uso da terra, a geologia e os solos vêm dos mapas do Atlas Macacu
 // já preparados para o Expedição Macacu (../expedicao/mapa). Aqui eles viram um mundo em escala de jogo.
-//  • 1 unidade do mapa do Expedição ≈ 40,5 m. No Mutirão, 1 unidade do mapa = S unidades de jogo (≈ 4 m cada).
-//  • Altura: metros × K (escala horizontal comprimida, com um leve exagero vertical para a serra impressionar).
-export const S = 10;
-export let K = 0.3;   // blocos por metro de altitude (1 bloco ≈ 4 m na horizontal; leve exagero vertical)
+//  • 1 unidade do mapa do Expedição ≈ 40,5 m. No Mutirão, 1 unidade do mapa = S unidades de jogo (≈ 8 m cada).
+//    (Antes eram 10 unidades, ≈ 4 m: o município ficava grande demais para percorrer. Com 5, dá para circular por
+//    todas as regiões mantendo a diversidade de relevo, rios, usos e patrimônios.)
+//  • Altura: metros × K (com um leve exagero vertical para a serra impressionar).
+export const S = 5;
+const S0 = 10, R0 = S0 / S;   // os mapas detalhados (mundo/c_i_j.png e casas.json) foram feitos na escala antiga
+export const ESCALA_MUNDO = 2; // versão da escala (salvamentos e servidores antigos não servem na escala nova)
+export let K = 0.16;   // blocos por metro de altitude (1 bloco ≈ 8 m na horizontal; exagero vertical ≈ 1,3×)
 export const BASE = "../expedicao/mapa/";
 export const NOMES = {
   usos: ["–", "Floresta (Mata Atlântica)", "Pasto e lavoura", "Área urbana", "Rio", "Afluente", "Afluente", "Afluente", "Área úmida (brejo)", "Afloramento rochoso"],
@@ -107,7 +111,7 @@ export const dentro = (x, z) => x > 2 && z > 2 && x < M.W - 2 && z < M.H - 2;
 // classes: 0 fora · 1 mata · 2 pasto · 3 solo exposto/lavoura · 4 urbano · 5 água · 6 estrada de terra · 7 asfalto · 8 rua
 //          9 eucalipto · 10 campo de altitude/rocha · 11 brejo · 12 areia · 13 ponte. Bits altos: densidade de árvores (satélite).
 export const MUNDO = { meta: null, existe: new Set(), tiles: new Map(), pend: new Map(), casas: [], cores: null };
-export function tileDe(x, z) { const T = 1024; return [Math.floor(x / T), Math.floor(z / T)]; }
+export function tileDe(x, z) { const T = 1024; return [Math.floor(x * R0 / T), Math.floor(z * R0 / T)]; }
 export function carregarTile(i, j) {
   const k = i + "," + j; if (MUNDO.tiles.has(k)) return Promise.resolve(MUNDO.tiles.get(k));
   if (!MUNDO.existe.has(k)) { MUNDO.tiles.set(k, null); return Promise.resolve(null); }
@@ -118,6 +122,7 @@ export function carregarTile(i, j) {
 }
 export function tilePronto(x, z) { const [i, j] = tileDe(x, z); return MUNDO.tiles.has(i + "," + j); }
 function byteEm(x, z) {
+  x *= R0; z *= R0;
   const i = Math.floor(x / 1024), j = Math.floor(z / 1024), t = MUNDO.tiles.get(i + "," + j);
   if (t === undefined) return 255; if (t === null) return 0;
   return t[(Math.floor(z / 2) - j * 512) * 512 + (Math.floor(x / 2) - i * 512)];
@@ -139,6 +144,10 @@ export const densidade = (x, z) => { const b = byteEm(x, z); return b === 255 ? 
 // casas (geradas ao longo das ruas, onde a imagem de satélite mostra telhados)
 const CASAS_IDX = new Map();
 function indexarCasas() {
+  // casas.json está na escala antiga: as posições encolhem e as casas que ficariam encavaladas saem
+  const ocup = new Set(), livre = (x0, z0, x1, z1) => { for (let a = Math.floor(x0 / 4); a <= Math.floor(x1 / 4); a++) for (let b = Math.floor(z0 / 4); b <= Math.floor(z1 / 4); b++) if (ocup.has(a + "," + b)) return false; return true; };
+  MUNDO.casas = MUNDO.casas.map(c => [c[0] / R0, c[1] / R0, ...c.slice(2)]).filter(c => { const x0 = Math.round(c[0] - c[2] / 2) - 2, z0 = Math.round(c[1] - c[3] / 2) - 2, x1 = x0 + c[2] + 3, z1 = z0 + c[3] + 3;
+    if (!livre(x0, z0, x1, z1)) return false; for (let a = Math.floor(x0 / 4); a <= Math.floor(x1 / 4); a++) for (let b = Math.floor(z0 / 4); b <= Math.floor(z1 / 4); b++) ocup.add(a + "," + b); return true; });
   for (const c of MUNDO.casas) { const [x, z, w, l] = c; const o = { x, z, w, l, rot: c[4], cor: c[5], teto: c[6], and: c[7], x0: Math.round(x - w / 2), z0: Math.round(z - l / 2) }; o.x1 = o.x0 + w - 1; o.z1 = o.z0 + l - 1; o.piso = null;
     for (let a = Math.floor(o.x0 / 64); a <= Math.floor(o.x1 / 64); a++) for (let b = Math.floor(o.z0 / 64); b <= Math.floor(o.z1 / 64); b++) { const k = a + "," + b; if (!CASAS_IDX.has(k)) CASAS_IDX.set(k, []); CASAS_IDX.get(k).push(o); } }
 }

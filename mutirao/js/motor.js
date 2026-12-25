@@ -61,7 +61,9 @@ function arvoreEm(i, j) {
   const c = classe(x, z); if (c === 255 || c === 0 || c === 5 || c === 6 || c === 7 || c === 8 || c === 12 || c === 13) return null;
   const d = densidade(x, z), r = hash(x * 3 + 7, z * 5 + 1);
   let p = 0;
-  if (c === 1) p = 0.5 + d / 15 * 0.4; else if (c === 9) p = 0.75; else if (c === 2) p = d >= 9 ? (d - 8) / 7 * 0.55 : 0.012;
+  // talhões de eucalipto plantado no meio dos pastos (madeira de reflorestamento, liberada para cortar)
+  const talhao = c === 2 && hash(Math.floor(x / 44) * 3 + 1, Math.floor(z / 44) * 7 + 2) < 0.07 && altitude(x, z) < 900;
+  if (c === 1) p = 0.5 + d / 15 * 0.4; else if (c === 9 || talhao) p = 0.75; else if (c === 2) p = d >= 9 ? (d - 8) / 7 * 0.55 : 0.012;
   else if (c === 4) p = 0.035; else if (c === 10) p = d / 15 * 0.3; else if (c === 11) p = 0.05; else if (c === 3) p = 0.006;
   const quintal = (c === 2 || c === 3 || c === 4) && casaEm(x, z, 7);
   if (quintal) p = Math.max(p, 0.09);
@@ -70,7 +72,8 @@ function arvoreEm(i, j) {
   const t = hash(x + 91, z + 17), m = altitude(x, z);
   let tipo = "redonda";
   // vegetação conforme a altitude (mata de baixada, de encosta e de altitude) e frutíferas nos quintais
-  if (c === 9) tipo = "euc"; else if (c === 11) tipo = "palmeira";
+  if (c === 9 || talhao) tipo = "euc"; else if (c === 11) tipo = "palmeira";
+  else if (c === 1 && t > 0.9) tipo = "caido";   // troncos caídos na mata: madeira sem derrubar árvore viva
   else if (quintal && t < 0.75) tipo = t < 0.28 ? "goiabeira" : t < 0.5 ? "bananeira" : t < 0.62 ? "jabuticabeira" : "pitanga";
   else if (c === 2 && t < 0.25) tipo = "palmeira";
   else if (c === 1) {
@@ -82,6 +85,7 @@ function arvoreEm(i, j) {
 }
 function construirArvore(put, a, base) {
   const { x, z, tipo, s, k } = a, y0 = base + 1;
+  if (tipo === "caido") { const L = 3 + Math.floor(k * 3), ax = k < 0.5; for (let i = 0; i < L; i++) put(ax ? x + i - 1 : x, y0, ax ? z : z + i - 1, ID.tronco_caido); return; }
   const bola = (cx, cy, cz, r, id) => { for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) for (let dz = -r; dz <= r; dz++) { const d = dx * dx + dy * dy * 1.4 + dz * dz; if (d <= r * r + 0.6 && !(d > r * r - 1 && hash(cx + dx * 3 + dy, cz + dz * 5) < 0.25)) put(cx + dx, cy + dy, cz + dz, id, true); } };
   if (tipo === "euc") { const h = Math.round((8 + k * 4) * s); for (let y = 0; y < h; y++) put(x, y0 + y, z, ID.tronco_euc); for (let y = h - 4; y <= h + 1; y++) { const r = y > h - 1 ? 0 : 1; for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) put(x + dx, y0 + y, z + dz, ID.folhas_euc, true); } return; }
   if (tipo === "palmeira") { const h = Math.round((5 + k * 3) * s); for (let y = 0; y < h; y++) put(x, y0 + y, z, ID.tronco); put(x, y0 + h, z, ID.folhas, true);

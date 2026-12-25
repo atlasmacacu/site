@@ -82,7 +82,7 @@ export function som(tipo) {
 // ---------- gravar progresso pessoal (por mundo) ----------
 // cada jogador de "Quem está jogando?" tem o próprio progresso neste aparelho (tablets da escola)
 const prefJog = () => { try { const j = window.AtlasConta?.jogador?.(); return j && j.id ? j.id + "_" : ""; } catch { return ""; } };
-const chaveEu = () => "mm_eu_" + prefJog() + (G.cod || "SOLO");
+const chaveEu = () => "mm_eu2_" + prefJog() + (G.cod || "SOLO");
 export function salvarEu() {
   if (!G.jogando) return;
   const fr = Object.fromEntries(Object.entries(G.frutas).filter(([, t]) => Date.now() - t < 600000).slice(-200));

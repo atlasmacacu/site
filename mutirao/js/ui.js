@@ -41,7 +41,7 @@ function desenharLogo() {
 }
 export function iniciarUI(handlers) {
   H = handlers;
-  try { if (Object.keys(localStorage).some(k => k.startsWith("mm_eu_") && k.endsWith("SOLO"))) $("#b-solo").textContent = "Continuar meu mundo"; } catch {}
+  try { if (Object.keys(localStorage).some(k => k.startsWith("mm_eu2_") && k.endsWith("SOLO"))) $("#b-solo").textContent = "Continuar meu mundo"; } catch {}
   $("#b-solo").onclick = () => { if (!G.nome) return abrirPerso(true); H.entrarSolo(); };
   $("#b-online").onclick = () => { if (!G.nome) return abrirPerso(false, "online"); abrirOnline(); };
   $("#b-perso").onclick = () => abrirPerso();
@@ -56,6 +56,8 @@ export function iniciarUI(handlers) {
   // HUD
   $("#h-mochila").onclick = () => abrirPainel("mochila");
   $("#h-mapa").onclick = () => abrirPainel("mapa");
+  $("#h-missoes").onclick = () => abrirPainel("missoes");
+  addEventListener("keydown", e => { if (e.code === "KeyJ" && G.jogando && !aberto()) abrirPainel("missoes"); });
   $("#h-camera").onclick = () => H.trocarCamera && H.trocarCamera();
   $("#h-album").onclick = () => abrirPainel("album");
   $("#missao-hud").onclick = () => abrirPainel("missoes");
@@ -432,9 +434,16 @@ export function outroMeta(k, v) {
   if (!v) { if (o) { R.cena.remove(o.g); G.outros.delete(k); aviso(`${esc(o.nome)} saiu do servidor.`, "", 2); } return; }
   let av; try { av = JSON.parse(v.av); } catch { av = avatarPadrao(); }
   if (!o) { o = { nome: v.nome, g: null, p: null, alvo: null, ultI: "" }; G.outros.set(k, o); if (G.jogando) aviso(`<b>${esc(v.nome)}</b> entrou no mutirão!`, "bom", 3); }
-  if (o.g) R.cena.remove(o.g); o.nome = v.nome; o.g = montarAvatar(av); o.g.add(placaNome(v.nome)); o.g.visible = !!o.p; R.cena.add(o.g); o.ultI = "";
+  if (o.g) R.cena.remove(o.g); o.nome = v.nome; o.g = montarAvatar(av); o.g.add(placaNome(v.nome)); o.ultI = "";
+  const pend = posPendente.get(k); if (pend) { posPendente.delete(k); o.p = { ...pend }; o.alvo = pend; }
+  o.g.visible = !!o.p; R.cena.add(o.g);
+  // quem fica parado não manda posição nova (o servidor não avisa valor repetido): busca a posição atual uma vez
+  if (!o.p && G.rede) G.rede.ler(`${G.base}/pos/${k}`).then(p => p && outroPos(k, p)).catch(() => {});
 }
-export function outroPos(k, v) { if (G.rede && k === G.rede.k) return; const o = G.outros.get(k); if (!o || !v) return; if (!o.p) { o.p = { ...v }; if (o.g) o.g.visible = true; } o.alvo = v; }
+const posPendente = new Map();
+export function outroPos(k, v) { if (G.rede && k === G.rede.k) return; if (!v) return; const o = G.outros.get(k);
+  if (!o || !o.g) { posPendente.set(k, v); if (!o && G.rede) G.rede.ler(`${G.base}/jog/${k}`).then(m => m && !G.outros.get(k)?.g && outroMeta(k, m)).catch(() => {}); return; }
+  if (!o.p) { o.p = { ...v }; o.g.visible = true; } o.alvo = v; }
 export function animarOutros(dt, t) {
   for (const o of G.outros.values()) { if (!o.g || !o.alvo || !o.p) continue; const f = Math.min(1, dt * 8); o.p.x += (o.alvo.x - o.p.x) * f; o.p.y += (o.alvo.y - o.p.y) * f; o.p.z += (o.alvo.z - o.p.z) * f;
     o.g.position.set(o.p.x, o.p.y, o.p.z); let a = o.alvo.r - o.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); o.g.rotation.y += a * f;

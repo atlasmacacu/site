@@ -32,7 +32,7 @@ function perderVida(motivo) {
     fala("Lontrilha", "Calma, todo mundo erra! Cuide dos corações: coma, beba água limpa e evite os perigos. Bora de novo?", 7);
   }
   G.saude = MAXS; G.veneno = 0; G.vida.energia = Math.max(G.vida.energia, 60); G.vida.agua = Math.max(G.vida.agua, 60); G.vida.animo = Math.max(G.vida.animo, 60);
-  if (p) { G.eu.x = p[0]; G.eu.y = p[1] + 0.3; G.eu.z = p[2]; } G.eu.vy = 0; imune = 3; hudVida(); salvarEu();
+  if (p) G.renascer = [...p]; G.eu.vy = 0; imune = 3; hudVida(); salvarEu();
 }
 export function hudVida() {
   const h = $("#coracoes"); if (!h) return; let s = "";
@@ -86,7 +86,11 @@ function armadilhasPerto(x, z, raio) { const l = []; const C = 48; for (let a = 
   l.push({ id: a + "_" + b, X, Z, gaiola: hash(a + 5, b + 9) < 0.35 }); } return l; }
 
 const cena = new Map(); // objetos 3D visíveis
-function mostrar(chave, X, Z, fab, rot = 0) { if (cena.has(chave)) return cena.get(chave); const o = fab(); o.position.set(X, chao(X, Z), Z); o.rotation.y = rot; R.cena.add(o); cena.set(chave, o); return o; }
+// marcador amarelo "!" em cima do lixo, dos focos e das armadilhas: dá para ver de longe o que precisa de cuidado
+let texMarca = null;
+function marcador(cor) { if (!texMarca) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#1d2a22"; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); x.fillStyle = "#ffd23b"; x.beginPath(); x.arc(32, 32, 25, 0, 7); x.fill(); x.fillStyle = "#1d2a22"; x.font = "900 42px Nunito, sans-serif"; x.textAlign = "center"; x.fillText("!", 32, 47); texMarca = new THREE.CanvasTexture(c); }
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texMarca, depthTest: false, transparent: true })); s.scale.set(0.8, 0.8, 1); s.position.y = 1.7; s.renderOrder = 5; s.name = "marca"; return s; }
+function mostrar(chave, X, Z, fab, rot = 0) { if (cena.has(chave)) return cena.get(chave); const o = fab(); o.scale.multiplyScalar(1.5); o.add(marcador()); o.position.set(X, chao(X, Z), Z); o.rotation.y = rot; R.cena.add(o); cena.set(chave, o); return o; }
 function margemSeca(l) { // anda da posição até sair da água
   if (l.ok) return; for (let k = 0; k < 12; k++) { if (idEm(Math.floor(l.X), chao(l.X, l.Z) - 1, Math.floor(l.Z)) !== ID.agua && classe(l.X, l.Z) !== 5) { l.ok = true; return; } l.X += l.nx * l.lado; l.Z += l.nz * l.lado; } l.ok = true; }
 let tObj = 0;
@@ -95,7 +99,7 @@ function atualizarObjetos() {
   for (const l of LIXO) { if (removidos.lx.has(l.id) || (l.X - px) ** 2 + (l.Z - pz) ** 2 > R2) continue; margemSeca(l); const k = "lx" + l.id; vivos.add(k); mostrar(k, l.X, l.Z, OBJ_MOD[l.tipo], hash(l.X | 0, 3) * 6); }
   for (const f of FOCOS) { if (removidos.mq.has(f.id) || (f.X - px) ** 2 + (f.Z - pz) ** 2 > R2) continue; const k = "mq" + f.id; vivos.add(k); mostrar(k, f.X, f.Z, OBJ_MOD[f.tipo]); }
   for (const a of armadilhasPerto(px, pz, 75)) { if (removidos.ar.has(a.id)) continue; const k = "ar" + a.id; vivos.add(k); mostrar(k, a.X, a.Z, a.gaiola ? OBJ_MOD.gaiola : OBJ_MOD.armadilha, hash(a.X | 0, 1) * 6); }
-  for (const [k, o] of cena) if (!vivos.has(k)) { R.cena.remove(o); cena.delete(k); } else o.position.y = chao(o.position.x, o.position.z);
+  for (const [k, o] of cena) if (!vivos.has(k)) { R.cena.remove(o); cena.delete(k); } else { o.position.y = chao(o.position.x, o.position.z); const m = o.getObjectByName("marca"); if (m) m.position.y = 1.5 + Math.sin(performance.now() / 300 + o.position.x) * 0.12; }
 }
 // o que está perto para interagir (tecla E)
 export function perto() {
@@ -109,7 +113,10 @@ export function interagir() {
   const p = perto(); if (!p) return false;
   if (p.tipo === "lixo") { if (!tem("saco_lixo")) { aviso("Faça um saco de lixo (2 palhas, nas mãos) ou compre na feira.", "", 3); return true; }
     mundoSet(`lx/${p.o.id}`, 1); removido("lx", p.o.id, 1); dar("lixo", 1, localidadeMaisProxima(p.o.X, p.o.Z).nome); G.cont.lixo = (G.cont.lixo || 0) + 1; som("pegar");
-    aviso(`Lixo recolhido (${G.cont.lixo}). Leve o reciclável para a feira.`, "bom", 2); checarRecuperou(); return true; }
+    const resta = LIXO.filter(l => !removidos.lx.has(l.id) && Math.abs(l.X - p.o.X) < 40 && Math.abs(l.Z - p.o.Z) < 40).length;
+    const q = qualidadeAgua(p.o.X, p.o.Z);
+    aviso(resta ? `Lixo recolhido! Ainda há <b>${resta}</b> ${resta > 1 ? "lixos" : "lixo"} neste trecho do rio (procure o <b>!</b> amarelo). Água: <b>${q.rot}</b>.` : `<b>Trecho do rio limpo!</b> A água aqui ficou <b>${q.rot}</b>. Plante mudas nativas na margem (mata ciliar) para melhorar ainda mais. Leve o lixo reciclável para vender na feira.`, "bom", resta ? 3 : 6);
+    checarRecuperou(); return true; }
   if (p.tipo === "foco") { mundoSet(`mq/${p.o.id}`, 1); removido("mq", p.o.id, 1); G.cont.mosquitos = (G.cont.mosquitos || 0) + 1; som("agua");
     aviso("Água parada esvaziada! Os mosquitos que transmitem dengue nascem em água parada.", "bom", 4); return true; }
   if (p.tipo === "armadilha") { mundoSet(`ar/${p.o.id}`, 1); removido("ar", p.o.id, 1); G.cont.armadilhas = (G.cont.armadilhas || 0) + 1; som("ok");
@@ -118,7 +125,11 @@ export function interagir() {
   return false;
 }
 let celulasTurvas = new Set();
-export function viuAgua(x, z, q) { const k = Math.floor(x / 40) + "," + Math.floor(z / 40); if (q.q < 60) { celulasTurvas.add(k); G.flags.viuTurva = 1; } else if (q.q >= 70 && celulasTurvas.has(k)) { G.flags.recuperou = 1; } }
+export function viuAgua(x, z, q) { const k = Math.floor(x / 40) + "," + Math.floor(z / 40); if (q.q < 60) { celulasTurvas.add(k); if (!G.flags.viuTurva) explicarLimpeza(q); G.flags.viuTurva = 1; } else if (q.q >= 70 && celulasTurvas.has(k)) { G.flags.recuperou = 1; } }
+// passo a passo da limpeza do rio, na primeira vez que a pessoa encontra água turva ou poluída
+function explicarLimpeza(q) {
+  fala("Lontrilha", `Essa água está <b>${q.rot}</b> (${q.motivo}). Bora limpar o rio? <b>1.</b> O saco de lixo já está na sua mochila. <b>2.</b> Procure o <b>!</b> amarelo nas margens: sacolas, garrafas e pneus. <b>3.</b> Chegue perto e use <b>E</b> (ou o botão Usar). <b>4.</b> Plante mudas nativas na beira do rio (mata ciliar). <b>5.</b> Venda o lixo reciclável na feira. A cor da água vai clareando!`, 14);
+}
 function checarRecuperou() { const q = qualidadeAgua(G.eu.x, G.eu.z); viuAgua(G.eu.x, G.eu.z, q); }
 
 // ---------------- perigos que andam ----------------

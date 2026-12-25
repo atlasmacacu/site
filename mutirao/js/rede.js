@@ -13,14 +13,14 @@ function chave(uid) {
 }
 
 function conectarLocal() {
-  let T = {}; try { T = JSON.parse(localStorage.getItem("mm_local") || "{}"); } catch { T = {}; }
+  let T = {}; try { T = JSON.parse(localStorage.getItem("mm_local_v2") || "{}"); } catch { T = {}; }
   const vals = new Set(), filhos = new Set(), saida = new Set();
   let bc = null; try { bc = new BroadcastChannel("mm_local_v1"); } catch {}
   let u0 = null; try { u0 = localStorage.getItem("mm_uid"); if (!u0) { u0 = Math.random().toString(36).slice(2, 8); localStorage.setItem("mm_uid", u0); } } catch { u0 = Math.random().toString(36).slice(2, 8); }
   const uid = "local" + u0;
   const ler = c => { let n = T; for (const p of partes(c)) { if (n == null || typeof n !== "object") return null; n = n[p]; } return n === undefined ? null : n; };
   let tGuardar = 0;
-  function guardar() { if (tGuardar) return; tGuardar = setTimeout(() => { tGuardar = 0; try { const c = clone(T); if (c.mm && c.mm.salas) for (const s in c.mm.salas) { delete c.mm.salas[s].pos; delete c.mm.salas[s].e; } localStorage.setItem("mm_local", JSON.stringify(c)); } catch (e) { console.warn("guardar mundo", e); } }, 1500); }
+  function guardar() { if (tGuardar) return; tGuardar = setTimeout(() => { tGuardar = 0; try { const c = clone(T); if (c.mm && c.mm.salas) for (const s in c.mm.salas) { delete c.mm.salas[s].pos; delete c.mm.salas[s].e; } localStorage.setItem("mm_local_v2", JSON.stringify(c)); } catch (e) { console.warn("guardar mundo", e); } }, 1500); }
   function escrever(c, v) {
     const ps = partes(c); let n = T;
     for (let i = 0; i < ps.length - 1; i++) { if (n[ps[i]] == null || typeof n[ps[i]] !== "object") n[ps[i]] = {}; n = n[ps[i]]; }
