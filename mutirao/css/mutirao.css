@@ -363,3 +363,10 @@ body.toque #vida .barra-v span { font-size: 10px; left: -48px; width: 43px; }
 .rank { list-style: none; padding: 0; margin: 10px 0; max-height: 46vh; overflow: auto; }
 .rank li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: #fff; border: 2px solid #e8e2d0; margin: 4px 0; font-size: 14px; }
 .rank li.eu { border-color: var(--ouro); background: #fff6d6; } .rank .pos { width: 30px; font-weight: 900; color: #6a7a6e; } .rank small { color: #6a7a6e; } .rank .pts { margin-left: auto; font-weight: 900; }
+/* mochila: a grade rola (dedo ou roda do mouse); segurar um item pega ele para arrastar */
+.moch { height: auto; min-height: 100%; }
+.moch-grade { max-height: min(52vh, 420px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.islot { touch-action: pan-y; }
+body.toque .moch-grade { max-height: 38vh; }
+.p-dica { margin: 4px 0; font-size: 12px; } .p-cam { display: flex; gap: 6px; margin: 4px 0 8px; } .p-cam .bt { flex: 1; padding: 6px 0; font-size: 18px; }
+#perso { pointer-events: none; } #perso .painel-lado { pointer-events: auto; }

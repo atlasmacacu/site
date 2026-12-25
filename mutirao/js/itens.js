@@ -53,6 +53,8 @@ export const ITENS = {
   machado:  { n: "Machado", p: 2, t: "ferr", cor: "#7f8b93", sim: "machado", d: "Corta eucalipto e bambu, e desmonta construções de madeira." },
   picareta: { n: "Picareta", p: 2.5, t: "ferr", cor: "#7f8b93", sim: "picareta", d: "Quebra pedra e desmonta construções de pedra e tijolo." },
   martelo:  { n: "Martelo de geólogo", p: 1, t: "ferr", cor: "#7f8b93", sim: "martelo", d: "Coleta amostras de rocha e de solo para o caderno de campo." },
+  garrafinha: { n: "Garrafinha vazia", p: 0.2, t: "equip", cor: "#cfd8dc", sim: "garrafa", d: "Leve água limpa nas viagens longas. Encha num trecho de rio com água limpa ou com o balde de água fervida (dá para encher até 3 garrafinhas)." },
+  garrafinha_cheia: { n: "Garrafinha com água", p: 0.7, t: "equip", cor: "#5ec0ff", sim: "garrafa", d: "Água limpa para a viagem: use para beber. A garrafinha volta vazia para você encher de novo." },
   balde:    { n: "Balde vazio", p: 1, t: "ferr", cor: "#9aa4ab", sim: "balde", d: "Encha no rio para regar, apagar fogo ou filtrar água." },
   camera:   { n: "Câmera", p: 0.5, t: "ferr", cor: "#3b4148", sim: "camera", d: "Fotografe os bichos sem incomodar. As fotos vão para o álbum de fauna." },
   saco_lixo: { n: "Saco de lixo", p: 0.2, t: "ferr", cor: "#3a3a3a", sim: "saco", d: "Para recolher o lixo jogado nas margens dos rios. Lixo no rio entope, contamina a água e mata os bichos." },
@@ -168,7 +170,7 @@ export const PLANTAS = {
 
 // valores na feira (moedas)
 export const FEIRA = {
-  vende: { cal: 2, saco_lixo: 1, curativo: 3, repelente: 3, perneira: 6, binoculo: 8, ferragem: 6, acucar: 3, sal: 2, b_vidro: 4, s_milho: 1, s_feijao: 1, maniva: 1, s_jilo: 1, rama_batata: 1, muda_inhame: 2, muda_banana: 3, muda_goiaba: 4, muda_limao: 4, muda_nativa: 1, balde: 5, camera: 8 },
+  vende: { garrafinha_cheia: 1, garrafinha: 1, cal: 2, saco_lixo: 1, curativo: 3, repelente: 3, perneira: 6, binoculo: 8, ferragem: 6, acucar: 3, sal: 2, b_vidro: 4, s_milho: 1, s_feijao: 1, maniva: 1, s_jilo: 1, rama_batata: 1, muda_inhame: 2, muda_banana: 3, muda_goiaba: 4, muda_limao: 4, muda_nativa: 1, balde: 5, camera: 8 },
   compra: { lixo: 1, pitanga: 1, jabuticaba: 1, aipim: 1, milho: 1, feijao: 1, jilo: 1, batata: 1, inhame: 2, banana: 1, goiaba: 2, limao: 1, farinha: 3, goiabada: 6, pamonha: 4, bolo_aipim: 5, b_tijolo: 1, b_telha: 1, tabua: 1, lenha: 1, bambu: 1 },
 };
 

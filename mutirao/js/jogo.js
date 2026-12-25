@@ -119,7 +119,7 @@ async function conectar(r, cod, infoNova) {
   r.filhos(G.base + "/e", (k, v) => v && UI.outroEmote(k, v));
   for (const t of ["lx", "ar", "mq"]) r.filhos(G.base + "/" + t, (k, v) => DES.removido(t, k, v));
   r.sub(G.base + "/info", v => { if (v) { G.info = v; G.host = r.tipo === "local" || v.host === r.k; } });
-  r.set(`${G.base}/jog/${r.k}`, { nome: (G.nome || "Sem nome").slice(0, 18), av: JSON.stringify(G.avatar).slice(0, 300), t: r.agora() }); r.aoSair(`${G.base}/jog/${r.k}`); r.aoSair(`${G.base}/pos/${r.k}`);
+  r.set(`${G.base}/jog/${r.k}`, { nome: (G.nome || "Sem nome").slice(0, 18), av: JSON.stringify(G.avatar).slice(0, 600), t: r.agora() }); r.aoSair(`${G.base}/jog/${r.k}`); r.aoSair(`${G.base}/pos/${r.k}`);
   const salvo = carregarEu();
   if (salvo && salvo.v === 2) Object.assign(G, { inv: salvo.inv || {}, origem: salvo.origem || {}, moedas: salvo.moedas ?? 6, barra: salvo.barra || [], desc: Object.assign(G.desc, salvo.desc || {}), missoes: salvo.missoes || {}, cont: Object.assign(G.cont, salvo.cont || {}), esferas: salvo.esferas || {}, esferaAtiva: salvo.esferaAtiva || "", casa: salvo.casa || null, vida: salvo.vida || G.vida,
     saude: salvo.saude ?? 10, vidas: salvo.vidas ?? 3, veneno: salvo.veneno || 0, flags: salvo.flags || {}, residencia: salvo.residencia || "", roca: salvo.roca || null, obra: salvo.obra || null, frutas: salvo.frutas || {}, log: salvo.log || [] });
@@ -138,12 +138,12 @@ async function conectar(r, cod, infoNova) {
 }
 function kitInicial() {
   G.inv = {}; G.origem = {}; G.barra = [];
-  for (const [id, n] of [["pa", 1], ["picareta", 1], ["machado", 1], ["enxada", 1], ["s_milho", 6], ["maniva", 4], ["muda_nativa", 4], ["martelo", 1], ["balde", 1], ["s_feijao", 6], ["camera", 1], ["aipim", 3], ["banana", 3], ["saco_lixo", 1], ["terra", 6]]) dar(id, n, "Presente do mutirão");
+  for (const [id, n] of [["pa", 1], ["picareta", 1], ["machado", 1], ["enxada", 1], ["s_milho", 6], ["maniva", 4], ["muda_nativa", 4], ["martelo", 1], ["balde", 1], ["s_feijao", 6], ["camera", 1], ["aipim", 3], ["banana", 3], ["saco_lixo", 1], ["terra", 6], ["garrafinha_cheia", 1]]) dar(id, n, "Presente do mutirão");
   G.moedas = 6; G.vida = { energia: 100, agua: 100, animo: 100 }; G.sel = 0; G.saude = 10; G.vidas = 3; G.flags = {};
 }
 function sair() { salvarEu(); G.jogando = false; G.pausa = true; if (G.rede) { G.rede.remove(`${G.base}/jog/${G.rede.k}`); G.rede.remove(`${G.base}/pos/${G.rede.k}`); } location.reload(); }
 function aplicarAvatar() { const vis = G.boneco ? G.boneco.visible : false; if (G.boneco) R.cena.remove(G.boneco); G.boneco = montarAvatar(G.avatar); G.boneco.visible = vis; R.cena.add(G.boneco); salvarPerfil(); montarMao();
-  if (G.rede && G.jogando) G.rede.set(`${G.base}/jog/${G.rede.k}`, { nome: (G.nome || "").slice(0, 18), av: JSON.stringify(G.avatar).slice(0, 300), t: G.rede.agora() }); }
+  if (G.rede && G.jogando) G.rede.set(`${G.base}/jog/${G.rede.k}`, { nome: (G.nome || "").slice(0, 18), av: JSON.stringify(G.avatar).slice(0, 600), t: G.rede.agora() }); }
 
 // ---------------- entrada ----------------
 const tecla = {}; let joy = { x: 0, y: 0 }, quebrando = false, agachado = false, correrLig = false, ultW = 0;
@@ -333,6 +333,15 @@ export function usar(soInteragir = false) {
   if (id === "perneira") return aviso("A perneira já protege você enquanto estiver na mochila.", "", 2.5);
   if (id === "binoculo") { G.binoculo = !G.binoculo; return; }
   if (id === "saco_lixo") return aviso("Chegue perto do lixo na margem do rio e use E para recolher.", "", 2.5);
+  // garrafinha: beber na viagem e encher de novo (rio limpo ou balde de água fervida)
+  if (id === "garrafinha_cheia") { if (G.vida.agua > 97) return aviso("Você não está com sede.", "", 1.5); tirar(id); dar("garrafinha"); G.vida.agua = Math.min(100, G.vida.agua + 40); som("agua"); trocouItem(); return aviso("Água da garrafinha. Que delícia!", "bom", 2); }
+  if (id === "garrafinha") {
+    if (tem("agua_limpa")) { const n = Math.min(3, G.inv.garrafinha || 0); tirar("agua_limpa"); dar("balde"); for (let i = 0; i < n; i++) { tirar("garrafinha"); dar("garrafinha_cheia"); } som("agua"); trocouItem(); return aviso(`Você encheu ${n} garrafinha${n > 1 ? "s" : ""} com a água fervida do balde.`, "bom", 3); }
+    const ha = raioAgua(); if (!ha) return aviso("Mire num rio de água limpa ou ferva água no balde para encher a garrafinha.", "", 3);
+    const q = DES.qualidadeAgua(ha.x, ha.z, VIVO.T.ind.agua); DES.viuAgua(ha.x, ha.z, q);
+    if (q.q < 70 && G.esferaAtiva !== "hidrosfera") return aviso(`Água <b>${q.rot}</b> aqui (${q.motivo}). Não encha a garrafinha: ferva a água do balde na fogueira primeiro.`, "alerta", 4);
+    tirar("garrafinha"); dar("garrafinha_cheia"); som("agua"); trocouItem(); return aviso("Garrafinha cheia de água limpa. Boa viagem!", "bom", 2);
+  }
   if (id === "agua_limpa") { tirar("agua_limpa"); dar("balde"); trocouItem(); G.vida.agua = Math.min(100, G.vida.agua + 60); som("agua"); return aviso("Água limpinha. Que delícia!", "bom", 2); }
   if (VIVO.usarEspecial(id, h)) return;
   if (id === "balde") { const ha = raioAgua(); if (ha) { const q = DES.qualidadeAgua(ha.x, ha.z, VIVO.T.ind.agua); G.baldeQ = q.q; DES.viuAgua(ha.x, ha.z, q); tirar("balde"); dar("agua", 1, onde(ha.x, ha.z)); som("agua"); trocouItem(); G.flags.encheu = 1; return aviso(`Balde cheio. Água <b>${q.rot}</b> (${q.motivo}). Para beber, ferva na fogueira ou filtre.`, q.q >= 70 ? "bom" : "", 4); } return aviso("Mire na água de um rio para encher o balde.", "", 2); }
@@ -423,10 +432,22 @@ export function beberDoRio() { beber(true); }
 // ---------------- câmera ----------------
 let distCam = 4;
 addEventListener("keydown", e => { if (e.code === "Equal" || e.code === "NumpadAdd") distCam = Math.max(2, distCam - 0.6); if (e.code === "Minus" || e.code === "NumpadSubtract") distCam = Math.min(9, distCam + 0.6); });
+// câmera da tela do personagem: arrastar gira e sobe/desce, roda do mouse ou pinça aproxima
+G.persoCam = { ang: 0, dist: 3.3, alt: 0.55 };
+{ const toques = new Map(); let pin = 0; const ativo = () => !$("#perso").hidden;
+  const zoom = f => { G.persoCam.dist = Math.max(1.4, Math.min(6.5, G.persoCam.dist * f)); };
+  cv.addEventListener("pointerdown", e => { if (!ativo()) return; toques.set(e.pointerId, [e.clientX, e.clientY]); if (toques.size === 2) { const [a, b] = [...toques.values()]; pin = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  addEventListener("pointermove", e => { if (!ativo() || !toques.has(e.pointerId)) return; const [x0, y0] = toques.get(e.pointerId); toques.set(e.pointerId, [e.clientX, e.clientY]);
+    if (toques.size >= 2) { const [a, b] = [...toques.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pin) zoom(pin / d); pin = d; return; }
+    G.persoCam.ang -= (e.clientX - x0) * 0.012; G.persoCam.alt = Math.max(-0.6, Math.min(2.2, G.persoCam.alt + (e.clientY - y0) * 0.008)); });
+  const solta = e => { toques.delete(e.pointerId); pin = 0; }; addEventListener("pointerup", solta); addEventListener("pointercancel", solta);
+  cv.addEventListener("wheel", e => { if (!ativo()) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+  const bt = (id, f) => { const b = $(id); if (b) b.onclick = f; };
+  bt("#p-esq", () => G.persoCam.ang -= 0.6); bt("#p-dir", () => G.persoCam.ang += 0.6); bt("#p-mais", () => zoom(1 / 1.25)); bt("#p-menos", () => zoom(1.25)); }
 function camera() {
   const e = G.eu, olho = new THREE.Vector3(e.x, e.y + OLHO, e.z);
-  if (!G.jogando && !$("#perso").hidden) { const r = G.boneco.rotation.y, fx = Math.sin(r), fz = Math.cos(r), rx = Math.cos(r), rz = -Math.sin(r);
-    R.cam.position.set(e.x + fx * 3.3 + rx * 1.1, e.y + 1.5, e.z + fz * 3.3 + rz * 1.1); R.cam.lookAt(e.x + rx * 1.1, e.y + 0.95, e.z + rz * 1.1); G.boneco.visible = true; return; }
+  if (!$("#perso").hidden) { const PC = G.persoCam, r = G.boneco.rotation.y + PC.ang, fx = Math.sin(r), fz = Math.cos(r), rx = Math.cos(r), rz = -Math.sin(r), lado = PC.dist * 0.33;
+    R.cam.position.set(e.x + fx * PC.dist + rx * lado, e.y + 0.95 + PC.alt, e.z + fz * PC.dist + rz * lado); R.cam.lookAt(e.x + rx * lado, e.y + 0.95, e.z + rz * lado); G.boneco.visible = true; return; }
   if (!G.jogando) { const t = performance.now() / 1000 * 0.05; R.cam.position.set(e.x + Math.cos(t) * 14, e.y + 7, e.z + Math.sin(t) * 14); R.cam.lookAt(e.x, e.y + 1, e.z); G.boneco.visible = true; return; }
   const dir = new THREE.Vector3(-Math.sin(e.yaw) * Math.cos(e.pitch), Math.sin(e.pitch), -Math.cos(e.yaw) * Math.cos(e.pitch));
   // campo de visão como nos jogos de blocos: abre um pouco ao correr, fecha no binóculo

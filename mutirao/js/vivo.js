@@ -15,7 +15,8 @@ import { registrar } from "./album.js";
 const SOL = new URLSearchParams(location.search).has("sol"); // só para fotos e testes
 const DIA = 900; // segundos reais por dia de jogo (15 min)
 export const ESTACOES = ["Primavera", "Verão", "Outono", "Inverno"];
-const P_CHUVA = [0.25, 0.42, 0.2, 0.07], P_TEMP = [0.06, 0.2, 0.05, 0.01];
+// temporais (e cheias) mais raros: no verão, mais ou menos um por dia de jogo; nas outras estações, bem menos
+const P_CHUVA = [0.25, 0.42, 0.2, 0.07], P_TEMP = [0.015, 0.07, 0.015, 0.003];
 const agora = () => G.rede ? G.rede.agora() : Date.now();
 export const T = { fr: 0.3, dia: 1, est: 0, hora: 7, chuva: 0, chuvaAlvo: 0, tempestade: false, cheiaAlvo: 0, proxTemp: null, avisouTemp: -1, ind: { mata: 68, solo: 70, agua: 68 } };
 
@@ -38,9 +39,9 @@ function calcCheia(tw) {
   const d0 = Math.floor(tw / DIA);
   for (let d = d0 - 2; d <= d0 + 1; d++) for (let b = 0; b < 8; b++) {
     if (d < 0 || !temporal(d + 1, b)) continue;
-    const s0 = d * DIA + b * B, s1 = s0 + B, F = 1.9 * multMata();
+    const s0 = d * DIA + b * B, s1 = s0 + B, F = 1.5 * multMata();
     if (tw >= s0 && tw <= s1) c = Math.max(c, F * (tw - s0) / B);
-    else if (tw > s1) c = Math.max(c, F * Math.exp(-(tw - s1) / (DIA * 0.22)));
+    else if (tw > s1) c = Math.max(c, F * Math.exp(-(tw - s1) / (DIA * 0.1)));
     else if (!prox || s0 < prox) prox = s0;
   }
   return { c, prox };
@@ -263,7 +264,7 @@ export function fotografar() {
   if (!best) return aviso("Clique! Nenhum bicho na foto. Aponte a mira para um bicho.", "", 2);
   const f = FAUNA[best.tipo]; const novo = !G.desc.fauna[best.tipo]; G.desc.fauna[best.tipo] = 1; G.cont.fotos = (G.cont.fotos || 0) + 1;
   if (best.o) cantar(best);
-  window.dispatchEvent(new CustomEvent("mm-carta", { detail: { tipo: "html", html: `<div class="carta-tipo">Foto para o álbum${novo ? " · nova!" : ""}</div><div class="carta-tit">${esc(f.n)}</div>${f.foto || f.fotoM ? `<img class="carta-img" src="${f.fotoM ? `img/bichos/${f.fotoM}.webp` : `../brincando/img/bichos/${f.foto}.webp`}" alt="" onerror="this.remove()"><div class="carta-leg">Foto real: iNaturalist${f.credM ? ", " + esc(f.credM) : " (licença livre)"}</div>` : ""}<p>${esc(f.txt)}</p>` } }));
+  window.dispatchEvent(new CustomEvent("mm-carta", { detail: { tipo: "html", html: `<div class="carta-tipo">Foto para o álbum${novo ? " · nova!" : ""}</div><div class="carta-tit">${esc(f.n)}</div>${f.foto || f.fotoM ? `<img class="carta-img" src="img/bichos/${f.fotoM || f.foto}.webp" alt="" onerror="this.remove()"><div class="carta-leg">Foto real: iNaturalist${f.credM ? ", " + esc(f.credM) : " (licença livre)"}</div>` : ""}<p>${esc(f.txt)}</p>` } }));
 }
 
 // ---------------- encantados (tempero) ----------------

@@ -89,10 +89,12 @@ function abrirPerso(entrarDepois, destino) {
     if (depoisPerso === "solo") H.entrarSolo(); else if (depoisPerso === "online") abrirOnline(); else mostrar("menu"); };
 }
 function montarOpcoes() {
-  const a = G.avatar, cores = (k, lista) => `<div class="opc"><b>${{ pele: "Tom de pele", corCabelo: "Cor do cabelo", camisa: "Camisa", corBaixo: "Cor da roupa de baixo", corChapeu: "Cor do chapéu" }[k]}</b><div class="cores">${lista.map(c => `<button data-k="${k}" data-v="${c}" class="${a[k] === c ? "sel" : ""}" style="background:${c}"></button>`).join("")}</div></div>`;
+  const a = G.avatar, cores = (k, lista) => `<div class="opc"><b>${{ pele: "Tom de pele", corCabelo: "Cor do cabelo", camisa: "Camisa", corBaixo: "Cor da roupa de baixo", corChapeu: "Cor do chapéu", corDetalhe: "Cor do detalhe (listras e colete)", corTenis: "Cor do tênis", corMochila: "Cor da mochila" }[k]}</b><div class="cores">${lista.map(c => `<button data-k="${k}" data-v="${c}" class="${a[k] === c ? "sel" : ""}" style="background:${c}"></button>`).join("")}</div></div>`;
   const chips = (k, lista, nomes, tit) => `<div class="opc"><b>${tit}</b><div class="chips">${lista.map(c => `<button data-k="${k}" data-v="${c}" class="${a[k] === c ? "sel" : ""}">${nomes[c]}</button>`).join("")}</div></div>`;
-  $("#p-opcoes").innerHTML = cores("pele", OPC.pele) + chips("cabelo", OPC.cabelo, OPC.nomesCabelo, "Cabelo") + cores("corCabelo", OPC.corCabelo) + cores("camisa", OPC.camisa) + chips("baixo", OPC.baixo, OPC.nomesBaixo, "Roupa de baixo") + cores("corBaixo", OPC.corBaixo) + chips("chapeu", OPC.chapeu, OPC.nomesChapeu, "Chapéu") + (a.chapeu !== "nenhum" ? cores("corChapeu", OPC.corChapeu) : "");
-  $("#p-opcoes").querySelectorAll("button").forEach(b => b.onclick = () => { a[b.dataset.k] = b.dataset.v; montarOpcoes(); H.aplicarAvatar(); });
+  $("#p-opcoes").innerHTML = cores("pele", OPC.pele) + chips("cabelo", OPC.cabelo, OPC.nomesCabelo, "Cabelo") + cores("corCabelo", OPC.corCabelo) + cores("camisa", OPC.camisa) + chips("baixo", OPC.baixo, OPC.nomesBaixo, "Roupa de baixo") + cores("corBaixo", OPC.corBaixo) + chips("chapeu", OPC.chapeu, OPC.nomesChapeu, "Chapéu") + (a.chapeu !== "nenhum" ? cores("corChapeu", OPC.corChapeu) : "")
+    + chips("estilo", OPC.estilo, OPC.nomesEstilo, "Modelo da camisa") + (["listrada", "colete"].includes(a.estilo) ? cores("corDetalhe", OPC.corDetalhe) : "") + chips("estampa", OPC.estampa, OPC.nomesEstampa, "Estampa")
+    + chips("oculos", OPC.oculos, OPC.nomesOculos, "Óculos") + cores("corTenis", OPC.corTenis) + chips("mochila", OPC.mochila, OPC.nomesMochila, "Mochila ou bolsa") + (a.mochila && a.mochila !== "nenhuma" ? cores("corMochila", OPC.corMochila) : "");
+  $("#p-opcoes").querySelectorAll("button").forEach(b => b.onclick = () => { const pl = $("#perso .painel-lado"), st = pl ? pl.scrollTop : 0; a[b.dataset.k] = b.dataset.v; montarOpcoes(); H.aplicarAvatar(); if (pl) pl.scrollTop = st; });
 }
 
 // ---------------- jogo ----------------
@@ -188,7 +190,7 @@ function abaMochila(C) {
   const ordem = "ferr equip cura comida semente bloco obj rec";
   const ids = Object.keys(G.inv).filter(id => ITENS[id] && (filtroInv === "tudo" || catDe(ITENS[id].t) === filtroInv)).sort((a, b) => ordem.indexOf(ITENS[a].t) - ordem.indexOf(ITENS[b].t) || ITENS[a].n.localeCompare(ITENS[b].n, "pt"));
   const pz = peso(), pc = Math.min(100, pz / CAP * 100);
-  C.innerHTML = `<div class="moch"><div class="moch-topo"><div class="peso-bar ${pz > CAP ? "pesado" : ""}"><i style="width:${pc}%"></i><span>${pz.toFixed(1).replace(".", ",")} de ${CAP} kg</span></div><span class="moedas">${G.moedas} moedas</span><span class="sub">Toque para ver · arraste para a barra</span></div>
+  C.innerHTML = `<div class="moch"><div class="moch-topo"><div class="peso-bar ${pz > CAP ? "pesado" : ""}"><i style="width:${pc}%"></i><span>${pz.toFixed(1).replace(".", ",")} de ${CAP} kg</span></div><span class="moedas">${G.moedas} moedas</span><span class="sub">Toque para ver · role a lista · segure e arraste para a barra</span></div>
     <div class="moch-filtros">${CATS_INV.map(([k, n]) => `<button data-f="${k}" class="${filtroInv === k ? "ativa" : ""}">${n}</button>`).join("")}</div>
     <div class="moch-corpo"><div class="moch-grade"></div><div class="moch-det"><p class="sub">Escolha um item para ver o que ele faz e de onde veio.</p></div></div>
     <div class="moch-barra"><b>Barra rápida</b><div class="slots"></div></div></div>`;
@@ -217,14 +219,21 @@ function abaMochila(C) {
 }
 // arrastar com o dedo ou o mouse
 function arrastavel(el, id, clique, deBarra = null) {
-  el.onpointerdown = e => { e.preventDefault(); const x0 = e.clientX, y0 = e.clientY; let fant = null;
-    const mov = ev => { if (!fant && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) { fant = icone(id, 48); fant.className = "fantasma pix"; document.body.appendChild(fant); } if (fant) { fant.style.left = ev.clientX - 24 + "px"; fant.style.top = ev.clientY - 24 + "px"; } };
-    const sobe = ev => { removeEventListener("pointermove", mov); removeEventListener("pointerup", sobe);
-      if (!fant) return clique(); fant.remove(); const alvo = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-barra]");
+  // mouse: arrastar na hora. Dedo: arrastar a lista rola a mochila; segurar o item um instante pega ele para arrastar.
+  el.onpointerdown = e => { const toque = e.pointerType === "touch"; if (!toque) e.preventDefault(); const x0 = e.clientX, y0 = e.clientY; let fant = null, pode = !toque, cancelou = false;
+    const pegar = ev => { fant = icone(id, 48); fant.className = "fantasma pix"; document.body.appendChild(fant); fant.style.left = ev.clientX - 24 + "px"; fant.style.top = ev.clientY - 24 + "px"; if (navigator.vibrate) try { navigator.vibrate(15); } catch {} };
+    const tm = toque ? setTimeout(() => { if (!cancelou) { pode = true; pegar({ clientX: x0, clientY: y0 }); } }, 300) : 0;
+    const segura = ev => { if (fant) ev.preventDefault(); };
+    const mov = ev => { if (!fant && !pode) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) { cancelou = true; clearTimeout(tm); } return; }
+      if (!fant && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) pegar(ev); if (fant) { fant.style.left = ev.clientX - 24 + "px"; fant.style.top = ev.clientY - 24 + "px"; } };
+    const fim = () => { clearTimeout(tm); removeEventListener("pointermove", mov); removeEventListener("pointerup", sobe); removeEventListener("pointercancel", cancela); removeEventListener("touchmove", segura); };
+    const cancela = () => { fim(); if (fant) fant.remove(); };
+    const sobe = ev => { fim();
+      if (!fant) { if (!cancelou) clique(); return; } fant.remove(); const alvo = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-barra]");
       if (alvo) { const i = +alvo.dataset.barra, j = G.barra.indexOf(id); if (j >= 0) G.barra[j] = G.barra[i]; G.barra[i] = id; }
       else if (deBarra != null && !document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".moch-barra")) G.barra[deBarra] = undefined;
       barra(); trocouItem(); abaMochila($("#aba-corpo")); };
-    addEventListener("pointermove", mov); addEventListener("pointerup", sobe); };
+    addEventListener("pointermove", mov); addEventListener("pointerup", sobe); addEventListener("pointercancel", cancela); addEventListener("touchmove", segura, { passive: false }); };
 }
 function podeFazer(r) { return Object.entries(r.usa).every(([k, n]) => tem(k, n)); }
 function abaFazer(C) {

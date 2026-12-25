@@ -100,7 +100,7 @@ export function alturaSuave(x, z) {
 }
 export const temRio = (x, z) => classe(x, z) === 5;
 // planícies que alagam nas cheias
-export function alagavel(x, z) { const r = rel(x, z); return r === 9 || r === 10 || r === 11; }
+export function alagavel(x, z) { const r = rel(x, z); return r === 10 || r === 11; }   // só as várzeas e planícies fluviomarinhas (não toda a baixada)
 export const dentro = (x, z) => x > 2 && z > 2 && x < M.W - 2 && z < M.H - 2;
 
 // ---------- mundo detalhado (mapas do Atlas: uso INEA, rios IBGE, vias e imagem de satélite) ----------

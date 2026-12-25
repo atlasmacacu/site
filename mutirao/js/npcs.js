@@ -40,7 +40,7 @@ export const NPCS = [
   // Homenagem: os irmãos Brayan e Raphael deram ideias para o Mutirão Macacu. Moram no bairro Veneza, em Papucaia,
   // com a irmã caçula, Marillya Clara.
   { id: "brayan", nome: "Brayan", papel: "bairro Veneza · Papucaia", loc: "Papucaia", dx: 13, dz: -12, homenagem: true,
-    av: { ...P("#f0c8a8", "curto", "#5a3a22", "#2f9a5a", "calca", "#2b2f36"), oculos: true },
+    av: { ...P("#f0c8a8", "curto", "#5a3a22", "#2f9a5a", "calca", "#2b2f36"), oculos: true, corOculos: "#c8ccd4" },
     falas: ["Oi! Eu sou o Brayan, moro aqui no bairro Veneza, em Papucaia. Eu e meu irmão Raphael demos ideias para este jogo! Legal você ter vindo até aqui.", "Sabia que algumas coisas que você está vendo no Mutirão Macacu foram ideias nossas? A gente adora pensar em jogos!", "Já conheceu o meu irmão Raphael e a nossa irmãzinha, a Marillya Clara? Eles estão aqui pertinho."],
     presente: { itens: { pitanga: 4 }, txt: "Brayan: “Toma umas pitangas que eu colhi. Valeu por jogar o nosso jogo!”" } },
   { id: "raphael", nome: "Raphael", papel: "bairro Veneza · Papucaia", loc: "Papucaia", dx: 21, dz: -12, homenagem: true,
