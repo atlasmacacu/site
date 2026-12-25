@@ -19,6 +19,7 @@ import { passoObra } from "./obra.js";
 import { iniciarAmbiente, passoAmbiente } from "./ambiente.js";
 import "./arquivos.js";   // lista para o modo sem internet (o service worker baixa tudo)
 import { ligarNuvem, salvarNuvem, enviarRankingTalvez } from "./nuvem.js";
+import { ligarTurma, passoTurma } from "./turma.js";
 ligarNuvem();
 addEventListener("mm-salvou", () => salvarNuvem());
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarRankingTalvez(true); });
@@ -96,13 +97,13 @@ async function entrarSolo() { telaCheia(); await conectar(rede.local(), "SOLO", 
 async function criarOnline(nome) {
   telaCheia();
   const r = await rede.online(); const cod = Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
-  const info = { host: r.k, nome: (nome || "Mundo do mutirão").slice(0, 30), t0: r.agora(), t: r.agora(), dono: (G.nome || "").slice(0, 18) };
+  const info = { host: r.k, nome: (nome || "Servidor do mutirão").slice(0, 30), t0: r.agora(), t: r.agora(), dono: (G.nome || "").slice(0, 18) };
   await r.set(`mm/salas/${cod}/info`, info); await conectar(r, cod, info); return cod;
 }
 async function entrarOnline(cod) {
   telaCheia();
   const r = await rede.online(); const info = await r.ler(`mm/salas/${cod}/info`);
-  if (!info) throw new Error("Não achei um mundo com esse código."); await conectar(r, cod, info);
+  if (!info) throw new Error("Não achei um servidor com esse código."); await conectar(r, cod, info);
 }
 async function conectar(r, cod, infoNova) {
   G.rede = r; G.cod = cod; G.base = `mm/salas/${cod}`;
@@ -117,6 +118,8 @@ async function conectar(r, cod, infoNova) {
   r.filhos(G.base + "/jog", (k, v) => UI.outroMeta(k, v));
   r.filhos(G.base + "/pos", (k, v) => UI.outroPos(k, v));
   r.filhos(G.base + "/e", (k, v) => v && UI.outroEmote(k, v));
+  r.filhos(G.base + "/enc", (k, v) => v && VIVO.encantadoRemoto(k, v));
+  ligarTurma(r);
   for (const t of ["lx", "ar", "mq"]) r.filhos(G.base + "/" + t, (k, v) => DES.removido(t, k, v));
   r.sub(G.base + "/info", v => { if (v) { G.info = v; G.host = r.tipo === "local" || v.host === r.k; } });
   r.set(`${G.base}/jog/${r.k}`, { nome: (G.nome || "Sem nome").slice(0, 18), av: JSON.stringify(G.avatar).slice(0, 600), t: r.agora() }); r.aoSair(`${G.base}/jog/${r.k}`); r.aoSair(`${G.base}/pos/${r.k}`);
@@ -134,7 +137,7 @@ async function conectar(r, cod, infoNova) {
   if (r.tipo !== "local" && !G.host) setTimeout(async () => { const i = await r.ler(G.base + "/info"); if (i && !(await r.ler(`${G.base}/jog/${i.host}`))) r.set(G.base + "/info", { ...i, host: r.k }).catch(() => {}); }, 5000);
   sujarTudo(); G.jogando = true; G.pausa = false; G.eu.vy = 0; iniciarAmbiente();
   UI.mostrarJogo(); VIVO.entrou(); montarMao();
-  aviso(r.tipo === "local" ? "Bem-vindo ao <b>Mutirão Macacu</b>! Segure para quebrar blocos e toque para colocar." : `Mundo <b>${esc(info.nome)}</b> · código <b>${cod}</b>. Passe o código para a turma!`, "bom", 7);
+  aviso(r.tipo === "local" ? "Bem-vindo ao <b>Mutirão Macacu</b>! Segure para quebrar blocos e toque para colocar." : `Servidor <b>${esc(info.nome)}</b> · código <b>${cod}</b>. Passe o código para a turma!`, "bom", 7);
 }
 function kitInicial() {
   G.inv = {}; G.origem = {}; G.barra = [];
@@ -499,7 +502,7 @@ function quadro(t) {
     } else { prog = 0; progK = ""; racha.visible = false; }
     // cada parte do jogo roda protegida: um erro numa delas não pode congelar a tela
     seguro("vivo", () => VIVO.passo(dt, t / 1000)); seguro("desafios", () => DES.passoDesafios(dt, t / 1000, VIVO.T)); seguro("npcs", () => NPC.passoNpcs(dt, t / 1000));
-    seguro("missoes", () => MIS.avaliar(dt, ctxMissoes)); seguro("obra", () => passoObra(dt)); seguro("som", () => passoAmbiente(dt));
+    seguro("missoes", () => MIS.avaliar(dt, ctxMissoes)); seguro("obra", () => passoObra(dt)); seguro("som", () => passoAmbiente(dt)); seguro("turma", () => passoTurma(dt));
     if (alvo && alvo.nome && t - tArv > 400) { tArv = t; const a = ARV_BLOCO[alvo.nome]; if (a) registrar("a:" + a[0], a[1]); }
     if (t - tPos > 160 && G.rede) { tPos = t; G.rede.set(`${G.base}/pos/${G.rede.k}`, { x: Math.round(e.x * 100) / 100, y: Math.round(e.y * 100) / 100, z: Math.round(e.z * 100) / 100, r: Math.round(((e.yaw + Math.PI) % 6.283) * 100) / 100, v: Math.round((e.velH || 0) * 10) / 10, i: itemSel() || "", a: e.agir > 0.3 ? 1 : 0 }); }
     if (t - tSalva > 10000) { tSalva = t; salvarEu(); }

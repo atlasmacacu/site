@@ -107,9 +107,12 @@ export function passoNpcs(dt, t) {
   for (const v of vivos.values()) { if (v.tipo !== "npc") { v.o.position.y = chao(v.X, v.Z); continue; }
     const d = Math.hypot(v.x - G.eu.x, v.z - G.eu.z);
     if (d < 4) { const a = Math.atan2(G.eu.x - v.x, G.eu.z - v.z); v.o.rotation.y += (a - v.o.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI > 0 ? 0.05 : -0.05; v.o.rotation.y = a; animarAvatar(v.o, t, 0, 0, false); }
-    else { v.t -= dt; if (v.t < 0) { v.t = 3 + Math.random() * 4; v.dir += (Math.random() - 0.5) * 2.5; v.v = Math.random() < 0.5 ? 0 : 0.9; }
-      const nx = v.x + Math.sin(v.dir) * (v.v || 0) * dt, nz = v.z + Math.cos(v.dir) * (v.v || 0) * dt;
-      if (Math.hypot(nx - v.X, nz - v.Z) < 6 && classe(nx, nz) !== 5) { v.x = nx; v.z = nz; } else v.dir += 2; v.o.rotation.y = v.dir; animarAvatar(v.o, t, v.v || 0, 0, false); }
+    else { // passeio calculado pelo relógio do mundo: o morador está no mesmo lugar para todos do mutirão
+      const tw = (G.rede ? G.rede.agora() : Date.now()) / 1000, sem = v.sem ?? (v.sem = hash(Math.round(v.X * 7), Math.round(v.Z * 3)));
+      const pos = tt => { const a = tt * 0.045 + sem * 6.28, p = Math.floor(a / 1.4), f = a / 1.4 - p, e = f < 0.5 ? 0 : (f - 0.5) / 0.5, s = p + e * e * (3 - 2 * e); return [v.X + 4.5 * Math.sin(s * 1.3 + sem * 9), v.Z + 4.5 * Math.cos(s * 0.8 + sem * 4)]; };
+      const [nx, nz] = pos(tw), [ox, oz] = pos(tw - 0.3), vel = Math.hypot(nx - ox, nz - oz) / 0.3;
+      if (classe(nx, nz) !== 5) { if (Math.hypot(nx - v.x, nz - v.z) > 0.005) v.dir = Math.atan2(nx - v.x, nz - v.z); v.x = nx; v.z = nz; }
+      v.o.rotation.y = v.dir || 0; animarAvatar(v.o, t, vel, 0, false); }
     v.o.position.set(v.x, chao(v.x, v.z), v.z); }
 }
 export function perto() {

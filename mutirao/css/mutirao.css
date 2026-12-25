@@ -370,3 +370,14 @@ body.toque #vida .barra-v span { font-size: 10px; left: -48px; width: 43px; }
 body.toque .moch-grade { max-height: 38vh; }
 .p-dica { margin: 4px 0; font-size: 12px; } .p-cam { display: flex; gap: 6px; margin: 4px 0 8px; } .p-cam .bt { flex: 1; padding: 6px 0; font-size: 18px; }
 #perso { pointer-events: none; } #perso .painel-lado { pointer-events: auto; }
+/* mensagens rápidas da turma */
+#emotes { position: absolute; right: 120px; top: 70px; bottom: auto; display: block !important; width: min(560px, 70vw); max-height: 72vh; overflow: auto; background: rgba(251,246,234,.97); border: 3px solid var(--tinta); border-radius: 16px; padding: 10px 12px; z-index: 6; flex-direction: unset; }
+#emotes[hidden] { display: none !important; }
+#emotes .msg-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; } #emotes .fechar-msg { border: 0; background: none; font-size: 24px; cursor: pointer; }
+#emotes .msg-g { margin: 6px 0; } #emotes .msg-g small { display: block; font-weight: 900; color: #6a7a6e; margin-bottom: 3px; }
+#emotes .msg-g div { display: flex; flex-wrap: wrap; gap: 5px; } #emotes button[data-m] { background: #fff; border: 2px solid var(--tinta); border-radius: 12px; padding: 5px 9px; font: 800 13px Nunito, sans-serif; cursor: pointer; }
+#emotes .sub { font-size: 11px; margin: 6px 0 0; }
+body.toque #emotes { right: 8px; left: 8px; top: 50px; width: auto; max-height: 62vh; }
+.bm.ping { background: #ff8fd0; box-shadow: 0 0 6px #ff8fd0; }
+.mis-abas { display: flex; gap: 6px; margin-bottom: 8px; } .mis-abas button { flex: 1; padding: 8px; border: 2px solid var(--tinta); border-radius: 12px; background: #fff; font: 900 14px Nunito, sans-serif; cursor: pointer; } .mis-abas button.ativa { background: var(--ouro); }
+.turma-m .tema { display: inline-block; font-size: 11px; font-weight: 900; background: #e6f2e0; color: #2f6a3a; border-radius: 8px; padding: 1px 7px; margin-bottom: 3px; }

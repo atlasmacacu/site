@@ -232,24 +232,43 @@ const audio = new Map();
 function cantar(b) { const f = FAUNA[b.tipo], som = f && (f.som || f.foto); if (!som) return; const d = Math.hypot(b.x - G.eu.x, b.z - G.eu.z); if (d > 28) return;
   let a = audio.get(som); if (!a) { a = new Audio(`sons/${som}.mp3`); audio.set(som, a); } try { a.currentTime = 0; a.volume = Math.min(1, Math.max(0.08, Math.min(0.7, 1 - d / 30)) * 0.8 * ((G.cfg && G.cfg.amb != null ? G.cfg.amb : 0.6) / 0.6)); a.play().catch(() => {}); } catch {} }
 let bichoId = 0;
+// Bichos iguais para todos no mutirão: o mundo é dividido em quadrados de 40 blocos e o relógio do mundo
+// (o mesmo para a sala toda) em turnos de 4 minutos. Em cada quadrado e turno, um sorteio fixo (hash) diz se há
+// bicho, qual espécie e o caminho que ele faz. Assim cada aparelho calcula o mesmo bicho no mesmo lugar.
+// Só a fuga quando alguém chega perto é de cada um (o bicho volta ao caminho depois).
+const CEL = 40, TURNO = 240, vivosB = new Map();
+const caminho = (sem, t, raio) => { const a = t * 0.05 + sem * 6.28, passo = Math.floor(a / 1.3), f = a / 1.3 - passo, e = f < 0.45 ? 0 : (f - 0.45) / 0.55, s = passo + e * e * (3 - 2 * e);
+  return [raio * (0.65 * Math.sin(s * 1.1 + sem * 5) + 0.35 * Math.sin(s * 2.3 + sem * 11)), raio * (0.65 * Math.cos(s * 0.9 + sem * 7) + 0.35 * Math.cos(s * 1.9 + sem * 3))]; };
 function bichosPasso(dt, t) {
+  const tw = agora() / 1000;
   tBicho += dt;
-  if (tBicho > 2.5) { tBicho = 0;
-    for (let i = bichos.length - 1; i >= 0; i--) if (Math.hypot(bichos[i].x - G.eu.x, bichos[i].z - G.eu.z) > 110) { R.cena.remove(bichos[i].o); bichos.splice(i, 1); }
-    if (bichos.length < 14) { const a = Math.random() * 6.28, r = 28 + Math.random() * 40, x = G.eu.x + Math.cos(a) * r, z = G.eu.z + Math.sin(a) * r;
-      if (dentro(x, z)) { const op = habitat(x, z); if (op.length) { const tipo = op[Math.floor(Math.random() * op.length)], n = GRUPO[tipo] || 1;
-        for (let k = 0; k < n; k++) { const o = BICHOS_MOD[tipo](); o.userData.k = bichoId++; const b = { tipo, x: x + k * 1.6, z: z + (k % 2) * 1.4, dir: Math.random() * 6.28, v: 0, o, t: 0, alt: ARBOREO.has(tipo) ? 4 + Math.random() * 2 : VOA.has(tipo) ? 4 + Math.random() * 4 : 0, voa: VOA.has(tipo) }; R.cena.add(o); bichos.push(b); } } } } }
+  if (tBicho > 1.5) { tBicho = 0;
+    const ci0 = Math.floor(G.eu.x / CEL), cj0 = Math.floor(G.eu.z / CEL), queremos = new Set();
+    for (let ci = ci0 - 2; ci <= ci0 + 2; ci++) for (let cj = cj0 - 2; cj <= cj0 + 2; cj++) {
+      const desloc = hash(ci * 13, cj * 7) * TURNO, turno = Math.floor((tw + desloc) / TURNO);
+      if (hash(ci * 31 + turno, cj * 17 - turno * 3) > 0.34) continue;
+      const cx = (ci + 0.2 + hash(ci + turno, cj * 3) * 0.6) * CEL, cz = (cj + 0.2 + hash(ci * 3, cj + turno) * 0.6) * CEL;
+      if (!dentro(cx, cz)) continue; const op = habitat(cx, cz); if (!op.length) continue;
+      const tipo = op[Math.floor(hash(ci * 5 + turno * 7, cj * 11) * op.length) % op.length], n = GRUPO[tipo] || 1;
+      for (let k = 0; k < n; k++) { const id = `${ci},${cj},${turno},${k}`; queremos.add(id);
+        if (!vivosB.has(id)) { const o = BICHOS_MOD[tipo](); o.userData.k = bichoId++; const sem = hash(ci * 7 + k, cj * 13 + turno);
+          const b = { id, tipo, cx: cx + k * 1.6, cz: cz + (k % 2) * 1.4, sem, x: cx, z: cz, fx: 0, fz: 0, dir: 0, v: 0, o, alt: ARBOREO.has(tipo) ? 4 + sem * 2 : VOA.has(tipo) ? 4 + sem * 4 : 0, voa: VOA.has(tipo), raio: tipo === "lontra" || tipo === "capivara" || tipo === "garca" ? 3 : VOA.has(tipo) ? 9 : 6 };
+          R.cena.add(o); vivosB.set(id, b); bichos.push(b); } } }
+    for (let i = bichos.length - 1; i >= 0; i--) { const b = bichos[i]; if (!queremos.has(b.id)) { R.cena.remove(b.o); vivosB.delete(b.id); bichos.splice(i, 1); } } }
   if ((tSom -= dt) < 0) { tSom = 10 + Math.random() * 14; const vivos = bichos.filter(b => FAUNA[b.tipo] && (FAUNA[b.tipo].som || FAUNA[b.tipo].foto)); if (vivos.length) cantar(vivos[Math.floor(Math.random() * vivos.length)]); }
   for (const b of bichos) {
+    const [px, pz] = caminho(b.sem, tw, b.raio), [qx, qz] = caminho(b.sem, tw - 0.25, b.raio);
+    let nx = b.cx + px + b.fx, nz = b.cz + pz + b.fz; const vel = Math.hypot(px - qx, pz - qz) / 0.25;
     const d = Math.hypot(b.x - G.eu.x, b.z - G.eu.z), medo = b.tipo !== "boi" && d < (G.binoculo ? 2.5 : (G.eu.velH || 0) > 5 ? 9 : 5);
     if (d < 14 && FAUNA[b.tipo]) registrar("b:" + b.tipo, FAUNA[b.tipo].n);
-    b.t -= dt; if (b.t < 0) { b.t = 2 + Math.random() * 4; b.dir += (Math.random() - 0.5) * 2; b.v = Math.random() < (b.voa ? 0.35 : 0.5) ? 0 : b.voa ? 2.5 : 0.8; }
-    if (medo) { b.dir = Math.atan2(b.x - G.eu.x, b.z - G.eu.z); b.v = b.voa ? 6 : 4; if (b.voa) b.alt = Math.min(12, b.alt + dt * 4); }
-    const nx = b.x + Math.sin(b.dir) * b.v * dt, nz = b.z + Math.cos(b.dir) * b.v * dt;
+    if (medo) { const a = Math.atan2(b.x - G.eu.x, b.z - G.eu.z), v = b.voa ? 6 : 4; b.fx += Math.sin(a) * v * dt; b.fz += Math.cos(a) * v * dt; if (b.voa) b.alt = Math.min(12, b.alt + dt * 4); }
+    else { b.fx *= Math.max(0, 1 - dt * 0.25); b.fz *= Math.max(0, 1 - dt * 0.25); }
     const okAgua = b.tipo === "lontra" ? temRio(nx, nz) : b.voa || ARBOREO.has(b.tipo) || nivelAgua(nx, nz) < chao(nx, nz) + 0.3;
-    if (okAgua && dentro(nx, nz)) { b.x = nx; b.z = nz; } else b.dir += 2;
-    const ch = b.tipo === "lontra" ? Math.max(chao(b.x, b.z), nivelAgua(b.x, b.z) - 0.2) : chao(b.x, b.z), voando = b.voa && b.v > 0;
-    b.o.position.set(b.x, ch + b.alt + (b.v > 0 && !b.voa ? Math.abs(Math.sin(t * 8)) * 0.04 : 0) + (voando ? Math.sin(t * 3 + b.o.userData.k) * 0.3 : 0), b.z); b.o.rotation.y = b.dir;
+    if (!(okAgua && dentro(nx, nz))) { nx = b.x; nz = b.z; }
+    if (Math.hypot(nx - b.x, nz - b.z) > 0.01) b.dir = Math.atan2(nx - b.x, nz - b.z);
+    b.v = medo ? (b.voa ? 6 : 4) : vel; b.x = nx; b.z = nz;
+    const ch = b.tipo === "lontra" ? Math.max(chao(b.x, b.z), nivelAgua(b.x, b.z) - 0.2) : chao(b.x, b.z), voando = b.voa && b.v > 0.2;
+    b.o.position.set(b.x, ch + b.alt + (b.v > 0.1 && !b.voa ? Math.abs(Math.sin(t * 8)) * 0.04 : 0) + (voando ? Math.sin(t * 3 + b.o.userData.k) * 0.3 : 0), b.z); b.o.rotation.y = b.dir;
     animarBicho(b.o, t, b.v, voando);
   }
 }
@@ -285,32 +304,42 @@ function criarEncantado(tipo, x, z) {
   g.position.set(x, chao(x, z) + (g.position.y || 0), z); R.cena.add(g);
   const e = { tipo, o: g, x, z, vida: tipo === "anhanga" ? 14 : tipo === "pegadas" ? 25 : 60, item: null }; encantados.push(e); return e;
 }
+const encVistos = new Set();
 function encantadosPasso(dt, t) {
   const noite = T.fr < 0.22 || T.fr > 0.82, x = G.eu.x, z = G.eu.z, u = uso(x, z);
+  // encantados também iguais para todos: quadrados de 64 blocos e turnos de 3 minutos do relógio do mundo
   tEnc -= dt;
-  if (tEnc < 0 && encantados.length < 2) { tEnc = 50 + Math.random() * 60; const r = Math.random(), a = Math.random() * 6.28;
-    const longe = (d) => [x + Math.cos(a) * d, z + Math.sin(a) * d];
-    if (r < 0.3 && !encantados.some(e => e.tipo === "saci")) { const [ex, ez] = longe(16); criarEncantado("saci", ex, ez); }
-    else if (r < 0.55 && noite && (u === 2 || u === 1)) { const [ex, ez] = longe(22); criarEncantado("luz", ex, ez); }
-    else if (r < 0.75 && noite && u === 1) { criarEncantado("pegadas", x + 3, z + 3); }
-    else if (r < 0.9 && noite && T.ind.solo < 50 && (G.nus || 0) > 0) { const [ex, ez] = longe(14); criarEncantado("corposeco", ex, ez); } }
+  if (tEnc < 0) { tEnc = 3; const tw = agora() / 1000, ci0 = Math.floor(x / 64), cj0 = Math.floor(z / 64);
+    for (let ci = ci0 - 1; ci <= ci0 + 1; ci++) for (let cj = cj0 - 1; cj <= cj0 + 1; cj++) {
+      const turno = Math.floor((tw + hash(ci, cj * 5) * 180) / 180), id = `e${ci},${cj},${turno}`; if (encantados.some(e => e.id === id) || encVistos.has(id)) continue;
+      const r = hash(ci * 19 + turno, cj * 23 - turno); if (r > 0.13) continue;
+      const ex = (ci + 0.3 + hash(ci + turno * 3, cj) * 0.4) * 64, ez = (cj + 0.3 + hash(ci, cj + turno * 3) * 0.4) * 64, ue = uso(ex, ez), k = hash(ci * 3 + turno, cj * 3);
+      let tipo = null;
+      if (k < 0.3) tipo = "saci"; else if (k < 0.55 && noite && (ue === 2 || ue === 1)) tipo = "luz"; else if (k < 0.75 && noite && ue === 1) tipo = "pegadas"; else if (k < 0.9 && noite && T.ind.solo < 50) tipo = "corposeco";
+      if (tipo) { encVistos.add(id); const e = criarEncantado(tipo, ex, ez); e.id = id; e.vida = 170; } } }
   for (let i = encantados.length - 1; i >= 0; i--) {
     const e = encantados[i], d = Math.hypot(e.x - x, e.z - z); e.vida -= dt;
-    if (e.tipo === "saci") { e.o.getObjectByName("gira").rotation.y += dt * 9; const alvoX = e.item ? e.x + (e.x - x) : x, alvoZ = e.item ? e.z + (e.z - z) : z, dir = Math.atan2(alvoX - e.x, alvoZ - e.z), v = e.item ? 5.5 : 3.4;
+    if (e.tipo === "saci" && d > 18 && !e.item) { e.o.getObjectByName("gira").rotation.y += dt * 9; }
+    else if (e.tipo === "saci") { e.o.getObjectByName("gira").rotation.y += dt * 9; const alvoX = e.item ? e.x + (e.x - x) : x, alvoZ = e.item ? e.z + (e.z - z) : z, dir = Math.atan2(alvoX - e.x, alvoZ - e.z), v = e.item ? 5.5 : 3.4;
       e.x += Math.sin(dir) * v * dt; e.z += Math.cos(dir) * v * dt;
       if (!e.item && d < 1.4) { const op = Object.keys(G.inv).filter(k => ITENS[k].t !== "ferr"); if (op.length) { const k = op[Math.floor(Math.random() * op.length)]; tirar(k, 1); e.item = k; som("erro"); causo("saci"); aviso(`O redemoinho levou: <b>${ITENS[k].n}</b>!`, "causo", 3); } else e.vida = 0; } }
     if (e.tipo === "luz") { e.o.position.y = chao(e.x, e.z) + 1.3 + Math.sin(t * 2 + i) * 0.4; if (d < 9) { const dir = Math.atan2(e.x - x, e.z - z); e.x += Math.sin(dir) * 3 * dt; e.z += Math.cos(dir) * 3 * dt; e.seguido = (e.seguido || 0) + dt; }
       if (e.seguido > 6 && !e.pegou) { e.pegou = true; causo("luz"); G.vida.animo -= 15; $("#bussola").classList.add("girando"); setTimeout(() => $("#bussola").classList.remove("girando"), 15000); e.vida = 3; } }
+    if (e.remoto && !e.contou && d < 10) { e.contou = true; causo(e.tipo === "anhanga" ? "anhanga" : e.tipo); }
     if (e.tipo === "anhanga") { e.o.lookAt(x, e.o.position.y, z); e.o.children.forEach(c => c.material && (c.material.opacity = Math.min(1, e.vida / 3))); }
-    if (e.tipo === "corposeco") { const dir = Math.atan2(x - e.x, z - e.z); if (d > 1.5) { e.x += Math.sin(dir) * 1.2 * dt; e.z += Math.cos(dir) * 1.2 * dt; } else if (!e.pegou) { e.pegou = true; causo("corposeco"); ferir(2, "o susto do Corpo-Seco"); e.vida = 2; } if (!noite) e.vida = 0; }
+    if (e.tipo === "corposeco") { const dir = Math.atan2(x - e.x, z - e.z); if (d > 20) {} else if (d > 1.5) { e.x += Math.sin(dir) * 1.2 * dt; e.z += Math.cos(dir) * 1.2 * dt; } else if (!e.pegou) { e.pegou = true; causo("corposeco"); ferir(2, "o susto do Corpo-Seco"); e.vida = 2; } if (!noite) e.vida = 0; }
     if (e.tipo === "pegadas" && !e.avisou && d < 6) { e.avisou = true; causo("curupira"); $("#bussola").classList.add("girando"); setTimeout(() => $("#bussola").classList.remove("girando"), 8000); }
     e.o.position.x = e.x; e.o.position.z = e.z; if (e.tipo !== "luz") e.o.position.y = chao(e.x, e.z);
     if (e.vida <= 0) { if (e.item) { dar(e.item, 1); aviso("O redemoinho se desfez e o item caiu perto de você.", "", 3); } R.cena.remove(e.o); encantados.splice(i, 1); }
   }
 }
-export function cortouNativa(t) { if (G.cont.cortesNativas >= 2 && !encantados.some(e => e.tipo === "anhanga")) { criarEncantado("anhanga", t.x + 6, t.z + 6); causo("anhanga"); G.vida.animo -= 12; } }
+// encantados que surgem por causa de alguém (Anhangá, Mãe-d'água) aparecem também para os outros do mutirão
+function avisarEncantado(tipo, x, z) { if (G.rede && G.rede.tipo !== "local") G.rede.set(`${G.base}/enc/${G.rede.k}`, { tipo, x: Math.round(x), z: Math.round(z), t: G.rede.agora() }).catch(() => {}); }
+export function encantadoRemoto(k, v) { if (!v || !G.rede || k === G.rede.k || G.rede.agora() - v.t > 60000 || encantados.some(e => e.tipo === v.tipo && Math.hypot(e.x - v.x, e.z - v.z) < 10)) return;
+  if (Math.hypot(v.x - G.eu.x, v.z - G.eu.z) > 120) return; const e = criarEncantado(v.tipo, v.x, v.z); e.remoto = true; if (v.tipo === "maedagua") e.vida = 30; }
+export function cortouNativa(t) { if (G.cont.cortesNativas >= 2 && !encantados.some(e => e.tipo === "anhanga")) { avisarEncantado("anhanga", t.x + 6, t.z + 6); criarEncantado("anhanga", t.x + 6, t.z + 6); causo("anhanga"); G.vida.animo -= 12; } }
 function encontroMaeDagua(nx, nz) { if (T.fr < 0.25 || T.fr > 0.8 || encantados.some(e => e.tipo === "maedagua") || T.ind.mata < 55) return; if (G.desc.causo.maedagua && Math.random() > 0.02) return;
-  criarEncantado("maedagua", nx, nz); causo("maedagua"); G.vida.agua = 100; }
+  avisarEncantado("maedagua", nx, nz); criarEncantado("maedagua", nx, nz); causo("maedagua"); G.vida.agua = 100; }
 export function usarEspecial(id, alv) {
   if (id === "peneira") { const s = encantados.find(e => e.tipo === "saci" && Math.hypot(e.x - G.eu.x, e.z - G.eu.z) < 3.5); if (s) { if (s.item) dar(s.item, 1); s.item = null; s.vida = 0; G.desc.causo.saci = 2; som("mag"); aviso("Você pegou o Saci na peneira! Ele devolveu o que levou e deixou o gorro vermelho de lembrança.", "causo", 5); return true; } aviso("Use a peneira num redemoinho do Saci.", "", 2); return true; }
   return false;
@@ -396,3 +425,4 @@ export function passo(dt, t) {
   if ((tMarc -= dt) < 0) { tMarc = 1.5; atualizarMarcas(); }
 }
 export function passoMenu(dt, t) { luzDoDia(0.36, G.eu.x, G.eu.z, 0); }
+export const listaBichos = () => bichos.map(b => [b.id, b.tipo, Math.round(b.x), Math.round(b.z)]);

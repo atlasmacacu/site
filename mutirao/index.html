@@ -69,14 +69,14 @@
 <div id="online" class="tela" hidden>
   <div class="menu-caixa">
     <h2>Mutirão online</h2>
-    <p class="sub">Vários jogadores no mesmo mundo, construindo ao mesmo tempo. É preciso entrar em “Quem está jogando?” no site.</p>
+    <p class="sub">Crie um servidor para a turma e passe o código: todos jogam no mesmo mundo, ao mesmo tempo. É preciso entrar em “Quem está jogando?” no site.</p>
     <div class="caixa-on">
-      <h3>Entrar num mundo</h3>
+      <h3>Entrar num servidor</h3>
       <div class="linha-in"><input id="on-cod" maxlength="6" placeholder="CÓDIGO" autocapitalize="characters"><button id="on-entrar" class="bt azul">Entrar</button></div>
     </div>
     <div class="caixa-on">
-      <h3>Criar um mundo novo</h3>
-      <div class="linha-in"><input id="on-nome" maxlength="30" placeholder="Nome do mundo (ex.: Turma 701)"><button id="on-criar" class="bt verde">Criar</button></div>
+      <h3>Criar servidor</h3>
+      <div class="linha-in"><input id="on-nome" maxlength="30" placeholder="Nome do servidor (ex.: Turma 701)"><button id="on-criar" class="bt verde">Criar servidor</button></div>
     </div>
     <div id="on-meus"></div>
     <p id="on-msg" class="aviso-txt"></p>
@@ -140,7 +140,7 @@
   <canvas id="minimapa" hidden></canvas>
   <div id="dano"></div><div id="flash"></div><div id="lente"></div>
   <div id="esferas-hud"></div>
-  <div id="emotes"><button data-e="Oi!">Oi!</button><button data-e="Vem cá!">Vem cá!</button><button data-e="Ajuda!">Ajuda!</button><button data-e="Boa!">Boa!</button></div>
+  <div id="emotes" hidden></div>
   <div id="sala-info"></div>
   <div id="barra-itens"></div>
   <div id="peso"></div>
@@ -149,6 +149,7 @@
     <button id="h-mapa" title="Mapa (M)">Mapa</button>
     <button id="h-album" title="Álbum (L)">Álbum</button>
     <button id="h-camera" title="Câmera (C ou F5)">Câmera</button>
+    <button id="h-msg" title="Mensagens rápidas para a turma (T)" hidden>Mensagens</button>
     <button id="h-menu" title="Menu">Menu</button>
   </div>
   <!-- toque -->

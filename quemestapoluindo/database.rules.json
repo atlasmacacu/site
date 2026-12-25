@@ -132,7 +132,19 @@
           "e": {
             "$k": {
               ".write": "auth != null && $k.beginsWith(auth.uid)",
-              ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 20)"
+              ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 40)"
+            }
+          },
+          "enc": {
+            "$k": {
+              ".write": "auth != null && $k.beginsWith(auth.uid)",
+              ".validate": "!newData.exists() || (newData.child('tipo').isString() && newData.child('tipo').val().length <= 20 && newData.child('x').isNumber() && newData.child('z').isNumber())"
+            }
+          },
+          "turma": {
+            "$k": {
+              ".write": "auth != null && $k.beginsWith(auth.uid)",
+              ".validate": "!newData.exists() || newData.hasChildren()"
             }
           },
           "b": {

@@ -10,6 +10,8 @@ import { desenharMapa } from "./mapa2d.js";
 import { fichaHTML, dicaObra } from "./obra.js";
 import { aplicarVolumes } from "./ambiente.js";
 import { htmlRanking } from "./nuvem.js";
+import { htmlTurma } from "./turma.js";
+let modoMis = "minhas";
 import { OPC, avatarPadrao, montarAvatar, animarAvatar, ferramentaNaMao } from "./avatar.js";
 import { icone } from "./icones.js";
 import { G, $, esc, aviso, som, dar, tirar, tem, peso, CAP, itemSel, salvarEu, salvarPerfil, mundoSet, indicesBacia, toast, tecla } from "./estado.js";
@@ -39,7 +41,7 @@ function desenharLogo() {
 }
 export function iniciarUI(handlers) {
   H = handlers;
-  try { if (localStorage.getItem("mm_eu_SOLO")) $("#b-solo").textContent = "Continuar meu mundo"; } catch {}
+  try { if (Object.keys(localStorage).some(k => k.startsWith("mm_eu_") && k.endsWith("SOLO"))) $("#b-solo").textContent = "Continuar meu mundo"; } catch {}
   $("#b-solo").onclick = () => { if (!G.nome) return abrirPerso(true); H.entrarSolo(); };
   $("#b-online").onclick = () => { if (!G.nome) return abrirPerso(false, "online"); abrirOnline(); };
   $("#b-perso").onclick = () => abrirPerso();
@@ -49,7 +51,7 @@ export function iniciarUI(handlers) {
   addEventListener("mm-toast", e => toast(e.detail, 3));
   document.querySelectorAll("[data-volta]").forEach(b => b.onclick = () => mostrar(b.dataset.volta));
   $("#on-entrar").onclick = async () => { const c = $("#on-cod").value.trim().toUpperCase(); if (c.length < 5) return msgOn("Digite o código de 5 letras."); msgOn("Entrando…"); try { await H.entrarOnline(c); lembrarMundo(c); } catch (e) { msgOn(e.message || String(e)); } };
-  $("#on-criar").onclick = async () => { msgOn("Criando o mundo…"); try { const c = await H.criarOnline($("#on-nome").value.trim()); lembrarMundo(c, $("#on-nome").value.trim()); } catch (e) { msgOn(e.message || String(e)); } };
+  $("#on-criar").onclick = async () => { msgOn("Criando o servidor…"); try { const c = await H.criarOnline($("#on-nome").value.trim()); lembrarMundo(c, $("#on-nome").value.trim()); } catch (e) { msgOn(e.message || String(e)); } };
   $("#on-cod").addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
   // HUD
   $("#h-mochila").onclick = () => abrirPainel("mochila");
@@ -59,7 +61,7 @@ export function iniciarUI(handlers) {
   $("#missao-hud").onclick = () => abrirPainel("missoes");
   $("#h-menu").onclick = () => abrirPainel("menu");
   $("#bacia-mini").onclick = () => abrirPainel("bacia");
-  document.querySelectorAll("#emotes button").forEach(b => b.onclick = () => emote(b.dataset.e));
+  montarMensagens();
   document.querySelectorAll(".abas button[data-aba]").forEach(b => b.onclick = () => abrirPainel(b.dataset.aba, estacaoAtual));
   document.querySelectorAll("[data-fecha]").forEach(b => b.onclick = () => fecharTudo());
   addEventListener("mm-inv", () => { barra(); if (!$("#painel").hidden && (abaAtual === "mochila" || abaAtual === "fazer" || abaAtual === "bau" || abaAtual === "feira")) desenharAba(); });
@@ -75,7 +77,7 @@ function abrirOnline() {
   if (window.MM_PREVIA) msgOn("Prévia: o mutirão funciona entre abas deste mesmo navegador. Online de verdade, só depois de publicado.");
   else if (!j && !new URLSearchParams(location.search).has("local")) msgOn("Para jogar online, entre com a sua conta em “Quem está jogando?” (no topo do site).");
   let l = []; try { l = JSON.parse(localStorage.getItem("mm_mundos") || "[]"); } catch {}
-  $("#on-meus").innerHTML = l.length ? "<h3>Mundos em que você já jogou</h3>" + l.map(m => `<div class="mundo"><span><b>${esc(m.n)}</b><br>código ${esc(m.c)}</span><button class="bt azul" data-c="${esc(m.c)}">Entrar</button></div>`).join("") : "";
+  $("#on-meus").innerHTML = l.length ? "<h3>Servidores em que você já jogou</h3>" + l.map(m => `<div class="mundo"><span><b>${esc(m.n)}</b><br>código ${esc(m.c)}</span><button class="bt azul" data-c="${esc(m.c)}">Entrar</button></div>`).join("") : "";
   $("#on-meus").querySelectorAll("button").forEach(b => b.onclick = () => { $("#on-cod").value = b.dataset.c; $("#on-entrar").click(); });
 }
 
@@ -98,7 +100,7 @@ function montarOpcoes() {
 }
 
 // ---------------- jogo ----------------
-export function mostrarJogo() { for (const t of telas) $("#" + t).hidden = true; $("#hud").hidden = false; document.body.classList.add("jogando"); $("#girar").hidden = false; barra(); esferasHud(); trocouItem(); }
+export function mostrarJogo() { for (const t of telas) $("#" + t).hidden = true; $("#hud").hidden = false; mostrarMensagens(); document.body.classList.add("jogando"); $("#girar").hidden = false; barra(); esferasHud(); trocouItem(); }
 export function barra() {
   const el = $("#barra-itens"); el.innerHTML = "";
   for (let i = 0; i < 9; i++) { const id = G.barra[i], d = document.createElement("div"); d.className = "slot" + (i === G.sel ? " sel" : "");
@@ -122,8 +124,8 @@ export function hud() {
   const yawGraus = ((-G.eu.yaw * 180 / Math.PI) % 360 + 360) % 360; let fita = "";
   for (let r = -1; r <= 1; r++) for (let i = 0; i < 8; i++) fita += `<span class="${i % 2 ? "" : "c"}">${DIRS[i]}</span>`;
   const fx = $("#bussola-fita"); if (!fx.dataset.ok) { fx.innerHTML = fita; fx.dataset.ok = 1; } fx.style.left = `calc(50% - ${(yawGraus / 45 + 8) * 30 + 15}px)`;
-  const marcas = []; if (G.alvoMapa) marcas.push([...G.alvoMapa, "destino"]); if (G.alvoMissao) marcas.push([...G.alvoMissao, "missao"]); if (G.casa) marcas.push([G.casa[0], G.casa[2], "casa"]); if (G.roca) marcas.push([G.roca[0], G.roca[1], "roca"]);
-  $("#bussola-marcas").innerHTML = marcas.map(([x, z, c]) => { const d = angAlvo(x, z, yawGraus), dist = Math.hypot(x - G.eu.x, z - G.eu.z); if (Math.abs(d) > 100 || (c !== "missao" && c !== "destino" && dist < 6)) return ""; return `<i class="bm ${c}" style="left:calc(50% + ${d / 45 * 30}px)" title="${Math.round(dist * 4)} m"></i>`; }).join("");
+  const marcas = []; G.pings = G.pings.filter(p => p.ate > Date.now()); for (const p of G.pings) marcas.push([p.x, p.z, "ping"]); if (G.alvoMapa) marcas.push([...G.alvoMapa, "destino"]); if (G.alvoMissao) marcas.push([...G.alvoMissao, "missao"]); if (G.casa) marcas.push([G.casa[0], G.casa[2], "casa"]); if (G.roca) marcas.push([G.roca[0], G.roca[1], "roca"]);
+  $("#bussola-marcas").innerHTML = marcas.map(([x, z, c]) => { const d = angAlvo(x, z, yawGraus), dist = Math.hypot(x - G.eu.x, z - G.eu.z); if (Math.abs(d) > 100 || (c !== "missao" && c !== "destino" && c !== "ping" && dist < 6)) return ""; return `<i class="bm ${c}" style="left:calc(50% + ${d / 45 * 30}px)" title="${Math.round(dist * 4)} m"></i>`; }).join("");
   if (G.alvoMapa && Math.hypot(G.alvoMapa[0] - G.eu.x, G.alvoMapa[1] - G.eu.z) < 12) { G.alvoMapa = null; aviso("Você chegou ao ponto marcado no mapa.", "bom", 2); }
   // lugar e rio
   const loc = localidadeMaisProxima(G.eu.x, G.eu.z), m = Math.round(altitude(G.eu.x, G.eu.z));
@@ -134,7 +136,7 @@ export function hud() {
   const p = NPC.perto() || DES.perto() || pertoInteresse(); let t = p ? p.txt : "";
   if (!t) { const a = mira(); if (a) t = (a.n && dicaObra(a.x + a.n[0], a.y + a.n[1], a.z + a.n[2])) || descAlvo(a); if (!t || !a) { const w = H.raioAgua && H.raioAgua(); if (w) { const q = DES.qualidadeAgua(w.x, w.z, T.ind.agua); DES.viuAgua(w.x, w.z, q); t = `Água <b class="q-${q.rot === "poluída" ? "pol" : q.rot}">${q.rot}</b> · ${esc(q.motivo)}`; } } }
   $("#alvo-txt").innerHTML = tecla(t);
-  const n = G.outros.size; $("#sala-info").innerHTML = G.rede && G.rede.tipo !== "local" ? `Mundo <b>${esc(G.info && G.info.nome)}</b> · código <b>${G.cod}</b> · ${n + 1} no mutirão` : "";
+  const n = G.outros.size; $("#sala-info").innerHTML = G.rede && G.rede.tipo !== "local" ? `Servidor <b>${esc(G.info && G.info.nome)}</b> · código <b>${G.cod}</b> · ${n + 1} no mutirão` : "";
   $("#hud").classList.toggle("binoculo", !!G.binoculo);
 }
 function descAlvo(a) {
@@ -258,13 +260,16 @@ function fazer(r) {
 }
 let capAberto = null;
 function abaMissoes(C) {
+  const abas = `<div class="mis-abas"><button data-m="minhas" class="${modoMis === "minhas" ? "ativa" : ""}">Minhas missões</button><button data-m="turma" class="${modoMis === "turma" ? "ativa" : ""}">Missões da turma</button></div>`;
+  if (modoMis === "turma") { C.innerHTML = abas + htmlTurma(); C.querySelectorAll(".mis-abas button").forEach(b => b.onclick = () => { modoMis = b.dataset.m; abaMissoes(C); }); return; }
   const feitas = MISSOES.filter(m => G.missoes[m.id]).length, at = missaoAtual(); if (capAberto === null) capAberto = at ? at.cap : 0;
-  C.innerHTML = `<div class="mis-topo"><b>${feitas} de ${MISSOES.length} missões</b><div class="alb-bar"><i style="width:${Math.round(feitas / MISSOES.length * 100)}%"></i></div><span class="sub">Cada missão dá moedas para a feira. A bússola mostra um losango dourado quando a missão tem um lugar.</span></div>` +
+  C.innerHTML = abas + `<div class="mis-topo"><b>${feitas} de ${MISSOES.length} missões</b><div class="alb-bar"><i style="width:${Math.round(feitas / MISSOES.length * 100)}%"></i></div><span class="sub">Cada missão dá moedas para a feira. A bússola mostra um losango dourado quando a missão tem um lugar.</span></div>` +
     CAPS.map((c, i) => { const ms = MISSOES.filter(m => m.cap === i), f = ms.filter(m => G.missoes[m.id]).length;
       return `<div class="cap ${capAberto === i ? "aberto" : ""} ${f === ms.length ? "completo" : ""}"><button class="cap-tit" data-c="${i}"><span>Capítulo ${i + 1}</span><b>${esc(c.n)}</b><small>${f}/${ms.length}</small></button>${capAberto === i ? `<p class="sub">${esc(c.intro)}</p>` + ms.map(m => { const [a, b] = progresso(m, { T }); const ok = !!G.missoes[m.id];
         return `<div class="missao ${ok ? "feita" : ""} ${at && at.id === m.id ? "atual" : ""}"><b>${ok ? "✓ " : ""}${esc(m.n)}</b>${esc(tecla(m.txt))}${!ok && b > 1 ? `<div class="pr"><i style="width:${Math.round(Math.min(1, a / b) * 100)}%"></i><span>${a.toLocaleString("pt-BR")} / ${b.toLocaleString("pt-BR")}</span></div>` : ""}</div>`; }).join("") : ""}</div>`; }).join("") +
     `<div class="grupo-est">Geoesferas</div>` + Object.entries(ESFERAS).map(([k, e]) => `<div class="missao ${G.esferas[k] ? "feita" : ""}"><b>${e.n}${G.esferas[k] ? " · acordada" : " · dormindo"}</b>${G.esferas[k] ? esc(e.poder) : "Para despertar: " + esc(e.desperta)}</div>`).join("");
   C.querySelectorAll(".cap-tit").forEach(b => b.onclick = () => { capAberto = capAberto === +b.dataset.c ? -1 : +b.dataset.c; abaMissoes(C); });
+  C.querySelectorAll(".mis-abas button").forEach(b => b.onclick = () => { modoMis = b.dataset.m; abaMissoes(C); });
   if (G.obra) { const b = document.createElement("button"); b.className = "bt amarelo"; b.textContent = "Ficha da obra (réplica do Casarão)"; b.style.margin = "8px 0"; b.onclick = () => abrirCarta({ tipo: "html", html: fichaHTML() }); C.querySelector(".mis-topo").appendChild(b); }
 }
 function abaCaderno(C) {
@@ -307,12 +312,12 @@ function abaMenu(C) {
     <button class="bt" data-a="perso">Trocar meu personagem</button>
     <button class="bt" data-a="casa">Voltar para casa${G.casa ? " (gasta energia)" : " (sem cama ainda)"}</button>
     <button class="bt" data-a="como">Como jogar</button>
-    <button class="bt" data-a="sair">Sair do mundo</button></div>
+    <button class="bt" data-a="sair">${G.cod && G.cod !== "SOLO" ? "Sair do servidor" : "Sair do mundo"}</button></div>
     <div class="ajustes"><label>Sensibilidade da câmera <input type="range" min="0.4" max="2" step="0.1" value="${G.cfg.sens || 1}" id="aj-sens"></label>
     <label>Música <input type="range" min="0" max="1" step="0.05" value="${G.cfg.musica ?? 0.35}" id="aj-mus"></label>
     <label>Sons do lugar (rio, chuva, bichos) <input type="range" min="0" max="1" step="0.05" value="${G.cfg.amb ?? 0.6}" id="aj-amb"></label>
     <label class="chk"><input type="checkbox" id="aj-mini" ${G.cfg.minimapa ? "checked" : ""}> Minimapa no canto (tecla N)</label></div>
-    <p class="sub" style="text-align:center">${G.rede && G.rede.tipo !== "local" ? `Código deste mundo: <b>${G.cod}</b>` : "Mundo solo, guardado neste aparelho."}${G.residencia ? ` · Você mora em <b>${esc(G.residencia)}</b>.` : ""}<br>Teclas: W A S D andar · Shift correr · Ctrl agachar · mouse olhar · clique quebrar · clique direito usar · E mexer e conversar · Q girar · C ou F5 câmera · M mapa · L álbum · Tab mochila.</p>`;
+    <p class="sub" style="text-align:center">${G.rede && G.rede.tipo !== "local" ? `Código do servidor: <b>${G.cod}</b>` : "Mundo solo, guardado neste aparelho."}${G.residencia ? ` · Você mora em <b>${esc(G.residencia)}</b>.` : ""}<br>Teclas: W A S D andar · Shift correr · Ctrl agachar · mouse olhar · clique quebrar · clique direito usar · E mexer e conversar · Q girar · C ou F5 câmera · M mapa · L álbum · Tab mochila.</p>`;
   $("#aj-sens").oninput = e => { G.cfg.sens = +e.target.value; salvarPerfil(); };
   $("#aj-mus").oninput = e => { G.cfg.musica = +e.target.value; aplicarVolumes(); salvarPerfil(); };
   $("#aj-amb").oninput = e => { G.cfg.amb = +e.target.value; aplicarVolumes(); salvarPerfil(); };
@@ -349,7 +354,7 @@ function abaFeira(C) {
   const compra = Object.keys(FEIRA.compra).filter(k => tem(k));
   if (!compra.length) C.insertAdjacentHTML("beforeend", "<p class='sub'>Você não tem nada que a feira compre. Colha a roça, faça farinha, goiabada, tijolos…</p>");
   for (const k of compra) { const p = FEIRA.compra[k], d = document.createElement("div"); d.className = "receita"; d.appendChild(icone(k, 64)); d.insertAdjacentHTML("beforeend", `<div class="r-txt"><b>${esc(ITENS[k].n)}</b> (${G.inv[k]})<small>paga ${p} moeda${p > 1 ? "s" : ""}</small></div><button class="bt">Vender 1</button>`);
-    d.querySelector("button").onclick = () => { if (!tirar(k)) return; G.moedas += p; som("ok"); desenharAba(); }; C.appendChild(d); }
+    d.querySelector("button").onclick = () => { if (!tirar(k)) return; G.moedas += p; G.cont.vendas = (G.cont.vendas || 0) + 1; som("ok"); desenharAba(); }; C.appendChild(d); }
 }
 
 // ---------------- cartas (placas do Atlas, patrimônios) ----------------
@@ -376,6 +381,7 @@ function marcasMapa(esc2, comNomes = true) {
   if (G.casa) L.push({ x: G.casa[0], z: G.casa[2], forma: "casa", cor: "#fbf6ea", tam: 7, txt: comNomes && esc2 > 0.2 ? "casa" : "" });
   if (G.alvoMissao) L.push({ x: G.alvoMissao[0], z: G.alvoMissao[1], forma: "estrela", cor: "#ffd23b", tam: 9 });
   if (G.alvoMapa) L.push({ x: G.alvoMapa[0], z: G.alvoMapa[1], forma: "x", cor: "#ff4a4a", tam: 7 });
+  for (const p of G.pings || []) if (p.ate > Date.now()) L.push({ x: p.x, z: p.z, forma: "estrela", cor: "#ff8fd0", tam: 8, txt: comNomes ? `${p.nome}: ${p.m.replace("📍 ", "")}` : "" });
   L.push({ tipo: "eu", x: G.eu.x, z: G.eu.z, rot: -G.eu.yaw });
   return L;
 }
@@ -423,7 +429,7 @@ function placaNome(txt) { const c = document.createElement("canvas"); c.width = 
 export function outroMeta(k, v) {
   if (G.rede && k === G.rede.k) return;
   let o = G.outros.get(k);
-  if (!v) { if (o) { R.cena.remove(o.g); G.outros.delete(k); aviso(`${esc(o.nome)} saiu do mundo.`, "", 2); } return; }
+  if (!v) { if (o) { R.cena.remove(o.g); G.outros.delete(k); aviso(`${esc(o.nome)} saiu do servidor.`, "", 2); } return; }
   let av; try { av = JSON.parse(v.av); } catch { av = avatarPadrao(); }
   if (!o) { o = { nome: v.nome, g: null, p: null, alvo: null, ultI: "" }; G.outros.set(k, o); if (G.jogando) aviso(`<b>${esc(v.nome)}</b> entrou no mutirão!`, "bom", 3); }
   if (o.g) R.cena.remove(o.g); o.nome = v.nome; o.g = montarAvatar(av); o.g.add(placaNome(v.nome)); o.g.visible = !!o.p; R.cena.add(o.g); o.ultI = "";
@@ -439,10 +445,31 @@ function nivelAguaSimples(p) { return false; }
 const balaoT = new Map();
 export function outroEmote(k, v) {
   const quem = G.rede && k === G.rede.k ? { g: G.boneco, nome: G.nome } : G.outros.get(k); if (!quem || !quem.g || G.rede.agora() - v.t > 8000) return;
+  if (v.x != null && k !== G.rede.k) { G.pings = G.pings.filter(p => p.k !== k); G.pings.push({ k, x: v.x, z: v.z, nome: quem.nome || "Colega", m: v.m, ate: Date.now() + 45000 }); }
   const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d"); x.font = "bold 30px Nunito, sans-serif"; const w = x.measureText(v.m).width + 30; x.fillStyle = "#fbf6ea"; x.strokeStyle = "#1d2a22"; x.lineWidth = 4; x.beginPath(); x.roundRect((256 - w) / 2, 6, w, 46, 20); x.fill(); x.stroke(); x.fillStyle = "#1d2a22"; x.textAlign = "center"; x.fillText(v.m, 128, 40);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(2, 0.5, 1); s.position.y = 2.75; s.renderOrder = 11; quem.g.add(s);
   if (balaoT.has(k)) { const [old, tm] = balaoT.get(k); quem.g.remove(old); clearTimeout(tm); }
   balaoT.set(k, [s, setTimeout(() => { quem.g.remove(s); balaoT.delete(k); }, 4000)]);
   if (k !== G.rede.k) aviso(`<b>${esc(quem.nome)}</b>: ${esc(v.m)}`, "", 3);
 }
-function emote(m) { if (!G.rede) return; G.rede.set(`${G.base}/e/${G.rede.k}`, { m, t: G.rede.agora() }); }
+// mensagens rápidas (sem chat livre, para a segurança das crianças). As que têm 📍 marcam o lugar na bússola e no mapa da turma.
+const MSGS = [
+  ["Conversa", ["Oi!", "Tchau!", "Obrigado!", "Boa!", "Espera aí!", "Vamos juntos?", "Bom trabalho, turma!", "Desculpa!"]],
+  ["Chamar", ["📍 Vem cá!", "📍 Me segue!", "📍 Ajuda!", "📍 Achei!"]],
+  ["Natureza", ["📍 Aqui tem lixo!", "📍 Achei um bicho!", "📍 Cuidado: cobra!", "📍 Achei frutas!", "📍 Olha a placa do Atlas!", "📍 Água limpa aqui!", "📍 Água poluída aqui!"]],
+  ["Perigo", ["📍 Fogo! Tragam água!", "Vem chuva forte!", "Saiam da beira do rio!", "📍 Terra pelada: vamos plantar!"]],
+  ["Roça e obra", ["📍 Vamos plantar aqui!", "📍 Vamos construir aqui!", "Preciso de madeira", "Preciso de pedra", "Tenho comida para dividir", "📍 Deixei no baú"]],
+  ["Eu", ["Tô com fome", "Tô com sede", "Tô cansado", "Vou pra casa", "Já volto!", "Missão cumprida!"]],
+];
+function montarMensagens() {
+  const box = $("#emotes"); if (!box) return;
+  box.innerHTML = `<div class="msg-topo"><b>Mensagens para a turma</b><button class="fechar-msg" aria-label="Fechar">×</button></div>` + MSGS.map(([g, l]) => `<div class="msg-g"><small>${g}</small><div>${l.map(m => `<button data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div></div>`).join("") + `<p class="sub">📍 = marca o lugar onde você está na bússola e no mapa dos colegas.</p>`;
+  box.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { emote(b.dataset.m); box.hidden = true; });
+  box.querySelector(".fechar-msg").onclick = () => box.hidden = true;
+  const bt = $("#h-msg"); if (bt) bt.onclick = () => { box.hidden = !box.hidden; if (document.pointerLockElement) document.exitPointerLock(); };
+  addEventListener("keydown", e => { if (e.code === "KeyT" && G.jogando && !aberto() && mundoTurma()) { box.hidden = !box.hidden; if (!box.hidden && document.pointerLockElement) document.exitPointerLock(); } });
+}
+const mundoTurma = () => !!(G.rede && G.cod && G.cod !== "SOLO");
+export function mostrarMensagens() { const b = $("#h-msg"); if (b) b.hidden = !mundoTurma(); }
+G.pings = [];
+function emote(m) { if (!G.rede) return; const p = m.startsWith("📍") ? { x: Math.round(G.eu.x), z: Math.round(G.eu.z) } : {}; G.rede.set(`${G.base}/e/${G.rede.k}`, { m: m.slice(0, 40), t: G.rede.agora(), ...p }); }
