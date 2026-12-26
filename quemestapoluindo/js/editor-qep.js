@@ -215,7 +215,7 @@ function formMapa(el) {
     <canvas id="mp-cv" style="width:100%;border:2px solid #1d1d1b;touch-action:none;cursor:grab"></canvas><div id="mp-info" class="ed-caixa"><small>Nenhum pino selecionado.</small></div>`;
   const cv = el.querySelector("#mp-cv"), W = cv.clientWidth || 600; cv.width = W * 2; cv.height = W * 2 * 0.98; cv.style.height = W * 0.98 + "px";
   const c = cv.getContext("2d"), DW = 1000, DH = 978.4;
-  if (!MAPA.img) { MAPA.img = new Image(); MAPA.img.src = "../expedicao/mapa/textura.jpg?v=7"; MAPA.img.onload = () => des(); }
+  if (!MAPA.img) { MAPA.img = new Image(); MAPA.img.src = "../expedicao/mapa/textura.jpg?v=8"; MAPA.img.onload = () => des(); }
   if (MAPA.foco) { const p = pegar(MAPA.foco.split("/").map(x => /^\d+$/.test(x) ? +x : x)); if (p) { MAPA.cx = p.x; MAPA.cz = p.z; MAPA.zoom = 5; MAPA.sel = MAPA.foco; } MAPA.foco = null; }
   const esc_ = () => cv.width / DW * MAPA.zoom, aTela = (x, z) => [(x - MAPA.cx) * esc_() + cv.width / 2, (z - MAPA.cz) * esc_() + cv.height / 2], aMapa = (sx, sy) => [(sx - cv.width / 2) / esc_() + MAPA.cx, (sy - cv.height / 2) / esc_() + MAPA.cz];
   const ponto = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };

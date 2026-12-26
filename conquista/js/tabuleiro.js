@@ -49,7 +49,7 @@ export async function iniciar(canvas, opcoes = {}, progresso = () => {}) {
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.set([a, c, b, b, c, d], n); n += 6; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeVertexNormals();
   progresso(0.5, "pintando o papel");
-  const [img, det] = await Promise.all([carregarImg(BASE + "mapa/textura.jpg?v=7"), carregarImg(BASE + "mapa/detalhe.png")]);
+  const [img, det] = await Promise.all([carregarImg(BASE + "mapa/textura.jpg?v=8"), carregarImg(BASE + "mapa/detalhe.png")]);
   const tex = new THREE.Texture(img); tex.needsUpdate = true; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const tdet = new THREE.Texture(det); tdet.needsUpdate = true; tdet.wrapS = tdet.wrapT = THREE.RepeatWrapping;
   T.limite = pathDe(window.CQ_LIMITE, k);

@@ -198,7 +198,7 @@ export async function carregarMapa(canvas, aoProgresso) {
   const idx = new Uint32Array((GW - 1) * (GH - 1) * 6); let q = 0;
   for (let j = 0; j < GH - 1; j++) for (let i = 0; i < GW - 1; i++) { const a = j * GW + i, b = a + 1, c = a + GW, d = c + 1; idx.set([a, c, b, b, c, d], q); q += 6; }
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeVertexNormals();
-  const [tex, det] = await Promise.all([baixar("mapa/textura.jpg?v=7", 2126727).then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b))), baixar("mapa/detalhe.png", 45000).then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b)))]);
+  const [tex, det] = await Promise.all([baixar("mapa/textura.jpg?v=8", 1681549).then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b))), baixar("mapa/detalhe.png", 45000).then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b)))]);
   TEXTURA_URL.v = tex.image;
   await etapa("pintando o mapa");
   DET = det; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); det.wrapS = det.wrapT = THREE.RepeatWrapping;
