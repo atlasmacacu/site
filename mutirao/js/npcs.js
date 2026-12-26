@@ -193,13 +193,12 @@ function lerPlaca(loc) {
 function onibus(locPonto) {
   const lista = Object.keys(G.desc.loc).filter(l => M.D.locs.some(q => q.n === l)).sort((a, b) => a.localeCompare(b, "pt"));
   const casa = G.casa ? `<button class="bt verde" data-v="__casa">Minha casa${G.residencia ? " (" + esc(G.residencia) + ")" : ""}</button>` : "";
-  carta && carta({ tipo: "html", html: `<div class="carta-tipo">Ponto de ônibus</div><div class="carta-tit">Para onde?</div><p class="sub">Cada viagem custa 1 moeda. Você tem ${G.moedas}. Só dá para ir às localidades que você já visitou.</p><div class="viagens">${casa}${lista.map(l => `<button class="bt" data-v="${esc(l)}">${esc(l)}</button>`).join("")}</div>` });
+  carta && carta({ tipo: "html", html: `<div class="carta-tipo">Ponto de ônibus</div><div class="carta-tit">Para onde?</div><p class="sub">O verdinho é <b>tarifa zero</b>: de graça para toda a população, porque transporte é um direito de todos. Só dá para ir às localidades que você já visitou.</p><div class="viagens">${casa}${lista.map(l => `<button class="bt" data-v="${esc(l)}">${esc(l)}</button>`).join("")}</div>` });
   const corpo = document.querySelector("#carta-corpo"); if (locPonto && corpo) { corpo.insertAdjacentHTML("beforeend", htmlLinhas(locPonto)); const ls = linhasDe(locPonto);
     corpo.querySelectorAll("[data-linha]").forEach(b => b.onclick = () => { document.querySelector("#carta").hidden = true; comecarDirigir(locPonto, ls[+b.dataset.linha]); }); }
   document.querySelectorAll(".viagens button:not([data-linha])").forEach(b => b.onclick = () => {
-    if (G.moedas < 1) return aviso("Sem moedas para a passagem. Venda algo na feira!", "alerta", 3);
     let x, z; if (b.dataset.v === "__casa") [x, z] = G.casa; else [x, z] = posLoc(b.dataset.v);
-    G.moedas -= 1; G.cont.viagens = (G.cont.viagens || 0) + 1; G.eu.x = x + 1.5; G.eu.z = z + 1.5; G.eu.y = Math.max(chao(x, z), (b.dataset.v === "__casa" ? G.casa[1] : 0)) + 1; G.eu.vy = 0; G.reposicionar = true;
+    G.cont.viagens = (G.cont.viagens || 0) + 1; G.eu.x = x + 1.5; G.eu.z = z + 1.5; G.eu.y = Math.max(chao(x, z), (b.dataset.v === "__casa" ? G.casa[1] : 0)) + 1; G.eu.vy = 0; G.reposicionar = true;
     document.querySelector("#carta").hidden = true; aviso(`Viagem de ônibus até <b>${esc(b.dataset.v === "__casa" ? "sua casa" : b.dataset.v)}</b>.`, "", 3); som("ok"); });
 }
 

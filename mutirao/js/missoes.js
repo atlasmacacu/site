@@ -32,7 +32,7 @@ export const MISSOES = [
   { id: "vizinhos", cap: 1, n: "Conhecer os vizinhos", txt: "Converse com 2 moradores (use E perto deles). Eles sabem muito sobre o lugar.", alvo: x => x.npcPerto(), prog: () => [Math.min(2, n(G.cont.conversas)), 2] },
   { id: "meu_rio", cap: 1, n: "Qual é o meu rio?", txt: "Vá até o rio mais perto da sua casa. Os rios do município correm para as bacias do rio Macacu e do rio Guapiaçu (Atlas).", alvo: x => x.rioPerto(), prog: () => [Math.min(1, n(G.desc.rio)), 1] },
   { id: "verdinho", cap: 1, n: "Motorista do verdinho", txt: "Num ponto de ônibus (E), escolha uma linha em “Ser o motorista do verdinho”, dirija pelas estradas e pare em todos os pontos até o fim da linha.", prog: () => [Math.min(1, c("linhasMotorista")), 1] },
-  { id: "onibus", cap: 1, n: "De ônibus pelo município", txt: "Use um ponto de ônibus (ao lado das placas de entrada) para viajar até outra localidade que você já visitou.", prog: () => [Math.min(1, c("viagens")), 1] },
+  { id: "onibus", cap: 1, n: "De ônibus pelo município", txt: "Use um ponto de ônibus (ao lado das placas de entrada) para viajar de graça (tarifa zero) até outra localidade que você já visitou.", prog: () => [Math.min(1, c("viagens")), 1] },
   { id: "explorar", cap: 1, n: "Conhecer o município", txt: "Visite 5 localidades e leia 5 placas do Atlas (as placas amarelas).", alvo: x => x.placaPerto(), prog: () => [Math.min(5, n(G.desc.loc)) + Math.min(5, n(G.desc.placa)), 10] },
   // 3. água
   { id: "balde", cap: 2, n: "Água do rio", txt: "Mire na água de um rio com o balde vazio e use para encher.", prog: () => [f("encheu"), 1] },

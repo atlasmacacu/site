@@ -1,7 +1,7 @@
 // ===== MUTIRÃO MACACU · O VERDINHO =====
 // O ônibus verde que liga as localidades do município. No ponto de ônibus, dá para pegar o verdinho como
 // passageiro (viagem rápida) ou ser o MOTORISTA: escolher uma linha com 3 paradas, dirigir pelas estradas,
-// parar nos pontos, pegar e deixar passageiros e ganhar moedas. Na estrada o ônibus anda bem; no pasto,
+// parar nos pontos, pegar e deixar passageiros e receber pelo trabalho. O verdinho é tarifa zero: passageiro não paga. Na estrada o ônibus anda bem; no pasto,
 // devagar; na mata e na água não passa. No mutirão online, os colegas veem o verdinho passando.
 import { M, S, classe } from "./mapa.js";
 import { THREE, R, chao } from "./motor.js";
@@ -115,12 +115,12 @@ export function passoOnibus(dt, ctl, solido) {
     hud.innerHTML = `<b>🚌 ${Math.round(Math.abs(b.v) * 6)} km/h</b> · ${naEstrada ? "na estrada" : "fora da estrada (devagar)"}<br>Próxima parada: <b>${esc(pa.loc)}</b> · a ${Math.round(d)} blocos · ${b.passageiros} passageiro(s)`; }
   if (d < 10 && Math.abs(b.v) < 1.2) {
     const desce = Math.min(b.passageiros, 1 + Math.floor(Math.random() * 2)), sobe = b.i < b.paradas.length - 1 ? 1 + Math.floor(Math.random() * 3) : 0;
-    b.passageiros += sobe - desce; const ganho = desce + sobe; b.ganhos += ganho; G.moedas += ganho; G.desc.loc[pa.loc] = 1; som("pegar");
+    b.passageiros += sobe - desce; const ganho = 2; /* pagamento do motorista por parada (a passagem é de graça) */ b.ganhos += ganho; G.moedas += ganho; G.desc.loc[pa.loc] = 1; som("pegar");
     b.i++;
     if (b.i >= b.paradas.length) { const bonus = 5; G.moedas += bonus; b.ganhos += bonus; G.cont.linhasMotorista = (G.cont.linhasMotorista || 0) + 1;
-      fala("Lontrilha", `<b>Fim da linha em ${esc(pa.loc)}!</b> ${desce} passageiro(s) desceram. Você ganhou <b>${b.ganhos} moedas</b> nesta linha. O transporte coletivo leva muita gente gastando menos combustível e poluindo menos.`, 9);
+      fala("Lontrilha", `<b>Fim da linha em ${esc(pa.loc)}!</b> ${desce} passageiro(s) desceram. Você recebeu <b>${b.ganhos} moedas</b> pelo trabalho nesta linha. O verdinho é <b>tarifa zero</b>: ninguém paga passagem. Transporte é um <b>direito social</b>, garantido na Constituição (art. 6º) desde 2015, como a educação e a saúde. Vários municípios do Brasil adotam a tarifa zero para que todo mundo possa ir à escola, ao trabalho, ao posto de saúde e ao lazer, e com mais gente no ônibus há menos carros, menos combustível gasto e menos poluição.`, 9);
       sairDirigir(); return; }
-    aviso(`Parada em <b>${esc(pa.loc)}</b>: ${desce} desceram e ${sobe} subiram (+${ganho} moedas). Próxima parada: <b>${esc(b.paradas[b.i].loc)}</b>.`, "bom", 4);
+    aviso(`Parada em <b>${esc(pa.loc)}</b>: ${desce} desceram e ${sobe} subiram de graça (+${ganho} moedas pelo trabalho). Próxima parada: <b>${esc(b.paradas[b.i].loc)}</b>.`, "bom", 4);
   }
 }
 // câmera atrás do ônibus
@@ -133,5 +133,5 @@ export function cameraOnibus(cam) {
 export const posOnibus = () => bus ? { x: bus.x, y: bus.y, z: bus.z, yaw: bus.yaw, v: bus.v, bloq: bus.bloq, cl: classe(bus.x, bus.z) } : null;
 export function htmlLinhas(loc) {
   const ls = linhasDe(loc); if (!ls.length) return "";
-  return `<h4>Ser o motorista do verdinho</h4><p class="sub">Dirija o ônibus verde por uma linha, pare nos pontos e ganhe moedas com os passageiros.</p><div class="viagens">${ls.map((l, i) => `<button class="bt amarelo" data-linha="${i}">${esc(loc)} → ${l.map(esc).join(" → ")}</button>`).join("")}</div>`;
+  return `<h4>Ser o motorista do verdinho</h4><p class="sub">Dirija o ônibus verde por uma linha, pare nos pontos e leve os passageiros de graça (tarifa zero). O motorista recebe moedas pelo trabalho.</p><div class="viagens">${ls.map((l, i) => `<button class="bt amarelo" data-linha="${i}">${esc(loc)} → ${l.map(esc).join(" → ")}</button>`).join("")}</div>`;
 }
