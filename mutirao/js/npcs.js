@@ -6,7 +6,7 @@ import { ID } from "./blocos.js";
 import { CAUSOS } from "./itens.js";
 import { G, $, esc, aviso, fala, som, dar, tem, salvarEu } from "./estado.js";
 import { montarAvatar, animarAvatar } from "./avatar.js";
-import { htmlLinhas, linhasDe, comecarDirigir, modeloVerdinho } from "./onibus.js";
+import { htmlLinhas, linhasDe, comecarDirigir, modeloVerdinho, conversaNoPonto, acertosTransporte, PERGUNTAS_TRANSPORTE } from "./onibus.js";
 
 const P = (pele, cabelo, corCabelo, camisa, baixo, corBaixo, chapeu = "nenhum", corChapeu = "#e04b3c") => ({ pele, cabelo, corCabelo, camisa, baixo, corBaixo, chapeu, corChapeu });
 export const NPCS = [
@@ -194,9 +194,12 @@ function onibus(locPonto) {
   const lista = Object.keys(G.desc.loc).filter(l => M.D.locs.some(q => q.n === l)).sort((a, b) => a.localeCompare(b, "pt"));
   const casa = G.casa ? `<button class="bt verde" data-v="__casa">Minha casa${G.residencia ? " (" + esc(G.residencia) + ")" : ""}</button>` : "";
   carta && carta({ tipo: "html", html: `<div class="carta-tipo">Ponto de ônibus</div><div class="carta-tit">Para onde?</div><p class="sub">O verdinho é <b>tarifa zero</b>: de graça para toda a população, porque transporte é um direito de todos. Só dá para ir às localidades que você já visitou.</p><div class="viagens">${casa}${lista.map(l => `<button class="bt" data-v="${esc(l)}">${esc(l)}</button>`).join("")}</div>` });
-  const corpo = document.querySelector("#carta-corpo"); if (locPonto && corpo) { corpo.insertAdjacentHTML("beforeend", htmlLinhas(locPonto)); const ls = linhasDe(locPonto);
+  const corpo = document.querySelector("#carta-corpo");
+  if (corpo) { corpo.insertAdjacentHTML("beforeend", `<h4>Conversa no ponto</h4><p class="sub">Quem espera o verdinho gosta de conversar sobre o direito ao transporte. Cada resposta certa conta para a missão da turma.</p><div class="viagens"><button class="bt azul" data-conversa>Conversar com quem espera (${acertosTransporte()}/${PERGUNTAS_TRANSPORTE.length})</button></div>`);
+    corpo.querySelector("[data-conversa]").onclick = () => conversaNoPonto(() => onibus(locPonto)); }
+  if (locPonto && corpo) { corpo.insertAdjacentHTML("beforeend", htmlLinhas(locPonto)); const ls = linhasDe(locPonto);
     corpo.querySelectorAll("[data-linha]").forEach(b => b.onclick = () => { document.querySelector("#carta").hidden = true; comecarDirigir(locPonto, ls[+b.dataset.linha]); }); }
-  document.querySelectorAll(".viagens button:not([data-linha])").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".viagens button[data-v]").forEach(b => b.onclick = () => {
     let x, z; if (b.dataset.v === "__casa") [x, z] = G.casa; else [x, z] = posLoc(b.dataset.v);
     G.cont.viagens = (G.cont.viagens || 0) + 1; G.eu.x = x + 1.5; G.eu.z = z + 1.5; G.eu.y = Math.max(chao(x, z), (b.dataset.v === "__casa" ? G.casa[1] : 0)) + 1; G.eu.vy = 0; G.reposicionar = true;
     document.querySelector("#carta").hidden = true; aviso(`Viagem de ônibus até <b>${esc(b.dataset.v === "__casa" ? "sua casa" : b.dataset.v)}</b>.`, "", 3); som("ok"); });

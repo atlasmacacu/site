@@ -393,3 +393,6 @@ body.dirigindo #t-sair { bottom: 82px; right: 50%; transform: translateX(50%); }
 body.toque.dirigindo #t-sair { bottom: 150px; right: max(16px, env(safe-area-inset-right)); transform: none; }
 body.toque.dirigindo #missao-hud, body.toque.dirigindo #bussola { display: none !important; }
 body.toque.dirigindo #bus-hud { bottom: auto; top: 8px; font-size: 11px; }
+.alts { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; } .alts .bt { text-align: left; font-size: 14px; padding: 8px 10px; white-space: normal; }
+.alts .bt.certa { background: #2f9a4a; color: #fff; } .alts .bt.errada { background: #c9473b; color: #fff; } .alts .bt:disabled { opacity: 1; }
+.alt-ex p { margin: 6px 0; }

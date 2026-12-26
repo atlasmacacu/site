@@ -135,3 +135,47 @@ export function htmlLinhas(loc) {
   const ls = linhasDe(loc); if (!ls.length) return "";
   return `<h4>Ser o motorista do verdinho</h4><p class="sub">Dirija o ônibus verde por uma linha, pare nos pontos e leve os passageiros de graça (tarifa zero). O motorista recebe moedas pelo trabalho.</p><div class="viagens">${ls.map((l, i) => `<button class="bt amarelo" data-linha="${i}">${esc(loc)} → ${l.map(esc).join(" → ")}</button>`).join("")}</div>`;
 }
+
+// ---------------- conversa no ponto: transporte é direito ----------------
+// Perguntas que os passageiros fazem no ponto do verdinho. Cada acerto soma na missão da turma
+// "Transporte é direito". Errou? A explicação aparece e a pergunta volta numa próxima conversa.
+export const PERGUNTAS_TRANSPORTE = [
+  { id: "constituicao", q: "Desde 2015, o artigo 6º da Constituição do Brasil diz que o transporte é um direito social, assim como:",
+    a: ["a educação e a saúde", "a venda de carros e motos", "o preço da gasolina e do diesel", "o pedágio e o estacionamento"], ex: "A Emenda Constitucional 90, de 2015, colocou o transporte na lista dos direitos sociais do artigo 6º, junto com educação, saúde, alimentação, trabalho, moradia e lazer." },
+  { id: "rural", q: "Uma estudante que mora numa localidade rural precisa ir ao posto de saúde na sede do município. Com o ônibus de tarifa zero, ela:",
+    a: ["vai sem pagar passagem e sem depender de carona", "paga a volta, porque só a ida é de graça", "só pode ir se tiver carteira de motorista", "precisa esperar o fim de semana para ir"], ex: "Na tarifa zero ninguém paga passagem, na ida nem na volta. Quem mora longe da sede consegue chegar à escola, ao posto de saúde e ao trabalho." },
+  { id: "quem_paga", q: "Na tarifa zero, o passageiro não paga a passagem. Quem paga o funcionamento do ônibus?",
+    a: ["o poder público, com dinheiro dos impostos", "o motorista, com o próprio salário", "os passageiros, no fim de cada mês", "as fábricas de carros, em troca de propaganda"], ex: "O ônibus continua tendo custo (motorista, combustível, manutenção). Na tarifa zero esse custo é pago pelo poder público, com o dinheiro dos impostos que toda a população paga." },
+  { id: "carros", q: "Um ônibus cheio leva umas 40 pessoas. Se cada uma dessas pessoas fosse no seu próprio carro, a cidade teria:",
+    a: ["mais carros na rua, mais combustível gasto e mais poluição", "menos carros na rua, menos combustível gasto e menos poluição", "os mesmos carros na rua, o mesmo combustível e a mesma poluição", "mais carros na rua, menos combustível gasto e menos poluição"], ex: "Um ônibus ocupa o espaço de poucos carros e leva dezenas de pessoas. Mais gente no transporte coletivo quer dizer menos engarrafamento, menos combustível e menos poluição." },
+  { id: "pendular", q: "Na Geografia, o deslocamento de todo dia de casa para o trabalho ou para a escola, ida e volta, é chamado de:",
+    a: ["movimento pendular", "êxodo rural", "migração internacional", "transumância"], ex: "Movimento pendular é ir e voltar todo dia, como um pêndulo. Muita gente faz esse movimento entre as localidades e a sede do município, e o ônibus é o que torna isso possível." },
+  { id: "acessivel", q: "Para o transporte ser um direito de todos, o ônibus precisa atender as pessoas com deficiência. Por isso ele deve ter:",
+    a: ["elevador ou rampa e espaço para cadeira de rodas", "degraus mais altos e porta só na frente", "bancos mais altos e janelas que não abrem", "televisão e ar-condicionado em todos os bancos"], ex: "Acessibilidade é poder entrar e viajar com segurança: elevador ou rampa, espaço para cadeira de rodas, bancos preferenciais e informação clara." },
+  { id: "cidade", q: "Direito à cidade quer dizer que todas as pessoas podem usar e aproveitar o seu município. O transporte gratuito ajuda nisso porque:",
+    a: ["deixa todo mundo chegar à escola, ao trabalho, à praça e às festas", "obriga todo mundo a morar perto do centro da cidade", "diminui o número de escolas e de postos de saúde", "substitui as estradas e as pontes do município"], ex: "Sem dinheiro para a passagem, muita gente fica presa no bairro. Com a tarifa zero, o município todo fica ao alcance: escola, trabalho, saúde, lazer e cultura." },
+  { id: "estufa", q: "O ônibus a diesel solta gases que aumentam o efeito estufa. Fazendo a conta por passageiro, um ônibus cheio polui:",
+    a: ["menos que um carro levando só uma pessoa", "mais que um carro levando só uma pessoa", "o mesmo que um carro levando só uma pessoa", "menos que uma bicicleta levando uma pessoa"], ex: "O ônibus gasta mais combustível que um carro, mas divide esse gasto entre muitas pessoas. Por passageiro, polui bem menos. A bicicleta e a caminhada não poluem nada." },
+];
+const embaralhar = (a, sem) => a.map((x, i) => [x, Math.sin(sem * 99 + i * 7.3)]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
+export const acertosTransporte = () => Object.keys((G.cont && G.cont.transp) || {}).length;
+export function conversaNoPonto(voltar) {
+  G.cont.transp = G.cont.transp || {};
+  const faltam = PERGUNTAS_TRANSPORTE.filter(p => !G.cont.transp[p.id]);
+  const corpo = $("#carta-corpo"), cx = $("#carta"); if (!corpo || !cx) return;
+  if (!faltam.length) { corpo.innerHTML = `<div class="carta-tipo">Conversa no ponto</div><div class="carta-tit">Transporte é direito</div><p>Você já acertou todas as perguntas dos passageiros. Agora é conversar com a turma: no seu bairro, o ônibus passa perto? Em que horários? Quem fica sem transporte?</p><div class="viagens"><button class="bt verde" data-voltar>Voltar ao ponto</button></div>`;
+    corpo.querySelector("[data-voltar]").onclick = () => voltar && voltar(); cx.hidden = false; return; }
+  const p = faltam[Math.floor(Math.random() * faltam.length)], ordem = embaralhar(p.a.map((t, i) => ({ t, ok: i === 0 })), Date.now() % 1000);
+  const quem = ["Dona Lurdes", "Seu Antônio", "Jéssica", "Seu Zé da feira", "Dona Penha", "Matheus"][Math.floor(Math.random() * 6)];
+  corpo.innerHTML = `<div class="carta-tipo">Conversa no ponto · ${acertosTransporte()}/${PERGUNTAS_TRANSPORTE.length}</div><div class="carta-tit">Transporte é direito</div>
+    <p class="sub">${esc(quem)}, esperando o verdinho, puxa conversa:</p><p><b>${esc(p.q)}</b></p>
+    <div class="alts">${ordem.map((o, i) => `<button class="bt" data-i="${i}">${esc(o.t)}</button>`).join("")}</div><div class="alt-ex"></div>`;
+  cx.hidden = false;
+  corpo.querySelectorAll(".alts button").forEach(b => b.onclick = () => {
+    const o = ordem[+b.dataset.i]; corpo.querySelectorAll(".alts button").forEach((x, i) => { x.disabled = true; if (ordem[i].ok) x.classList.add("certa"); }); if (!o.ok) b.classList.add("errada");
+    if (o.ok) { G.cont.transp[p.id] = 1; G.moedas += 1; som("ok"); } else som("erro");
+    corpo.querySelector(".alt-ex").innerHTML = `<p><b>${o.ok ? "Isso mesmo! (+1 moeda)" : "Não é bem assim."}</b> ${esc(p.ex)}</p><div class="viagens">${faltam.length > (o.ok ? 1 : 0) ? `<button class="bt amarelo" data-mais>Outra pergunta</button>` : ""}<button class="bt verde" data-voltar>Voltar ao ponto</button></div>`;
+    corpo.querySelector("[data-mais]")?.addEventListener("click", () => conversaNoPonto(voltar));
+    corpo.querySelector("[data-voltar]").onclick = () => voltar && voltar(); salvarEu();
+  });
+}

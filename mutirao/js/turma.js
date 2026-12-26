@@ -14,7 +14,7 @@ function minha() {
     lixo: c.lixo || 0, mudasRio: c.mudasRio || 0, mudas: c.mudasNativas || 0, mosquitos: c.mosquitos || 0, armadilhas: c.armadilhas || 0,
     colheu: c.colheu || 0, vendas: c.vendas || 0, fogos: c.fogos || 0, blocos: c.blocos || 0, soloBom: c.soloBom || 0, amostras: n(c.camadas),
     fauna: Object.keys(d.fauna || {}).slice(0, 60), pat: Object.keys(d.pat || {}).slice(0, 120), loc: Object.keys(d.loc || {}).slice(0, 80),
-    culturas: Object.keys(c.culturas || {}).slice(0, 30), causos: Object.keys(d.causo || {}).slice(0, 20),
+    culturas: Object.keys(c.culturas || {}).slice(0, 30), transporte: n(c.transp), causos: Object.keys(d.causo || {}).slice(0, 20),
   };
 }
 // metas: soma = contadores somados; uniao = itens diferentes de toda a turma
@@ -34,6 +34,7 @@ export const MISSOES_TURMA = [
   { id: "patrimonio", n: "Guardiões do patrimônio", tema: "História", campo: "pat", tipo: "uniao", meta: 12, txt: "Visitem juntos 12 patrimônios diferentes do município (os totens laranja). Natureza também é patrimônio!" },
   { id: "municipio", n: "Conhecer o município", tema: "Geografia", campo: "loc", tipo: "uniao", meta: 25, txt: "Visitem juntos 25 localidades diferentes, da baixada à serra. Cada um pode ir para um lado e somar no mapa da turma." },
   { id: "causos", n: "Roda de causos", tema: "Cultura popular", campo: "causos", tipo: "uniao", meta: 5, txt: "Encontrem juntos 5 encantados diferentes e ouçam os causos do Seu Bené. Os causos são parte da cultura do povo do município." },
+  { id: "transporte", n: "Transporte é direito", tema: "Cidadania e Geografia", campo: "transporte", tipo: "soma", meta: 24, txt: "Acertem juntos 24 perguntas na conversa com quem espera o verdinho nos pontos de ônibus. Desde 2015 a Constituição diz que transporte é direito social, como educação e saúde; a tarifa zero deixa todo mundo circular pelo município." },
   { id: "construcao", n: "Mutirão de construção", tema: "Trabalho coletivo", campo: "blocos", tipo: "soma", meta: 400, txt: "Coloquem juntos 400 blocos no mundo: casas, pontes, cercas, a réplica do Casarão. Mutirão é isso: todo mundo junto." },
 ];
 const SOLO = 0.35;   // sozinho, as metas ficam menores
