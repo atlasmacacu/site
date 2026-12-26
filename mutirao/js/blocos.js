@@ -38,6 +38,7 @@ tile("euc_lado", T => { T.base("#d8c6a6", 8); for (let k = 0; k < 8; k++) { cons
 tile("folhas_euc", T => { T.base("#6aa58c", 14); pontos(T, "#8cc4a8", 22); pontos(T, "#4f8a73", 18); });
 tile("terra_batida", T => { T.base("#d8b07a", 10); pontos(T, "#c29862", 18); pontos(T, "#9e9690", 6); pontos(T, "#ecc994", 8); });
 tile("asfalto", T => { T.base("#62666e", 8); pontos(T, "#535760", 22); pontos(T, "#767b84", 12); });
+tile("faixa", T => { T.base("#62666e", 8); pontos(T, "#535760", 14); for (let y = 0; y < TS; y++) for (let x = 5; x < 11; x++) T.px(x, y, hex(x === 7 || x === 8 ? "#f3c933" : x === 6 || x === 9 ? "#f3c933" : "#62666e")); });
 tile("calcada", T => { T.base("#d9d4ca", 6); for (let k = 0; k < TS; k++) { T.px(k, 7, hex("#b8b2a6")); T.px(k, 15, hex("#b8b2a6")); T.px(7, k, hex("#b8b2a6")); T.px(15, k, hex("#b8b2a6")); } });
 tile("canteiro_topo", T => { T.base("#7a4b2a", 8); for (let y = 1; y < TS; y += 4) for (let x = 0; x < TS; x++) { T.px(x, y, hex("#5c3519")); T.px(x, y + 1, hex("#93603a")); } });
 tile("queimado", T => { T.base("#4f4540", 12); pontos(T, "#2f2824", 20); pontos(T, "#8c8580", 10); });
@@ -150,6 +151,7 @@ export const BLOCOS = {
   folhas_euc: { n: "Folhas de eucalipto", t: "folhas_euc", drop: "folhas", dur: 0.25, folha: 1 },
   terra_batida: { n: "Estrada de terra", t: "terra_batida", drop: "terra", dur: 1.0, f: "pa" },
   asfalto: { n: "Asfalto", t: "asfalto", drop: "pedra", dur: 4, f: "picareta" },
+  faixa: { n: "Faixa da rodovia", t: "faixa", drop: "pedra", dur: 4, f: "picareta" },
   calcada: { n: "Rua calçada", t: "calcada", drop: "pedra", dur: 3, f: "picareta" },
   canteiro: { n: "Canteiro", t: ["canteiro_topo", "terra", "terra"], drop: "terra", dur: 0.6, f: "pa" },
   queimado: { n: "Chão queimado", t: ["queimado", "terra", "terra"], drop: "terra", dur: 0.8, f: "pa" },

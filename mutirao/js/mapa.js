@@ -47,7 +47,7 @@ export async function carregarMapa(progresso = () => {}) {
     M.grade[i * 3] = pg.px[i * 4]; M.grade[i * 3 + 1] = pg.px[i * 4 + 1]; M.grade[i * 3 + 2] = pg.px[i * 4 + 2];
     M.lito[i * 3] = pl.px[i * 4]; M.lito[i * 3 + 1] = pl.px[i * 4 + 1]; M.lito[i * 3 + 2] = pl.px[i * 4 + 2];
   }
-  M.W = M.DW * S; M.H = M.DH * S; montarRiosNomeados();
+  M.W = M.DW * S; M.H = M.DH * S; montarRiosNomeados(); montarRodovias();
   progresso("patrimônios", 0.45);
   try {
     const P = await (await fetch("../patrimonios/dados/patrimonios.json")).json();
@@ -95,6 +95,8 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
 // altura natural (inteira, em blocos) da superfície: relevo do Atlas + um pouco de ondulação nos morros
 export function alturaNat(x, z) {
   const c = casaEm(x, z); if (c) return c.piso;
+  const rv = rodoviaEm(x, z); if (rv) { const hr = Math.round(rv.h); if (rv.d < rv.r.hw + 0.6) return hr;
+    const t = Math.min(1, (rv.d - rv.r.hw - 0.6) / 6); return Math.round(hr * (1 - t) + alturaSuave(x, z) * t); }   // aterro e corte suaves na beira da pista
   return alturaSuave(x, z);
 }
 export function alturaSuave(x, z) {
@@ -179,6 +181,8 @@ export function pontesPerto(x, z, raio = 110) {
 export const rioNomeado = (x, z) => !NOMEADO || NOMEADO[Math.min(M.GH - 1, Math.max(0, Math.round(z / S / M.P))) * M.GW + Math.min(M.GW - 1, Math.max(0, Math.round(x / S / M.P)))] === 1;
 const terraVizinha = (x, z) => { for (const [a, d] of [[5, 0], [-5, 0], [0, 5], [0, -5], [9, 9], [-9, -9]]) { const q = byteEm(x + a, z + d); if (q !== 255 && (q & 15) !== 5 && (q & 15) !== 13) return (q & 15) === 6 || (q & 15) === 7 || (q & 15) === 8 ? 2 : q & 15; } return 2; };
 export const classe = (x, z) => { const b = byteEm(x, z); if (b === 255) return 255; const c = b & 15;
+  // rodovias (RJ-116, RJ-122...) e as avenidas de acesso aos núcleos urbanos: pista larga, ponte sobre os rios
+  const rv = rodoviaEm(x, z); if (rv && rv.d < rv.r.hw) return rioVetor(x, z, 0.8) || (c === 5 && rioNomeado(x, z)) ? 13 : rv.r.pav ? 7 : 6;
   // margem um pouco irregular para o rio não parecer um cano
   const v = rioVetor(x, z, 0.6 * (hash(Math.floor(x / 3), Math.floor(z / 3)) - 0.4));
   if (v) return c === 6 || c === 7 || c === 8 || c === 13 ? 13 : 5;   // estrada atravessando o rio vira ponte
@@ -235,4 +239,56 @@ export function rioAqui(x, z) {
   if (best) return { nome: best.n, tipo: "principal", bacia: bac };
   for (let r = 0; r <= 1; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const ix = gx + a, iz = gz + b; if (ix < 0 || iz < 0 || ix >= M.GW || iz >= M.GH) continue; const v = M.afl[iz * M.GW + ix]; if (v && M.D.afluentes[v - 1]) { const af = M.D.afluentes[v - 1]; return { nome: af.nome, tipo: "afluente", km: af.km, altNasc: af.altNasc, desagua: af.desagua, bacia: bac }; } }
   return { nome: "Córrego sem nome", tipo: "corrego", bacia: bac };
+}
+
+// ---------------- rodovias ----------------
+// A pista é desenhada por cima do mapa: cada rodovia vira uma faixa de pontos a cada 2 unidades, com a altura do
+// relevo suavizada (sem degraus, rampa máxima de 1 bloco a cada 3) para o verdinho e os jogadores passarem.
+// Os núcleos urbanos (Sede, Papucaia e Japuíba) ganham uma avenida asfaltada até a RJ-116.
+import { RODOVIAS } from "./rodovias.js";
+export const ROD = { lista: [], buckets: new Map() };
+const RBK = 32;
+export const NUCLEOS = ["Sede", "Japuíba", "Papucaia"];
+function addRodovia(nome, nomePop, pav, hw, pts) {
+  const r = { n: nome, nome: nomePop, pav, hw, p: [], h: [] };
+  for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 2));
+    for (let k = 0; k < n; k++) r.p.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]); }
+  r.p.push(pts[pts.length - 1]);
+  let h = r.p.map(([x, z]) => altitude(x, z) * K);
+  for (let pass = 0; pass < 3; pass++) h = h.map((_, i) => { let sm = 0, c = 0; for (let j = Math.max(0, i - 8); j <= Math.min(h.length - 1, i + 8); j++) { sm += h[j]; c++; } return sm / c; });
+  for (let i = 1; i < h.length; i++) h[i] = Math.max(Math.min(h[i], h[i - 1] + 0.66), h[i - 1] - 0.66);   // 2 unidades por ponto: até 1 bloco a cada 3
+  for (let i = h.length - 2; i >= 0; i--) h[i] = Math.max(Math.min(h[i], h[i + 1] + 0.66), h[i + 1] - 0.66);
+  r.h = h; const id = ROD.lista.push(r) - 1;
+  for (let i = 0; i < r.p.length - 1; i++) { const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], m = hw + 7;
+    for (let a = Math.floor((Math.min(ax, bx) - m) / RBK); a <= Math.floor((Math.max(ax, bx) + m) / RBK); a++) for (let b = Math.floor((Math.min(az, bz) - m) / RBK); b <= Math.floor((Math.max(az, bz) + m) / RBK); b++) {
+      const k = a + "," + b; if (!ROD.buckets.has(k)) ROD.buckets.set(k, []); ROD.buckets.get(k).push([id, i]); } }
+  return r;
+}
+// ponto mais perto numa rodovia (por nome, ou qualquer uma)
+export function pontoRodovia(x, z, nome, raio = 1e9) {
+  let best = null;
+  for (const r of ROD.lista) { if (nome && r.n !== nome) continue; for (let i = 0; i < r.p.length; i++) { const d = Math.hypot(r.p[i][0] - x, r.p[i][1] - z); if (d < raio && (!best || d < best.d)) best = { x: r.p[i][0], z: r.p[i][1], d, r, i }; } }
+  return best;
+}
+export function montarRodovias() {
+  ROD.lista.length = 0; ROD.buckets.clear();
+  for (const r of RODOVIAS) addRodovia(r.n, r.nome, r.pav, r.pav ? 3.6 : 2.6, r.p.map(([x, y]) => [x * S, y * S]));
+  for (const n of NUCLEOS) { const l = M.D.locs.find(q => q.n === n); if (!l) continue; const x = l.x * S + 6.5, z = l.y * S - 1, alvo = pontoRodovia(x, z, "RJ-116");
+    if (alvo && alvo.d > 6) addRodovia("acesso", "Avenida de acesso à RJ-116 (" + n + ")", 1, 2.4, [[x, z], [alvo.x, alvo.z]]); }
+  // casas que ficariam no meio da pista saem
+  const areas = []; for (const r of ROD.lista) for (let i = 0; i < r.p.length; i += 2) { const [x, z] = r.p[i], m = r.hw + 2.5; areas.push({ x0: Math.floor(x - m), z0: Math.floor(z - m), x1: Math.ceil(x + m), z1: Math.ceil(z + m) }); }
+  const porB = new Map(); for (const a of areas) { const k = Math.floor(a.x0 / 64) + "," + Math.floor(a.z0 / 64); if (!porB.has(k)) porB.set(k, []); porB.get(k).push(a); }
+  const bate = o => { for (let a = Math.floor(o.x0 / 64) - 1; a <= Math.floor(o.x1 / 64) + 1; a++) for (let b = Math.floor(o.z0 / 64) - 1; b <= Math.floor(o.z1 / 64) + 1; b++) for (const q of porB.get(a + "," + b) || []) if (o.x1 >= q.x0 && o.x0 <= q.x1 && o.z1 >= q.z0 && o.z0 <= q.z1) return true; return false; };
+  for (const [k, l] of CASAS_IDX) CASAS_IDX.set(k, l.filter(o => !bate(o)));
+  MUNDO.casas = MUNDO.casas.filter(c => { const x0 = Math.round(c[0] - c[2] / 2), z0 = Math.round(c[1] - c[3] / 2); return !bate({ x0, z0, x1: x0 + c[2] - 1, z1: z0 + c[3] - 1 }); });
+}
+// a rodovia que passa aqui (até a beira do aterro): distância ao eixo, altura da pista e o lado (para a faixa do meio)
+const rodCache = new Map();
+export function rodoviaEm(x, z) {
+  const ck = Math.floor(x * 2) + "," + Math.floor(z * 2); if (rodCache.has(ck)) return rodCache.get(ck);
+  const lst = ROD.buckets.get(Math.floor(x / RBK) + "," + Math.floor(z / RBK)); let best = null;
+  if (lst) for (const [id, i] of lst) { const r = ROD.lista[id], [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)), d = Math.hypot(ax + dx * t - x, az + dz * t - z);
+    if (d < r.hw + 6.6 && (!best || d < best.d - 0.01 || (Math.abs(d - best.d) < 0.01 && r.pav > best.r.pav))) best = { d, r, h: r.h[i] + (r.h[i + 1] - r.h[i]) * t, s: i * 2 + t * Math.sqrt(L), i }; }
+  if (rodCache.size > 400000) rodCache.clear(); rodCache.set(ck, best); return best;
 }

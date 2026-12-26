@@ -1,6 +1,6 @@
 // ===== MUTIRÃO MACACU · MAPA EM BLOCOS (mapa do jogo, minimapa e escolha da casa) =====
 // Desenhado a partir dos próprios dados do jogo (uso da terra, relevo e rios do Atlas), em pixels grandes.
-import { M, S, MUNDO, altitude, bacia, rioNomeado } from "./mapa.js";
+import { M, S, MUNDO, ROD, altitude, bacia, rioNomeado } from "./mapa.js";
 
 let base = null; const PXU = S * 2; // unidades de jogo por pixel do mapa
 export function baseMapa() {
@@ -29,6 +29,15 @@ export function desenharMapa(ctx, w, h, vista, marcas = []) {
   ctx.imageSmoothingEnabled = false; ctx.fillStyle = "#4a6a3a"; ctx.fillRect(0, 0, w, h);
   ctx.drawImage(b, ox, oy, M.W * e, M.H * e);
   const P = (x, z) => [ox + x * e, oy + z * e];
+  // rodovias por cima do mapa (RJ-116 e RJ-122 asfaltadas; RJ-120 e RJ-126 de terra) e as avenidas de acesso
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const r of ROD.lista) { ctx.beginPath(); r.p.forEach(([x, z], i) => { const [a, b2] = P(x, z); i ? ctx.lineTo(a, b2) : ctx.moveTo(a, b2); });
+    ctx.lineWidth = Math.max(r.pav ? 2.5 : 1.8, r.hw * 2 * e); ctx.strokeStyle = r.pav ? "#d9772f" : "#b9935e"; ctx.setLineDash(r.pav ? [] : [6, 4]); ctx.stroke(); }
+  ctx.setLineDash([]);
+  if (e > 0.12 && w > 260) { ctx.font = "900 11px Nunito, sans-serif"; ctx.textAlign = "center"; const vistos = new Set();
+    for (const r of ROD.lista) { if (r.n === "acesso") continue; for (let i = 60; i < r.p.length; i += Math.max(60, Math.round(260 / e / 2))) { const [x, y] = P(...r.p[i]); if (x < 0 || y < 0 || x > w || y > h) continue; const k = r.n + Math.round(x / 120) + "," + Math.round(y / 120); if (vistos.has(k)) continue; vistos.add(k);
+      const tw = ctx.measureText(r.n).width + 8; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#1d2a22"; ctx.lineWidth = 1.5; ctx.fillRect(x - tw / 2, y - 8, tw, 15); ctx.strokeRect(x - tw / 2, y - 8, tw, 15); ctx.fillStyle = "#1d2a22"; ctx.fillText(r.n, x, y + 4); } } }
+  ctx.restore();
   for (const m of marcas) { const [x, y] = P(m.x, m.z); if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue; desenharMarca(ctx, x, y, m); }
   return { ox, oy, e, P };
 }

@@ -2,7 +2,7 @@
 // Mundo de blocos (1 bloco ≈ 4 m) gerado a partir dos mapas do Atlas: relevo, uso e cobertura (INEA),
 // rios (IBGE), vias (Prefeitura/IBGE/DER) e imagem de satélite (densidade de árvores e telhados).
 import * as THREE from "../../expedicao/mapa/three.module.min.js";
-import { M, S, K, MUNDO, classe, densidade, alturaNat, alturaSuave, casasPerto, casaEm, carregarTile, tileDe, geo, solo, altitude, alagavel, hash, dentro } from "./mapa.js";
+import { M, S, K, MUNDO, classe, densidade, alturaNat, alturaSuave, rodoviaEm, casasPerto, casaEm, carregarTile, tileDe, geo, solo, altitude, alagavel, hash, dentro } from "./mapa.js";
 import { BLOCOS, ID, NOME_ID, FACE_UV, OPACO, SOLIDO, CORES_PAREDE, atlasTextura, uvTile } from "./blocos.js";
 import { ITENS, PLANTAS } from "./itens.js";
 import { estruturasPerto, construirEstrutura, alturaEstrutura, monumentoEm } from "./monumentos.js";
@@ -33,6 +33,7 @@ function camadaNat(y, h, x, z, c) {
   if (y === h) {
     if (c === 10) { const m = altitude(x, z); if (m > 1300) return hash(x, z) < 0.55 ? ID.granito : ID.musgo; return hash(x, z) < 0.25 ? ID.musgo : ID.grama; }
     if (solo(x, z) === 0 && c !== 5 && c < 6) return hash(x, z) < 0.6 ? ID.pedra_nat : ID.musgo;
+    if (c === 7) { const rv = rodoviaEm(x, z); if (rv && rv.r.n !== "acesso" && rv.d < 0.55 && (rv.s % 8) < 4.5) return ID.faixa; }   // faixa amarela tracejada no meio da rodovia
     return TOPO[c] || ID.grama;
   }
   const d = h - y;
@@ -48,8 +49,10 @@ function coluna(x, z) {
   const h = alturaNat(x, z);
   if (c === 5 || c === 13) {
     let fundo = 1; for (const [a, b] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (classe(x + a, z + b) === 5) fundo++;
-    const leito = h - 1 - (fundo >= 4 ? 2 : 1);
-    return { h: leito, c, agua: h - 1, ponte: c === 13 ? h : null };
+    // na rodovia, a ponte fica na altura da pista e o rio na altura natural
+    const hn = c === 13 && rodoviaEm(x, z) ? Math.min(h, alturaSuave(x, z)) : h;
+    const leito = hn - 1 - (fundo >= 4 ? 2 : 1);
+    return { h: leito, c, agua: hn - 1, ponte: c === 13 ? Math.max(h, hn) : null };
   }
   let agua = null; const ch = Math.floor(W.cheia);
   if (ch > 0 && alagavel(x, z) && c !== 4 && c !== 7 && c !== 8) agua = h + ch;
@@ -69,6 +72,7 @@ function arvoreEm(i, j) {
   if (quintal) p = Math.max(p, 0.09);
   if (r >= p) return null;
   if (casaEm(x, z, 2) || monumentoEm(x, z, 2)) return null;
+  { const rv = rodoviaEm(x, z); if (rv && rv.d < rv.r.hw + 3) return null; }   // nada de árvore na pista nem no acostamento
   const t = hash(x + 91, z + 17), m = altitude(x, z);
   let tipo = "redonda";
   // vegetação conforme a altitude (mata de baixada, de encosta e de altitude) e frutíferas nos quintais

@@ -2,7 +2,7 @@
 // Os patrimônios do banco do Atlas Macacu (aba Patrimônios do site) que são construções ganham uma versão
 // em blocos no lugar certo (coordenadas do banco). São versões inspiradas, não plantas fiéis.
 // Patrimônios naturais (cachoeiras, árvores notáveis, grutas) também ganham destaque no terreno.
-import { alturaSuave, hash, rioVetor, tirarCasasEm } from "./mapa.js";
+import { alturaSuave, hash, rioVetor, rodoviaEm, tirarCasasEm } from "./mapa.js";
 import { ID } from "./blocos.js";
 
 export const ESTR = [];
@@ -26,10 +26,12 @@ export function carregarMonumentos(pats) {
     const t = TIPOS.find(([re]) => re.test(p.nome)); if (!t) continue;
     const tipo = t[1], [rx, rz, h] = TAM[tipo]; let x = Math.round(p.x), z = Math.round(p.z);
     // na escala do jogo, alguns patrimônios caíam dentro do rio: procura o chão firme mais perto (até ~40 blocos)
-    if (tipo !== "cachoeira" && tipo !== "gruta") { const livre = (cx, cz) => { for (let a = -rx - 2; a <= rx + 2; a += 2) for (let b = -rz - 2; b <= rz + 2; b += 2) if (rioVetor(cx + a, cz + b, 1.5)) return false; return true; };
+    // e também não podem ficar no meio da rodovia (o pórtico da cidade é o único que fica por cima da RJ-116)
+    const naPista = (cx, cz) => { if (tipo === "portal") return false; const rv = rodoviaEm(cx, cz); return !!rv && rv.d < rv.r.hw + 1.5; };
+    if (tipo !== "cachoeira" && tipo !== "gruta") { const livre = (cx, cz) => { for (let a = -rx - 2; a <= rx + 2; a += 2) for (let b = -rz - 2; b <= rz + 2; b += 2) if (rioVetor(cx + a, cz + b, 1.5) || naPista(cx + a, cz + b)) return false; return true; };
       if (!livre(x, z)) { let ok = null; for (let r = 2; r <= 40 && !ok; r += 2) for (let k = 0; k < 16 && !ok; k++) { const a = k / 16 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (livre(cx, cz)) ok = [cx, cz]; } if (ok) { [x, z] = ok; p.x = x; p.z = z; } } }
     // patrimônios muito juntos (na escala do jogo): o segundo vai para o lado, em vez de sumir
-    const bateu = (cx, cz) => ESTR.some(e => Math.abs(e.x - cx) < e.rx + rx + 2 && Math.abs(e.z - cz) < e.rz + rz + 2) || (tipo !== "cachoeira" && tipo !== "gruta" && tipo !== "poco" && rioVetor(cx, cz, rx));
+    const bateu = (cx, cz) => ESTR.some(e => Math.abs(e.x - cx) < e.rx + rx + 2 && Math.abs(e.z - cz) < e.rz + rz + 2) || (tipo !== "cachoeira" && tipo !== "gruta" && tipo !== "poco" && rioVetor(cx, cz, rx)) || naPista(cx, cz);
     if (ESTR.some(e => Math.abs(e.x - x) < e.rx + rx + 2 && Math.abs(e.z - z) < e.rz + rz + 2)) { let ok = null; for (let r = 6; r <= 44 && !ok; r += 3) for (let k = 0; k < 20 && !ok; k++) { const a = k / 20 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (!bateu(cx, cz)) ok = [cx, cz]; }
       if (!ok) continue; [x, z] = ok; p.x = x; p.z = z; }
     const e = { id: p.id, nome: p.nome, tipo, x, z, rx, rz, h, base: null, arvore: /s[aã]o jos[eé]/i.test(p.nome) };

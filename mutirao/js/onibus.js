@@ -3,7 +3,7 @@
 // passageiro (viagem rápida) ou ser o MOTORISTA: escolher uma linha com 3 paradas, dirigir pelas estradas,
 // parar nos pontos, pegar e deixar passageiros e receber pelo trabalho. O verdinho é tarifa zero: passageiro não paga. Na estrada o ônibus anda bem; no pasto,
 // devagar; na mata e na água não passa. No mutirão online, os colegas veem o verdinho passando.
-import { M, S, classe } from "./mapa.js";
+import { M, S, classe, rodoviaEm, pontoRodovia, NUCLEOS } from "./mapa.js";
 import { THREE, R, chao } from "./motor.js";
 import { G, esc, aviso, fala, som, salvarEu } from "./estado.js";
 const $ = s => document.querySelector(s);
@@ -36,10 +36,26 @@ let bus = null;            // { g, x, z, y, yaw, v, paradas: [{loc,x,z}], i, pas
 export const dirigindo = () => !!bus;
 import { posLoc } from "./npcs.js";
 const posPonto = n => M.D.locs.some(q => q.n === n) ? (([x, z]) => [x + 4, z + 3])(posLoc(n)) : null;
+// localidades perto da RJ-116 ou da RJ-122 têm o ponto do verdinho na beira da rodovia
+const PONTOS = new Map();
+export function pontoRodoviaDe(n) {
+  if (PONTOS.has(n)) return PONTOS.get(n); const p = posPonto(n); let out = null;
+  if (p) { const q = ["RJ-116", "RJ-122"].map(r => pontoRodovia(p[0], p[1], r, 260)).filter(Boolean).sort((a, b) => a.d - b.d)[0];
+    if (q) { const r = q.r, j = Math.min(q.i + 1, r.p.length - 1), i0 = j === q.i ? q.i - 1 : q.i, dx = r.p[j][0] - r.p[i0][0], dz = r.p[j][1] - r.p[i0][1], L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
+      const lado = (p[0] - q.x) * nx + (p[1] - q.z) * nz >= 0 ? 1 : -1;   // do lado da localidade
+      out = { rod: r.n, i: q.i, x: q.x + nx * lado * (r.hw - 1.3), z: q.z + nz * lado * (r.hw - 1.3), abrigo: [q.x + nx * lado * (r.hw + 2.2), q.z + nz * lado * (r.hw + 2.2)], yaw: Math.atan2(-dx, -dz) }; } }
+  PONTOS.set(n, out); return out;
+}
+const pontoParada = n => { const q = pontoRodoviaDe(n); return q ? [q.x, q.z] : posPonto(n); };
 // linha: da localidade atual, 3 paradas seguidas, cada uma a uma distância boa da anterior
+// linhas troncais: RJ-116 ligando Sede, Setenta, Japuíba e Papucaia; RJ-122 (Rio-Friburgo) do Setenta a Maraporã
+const TRONCO = ["Sede", "Setenta", "Japuíba", "Papucaia"];
 export function linhasDe(loc) {
   const a = M.D.locs.find(q => q.n === loc); if (!a) return [];
-  const linhas = [];
+  const linhas = [], k = TRONCO.indexOf(loc);
+  if (k >= 0) { if (k < TRONCO.length - 1) linhas.push(Object.assign(TRONCO.slice(k + 1), { via: "RJ-116" })); if (k > 0) linhas.push(Object.assign(TRONCO.slice(0, k).reverse(), { via: "RJ-116" }));
+    const ate = k <= 1 ? TRONCO.slice(k + 1, 2) : TRONCO.slice(1, k).reverse(); linhas.push(Object.assign([...ate, "Maraporã"], { via: "RJ-116 e RJ-122" })); }
+  if (loc === "Maraporã") linhas.push(Object.assign(["Setenta", "Sede"], { via: "RJ-122 e RJ-116" }), Object.assign(["Setenta", "Japuíba", "Papucaia"], { via: "RJ-122 e RJ-116" }));
   for (let k = 0; k < 3; k++) {
     let atual = a; const usadas = new Set([a.n]), par = [];
     for (let s = 0; s < 3; s++) {
@@ -48,7 +64,7 @@ export function linhasDe(loc) {
     }
     if (par.length >= 2 && !linhas.some(L => L.join() === par.join())) linhas.push(par);
   }
-  return linhas;
+  return linhas.slice(0, 5);
 }
 let SOL = () => false; export const definirSolido = f => { SOL = f; };
 // cabe o ônibus aqui? (largura de 2,4 blocos, altura de 2,6)
@@ -65,9 +81,11 @@ function naEstrada(x0, z0, alvo) {
   return best ? [best.x, best.z, best.yaw] : [x0, z0, Math.atan2(-(alvo[0] - x0), -(alvo[1] - z0))];
 }
 export function comecarDirigir(locAtual, paradas) {
-  const p = posPonto(locAtual); if (!p) return;
-  const alvo = posPonto(paradas[0]), [x, z, yaw] = naEstrada(p[0], p[1], alvo);
-  bus = { g: modeloVerdinho(paradas[paradas.length - 1]), x, z, y: chao(x, z) + 1, yaw, v: 0, paradas: paradas.map(n => ({ loc: n, xz: posPonto(n) })), i: 0, passageiros: 2 + Math.floor(Math.random() * 3), ganhos: 0, origem: locAtual, t: 0 };
+  const p = pontoParada(locAtual); if (!p) return;
+  const alvo = pontoParada(paradas[0]), q = pontoRodoviaDe(locAtual);
+  // na rodovia, o ônibus já sai na pista, virado para a próxima parada
+  let x, z, yaw; if (q) { x = q.x; z = q.z; yaw = q.yaw; const fx = -Math.sin(yaw), fz = -Math.cos(yaw); if (fx * (alvo[0] - x) + fz * (alvo[1] - z) < 0) yaw += Math.PI; } else [x, z, yaw] = naEstrada(p[0], p[1], alvo);
+  bus = { g: modeloVerdinho(paradas[paradas.length - 1]), x, z, y: chao(x, z) + 1, yaw, v: 0, paradas: paradas.map(n => ({ loc: n, xz: pontoParada(n) })), i: 0, passageiros: 2 + Math.floor(Math.random() * 3), ganhos: 0, origem: locAtual, t: 0 };
   R.cena.add(bus.g); G.dirigindo = true; document.body.classList.add("dirigindo"); G.cam3Antes = G.cam3;
   const bt = $("#t-sair"); if (bt) bt.hidden = false;
   fala("Lontrilha", `Você é o motorista do <b>verdinho</b>! Linha ${esc(locAtual)} → ${paradas.map(esc).join(" → ")}. <b>W/S</b> (ou o controle) acelera e freia, <b>A/D</b> vira, <b>Espaço</b> freia forte. Na estrada o ônibus anda melhor. Pare perto de cada ponto para os passageiros subirem e descerem. <b>E</b> sai do ônibus.`, 12);
@@ -84,15 +102,22 @@ const ESTRADA = new Set([6, 7, 8, 13]);
 function chaoBus(x, z, yRef, solido) { for (let y = Math.floor(yRef) + 2; y >= Math.floor(yRef) - 5; y--) if (solido(Math.floor(x), y, Math.floor(z))) return y + 1; return chao(x, z) + 1; }
 export function passoOnibus(dt, ctl, solido) {
   if (!bus) return; const b = bus; b.t += dt;
-  const c = classe(b.x, b.z), naEstrada = ESTRADA.has(c), max = naEstrada ? 11 : c === 2 || c === 3 || c === 4 || c === 10 || c === 12 ? 5 : 3;
+  const c = classe(b.x, b.z), naEstrada = ESTRADA.has(c), rv = naEstrada && rodoviaEm(b.x, b.z), naRodovia = rv && rv.d < rv.r.hw && rv.r.n !== "acesso", max = naRodovia ? 15 : naEstrada ? 11 : c === 2 || c === 3 || c === 4 || c === 10 || c === 12 ? 5 : 3;
   // acelerar, frear e virar
   const acel = ctl.fz > 0.1 ? 5 * ctl.fz : ctl.fz < -0.1 ? (b.v > 0.3 ? 9 : 3) * ctl.fz : 0;
   b.v += acel * dt; if (ctl.freio) b.v *= Math.max(0, 1 - dt * 4); if (!ctl.fz) b.v *= Math.max(0, 1 - dt * 0.7);
   b.v = Math.max(-3, Math.min(max, b.v)); if (b.v > max) b.v -= (b.v - max) * dt * 3;
   b.yaw -= ctl.fx * dt * Math.min(1.4, Math.max(0.45, Math.abs(b.v) * 0.25)) * Math.sign(b.v || 1);   // dá para manobrar devagar mesmo parado
   // ajuda na direção: sem mexer no volante, o ônibus acompanha a curva da estrada
-  if (naEstrada && Math.abs(ctl.fx) < 0.1 && (b.v > 1 || (b.bloq && ctl.fz > 0))) { let melhor = null;
-    for (const da of [0, -0.25, 0.25, -0.5, 0.5, -0.8, 0.8, -1.2, 1.2, -1.57, 1.57]) { const y = b.yaw + da, d = 3 + b.v * 0.35; const qx = b.x - Math.sin(y) * d, qz = b.z - Math.cos(y) * d; if (ESTRADA.has(classe(qx, qz)) && livre(qx, qz, y, b.y + 0.2)) { melhor = da; break; } }
+  // na rodovia: segue o traçado (mira um ponto da pista mais à frente, na mão direita)
+  if (naRodovia && Math.abs(ctl.fx) < 0.1 && Math.abs(b.v) > 0.5) { const r = rv.r, fx0 = -Math.sin(b.yaw), fz0 = -Math.cos(b.yaw), i = rv.i, j = Math.min(i + 1, r.p.length - 1);
+    const dir = (r.p[j][0] - r.p[i][0]) * fx0 + (r.p[j][1] - r.p[i][1]) * fz0 >= 0 ? 1 : -1, k = Math.max(0, Math.min(r.p.length - 1, i + dir * Math.ceil((5 + Math.abs(b.v) * 0.6) / 2)));
+    const k2 = Math.max(0, Math.min(r.p.length - 1, k + dir)), tx = r.p[k2][0] - r.p[k][0], tz = r.p[k2][1] - r.p[k][1], tl = Math.hypot(tx, tz) || 1, faixa = r.hw * 0.45;
+    const ax = r.p[k][0] - tz / tl * faixa * dir * -1, az = r.p[k][1] + tx / tl * faixa * dir * -1;   // mão direita da pista
+    let da = Math.atan2(-(ax - b.x), -(az - b.z)) - b.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); if (b.v < 0) da = 0;
+    b.yaw += Math.max(-1, Math.min(1, da * 2.5)) * dt * 1.8; }
+  else if (naEstrada && Math.abs(ctl.fx) < 0.1 && (b.v > 1 || (b.bloq && ctl.fz > 0))) { let melhor = null;
+    for (const da of (b.v > 6 ? [0, -0.25, 0.25, -0.5, 0.5] : [0, -0.25, 0.25, -0.5, 0.5, -0.8, 0.8, -1.2, 1.2, -1.57, 1.57])) { const y = b.yaw + da, d = 3 + b.v * 0.35; const qx = b.x - Math.sin(y) * d, qz = b.z - Math.cos(y) * d; if (ESTRADA.has(classe(qx, qz)) && livre(qx, qz, y, b.y + 0.2)) { melhor = da; break; } }
     if (melhor) b.yaw += Math.max(-1, Math.min(1, melhor * 2)) * dt * 1.6; }
   const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), nx = b.x + fx * b.v * dt, nz = b.z + fz * b.v * dt;
   // o que tem na frente: água funda, mata fechada, casa ou barranco alto param o ônibus
@@ -112,7 +137,7 @@ export function passoOnibus(dt, ctl, solido) {
   const pa = b.paradas[b.i]; if (!pa) return; G.alvoOnibus = pa.xz;
   const d = Math.hypot(pa.xz[0] - b.x, pa.xz[1] - b.z);
   const hud = $("#bus-hud"); if (hud && (!b.th || b.t - b.th > 0.25)) { b.th = b.t;
-    hud.innerHTML = `<b>🚌 ${Math.round(Math.abs(b.v) * 6)} km/h</b> · ${naEstrada ? "na estrada" : "fora da estrada (devagar)"}<br>Próxima parada: <b>${esc(pa.loc)}</b> · a ${Math.round(d)} blocos · ${b.passageiros} passageiro(s)`; }
+    hud.innerHTML = `<b>🚌 ${Math.round(Math.abs(b.v) * 6)} km/h</b> · ${naRodovia ? "na " + rv.r.n : naEstrada ? "na estrada" : "fora da estrada (devagar)"}<br>Próxima parada: <b>${esc(pa.loc)}</b> · a ${Math.round(d)} blocos · ${b.passageiros} passageiro(s)`; }
   if (d < 10 && Math.abs(b.v) < 1.2) {
     const desce = Math.min(b.passageiros, 1 + Math.floor(Math.random() * 2)), sobe = b.i < b.paradas.length - 1 ? 1 + Math.floor(Math.random() * 3) : 0;
     b.passageiros += sobe - desce; const ganho = 2; /* pagamento do motorista por parada (a passagem é de graça) */ b.ganhos += ganho; G.moedas += ganho; G.desc.loc[pa.loc] = 1; som("pegar");
@@ -133,7 +158,7 @@ export function cameraOnibus(cam) {
 export const posOnibus = () => bus ? { x: bus.x, y: bus.y, z: bus.z, yaw: bus.yaw, v: bus.v, bloq: bus.bloq, cl: classe(bus.x, bus.z) } : null;
 export function htmlLinhas(loc) {
   const ls = linhasDe(loc); if (!ls.length) return "";
-  return `<h4>Ser o motorista do verdinho</h4><p class="sub">Dirija o ônibus verde por uma linha, pare nos pontos e leve os passageiros de graça (tarifa zero). O motorista recebe moedas pelo trabalho.</p><div class="viagens">${ls.map((l, i) => `<button class="bt amarelo" data-linha="${i}">${esc(loc)} → ${l.map(esc).join(" → ")}</button>`).join("")}</div>`;
+  return `<h4>Ser o motorista do verdinho</h4><p class="sub">Dirija o ônibus verde por uma linha, pare nos pontos e leve os passageiros de graça (tarifa zero). O motorista recebe moedas pelo trabalho.</p><div class="viagens">${ls.map((l, i) => `<button class="bt amarelo" data-linha="${i}">${l.via ? `<b>Linha ${esc(l.via)}:</b> ` : ""}${esc(loc)} → ${l.map(esc).join(" → ")}</button>`).join("")}</div>`;
 }
 
 // ---------------- conversa no ponto: transporte é direito ----------------
