@@ -1,5 +1,8 @@
 # Palavra do Atlas (Atlas Macacu)
 
+> As regras de `firestore.rules` desta pasta são uma cópia do arquivo completo `firebase/firestore.rules`, que vale para o site e para todos os jogos. Colar uma versão antiga ou parcial no Firebase apaga as regras dos outros jogos.
+
+
 Jogo de palavras no estilo Letroso/Termo: uma palavra por dia sobre Cachoeiras de Macacu, com 6 tentativas. No fim, aparece um cartão com o conteúdo do Atlas Macacu (texto, imagem ou mapa da localidade, página do Atlas) e botões para o site e para o PDF do Atlas.
 
 ## Arquivos

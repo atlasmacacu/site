@@ -1,5 +1,8 @@
 # Expedição Macacu 3D (Atlas Macacu)
 
+> As regras de `firestore.rules` desta pasta são uma cópia do arquivo completo `firebase/firestore.rules`, que vale para o site e para todos os jogos. Colar uma versão antiga ou parcial no Firebase apaga as regras dos outros jogos.
+
+
 Jogo de exploração livre pelo relevo de Cachoeiras de Macacu em 3D, com a Lontrilha e os super-heróis geológicos do Atlas Macacu.
 Capítulo 1 (versão de teste): **O giro das águas**, com a Hidrosfera.
 
