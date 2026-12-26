@@ -182,7 +182,7 @@ export const rioNomeado = (x, z) => !NOMEADO || NOMEADO[Math.min(M.GH - 1, Math.
 const terraVizinha = (x, z) => { for (const [a, d] of [[5, 0], [-5, 0], [0, 5], [0, -5], [9, 9], [-9, -9]]) { const q = byteEm(x + a, z + d); if (q !== 255 && (q & 15) !== 5 && (q & 15) !== 13) return (q & 15) === 6 || (q & 15) === 7 || (q & 15) === 8 ? 2 : q & 15; } return 2; };
 export const classe = (x, z) => { const b = byteEm(x, z); if (b === 255) return 255; const c = b & 15;
   // rodovias (RJ-116, RJ-122...) e as avenidas de acesso aos núcleos urbanos: pista larga, ponte sobre os rios
-  const rv = rodoviaEm(x, z); if (rv && rv.d < rv.r.hw) return rioVetor(x, z, 0.8) || (c === 5 && rioNomeado(x, z)) ? 13 : rv.r.pav ? 7 : 6;
+  const rv = rodoviaEm(x, z); if (rv && rv.d < rv.r.hw) return rioVetor(x, z, 0.8) || (c === 5 && rioNomeado(x, z)) ? 13 : rv.r.cl;
   // margem um pouco irregular para o rio não parecer um cano
   const v = rioVetor(x, z, 0.6 * (hash(Math.floor(x / 3), Math.floor(z / 3)) - 0.4));
   if (v) return c === 6 || c === 7 || c === 8 || c === 13 ? 13 : 5;   // estrada atravessando o rio vira ponte
@@ -246,18 +246,26 @@ export function rioAqui(x, z) {
 // relevo suavizada (sem degraus, rampa máxima de 1 bloco a cada 3) para o verdinho e os jogadores passarem.
 // Os núcleos urbanos (Sede, Papucaia e Japuíba) ganham uma avenida asfaltada até a RJ-116.
 import { RODOVIAS } from "./rodovias.js";
+import { VIAS } from "./vias.js";
 export const ROD = { lista: [], buckets: new Map() };
 const RBK = 32;
 export const NUCLEOS = ["Sede", "Japuíba", "Papucaia"];
-function addRodovia(nome, nomePop, pav, hw, pts) {
-  const r = { n: nome, nome: nomePop, pav, hw, p: [], h: [] };
+// altura do relevo "alisada" (média num raio de 6 unidades): a mesma para todas as vias, então os cruzamentos se encontram na mesma altura
+const HS = new Map();
+function hSuave(x, z) { const gx = Math.round(x / 2), gz = Math.round(z / 2), k = gx * 100000 + gz; let v = HS.get(k);
+  if (v === undefined) { let sm = 0, c = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const m = altitude(gx * 2 + a * 3, gz * 2 + b * 3); if (m > -1e3) { sm += m; c++; } } v = c ? sm / c * K : 0; HS.set(k, v); }
+  return v; }
+// pav: 1 = asfalto (classe 7), 0 = terra (classe 6), 2 = rua calçada (classe 8); rod = rodovia estadual (faixa no meio, ônibus mais rápido)
+function addRodovia(nome, nomePop, pav, hw, pts, rod = false) {
+  const r = { n: nome, nome: nomePop, pav, cl: pav === 1 ? 7 : pav === 2 ? 8 : 6, rod, hw, p: [], h: [], q: pts };
   for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 2));
     for (let k = 0; k < n; k++) r.p.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]); }
   r.p.push(pts[pts.length - 1]);
-  let h = r.p.map(([x, z]) => altitude(x, z) * K);
-  for (let pass = 0; pass < 3; pass++) h = h.map((_, i) => { let sm = 0, c = 0; for (let j = Math.max(0, i - 8); j <= Math.min(h.length - 1, i + 8); j++) { sm += h[j]; c++; } return sm / c; });
-  for (let i = 1; i < h.length; i++) h[i] = Math.max(Math.min(h[i], h[i - 1] + 0.66), h[i - 1] - 0.66);   // 2 unidades por ponto: até 1 bloco a cada 3
-  for (let i = h.length - 2; i >= 0; i--) h[i] = Math.max(Math.min(h[i], h[i + 1] + 0.66), h[i + 1] - 0.66);
+  let h = r.p.map(([x, z]) => hSuave(x, z));
+  if (rod) for (let pass = 0; pass < 3; pass++) h = h.map((_, i) => { let sm = 0, c = 0; for (let j = Math.max(0, i - 8); j <= Math.min(h.length - 1, i + 8); j++) { sm += h[j]; c++; } return sm / c; });
+  const rampa = rod ? 0.66 : 0.8;   // rua e estrada de terra podem ser um pouco mais íngremes que a rodovia
+  for (let i = 1; i < h.length; i++) h[i] = Math.max(Math.min(h[i], h[i - 1] + rampa), h[i - 1] - rampa);   // 2 unidades por ponto: até 1 bloco a cada 3
+  for (let i = h.length - 2; i >= 0; i--) h[i] = Math.max(Math.min(h[i], h[i + 1] + rampa), h[i + 1] - rampa);
   r.h = h; const id = ROD.lista.push(r) - 1;
   for (let i = 0; i < r.p.length - 1; i++) { const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], m = hw + 7;
     for (let a = Math.floor((Math.min(ax, bx) - m) / RBK); a <= Math.floor((Math.max(ax, bx) + m) / RBK); a++) for (let b = Math.floor((Math.min(az, bz) - m) / RBK); b <= Math.floor((Math.max(az, bz) + m) / RBK); b++) {
@@ -272,15 +280,38 @@ export function pontoRodovia(x, z, nome, raio = 1e9) {
 }
 export function montarRodovias() {
   ROD.lista.length = 0; ROD.buckets.clear();
-  for (const r of RODOVIAS) addRodovia(r.n, r.nome, r.pav, r.pav ? 3.6 : 2.6, r.p.map(([x, y]) => [x * S, y * S]));
+  for (const r of RODOVIAS) addRodovia(r.n, r.nome, r.pav, r.pav ? 3.6 : 2.6, r.p.map(([x, y]) => [x * S, y * S]), true);
+  for (const v of VIAS) addRodovia("via", v.n, v.t === "pav" ? 1 : v.t === "rua" ? 2 : 0, v.t === "rua" ? 1.8 : 2.1, v.p.map(([x, y]) => [x * S, y * S]));
   for (const n of NUCLEOS) { const l = M.D.locs.find(q => q.n === n); if (!l) continue; const x = l.x * S + 6.5, z = l.y * S - 1, alvo = pontoRodovia(x, z, "RJ-116");
     if (alvo && alvo.d > 6) addRodovia("acesso", "Avenida de acesso à RJ-116 (" + n + ")", 1, 2.4, [[x, z], [alvo.x, alvo.z]]); }
-  // casas que ficariam no meio da pista saem
-  const areas = []; for (const r of ROD.lista) for (let i = 0; i < r.p.length; i += 2) { const [x, z] = r.p[i], m = r.hw + 2.5; areas.push({ x0: Math.floor(x - m), z0: Math.floor(z - m), x1: Math.ceil(x + m), z1: Math.ceil(z + m) }); }
-  const porB = new Map(); for (const a of areas) { const k = Math.floor(a.x0 / 64) + "," + Math.floor(a.z0 / 64); if (!porB.has(k)) porB.set(k, []); porB.get(k).push(a); }
-  const bate = o => { for (let a = Math.floor(o.x0 / 64) - 1; a <= Math.floor(o.x1 / 64) + 1; a++) for (let b = Math.floor(o.z0 / 64) - 1; b <= Math.floor(o.z1 / 64) + 1; b++) for (const q of porB.get(a + "," + b) || []) if (o.x1 >= q.x0 && o.x0 <= q.x1 && o.z1 >= q.z0 && o.z0 <= q.z1) return true; return false; };
-  for (const [k, l] of CASAS_IDX) CASAS_IDX.set(k, l.filter(o => !bate(o)));
-  MUNDO.casas = MUNDO.casas.filter(c => { const x0 = Math.round(c[0] - c[2] / 2), z0 = Math.round(c[1] - c[3] / 2); return !bate({ x0, z0, x1: x0 + c[2] - 1, z1: z0 + c[3] - 1 }); });
+  arrumarCasasNasVias();
+
+}
+// via mais perto de um ponto (sem cache), com a direção para fora da pista
+function viaPerto(x, z) {
+  const lst = ROD.buckets.get(Math.floor(x / RBK) + "," + Math.floor(z / RBK)); let best = null;
+  if (lst) for (const [id, i] of lst) { const r = ROD.lista[id], [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(px - x, pz - z), folga = d - r.hw;
+    if (!best || folga < best.folga) best = { d, folga, r, nx: d > 0.01 ? (x - px) / d : -dz / Math.sqrt(L), nz: d > 0.01 ? (z - pz) / d : dx / Math.sqrt(L) }; }
+  return best;
+}
+// as casas vêm de outra base (o desenho das casas do mapa): onde uma rua passa por cima, a casa é empurrada para a beira da rua;
+// só sai se não houver lugar livre por perto
+const ESPIRAL = []; for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) if (a || b) ESPIRAL.push([a, b]); ESPIRAL.sort((p, q) => Math.hypot(...p) - Math.hypot(...q));
+function arrumarCasasNasVias() {
+  const ocup = new Set(), cel = (x0, z0, x1, z1, f) => { for (let a = Math.floor(x0 / 2); a <= Math.floor(x1 / 2); a++) for (let b = Math.floor(z0 / 2); b <= Math.floor(z1 / 2); b++) if (f(a + "," + b) === false) return false; return true; };
+  const caixa = (x, z, w, l) => { const x0 = Math.round(x - w / 2), z0 = Math.round(z - l / 2); return [x0, z0, x0 + w - 1, z0 + l - 1]; };
+  const naPista = (x, z, w, l) => { const [x0, z0, x1, z1] = caixa(x, z, w, l); for (const [px, pz] of [[x0, z0], [x1 + 1, z0], [x0, z1 + 1], [x1 + 1, z1 + 1], [x, z], [x, z0], [x, z1 + 1], [x0, z], [x1 + 1, z]]) { const v = viaPerto(px, pz); if (v && v.folga < 0.6) return v; } return null; };
+  const fica = [];
+  for (const c of MUNDO.casas) { let [x, z, w, l] = c, ok = false;
+    if (!naPista(x, z, w, l)) ok = true;
+    else for (const [dx, dz] of ESPIRAL) { if (naPista(c[0] + dx, c[1] + dz, w, l)) continue; const [a0, b0, a1, b1] = caixa(c[0] + dx, c[1] + dz, w, l); if (!cel(a0, b0, a1, b1, k => !ocup.has(k))) continue; x = c[0] + dx; z = c[1] + dz; ok = true; break; }
+    if (!ok) { ROD.semLugar = (ROD.semLugar || 0) + 1; continue; } const [x0, z0, x1, z1] = caixa(x, z, w, l);
+    if (!cel(x0, z0, x1, z1, k => !ocup.has(k))) { ROD.encavalada = (ROD.encavalada || 0) + 1; continue; } cel(x0, z0, x1, z1, k => { ocup.add(k); });
+    fica.push([x, z, ...c.slice(2)]); }
+  MUNDO.casas = fica; CASAS_IDX.clear();
+  for (const c of MUNDO.casas) { const [x, z, w, l] = c; const o = { x, z, w, l, rot: c[4], cor: c[5], teto: c[6], and: c[7], x0: Math.round(x - w / 2), z0: Math.round(z - l / 2) }; o.x1 = o.x0 + w - 1; o.z1 = o.z0 + l - 1; o.piso = null;
+    for (let a = Math.floor(o.x0 / 64); a <= Math.floor(o.x1 / 64); a++) for (let b = Math.floor(o.z0 / 64); b <= Math.floor(o.z1 / 64); b++) { const k = a + "," + b; if (!CASAS_IDX.has(k)) CASAS_IDX.set(k, []); CASAS_IDX.get(k).push(o); } }
 }
 // a rodovia que passa aqui (até a beira do aterro): distância ao eixo, altura da pista e o lado (para a faixa do meio)
 const rodCache = new Map();
@@ -289,6 +320,46 @@ export function rodoviaEm(x, z) {
   const lst = ROD.buckets.get(Math.floor(x / RBK) + "," + Math.floor(z / RBK)); let best = null;
   if (lst) for (const [id, i] of lst) { const r = ROD.lista[id], [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)), d = Math.hypot(ax + dx * t - x, az + dz * t - z);
-    if (d < r.hw + 6.6 && (!best || d < best.d - 0.01 || (Math.abs(d - best.d) < 0.01 && r.pav > best.r.pav))) best = { d, r, h: r.h[i] + (r.h[i + 1] - r.h[i]) * t, s: i * 2 + t * Math.sqrt(L), i }; }
+    if (d < r.hw + 6.6 && (!best || d < best.d - 0.01 || (Math.abs(d - best.d) < 0.01 && r.rod && !best.r.rod))) best = { d, r, h: r.h[i] + (r.h[i + 1] - r.h[i]) * t, s: i * 2 + t * Math.sqrt(L), i }; }
   if (rodCache.size > 400000) rodCache.clear(); rodCache.set(ck, best); return best;
+}
+
+// ---------------- caminho pelas estradas (GPS) ----------------
+// Grafo com os pontos de todas as vias (um a cada 2 unidades) ligados em sequência e nos cruzamentos.
+// rotaPelasVias() devolve a lista de pontos do caminho mais curto (preferindo rodovia e asfalto).
+let GRAFO = null;
+function montarGrafo() {
+  const base = [], xs = [], zs = [], viz = [];
+  let n = 0; for (const r of ROD.lista) { base.push(n); for (const [x, z] of r.p) { xs.push(x); zs.push(z); viz.push([]); n++; } }
+  const custo = r => r.rod ? 0.75 : r.cl === 7 ? 0.9 : r.cl === 8 ? 1 : 1.15;
+  ROD.lista.forEach((r, k) => { const c = custo(r), b = base[k]; for (let i = 0; i < r.p.length - 1; i++) { const d = Math.hypot(xs[b + i + 1] - xs[b + i], zs[b + i + 1] - zs[b + i]) * c; viz[b + i].push(b + i + 1, d); viz[b + i + 1].push(b + i, d); } });
+  // cruzamentos: pontos de vias diferentes a menos de 3,5 unidades
+  const grade = new Map(), cel = (x, z) => Math.floor(x / 4) + "," + Math.floor(z / 4), dona = new Int32Array(n);
+  ROD.lista.forEach((r, k) => { for (let i = 0; i < r.p.length; i++) dona[base[k] + i] = k; });
+  for (let i = 0; i < n; i++) { const k = cel(xs[i], zs[i]); if (!grade.has(k)) grade.set(k, []); grade.get(k).push(i); }
+  for (let i = 0; i < n; i++) { const cx = Math.floor(xs[i] / 4), cz = Math.floor(zs[i] / 4), melhor = new Map();
+    for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) for (const j of grade.get(a + "," + b) || []) { if (dona[j] === dona[i]) continue; const d = Math.hypot(xs[j] - xs[i], zs[j] - zs[i]); if (d < 3.5 && (!melhor.has(dona[j]) || d < melhor.get(dona[j])[1])) melhor.set(dona[j], [j, d]); }
+    for (const [j, d] of melhor.values()) { viz[i].push(j, d + 0.5); viz[j].push(i, d + 0.5); } }
+  GRAFO = { n, xs, zs, viz, grade };
+}
+function noPerto(x, z, raio = 60) {
+  const G2 = GRAFO, cx = Math.floor(x / 4), cz = Math.floor(z / 4); let best = -1, bd = 1e9;
+  for (let r = 0; r <= Math.ceil(raio / 4); r++) { for (let a = cx - r; a <= cx + r; a++) for (let b = cz - r; b <= cz + r; b++) { if (Math.max(Math.abs(a - cx), Math.abs(b - cz)) !== r) continue; for (const j of G2.grade.get(a + "," + b) || []) { const d = Math.hypot(G2.xs[j] - x, G2.zs[j] - z); if (d < bd) { bd = d; best = j; } } }
+    if (best >= 0 && bd < r * 4) break; }
+  return best;
+}
+export function rotaPelasVias(x0, z0, x1, z1) {
+  if (!ROD.lista.length) return null; if (!GRAFO) montarGrafo();
+  const G2 = GRAFO, s = noPerto(x0, z0, 200), t = noPerto(x1, z1, 400); if (s < 0 || t < 0) return null;
+  const dist = new Float64Array(G2.n).fill(Infinity), de = new Int32Array(G2.n).fill(-1), heap = [], h = i => Math.hypot(G2.xs[i] - G2.xs[t], G2.zs[i] - G2.zs[t]) * 0.75;
+  const push = (i, f) => { heap.push([f, i]); let k = heap.length - 1; while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const a = 2 * k + 1, b = a + 1; let m = k; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  dist[s] = 0; push(s, h(s)); let visto = 0;
+  while (heap.length) { const [f, i] = pop(); if (i === t) break; if (f - h(i) > dist[i] + 1e-6) continue; if (++visto > 400000) return null;
+    const v = G2.viz[i]; for (let k = 0; k < v.length; k += 2) { const j = v[k], nd = dist[i] + v[k + 1]; if (nd < dist[j]) { dist[j] = nd; de[j] = i; push(j, nd + h(j)); } } }
+  if (!isFinite(dist[t])) return null;
+  const out = []; for (let i = t; i >= 0; i = de[i]) out.push([G2.xs[i], G2.zs[i]]); out.reverse();
+  // tira pontos muito juntos (fica mais leve para desenhar e seguir)
+  const leve = [out[0]]; for (const p of out) { const q = leve[leve.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 3) leve.push(p); } if (leve[leve.length - 1] !== out[out.length - 1]) leve.push(out[out.length - 1]);
+  return leve;
 }

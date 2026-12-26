@@ -1,5 +1,5 @@
 // ===== MUTIRÃO MACACU · INTERFACE (menus, HUD, mochila, oficinas, baú, feira, caderno, mapa, outros jogadores) =====
-import { M, S, NOMES, altitude, rel, solo, uso, localidadeMaisProxima, temRio, aguaMapa, rioAqui } from "./mapa.js";
+import { M, S, NOMES, altitude, rel, solo, uso, localidadeMaisProxima, temRio, aguaMapa, rioAqui, rotaPelasVias } from "./mapa.js";
 import { THREE, R, W, chao } from "./motor.js";
 import { ITENS, RECEITAS, NOME_ESTACAO, PLANTAS, FEIRA, FAUNA, CAUSOS, ESFERAS } from "./itens.js";
 import { MISSOES, CAPS, progresso, atual as missaoAtual } from "./missoes.js";
@@ -406,10 +406,10 @@ function marcasMapa(esc2, comNomes = true) {
   return L;
 }
 function abaMapa(C) {
-  C.innerHTML = `<div class="mapa-leg"><span><i class="lg l-eu"></i>você</span><span><i class="lg l-casa"></i>casa</span><span><i class="lg" style="background:#d9772f;height:4px;border-radius:2px"></i>rodovia</span><span><i class="lg l-roca"></i>roça</span><span><i class="lg l-mis"></i>missão</span><span><i class="lg l-placa"></i>placa do Atlas</span><span><i class="lg" style="background:#2b8a5a;border-radius:50%"></i>nascente</span><span><i class="lg" style="background:#1f5fae;border-radius:50%"></i>foz</span><span><i class="lg l-pat"></i>patrimônio</span><span><i class="lg l-feira"></i>feira</span><span><i class="lg l-npc"></i>morador</span></div><canvas id="mapa2d"></canvas>`;
+  C.innerHTML = `<div class="mapa-leg"><span><i class="lg l-eu"></i>você</span><span><i class="lg l-casa"></i>casa</span><span><i class="lg" style="background:#d9772f;height:4px;border-radius:2px"></i>rodovia</span><span><i class="lg" style="background:#ffd23b;height:4px;border-radius:2px;outline:1px solid #1d2a22"></i>caminho até o destino</span><span><i class="lg l-roca"></i>roça</span><span><i class="lg l-mis"></i>missão</span><span><i class="lg l-placa"></i>placa do Atlas</span><span><i class="lg" style="background:#2b8a5a;border-radius:50%"></i>nascente</span><span><i class="lg" style="background:#1f5fae;border-radius:50%"></i>foz</span><span><i class="lg l-pat"></i>patrimônio</span><span><i class="lg l-feira"></i>feira</span><span><i class="lg l-npc"></i>morador</span></div><canvas id="mapa2d"></canvas>`;
   const cv = $("#mapa2d"), ctx = cv.getContext("2d"); let cx = G.eu.x, cz = G.eu.z, zoom = 3, info = null;
   const des = () => { if (!document.body.contains(cv)) return; const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    const e = Math.min(w / M.W, h / M.H) * zoom; info = desenharMapa(ctx, w, h, { cx, cz, esc: e }, marcasMapa(e)); };
+    const e = Math.min(w / M.W, h / M.H) * zoom; info = desenharMapa(ctx, w, h, { cx, cz, esc: e, rota: rotaAtual() }, marcasMapa(e)); };
   requestAnimationFrame(des);
   // arrastar com um dedo, pinça com dois dedos para zoom (e roda do mouse no computador)
   const dedos = new Map(); let arr = null, moveu = false, pinca = 0;
@@ -423,7 +423,7 @@ function abaMapa(C) {
   cv.onpointercancel = solta;
   cv.onpointerup = e => { if (!moveu && info && dedos.size === 1) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - info.ox) / info.e, z = (e.clientY - r.top - info.oy) / info.e;
       if (G.alvoMapa && Math.hypot(x - G.alvoMapa[0], z - G.alvoMapa[1]) * info.e < 22) { tirarDestino(); solta(e); return; }
-      G.alvoMapa = [x, z]; bx.hidden = false; const l = localidadeMaisProxima(x, z); aviso(`Destino marcado perto de <b>${esc(l.nome)}</b> (${Math.round(Math.hypot(x - G.eu.x, z - G.eu.z) * 4).toLocaleString("pt-BR")} m daqui). A bússola mostra um losango vermelho.`, "", 3); des(); } solta(e); };
+      G.alvoMapa = [x, z]; bx.hidden = false; const l = localidadeMaisProxima(x, z); aviso(`Destino marcado perto de <b>${esc(l.nome)}</b> (${Math.round(Math.hypot(x - G.eu.x, z - G.eu.z) * 4).toLocaleString("pt-BR")} m daqui). A bússola mostra um losango vermelho e a linha amarela no mapa mostra o caminho pelas estradas.`, "", 3); des(); } solta(e); };
   cv.ondblclick = e => zoomEm(1.8, e.clientX, e.clientY);
   const zb = document.createElement("div"); zb.className = "mapa-zoom"; zb.innerHTML = `<button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Centralizar em mim" class="eu">◎</button><button aria-label="Tirar destino" class="tira" title="Tirar destino">✕</button>`;
   const [bm, bmenos, beu, bx] = zb.querySelectorAll("button"); bx.hidden = !G.alvoMapa;
@@ -439,7 +439,18 @@ export function minimapa() {
   const cv = $("#minimapa"); if (!cv) return; const on = G.jogando && G.cfg.minimapa && !aberto(); cv.hidden = !on; document.body.classList.toggle("mini", !!on); if (!on) return;
   const t = performance.now(); if (t - tMini < 200) return; tMini = t;
   const w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== w * 2) { cv.width = w * 2; cv.height = h * 2; } const ctx = cv.getContext("2d"); ctx.setTransform(2, 0, 0, 2, 0, 0);
-  desenharMapa(ctx, w, h, { cx: G.eu.x, cz: G.eu.z, esc: 0.9 }, marcasMapa(0.9, false));
+  atualizarRotaPe(t);
+  desenharMapa(ctx, w, h, { cx: G.eu.x, cz: G.eu.z, esc: 0.9, rota: rotaAtual() }, marcasMapa(0.9, false));
+}
+// caminho pelas estradas até o destino marcado no mapa (a pé) ou até a próxima parada (dirigindo o verdinho)
+export const rotaAtual = () => G.dirigindo ? G.rotaBus : G.rotaPe;
+let tRota = 0, alvoRota = null;
+function atualizarRotaPe(t) {
+  const a = G.alvoMapa; if (!a) { G.rotaPe = null; alvoRota = null; return; }
+  const mudou = !alvoRota || alvoRota[0] !== a[0] || alvoRota[1] !== a[1];
+  let longe = false; if (G.rotaPe && !mudou) { let dm = 1e9; for (const [x, z] of G.rotaPe) dm = Math.min(dm, Math.hypot(x - G.eu.x, z - G.eu.z)); longe = dm > 40; }
+  if (Math.hypot(a[0] - G.eu.x, a[1] - G.eu.z) < 12) { G.rotaPe = null; return; }
+  if ((mudou || longe || !G.rotaPe) && t - tRota > 1500) { tRota = t; alvoRota = a; G.rotaPe = rotaPelasVias(G.eu.x, G.eu.z, a[0], a[1]); }
 }
 export function abrirCartaExt(d) { abrirCarta(d); }
 async function verRanking() { abrirCarta({ tipo: "html", html: `<div class="carta-tit">Ranking</div><p>Carregando…</p>` }); try { $("#carta-corpo").innerHTML = await htmlRanking(); } catch (e) { $("#carta-corpo").innerHTML = `<p>Não foi possível carregar o ranking agora.</p>`; } }

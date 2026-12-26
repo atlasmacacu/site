@@ -31,12 +31,20 @@ export function desenharMapa(ctx, w, h, vista, marcas = []) {
   const P = (x, z) => [ox + x * e, oy + z * e];
   // rodovias por cima do mapa (RJ-116 e RJ-122 asfaltadas; RJ-120 e RJ-126 de terra) e as avenidas de acesso
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
-  for (const r of ROD.lista) { ctx.beginPath(); r.p.forEach(([x, z], i) => { const [a, b2] = P(x, z); i ? ctx.lineTo(a, b2) : ctx.moveTo(a, b2); });
-    ctx.lineWidth = Math.max(r.pav ? 2.5 : 1.8, r.hw * 2 * e); ctx.strokeStyle = r.pav ? "#d9772f" : "#b9935e"; ctx.setLineDash(r.pav ? [] : [6, 4]); ctx.stroke(); }
+  // primeiro as ruas e estradas, depois as rodovias por cima
+  for (const camada of [0, 1]) for (const r of ROD.lista) { if (!!r.rod !== !!camada) continue;
+    let fora = true; for (const [x, z] of r.q) { const [a, b2] = P(x, z); if (a > -20 && b2 > -20 && a < w + 20 && b2 < h + 20) { fora = false; break; } } if (fora) continue;
+    ctx.beginPath(); r.q.forEach(([x, z], i) => { const [a, b2] = P(x, z); i ? ctx.lineTo(a, b2) : ctx.moveTo(a, b2); });
+    if (r.rod) { ctx.lineWidth = Math.max(r.pav ? 2.5 : 1.8, r.hw * 2 * e); ctx.strokeStyle = r.pav ? "#d9772f" : "#b9935e"; ctx.setLineDash(r.pav ? [] : [6, 4]); }
+    else { ctx.lineWidth = Math.max(1, r.hw * 2 * e); ctx.strokeStyle = r.cl === 6 ? "#c9a66b" : "#e8e4da"; ctx.setLineDash([]); }
+    ctx.stroke(); }
   ctx.setLineDash([]);
   if (e > 0.12 && w > 260) { ctx.font = "900 11px Nunito, sans-serif"; ctx.textAlign = "center"; const vistos = new Set();
-    for (const r of ROD.lista) { if (r.n === "acesso") continue; for (let i = 60; i < r.p.length; i += Math.max(60, Math.round(260 / e / 2))) { const [x, y] = P(...r.p[i]); if (x < 0 || y < 0 || x > w || y > h) continue; const k = r.n + Math.round(x / 120) + "," + Math.round(y / 120); if (vistos.has(k)) continue; vistos.add(k);
+    for (const r of ROD.lista) { if (!r.rod) continue; for (let i = 60; i < r.p.length; i += Math.max(60, Math.round(260 / e / 2))) { const [x, y] = P(...r.p[i]); if (x < 0 || y < 0 || x > w || y > h) continue; const k = r.n + Math.round(x / 120) + "," + Math.round(y / 120); if (vistos.has(k)) continue; vistos.add(k);
       const tw = ctx.measureText(r.n).width + 8; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#1d2a22"; ctx.lineWidth = 1.5; ctx.fillRect(x - tw / 2, y - 8, tw, 15); ctx.strokeRect(x - tw / 2, y - 8, tw, 15); ctx.fillStyle = "#1d2a22"; ctx.fillText(r.n, x, y + 4); } } }
+  // caminho pelas estradas até o destino (GPS)
+  if (vista.rota && vista.rota.length > 1) { ctx.beginPath(); vista.rota.forEach(([x, z], i) => { const [a, b2] = P(x, z); i ? ctx.lineTo(a, b2) : ctx.moveTo(a, b2); });
+    ctx.setLineDash([]); ctx.lineWidth = 6; ctx.strokeStyle = "rgba(29,42,34,.75)"; ctx.stroke(); ctx.lineWidth = 3.2; ctx.strokeStyle = "#ffd23b"; ctx.stroke(); }
   ctx.restore();
   for (const m of marcas) { const [x, y] = P(m.x, m.z); if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue; desenharMarca(ctx, x, y, m); }
   return { ox, oy, e, P };

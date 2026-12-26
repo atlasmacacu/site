@@ -3,7 +3,7 @@
 // passageiro (viagem rápida) ou ser o MOTORISTA: escolher uma linha com 3 paradas, dirigir pelas estradas,
 // parar nos pontos, pegar e deixar passageiros e receber pelo trabalho. O verdinho é tarifa zero: passageiro não paga. Na estrada o ônibus anda bem; no pasto,
 // devagar; na mata e na água não passa. No mutirão online, os colegas veem o verdinho passando.
-import { M, S, classe, rodoviaEm, pontoRodovia, NUCLEOS } from "./mapa.js";
+import { M, S, classe, rodoviaEm, pontoRodovia, rotaPelasVias, NUCLEOS } from "./mapa.js";
 import { THREE, R, chao } from "./motor.js";
 import { G, esc, aviso, fala, som, salvarEu } from "./estado.js";
 const $ = s => document.querySelector(s);
@@ -40,7 +40,8 @@ const posPonto = n => M.D.locs.some(q => q.n === n) ? (([x, z]) => [x + 4, z + 3
 const PONTOS = new Map();
 export function pontoRodoviaDe(n) {
   if (PONTOS.has(n)) return PONTOS.get(n); const p = posPonto(n); let out = null;
-  if (p) { const q = ["RJ-116", "RJ-122"].map(r => pontoRodovia(p[0], p[1], r, 260)).filter(Boolean).sort((a, b) => a.d - b.d)[0];
+  // perto da RJ-116 ou da RJ-122, o ponto fica na rodovia; senão, na rua ou estrada mais perto da localidade
+  if (p) { const q = ["RJ-116", "RJ-122"].map(r => pontoRodovia(p[0], p[1], r, 260)).filter(Boolean).sort((a, b) => a.d - b.d)[0] || pontoRodovia(p[0], p[1], null, 800);
     if (q) { const r = q.r, j = Math.min(q.i + 1, r.p.length - 1), i0 = j === q.i ? q.i - 1 : q.i, dx = r.p[j][0] - r.p[i0][0], dz = r.p[j][1] - r.p[i0][1], L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
       const lado = (p[0] - q.x) * nx + (p[1] - q.z) * nz >= 0 ? 1 : -1;   // do lado da localidade
       out = { rod: r.n, i: q.i, x: q.x + nx * lado * (r.hw - 1.3), z: q.z + nz * lado * (r.hw - 1.3), abrigo: [q.x + nx * lado * (r.hw + 2.2), q.z + nz * lado * (r.hw + 2.2)], yaw: Math.atan2(-dx, -dz) }; } }
@@ -85,6 +86,8 @@ export function comecarDirigir(locAtual, paradas) {
   const alvo = pontoParada(paradas[0]), q = pontoRodoviaDe(locAtual);
   // na rodovia, o ônibus já sai na pista, virado para a próxima parada
   let x, z, yaw; if (q) { x = q.x; z = q.z; yaw = q.yaw; const fx = -Math.sin(yaw), fz = -Math.cos(yaw); if (fx * (alvo[0] - x) + fz * (alvo[1] - z) < 0) yaw += Math.PI; } else [x, z, yaw] = naEstrada(p[0], p[1], alvo);
+  // vira para o lado em que o caminho pelas estradas começa (não necessariamente o lado da parada em linha reta)
+  const rt = rotaPelasVias(x, z, alvo[0], alvo[1]); if (rt && rt.length > 2) { const k = rt.findIndex(pt => Math.hypot(pt[0] - x, pt[1] - z) > 6); if (k > 0) { const ry = Math.atan2(-(rt[k][0] - x), -(rt[k][1] - z)); if (q) { let d = ry - q.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); yaw = Math.abs(d) < Math.PI / 2 ? q.yaw : q.yaw + Math.PI; } else yaw = ry; } }
   bus = { g: modeloVerdinho(paradas[paradas.length - 1]), x, z, y: chao(x, z) + 1, yaw, v: 0, paradas: paradas.map(n => ({ loc: n, xz: pontoParada(n) })), i: 0, passageiros: 2 + Math.floor(Math.random() * 3), ganhos: 0, origem: locAtual, t: 0 };
   R.cena.add(bus.g); G.dirigindo = true; document.body.classList.add("dirigindo"); G.cam3Antes = G.cam3;
   const bt = $("#t-sair"); if (bt) bt.hidden = false;
@@ -94,7 +97,7 @@ export function comecarDirigir(locAtual, paradas) {
 export function sairDirigir(motivo) {
   if (!bus) return; R.cena.remove(bus.g);
   const e = G.eu; e.x = bus.x + Math.cos(bus.yaw) * 2.2; e.z = bus.z - Math.sin(bus.yaw) * 2.2; e.y = chao(e.x, e.z) + 1.3; e.vy = 0; G.reposicionar = true;
-  if (motivo) aviso(motivo, "", 4); bus = null; G.dirigindo = false; G.alvoOnibus = null; document.body.classList.remove("dirigindo");
+  if (motivo) aviso(motivo, "", 4); bus = null; G.dirigindo = false; G.alvoOnibus = null; G.rotaBus = null; document.body.classList.remove("dirigindo");
   const bt = $("#t-sair"); if (bt) bt.hidden = true; salvarEu();
 }
 const ESTRADA = new Set([6, 7, 8, 13]);
@@ -102,15 +105,28 @@ const ESTRADA = new Set([6, 7, 8, 13]);
 function chaoBus(x, z, yRef, solido) { for (let y = Math.floor(yRef) + 2; y >= Math.floor(yRef) - 5; y--) if (solido(Math.floor(x), y, Math.floor(z))) return y + 1; return chao(x, z) + 1; }
 export function passoOnibus(dt, ctl, solido) {
   if (!bus) return; const b = bus; b.t += dt;
-  const c = classe(b.x, b.z), naEstrada = ESTRADA.has(c), rv = naEstrada && rodoviaEm(b.x, b.z), naRodovia = rv && rv.d < rv.r.hw && rv.r.n !== "acesso", max = naRodovia ? 15 : naEstrada ? 11 : c === 2 || c === 3 || c === 4 || c === 10 || c === 12 ? 5 : 3;
+  const c = classe(b.x, b.z), naEstrada = ESTRADA.has(c), rv = naEstrada && rodoviaEm(b.x, b.z), naRodovia = rv && rv.d < rv.r.hw && rv.r.rod, max = naRodovia ? 15 : c === 7 ? 11 : naEstrada ? 8 : c === 2 || c === 3 || c === 4 || c === 10 || c === 12 ? 5 : 3;
   // acelerar, frear e virar
   const acel = ctl.fz > 0.1 ? 5 * ctl.fz : ctl.fz < -0.1 ? (b.v > 0.3 ? 9 : 3) * ctl.fz : 0;
   b.v += acel * dt; if (ctl.freio) b.v *= Math.max(0, 1 - dt * 4); if (!ctl.fz) b.v *= Math.max(0, 1 - dt * 0.7);
   b.v = Math.max(-3, Math.min(max, b.v)); if (b.v > max) b.v -= (b.v - max) * dt * 3;
   b.yaw -= ctl.fx * dt * Math.min(1.4, Math.max(0.45, Math.abs(b.v) * 0.25)) * Math.sign(b.v || 1);   // dá para manobrar devagar mesmo parado
+  // GPS do verdinho: caminho pelas estradas até a próxima parada; sem mexer no volante, o ônibus segue esse caminho
+  const pa0 = b.paradas[b.i];
+  if (pa0 && (!b.rota || b.rotaPara !== b.i || (b.foraRota && b.t - (b.tRota || 0) > 3))) { b.rotaPara = b.i; b.tRota = b.t; b.rota = rotaPelasVias(b.x, b.z, pa0.xz[0], pa0.xz[1]); b.ri = 0; G.rotaBus = b.rota; }
+  let guiado = false;
+  if (b.rota && b.rota.length > 1) { const rt = b.rota; while (b.ri < rt.length - 1 && Math.hypot(rt[b.ri + 1][0] - b.x, rt[b.ri + 1][1] - b.z) < Math.hypot(rt[b.ri][0] - b.x, rt[b.ri][1] - b.z) + 0.5) b.ri++;
+    const dRota = Math.hypot(rt[b.ri][0] - b.x, rt[b.ri][1] - b.z); b.foraRota = dRota > 25;
+    if (!b.foraRota && Math.abs(ctl.fx) < 0.1 && Math.abs(b.v) > 0.3) { const olhar = 4 + Math.abs(b.v) * 0.55; let k = b.ri; while (k < rt.length - 1 && Math.hypot(rt[k][0] - b.x, rt[k][1] - b.z) < olhar) k++;
+      let ax = rt[k][0], az = rt[k][1]; if (naRodovia && k < rt.length - 1) { const tx = rt[k + 1][0] - rt[k][0], tz = rt[k + 1][1] - rt[k][1], tl = Math.hypot(tx, tz) || 1, f = rv.r.hw * 0.45; ax += tz / tl * f; az -= tx / tl * f; }   // mão direita na rodovia
+      let da = Math.atan2(-(ax - b.x), -(az - b.z)) - b.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); if (b.v < 0) da = 0;
+      b.yaw += Math.max(-1, Math.min(1, da * 2.5)) * dt * 2.0; guiado = true;
+      // curva fechada pela frente: o ônibus segura a velocidade sozinho
+      const lim = Math.abs(da) > 1.2 ? 2 : Math.abs(da) > 0.7 ? 4 : Math.abs(da) > 0.35 ? 7 : 99; if (b.v > lim) b.v -= (b.v - lim) * Math.min(1, dt * 3); } }
   // ajuda na direção: sem mexer no volante, o ônibus acompanha a curva da estrada
   // na rodovia: segue o traçado (mira um ponto da pista mais à frente, na mão direita)
-  if (naRodovia && Math.abs(ctl.fx) < 0.1 && Math.abs(b.v) > 0.5) { const r = rv.r, fx0 = -Math.sin(b.yaw), fz0 = -Math.cos(b.yaw), i = rv.i, j = Math.min(i + 1, r.p.length - 1);
+  if (guiado) { }
+  else if (naRodovia && Math.abs(ctl.fx) < 0.1 && Math.abs(b.v) > 0.5) { const r = rv.r, fx0 = -Math.sin(b.yaw), fz0 = -Math.cos(b.yaw), i = rv.i, j = Math.min(i + 1, r.p.length - 1);
     const dir = (r.p[j][0] - r.p[i][0]) * fx0 + (r.p[j][1] - r.p[i][1]) * fz0 >= 0 ? 1 : -1, k = Math.max(0, Math.min(r.p.length - 1, i + dir * Math.ceil((5 + Math.abs(b.v) * 0.6) / 2)));
     const k2 = Math.max(0, Math.min(r.p.length - 1, k + dir)), tx = r.p[k2][0] - r.p[k][0], tz = r.p[k2][1] - r.p[k][1], tl = Math.hypot(tx, tz) || 1, faixa = r.hw * 0.45;
     const ax = r.p[k][0] - tz / tl * faixa * dir * -1, az = r.p[k][1] + tx / tl * faixa * dir * -1;   // mão direita da pista
@@ -124,7 +140,7 @@ export function passoOnibus(dt, ctl, solido) {
   const fr = Math.sign(b.v || 1) * 3.6, px = nx + fx * fr, pz = nz + fz * fr, cf = classe(px, pz), yf = chaoBus(px, pz, b.y, solido);
   // casa ou muro na altura da carroceria, em três pontos do para-choque
   const parede = !livre(px, pz, b.yaw, Math.max(b.y, yf) + 0.2) && !livre(px, pz, b.yaw, Math.max(b.y, yf) + 1);
-  const bloqueio = cf === 5 ? "rio" : yf - b.y > 1.6 ? "barranco" : parede ? "construção na frente" : (cf === 1 && b.v > 0 && !naEstrada) ? "mata fechada" : null;
+  const bloqueio = cf === 5 ? "rio" : yf - b.y > (ESTRADA.has(cf) ? 2.7 : 1.6) ? "barranco" : parede ? "construção na frente" : null;   // na mata o ônibus só vai devagar (ele não derruba árvore: passa raspando)
   b.bloq = bloqueio;
   if (bloqueio && Math.abs(b.v) > 0.1) { b.v = 0; if (!b.avisou || b.t - b.avisou > 3) { b.avisou = b.t; aviso(`O verdinho não passa: ${bloqueio}. Dê ré (S) e procure a estrada.`, "", 2.5); } }
   else { b.x = nx; b.z = nz; }
