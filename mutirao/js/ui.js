@@ -39,6 +39,22 @@ function desenharLogo() {
   const des = () => { ctx.clearRect(0, 0, cv.width, cv.height); linha("Mutirão", 8, 9, 13, "folhas_ipe", "folhas_ipe", "rgba(90,50,10,.55)"); linha("Macacu", 128, 11, 15, "grama", "terra", "rgba(20,40,20,.6)"); };
   (document.fonts && document.fonts.load ? document.fonts.load('40px "Lilita One"') : Promise.resolve()).then(des, des);
 }
+// guarda do HUD: confere de tempos em tempos se algum aviso ficou por cima de outro elemento e reposiciona
+// (cada celular e tela tem um tamanho, então a conta é feita na hora, não só no CSS)
+const ret = s => { const e = document.querySelector(s); if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return null; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? r : null; };
+const bate = (a, b, f = 4) => a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > f && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > f;
+function arrumarHud() {
+  if (!G.jogando) return; const toque = document.body.classList.contains("toque");
+  const fala = ret("#fala"), lugar = $("#lugar"), reg = $("#registro"), al = $("#alertas");
+  if (!toque) { // computador: o nome do lugar e o registro sobem quando a Lontrilha fala
+    const sobe = fala ? Math.round(innerHeight - fala.top + 8) : 0;
+    if (lugar) lugar.style.bottom = sobe ? sobe + "px" : ""; if (reg) reg.style.bottom = sobe ? (sobe + (ret("#lugar")?.height || 30) + 10) + "px" : "";
+  } else if (reg) { // celular: se o registro bater em alguma coisa, some (o aviso importante já aparece no centro)
+    reg.style.visibility = ""; const r = ret("#registro"); if (r && ["#alertas", "#botoes-hud", "#fala", "#toast", "#missao-hud", "#t-correr"].some(o => bate(r, ret(o)))) reg.style.visibility = "hidden";
+  }
+  if (al) { al.style.marginTop = ""; for (let i = 0; i < 4; i++) { const a = ret("#alertas"); if (!a) break; const ob = ["#botoes-hud", "#minimapa", "#missao-hud", "#registro", "#lugar", "#toast"].map(ret).find(o => bate(a, o)); if (!ob) break; al.style.marginTop = (parseFloat(al.style.marginTop || 0) + (ob.bottom - a.top) + 6) + "px"; } }
+}
+setInterval(arrumarHud, 300);
 export function iniciarUI(handlers) {
   H = handlers;
   try { if (Object.keys(localStorage).some(k => k.startsWith("mm_eu2_") && k.endsWith("SOLO"))) $("#b-solo").textContent = "Continuar meu mundo"; } catch {}

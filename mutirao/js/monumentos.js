@@ -2,7 +2,7 @@
 // Os patrimônios do banco do Atlas Macacu (aba Patrimônios do site) que são construções ganham uma versão
 // em blocos no lugar certo (coordenadas do banco). São versões inspiradas, não plantas fiéis.
 // Patrimônios naturais (cachoeiras, árvores notáveis, grutas) também ganham destaque no terreno.
-import { alturaSuave, hash } from "./mapa.js";
+import { alturaSuave, hash, rioVetor, tirarCasasEm } from "./mapa.js";
 import { ID } from "./blocos.js";
 
 export const ESTR = [];
@@ -13,20 +13,27 @@ const TIPOS = [
   [/engenho/i, "engenho"], [/antigo f[oó]rum/i, "predio"], [/posto telegr/i, "postinho"], [/^cachoeira/i, "cachoeira"],
   [/^jequitib[aá]$/i, "jequitiba"], [/sapucaieira/i, "sapucaieira"], [/tenda esp|il[eê] ax[eé]/i, "templo"], [/sede do parque|regua/i, "sede"], [/parque de exposi/i, "exposicoes"],
   [/gruta|furna/i, "gruta"], [/rampa de voo/i, "rampa"], [/pra[cç]a|fonte do encontro|parque da cidade/i, "praca"],
+  // lugares naturais do Atlas que antes ficavam só com o totem
+  [/balne[aá]rio/i, "balneario"], [/^po[cç]o|^pocinho|piscinas|prainha|tanque grande/i, "poco"], [/^pedra |focinho de porco/i, "pedra"],
+  [/^pico |mirante/i, "marco"], [/lagoa/i, "lagoa"], [/motocross/i, "pista"],
 ];
 const TAM = { ruina: [6, 8, 18], matriz: [9, 12, 15], igreja: [5, 9, 13], capela: [4, 5, 8], casarao: [8, 6, 13], estacao: [16, 6, 7], aqueduto: [12, 4, 10], represa: [9, 3, 6],
   portal: [8, 3, 10], exposicoes: [9, 7, 10], engenho: [9, 6, 7], predio: [6, 5, 9], postinho: [4, 4, 6], cachoeira: [4, 7, 12], jequitiba: [7, 7, 22], sapucaieira: [5, 5, 15], templo: [5, 5, 7], tenda: [6, 7, 8], trindade: [7, 8, 16], sede: [6, 6, 7],
-  gruta: [5, 5, 7], rampa: [3, 6, 4], praca: [8, 8, 6] };
+  gruta: [5, 5, 7], rampa: [3, 6, 4], praca: [8, 8, 6], balneario: [7, 7, 5], poco: [5, 5, 4], pedra: [8, 8, 17], marco: [3, 3, 7], lagoa: [9, 7, 3], pista: [11, 7, 3] };
 export function carregarMonumentos(pats) {
   ESTR.length = 0; IDX.clear();
   for (const p of pats) {
     const t = TIPOS.find(([re]) => re.test(p.nome)); if (!t) continue;
-    const tipo = t[1], [rx, rz, h] = TAM[tipo], x = Math.round(p.x), z = Math.round(p.z);
+    const tipo = t[1], [rx, rz, h] = TAM[tipo]; let x = Math.round(p.x), z = Math.round(p.z);
+    // na escala do jogo, alguns patrimônios caíam dentro do rio: procura o chão firme mais perto (até ~40 blocos)
+    if (tipo !== "cachoeira" && tipo !== "gruta") { const livre = (cx, cz) => { for (let a = -rx - 2; a <= rx + 2; a += 2) for (let b = -rz - 2; b <= rz + 2; b += 2) if (rioVetor(cx + a, cz + b, 1.5)) return false; return true; };
+      if (!livre(x, z)) { let ok = null; for (let r = 2; r <= 40 && !ok; r += 2) for (let k = 0; k < 16 && !ok; k++) { const a = k / 16 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (livre(cx, cz)) ok = [cx, cz]; } if (ok) { [x, z] = ok; p.x = x; p.z = z; } } }
     if (ESTR.some(e => Math.abs(e.x - x) < e.rx + rx + 2 && Math.abs(e.z - z) < e.rz + rz + 2)) continue;
     const e = { id: p.id, nome: p.nome, tipo, x, z, rx, rz, h, base: null, arvore: /s[aã]o jos[eé]/i.test(p.nome) };
     ESTR.push(e);
     for (let a = Math.floor((x - rx - 2) / 64); a <= Math.floor((x + rx + 2) / 64); a++) for (let b = Math.floor((z - rz - 2) / 64); b <= Math.floor((z + rz + 2) / 64); b++) { const k = a + "," + b; if (!IDX.has(k)) IDX.set(k, []); IDX.get(k).push(e); }
   }
+  tirarCasasEm(ESTR.map(e => ({ x0: e.x - e.rx - 3, x1: e.x + e.rx + 3, z0: e.z - e.rz - 3, z1: e.z + e.rz + 3 })));
   return ESTR;
 }
 const baseDe = e => e.base ?? (e.base = alturaSuave(e.x, e.z));
@@ -43,7 +50,7 @@ export const alturaEstrutura = e => baseDe(e) + e.h + 2;
 
 // ---------------- construção ----------------
 export function construirEstrutura(put, e) {
-  const B = baseDe(e), X = e.x, Z = e.z, nat = ["cachoeira", "jequitiba", "sapucaieira", "gruta", "rampa"].includes(e.tipo);
+  const B = baseDe(e), X = e.x, Z = e.z, nat = ["cachoeira", "jequitiba", "sapucaieira", "gruta", "rampa", "poco", "pedra", "marco", "lagoa"].includes(e.tipo);
   // terraplenagem (nas construções) ou só limpeza do topo (nos naturais)
   if (!nat) for (let dx = -e.rx; dx <= e.rx; dx++) for (let dz = -e.rz; dz <= e.rz; dz++) {
     const x = X + dx, z = Z + dz; for (let y = B - 5; y < B; y++) put(x, y, z, ID.terra); put(x, B, z, ID.grama);
@@ -233,5 +240,29 @@ const CONSTR = {
     for (const [a, b] of [[-4, 4], [4, 5], [-3, 7], [3, 7]]) put(X + a, B + 1, Z + b, ID.musgo); },
   gruta: (put, X, B, Z) => { for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) for (let dy = 0; dy <= 6; dy++) { const d = dx * dx + dz * dz + dy * dy * 1.3; if (d <= 30) put(X + dx, B + dy, Z + dz, hash(dx, dz + dy) < 0.3 ? ID.musgo : ID.pedra_nat); }
     for (let z = Z; z <= Z + 6; z++) for (let y = B + 1; y <= B + 3; y++) for (let x = X - 1; x <= X + 1; x++) put(x, y, z, 0); },
+  // poço de rio: água funda e clara, cercada de pedras redondas
+  poco: (put, X, B, Z) => { for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) { const d = Math.hypot(dx, dz * 1.2) + hash(dx, dz) * 0.8;
+    if (d <= 3.6) { for (let y = B - 2; y <= B; y++) put(X + dx, y, Z + dz, ID.agua); for (let y = B + 1; y <= B + 4; y++) put(X + dx, y, Z + dz, 0); put(X + dx, B - 3, Z + dz, ID.areia); }
+    else if (d <= 5) { const h = hash(dx * 3, dz * 5) < 0.55 ? 1 + (hash(dz, dx) < 0.4 ? 1 : 0) : 0; for (let y = B; y <= B + h; y++) put(X + dx, y, Z + dz, hash(dx + y, dz) < 0.3 ? ID.musgo : ID.granito); } } },
+  // balneário: poço maior com prainha de areia, quiosque de sapê e bancos
+  balneario: (put, X, B, Z) => { for (let dx = -7; dx <= 7; dx++) for (let dz = -7; dz <= 7; dz++) { const d = Math.hypot(dx, dz) + hash(dx, dz) * 0.7;
+      if (d <= 4.2) { for (let y = B - 2; y <= B; y++) put(X + dx, y, Z + dz, ID.agua); for (let y = B + 1; y <= B + 4; y++) put(X + dx, y, Z + dz, 0); }
+      else if (d <= 6.2) put(X + dx, B, Z + dz, dz > 0 ? ID.areia : hash(dx, dz) < 0.5 ? ID.granito : ID.areia); }
+    for (const [a, b] of [[4, 5], [6, 5], [4, 7], [6, 7]]) for (let y = B + 1; y <= B + 3; y++) put(X + a, y, Z + b, ID.tronco);
+    caixa(put, X + 3, B + 4, Z + 4, X + 7, B + 4, Z + 8, ID.b_palha); for (const a of [-5, -3]) { put(X + a, B + 1, Z + 6, ID.b_tabua); put(X + a + 1, B + 1, Z + 6, ID.b_tabua); } },
+  // pedras e picos: domo de granito (como a Pedra do Colégio e a do Faraó), com musgo e bromélias no alto
+  pedra: (put, X, B, Z) => { for (let dx = -8; dx <= 8; dx++) for (let dz = -8; dz <= 8; dz++) { const d = Math.hypot(dx, dz * 1.1) / 8; if (d > 1) continue;
+    const h = Math.round(16 * Math.pow(1 - d * d, 0.6) + (hash(dx, dz) - 0.5) * 1.5); for (let y = B - 1; y <= B + h; y++) put(X + dx, y, Z + dz, y >= B + h - 1 && hash(dx * 7, dz) < 0.35 ? ID.musgo : ID.granito); } },
+  // cume e mirante: marco de pedras empilhadas e plataforma de madeira com guarda-corpo
+  marco: (put, X, B, Z) => { caixa(put, X - 2, B + 1, Z - 2, X + 2, B + 1, Z + 2, ID.b_tabua);
+    for (let x = X - 2; x <= X + 2; x++) for (const z of [Z - 2, Z + 2]) put(x, B + 2, z, ID.tabua_escura); for (let z = Z - 1; z <= Z + 1; z++) for (const x of [X - 2, X + 2]) put(x, B + 2, z, ID.tabua_escura);
+    for (let y = B + 2; y <= B + 4; y++) put(X, y, Z, y === B + 4 ? ID.musgo : ID.b_pedra); put(X + 1, B + 2, Z, ID.b_pedra); put(X, B + 2, Z + 1, ID.b_pedra); },
+  // lagoa: água azul, funda no meio, com margem de areia e pedras
+  lagoa: (put, X, B, Z) => { for (let dx = -9; dx <= 9; dx++) for (let dz = -7; dz <= 7; dz++) { const d = Math.hypot(dx / 9, dz / 7) + (hash(dx, dz) - 0.5) * 0.08;
+    if (d <= 0.82) { const f = d < 0.5 ? 3 : 2; for (let y = B - f; y <= B; y++) put(X + dx, y, Z + dz, ID.agua); put(X + dx, B - f - 1, Z + dz, ID.areia); for (let y = B + 1; y <= B + 3; y++) put(X + dx, y, Z + dz, 0); }
+    else if (d <= 1) put(X + dx, B, Z + dz, hash(dx, dz) < 0.3 ? ID.granito : ID.areia); } },
+  // pista de motocross: circuito de terra com rampas
+  pista: (put, X, B, Z) => { for (let dx = -11; dx <= 11; dx++) for (let dz = -7; dz <= 7; dz++) { const d = Math.hypot(dx / 11, dz / 7); if (d > 0.72 && d <= 1) put(X + dx, B, Z + dz, ID.terra_batida); }
+    for (const [a, b] of [[-11, 0], [11, 0], [0, -7], [0, 7]]) for (let k = -1; k <= 1; k++) put(X + a + (b ? k : 0), B + 1, Z + b + (b ? 0 : k), ID.terra_batida); },
   rampa: (put, X, B, Z) => { for (let z = Z - 5; z <= Z + 5; z++) { const y = B + 1 + Math.max(0, Math.floor((Z - z + 5) / 4)); for (let x = X - 1; x <= X + 1; x++) put(x, y, z, ID.b_piso); } },
 };

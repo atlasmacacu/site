@@ -381,3 +381,5 @@ body.toque #emotes { right: 8px; left: 8px; top: 50px; width: auto; max-height: 
 .bm.ping { background: #ff8fd0; box-shadow: 0 0 6px #ff8fd0; }
 .mis-abas { display: flex; gap: 6px; margin-bottom: 8px; } .mis-abas button { flex: 1; padding: 8px; border: 2px solid var(--tinta); border-radius: 12px; background: #fff; font: 900 14px Nunito, sans-serif; cursor: pointer; } .mis-abas button.ativa { background: var(--ouro); }
 .turma-m .tema { display: inline-block; font-size: 11px; font-weight: 900; background: #e6f2e0; color: #2f6a3a; border-radius: 8px; padding: 1px 7px; margin-bottom: 3px; }
+/* celular: avisos do centro não podem invadir os botões das laterais (Correr, Câmera, Agachar e Pular) */
+body.toque #alertas { width: auto; max-width: min(46vw, calc(100vw - 430px)); min-width: 160px; } body.toque #alertas .alerta { white-space: normal; }

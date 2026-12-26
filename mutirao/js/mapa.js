@@ -130,15 +130,48 @@ function byteEm(x, z) {
 // Só ficam no mundo os rios com nome (os principais e os afluentes nomeados no mapa do Expedição).
 // Os córregos sem nome viram terra firme, para o jogo ficar mais fácil de percorrer.
 let NOMEADO = null;
+// RIOS COM NOME, DESENHADOS PELO TRAÇADO (vetor): os rios principais (Macacu, Guapiaçu, São João) pelas linhas do
+// Expedição e os afluentes com nome pela grade do mapa de afluentes do Atlas. Assim os rios ficam contínuos, da
+// nascente à foz, com a largura certa, e cada trecho sabe o próprio nome (antes vinham só da imagem e ficavam
+// picotados na escala menor).
+const SEG = new Map(), BK = 32; let segN = 0;
+function addSeg(x1, z1, x2, z2, w, rio) {
+  const dx = x2 - x1, dz = z2 - z1, L2 = dx * dx + dz * dz || 1, sg = { x1, z1, dx, dz, L2, w, rio };
+  for (let a = Math.floor((Math.min(x1, x2) - w - 2) / BK); a <= Math.floor((Math.max(x1, x2) + w + 2) / BK); a++)
+    for (let b = Math.floor((Math.min(z1, z2) - w - 2) / BK); b <= Math.floor((Math.max(z1, z2) + w + 2) / BK); b++) { const k = a * 100003 + b; let l = SEG.get(k); if (!l) SEG.set(k, l = []); l.push(sg); }
+  segN++;
+}
 export function montarRiosNomeados() {
   const G = M.GW, H = M.GH, n = new Uint8Array(G * H), marca = (gx, gz, r) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const x = gx + a, z = gz + b; if (x >= 0 && z >= 0 && x < G && z < H) n[z * G + x] = 1; } };
   for (let i = 0; i < G * H; i++) if (M.afl[i]) marca(i % G, Math.floor(i / G), 1);
   for (const r of M.D.rios) for (const p of r.p) marca(Math.round(p[0] / M.P), Math.round(p[1] / M.P), 2);
   NOMEADO = n;
+  // traçado dos principais
+  SEG.clear(); segN = 0;
+  for (const r of M.D.rios) { const w = /Macacu|Guapia/.test(r.n) ? 2.8 : 2.2, rio = { nome: r.n, tipo: "principal" };
+    for (let i = 1; i < r.p.length; i++) addSeg(r.p[i - 1][0] * S, r.p[i - 1][1] * S, r.p[i][0] * S, r.p[i][1] * S, w, rio); }
+  // afluentes: liga as células vizinhas da grade que têm o mesmo afluente
+  const AF = M.D.afluentes.map((a, i) => ({ nome: a.nome, tipo: "afluente", km: a.km, info: a, i })), U = M.P * S;
+  for (let gz = 0; gz < H; gz++) for (let gx = 0; gx < G; gx++) { const v = M.afl[gz * G + gx]; if (!v || !AF[v - 1]) continue;
+    const w = (AF[v - 1].km || 0) > 12 ? 1.5 : 1.1;
+    for (const [a, b] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const x = gx + a, z = gz + b; if (x < 0 || z < 0 || x >= G || z >= H) continue; const u = M.afl[z * G + x];
+      if (u === v || (u && Math.abs(a) + Math.abs(b) === 1)) addSeg(gx * U, gz * U, x * U, z * U, w, AF[(u === v ? v : Math.min(u, v)) - 1] || AF[v - 1]); } }
+}
+// trecho de rio com nome mais perto (até w + folga); devolve { rio, d, w } ou null
+export function rioVetor(x, z, folga = 0) {
+  const l = SEG.get(Math.floor(x / BK) * 100003 + Math.floor(z / BK)); if (!l) return null; let best = null, bd = 1e9;
+  for (const s of l) { let t = ((x - s.x1) * s.dx + (z - s.z1) * s.dz) / s.L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = s.x1 + s.dx * t - x, ez = s.z1 + s.dz * t - z, d = Math.sqrt(ex * ex + ez * ez) - s.w;
+    if (d < bd) { bd = d; best = s; } }
+  return best && bd <= folga ? { rio: best.rio, d: bd + best.w, w: best.w } : null;
 }
 export const rioNomeado = (x, z) => !NOMEADO || NOMEADO[Math.min(M.GH - 1, Math.max(0, Math.round(z / S / M.P))) * M.GW + Math.min(M.GW - 1, Math.max(0, Math.round(x / S / M.P)))] === 1;
+const terraVizinha = (x, z) => { for (const [a, d] of [[5, 0], [-5, 0], [0, 5], [0, -5], [9, 9], [-9, -9]]) { const q = byteEm(x + a, z + d); if (q !== 255 && (q & 15) !== 5 && (q & 15) !== 13) return (q & 15) === 6 || (q & 15) === 7 || (q & 15) === 8 ? 2 : q & 15; } return 2; };
 export const classe = (x, z) => { const b = byteEm(x, z); if (b === 255) return 255; const c = b & 15;
-  if ((c === 5 || c === 13) && !rioNomeado(x, z)) { if (c === 13) return 6; for (const [a, d] of [[5, 0], [-5, 0], [0, 5], [0, -5], [9, 9], [-9, -9]]) { const q = byteEm(x + a, z + d); if (q !== 255 && (q & 15) !== 5 && (q & 15) !== 13) return (q & 15) === 6 || (q & 15) === 7 || (q & 15) === 8 ? 2 : q & 15; } return 2; }
+  // margem um pouco irregular para o rio não parecer um cano
+  const v = rioVetor(x, z, 0.6 * (hash(Math.floor(x / 3), Math.floor(z / 3)) - 0.4));
+  if (v) return c === 6 || c === 7 || c === 8 || c === 13 ? 13 : 5;   // estrada atravessando o rio vira ponte
+  if (c === 5 || c === 13) { if (rioNomeado(x, z) && rioVetor(x, z, 4)) return c;   // trechos largos do rio (perto do traçado) continuam
+    return c === 13 ? 6 : terraVizinha(x, z); }
   return c; };
 export const densidade = (x, z) => { const b = byteEm(x, z); return b === 255 ? 0 : b >> 4; };
 // casas (geradas ao longo das ruas, onde a imagem de satélite mostra telhados)
@@ -150,6 +183,12 @@ function indexarCasas() {
     if (!livre(x0, z0, x1, z1)) return false; for (let a = Math.floor(x0 / 4); a <= Math.floor(x1 / 4); a++) for (let b = Math.floor(z0 / 4); b <= Math.floor(z1 / 4); b++) ocup.add(a + "," + b); return true; });
   for (const c of MUNDO.casas) { const [x, z, w, l] = c; const o = { x, z, w, l, rot: c[4], cor: c[5], teto: c[6], and: c[7], x0: Math.round(x - w / 2), z0: Math.round(z - l / 2) }; o.x1 = o.x0 + w - 1; o.z1 = o.z0 + l - 1; o.piso = null;
     for (let a = Math.floor(o.x0 / 64); a <= Math.floor(o.x1 / 64); a++) for (let b = Math.floor(o.z0 / 64); b <= Math.floor(o.z1 / 64); b++) { const k = a + "," + b; if (!CASAS_IDX.has(k)) CASAS_IDX.set(k, []); CASAS_IDX.get(k).push(o); } }
+}
+// tira as casas que ficariam em cima de um patrimônio (o patrimônio tem prioridade)
+export function tirarCasasEm(areas) {
+  const bate = o => areas.some(a => o.x1 >= a.x0 && o.x0 <= a.x1 && o.z1 >= a.z0 && o.z0 <= a.z1);
+  for (const [k, l] of CASAS_IDX) CASAS_IDX.set(k, l.filter(o => !bate(o)));
+  MUNDO.casas = MUNDO.casas.filter(c => { const x0 = Math.round(c[0] - c[2] / 2), z0 = Math.round(c[1] - c[3] / 2); return !bate({ x0, z0, x1: x0 + c[2] - 1, z1: z0 + c[3] - 1 }); });
 }
 export function casaEm(x, z, margem = 0) {
   const l = CASAS_IDX.get(Math.floor(x / 64) + "," + Math.floor(z / 64)); if (!l) return null;
@@ -165,6 +204,7 @@ export function localidadeMaisProxima(x, z) {
   return best ? { nome: best.n, dist: Math.sqrt(bd) } : { nome: "Cachoeiras de Macacu", dist: 0 };
 }
 export function rioMaisProximo(x, z, raio = 60) {
+  { const v = rioVetor(x, z, Math.min(raio, 30)); if (v) return { nome: v.rio.nome, info: v.rio.info }; }
   let best = null, bd = raio * raio;
   for (const r of M.D.rios) for (let i = 0; i < r.p.length; i += 2) { const dx = r.p[i][0] * S - x, dz = r.p[i][1] * S - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = { nome: r.n }; } }
   if (!best) for (const a of M.D.afluentes) for (const p of [a.nasc, a.foz]) { const dx = p[0] * S - x, dz = p[1] * S - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = { nome: a.nome, info: a }; } }
@@ -174,6 +214,7 @@ export function rioMaisProximo(x, z, raio = 60) {
 
 // em qual rio a pessoa está: principal (Macacu, Guapiaçu, São João) ou afluente com nome (mapa do Atlas)
 export function rioAqui(x, z) {
+  { const v = rioVetor(x, z, 14); if (v) { const bac = M.D.bacias[bacia(x, z)] || ""; return v.rio.tipo === "principal" ? { nome: v.rio.nome, tipo: "principal", bacia: bac } : { nome: v.rio.nome, tipo: "afluente", km: v.rio.km, altNasc: v.rio.info.altNasc, desagua: v.rio.info.desagua, bacia: bac, info: v.rio.info }; } }
   const gx = Math.round(x / S / M.P), gz = Math.round(z / S / M.P);
   let best = null, bd = 28 * 28;
   for (const r of M.D.rios) for (let i = 0; i < r.p.length; i += 2) { const dx = r.p[i][0] * S - x, dz = r.p[i][1] * S - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = r; } }
