@@ -383,3 +383,13 @@ body.toque #emotes { right: 8px; left: 8px; top: 50px; width: auto; max-height: 
 .turma-m .tema { display: inline-block; font-size: 11px; font-weight: 900; background: #e6f2e0; color: #2f6a3a; border-radius: 8px; padding: 1px 7px; margin-bottom: 3px; }
 /* celular: avisos do centro não podem invadir os botões das laterais (Correr, Câmera, Agachar e Pular) */
 body.toque #alertas { width: auto; max-width: min(46vw, calc(100vw - 430px)); min-width: 160px; } body.toque #alertas .alerta { white-space: normal; }
+/* verdinho: dirigir o ônibus */
+#t-sair { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: 190px; z-index: 30; display: block; width: auto; height: auto; padding: 10px 14px; border-radius: 14px; background: #2f9a4a; color: #fff; font-weight: 800; font-size: 13px; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+#t-sair[hidden] { display: none; }
+body.dirigindo #t-quebrar, body.dirigindo #t-usar, body.dirigindo #t-pular, body.dirigindo #t-girar, body.dirigindo #t-agachar, body.dirigindo #t-correr, body.dirigindo #mira, body.dirigindo #barra-itens { display: none !important; }
+#bus-hud { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 30; background: rgba(20,60,35,.88); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 13px; line-height: 1.35; text-align: center; max-width: min(92vw, 460px); }
+body.dirigindo #bus-hud { display: block; }
+body.dirigindo #t-sair { bottom: 82px; right: 50%; transform: translateX(50%); }
+body.toque.dirigindo #t-sair { bottom: 150px; right: max(16px, env(safe-area-inset-right)); transform: none; }
+body.toque.dirigindo #missao-hud, body.toque.dirigindo #bussola { display: none !important; }
+body.toque.dirigindo #bus-hud { bottom: auto; top: 8px; font-size: 11px; }

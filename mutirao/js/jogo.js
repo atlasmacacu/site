@@ -20,6 +20,7 @@ import { iniciarAmbiente, passoAmbiente } from "./ambiente.js";
 import "./arquivos.js";   // lista para o modo sem internet (o service worker baixa tudo)
 import { ligarNuvem, salvarNuvem, enviarRankingTalvez } from "./nuvem.js";
 import { ligarTurma, passoTurma } from "./turma.js";
+import { dirigindo, passoOnibus, sairDirigir, cameraOnibus, posOnibus, definirSolido } from "./onibus.js";
 ligarNuvem();
 addEventListener("mm-salvou", () => salvarNuvem());
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarRankingTalvez(true); });
@@ -172,6 +173,7 @@ addEventListener("keydown", e => {
   if (e.code === "Escape") { if (UI.fecharTudo()) return; }
   if (UI.aberto()) return;
   if (/^Digit[1-9]$/.test(e.code)) { G.sel = +e.code.slice(5) - 1; UI.barra(); trocouItem(); }
+  if ((e.code === "KeyE" || e.code === "KeyF") && dirigindo()) { sairDirigir("Você desceu do verdinho."); return; }
   if (e.code === "KeyE" || e.code === "KeyF") usar(true);
   if (e.code === "KeyQ" || e.code === "KeyR") { G.rot = (G.rot + 1) % 4; aviso("Peça girada.", "", 1); }
   if (e.code === "KeyC") trocarCamera();
@@ -205,6 +207,7 @@ function iniciarToque() {
   seg($("#t-quebrar"), () => { quebrando = true; }, () => { quebrando = false; });
   seg($("#t-usar"), () => usar()); seg($("#t-pular"), pular); seg($("#t-girar"), () => { G.rot = (G.rot + 1) % 4; aviso("Peça girada.", "", 1); });
   seg($("#t-cam"), trocarCamera); seg($("#t-agachar"), () => { agachado = !agachado; $("#t-agachar").classList.toggle("on", agachado); });
+  seg($("#t-sair"), () => sairDirigir("Você desceu do verdinho.")); $("#t-sair")?.addEventListener("click", () => sairDirigir("Você desceu do verdinho."));
   seg($("#t-correr"), () => { correrLig = !correrLig; $("#t-correr").classList.toggle("on", correrLig); });
 }
 iniciarToque();
@@ -212,6 +215,10 @@ iniciarToque();
 // ---------------- física (caixa do jogador entre blocos) ----------------
 const RJ = 0.3, AJ = 1.75, OLHO = 1.6;
 const SOLIDO_OBJ = { bau: 0.8, bancada: 1, forno: 1, fogao: 1, casa_farinha: 1, talha: 0.95, cerca: 1.4, cama: 0.55, porta: 2, sirene: 0 };
+// para o verdinho: folhas, troncos, plantas e lixo não seguram o ônibus (ele passa raspando); casas, pedras e objetos sim
+const PASSA_ONIBUS = /folha|tronco|grama|flor|capim|planta|muda|lixo|neve|cogumelo/;
+function solidoOnibus(x, y, z) { const id = idEm(x, y, z); if (id && SOLIDO[id]) return !PASSA_ONIBUS.test(NOME_ID[id] || ""); const o = objetoEm(x, y, z); return !!(o && SOLIDO_OBJ[o.m]); }
+setTimeout(() => definirSolido(solidoOnibus));
 function altCelula(x, y, z) {
   const id = idEm(x, y, z); if (id && SOLIDO[id]) return 1;
   const o = objetoEm(x, y, z); if (o) { if (o.m === "porta" && o.aberta) return 0; return SOLIDO_OBJ[o.m] || 0; }
@@ -223,7 +230,7 @@ function colide(x, y, z) {
   return !dentro(x, z);
 }
 function naAgua(x, y, z) { return idEm(Math.floor(x), Math.floor(y), Math.floor(z)) === ID.agua; }
-function pular() { const e = G.eu; if (e.noChao) { e.vy = 7.6; e.noChao = false; } else if (e.nadando) e.vy = 4.5; }
+function pular() { if (dirigindo()) return; const e = G.eu; if (e.noChao) { e.vy = 7.6; e.noChao = false; } else if (e.nadando) e.vy = 4.5; }
 function mover(dt) {
   const e = G.eu; let fx = 0, fz = 0;
   if (!UI.aberto()) { if (tecla.KeyW || tecla.ArrowUp) fz += 1; if (tecla.KeyS || tecla.ArrowDown) fz -= 1; if (tecla.KeyA || tecla.ArrowLeft) fx -= 1; if (tecla.KeyD || tecla.ArrowRight) fx += 1; fx += joy.x; fz -= joy.y; }
@@ -330,6 +337,7 @@ function colherFruta(h) {
   aviso(`Você colheu ${n} ${ITENS[b.fruta].n.toLowerCase()}${n > 1 ? "s" : ""}. ${ITENS[b.fruta].d || ""}`, "bom", 3); return true;
 }
 export function usar(soInteragir = false) {
+  if (dirigindo()) return;
   if (G.pausa || UI.aberto() || performance.now() - ultUso < 180) return; ultUso = performance.now();
   const id = itemSel(), it = id ? ITENS[id] : null, h = mira();
   MAO.golpe = 1; G.eu.agir = 1;
@@ -460,6 +468,7 @@ G.persoCam = { ang: 0, dist: 3.3, alt: 0.55 };
   bt("#p-esq", () => G.persoCam.ang -= 0.6); bt("#p-dir", () => G.persoCam.ang += 0.6); bt("#p-mais", () => zoom(1 / 1.25)); bt("#p-menos", () => zoom(1.25)); }
 function camera() {
   const e = G.eu, olho = new THREE.Vector3(e.x, e.y + OLHO, e.z);
+  if (G.jogando && cameraOnibus(R.cam)) { G.boneco.visible = false; return; }
   if (!$("#perso").hidden) { const PC = G.persoCam, r = G.boneco.rotation.y + PC.ang, fx = Math.sin(r), fz = Math.cos(r), rx = Math.cos(r), rz = -Math.sin(r), lado = PC.dist * 0.33;
     R.cam.position.set(e.x + fx * PC.dist + rx * lado, e.y + 0.95 + PC.alt, e.z + fz * PC.dist + rz * lado); R.cam.lookAt(e.x + rx * lado, e.y + 0.95, e.z + rz * lado); G.boneco.visible = true; return; }
   if (!G.jogando) { const t = performance.now() / 1000 * 0.05; R.cam.position.set(e.x + Math.cos(t) * 14, e.y + 7, e.z + Math.sin(t) * 14); R.cam.lookAt(e.x, e.y + 1, e.z); G.boneco.visible = true; return; }
@@ -508,7 +517,9 @@ function quadro(t) {
     else if (G.inicio) { e.x = G.inicio[0]; e.z = G.inicio[2]; G.reposicionar = true; } }
   if (G.jogando && G.reposicionar) { e.pico = null; e.vy = 0; if (prontoEm(e.x, e.z)) { G.reposicionar = false; let y = chao(e.x, e.z), k = 0; while (colide(e.x, y, e.z) && k++ < 60) y++; e.y = y; } }
   if (G.jogando && !G.pausa && prontoEm(e.x, e.z)) {
-    mover(dt);
+    if (dirigindo()) { let fx = 0, fz = 0; if (!UI.aberto()) { if (tecla.KeyW || tecla.ArrowUp) fz += 1; if (tecla.KeyS || tecla.ArrowDown) fz -= 1; if (tecla.KeyA || tecla.ArrowLeft) fx -= 1; if (tecla.KeyD || tecla.ArrowRight) fx += 1; fx += joy.x; fz -= joy.y; }
+      passoOnibus(dt, { fx: Math.max(-1, Math.min(1, fx)), fz: Math.max(-1, Math.min(1, fz)), freio: !!tecla.Space }, solidoOnibus); }
+    else mover(dt);
     alvo = UI.aberto() ? null : mira();
     if (alvo) { contorno.visible = true; contorno.position.set(alvo.x + 0.5, alvo.y + 0.5, alvo.z + 0.5); } else contorno.visible = false;
     if (quebrando && alvo && !UI.aberto()) {
@@ -522,7 +533,7 @@ function quadro(t) {
     seguro("vivo", () => VIVO.passo(dt, t / 1000)); seguro("desafios", () => DES.passoDesafios(dt, t / 1000, VIVO.T)); seguro("npcs", () => NPC.passoNpcs(dt, t / 1000));
     seguro("missoes", () => MIS.avaliar(dt, ctxMissoes)); seguro("obra", () => passoObra(dt)); seguro("som", () => passoAmbiente(dt)); seguro("turma", () => passoTurma(dt));
     if (alvo && alvo.nome && t - tArv > 400) { tArv = t; const a = ARV_BLOCO[alvo.nome]; if (a) registrar("a:" + a[0], a[1]); }
-    if (t - tPos > 160 && G.rede) { tPos = t; G.rede.set(`${G.base}/pos/${G.rede.k}`, { x: Math.round(e.x * 100) / 100, y: Math.round(e.y * 100) / 100, z: Math.round(e.z * 100) / 100, r: Math.round(((e.yaw + Math.PI) % 6.283) * 100) / 100, v: Math.round((e.velH || 0) * 10) / 10, i: itemSel() || "", a: e.agir > 0.3 ? 1 : 0 }); }
+    if (t - tPos > 160 && G.rede) { tPos = t; G.rede.set(`${G.base}/pos/${G.rede.k}`, { x: Math.round(e.x * 100) / 100, y: Math.round(e.y * 100) / 100, z: Math.round(e.z * 100) / 100, r: Math.round(((e.yaw + Math.PI) % 6.283) * 100) / 100, v: Math.round((e.velH || 0) * 10) / 10, i: itemSel() || "", a: e.agir > 0.3 ? 1 : 0, ...(dirigindo() ? { b: 1, br: Math.round(posOnibus().yaw * 100) / 100 } : {}) }); }
     if (t - tSalva > 10000) { tSalva = t; salvarEu(); }
     if (t - tUI > 250) { tUI = t; UI.hud(); }
   } else if (!G.jogando) VIVO.passoMenu(dt, t / 1000);
@@ -537,7 +548,7 @@ function quadro(t) {
   animarChamas(t / 1000);
   R.renderer.autoClear = true; R.renderer.render(R.cena, R.cam);
   UI.minimapa();
-  if (G.jogando && !G.cam3 && !G.binoculo) {   // mão e item em primeira pessoa
+  if (G.jogando && !G.cam3 && !G.binoculo && !dirigindo()) {   // mão e item em primeira pessoa
     MAO.golpe = Math.max(0, MAO.golpe - dt * 4); MAO.bob += dt * (e.velH || 0) * 1.6;
     const s = Math.sin(MAO.golpe * Math.PI);
     MAO.g.position.set(Math.sin(MAO.bob) * 0.025, -Math.abs(Math.cos(MAO.bob)) * 0.025 - s * 0.12, 0); MAO.g.rotation.set(-s * 0.9, s * 0.3, 0);

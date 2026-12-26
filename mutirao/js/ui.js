@@ -11,6 +11,7 @@ import { fichaHTML, dicaObra } from "./obra.js";
 import { aplicarVolumes } from "./ambiente.js";
 import { htmlRanking } from "./nuvem.js";
 import { htmlTurma } from "./turma.js";
+import { modeloVerdinho } from "./onibus.js";
 let modoMis = "minhas";
 import { OPC, avatarPadrao, montarAvatar, animarAvatar, ferramentaNaMao } from "./avatar.js";
 import { icone } from "./icones.js";
@@ -142,7 +143,7 @@ export function hud() {
   const yawGraus = ((-G.eu.yaw * 180 / Math.PI) % 360 + 360) % 360; let fita = "";
   for (let r = -1; r <= 1; r++) for (let i = 0; i < 8; i++) fita += `<span class="${i % 2 ? "" : "c"}">${DIRS[i]}</span>`;
   const fx = $("#bussola-fita"); if (!fx.dataset.ok) { fx.innerHTML = fita; fx.dataset.ok = 1; } fx.style.left = `calc(50% - ${(yawGraus / 45 + 8) * 30 + 15}px)`;
-  const marcas = []; G.pings = G.pings.filter(p => p.ate > Date.now()); for (const p of G.pings) marcas.push([p.x, p.z, "ping"]); if (G.alvoMapa) marcas.push([...G.alvoMapa, "destino"]); if (G.alvoMissao) marcas.push([...G.alvoMissao, "missao"]); if (G.casa) marcas.push([G.casa[0], G.casa[2], "casa"]); if (G.roca) marcas.push([G.roca[0], G.roca[1], "roca"]);
+  const marcas = []; if (G.alvoOnibus) marcas.push([...G.alvoOnibus, "missao"]); G.pings = G.pings.filter(p => p.ate > Date.now()); for (const p of G.pings) marcas.push([p.x, p.z, "ping"]); if (G.alvoMapa) marcas.push([...G.alvoMapa, "destino"]); if (G.alvoMissao) marcas.push([...G.alvoMissao, "missao"]); if (G.casa) marcas.push([G.casa[0], G.casa[2], "casa"]); if (G.roca) marcas.push([G.roca[0], G.roca[1], "roca"]);
   $("#bussola-marcas").innerHTML = marcas.map(([x, z, c]) => { const d = angAlvo(x, z, yawGraus), dist = Math.hypot(x - G.eu.x, z - G.eu.z); if (Math.abs(d) > 100 || (c !== "missao" && c !== "destino" && c !== "ping" && dist < 6)) return ""; return `<i class="bm ${c}" style="left:calc(50% + ${d / 45 * 30}px)" title="${Math.round(dist * 4)} m"></i>`; }).join("");
   if (G.alvoMapa && Math.hypot(G.alvoMapa[0] - G.eu.x, G.alvoMapa[1] - G.eu.z) < 12) { G.alvoMapa = null; aviso("Você chegou ao ponto marcado no mapa.", "bom", 2); }
   // lugar e rio
@@ -151,7 +152,7 @@ export function hud() {
   $("#lugar").innerHTML = `<b>${esc(loc.nome)}</b>${m.toLocaleString("pt-BR")} m · ${esc(NOMES.rel[rel(G.eu.x, G.eu.z) - 1] || "")}${r}`;
   for (const k of ["agua", "mata", "solo"]) { const v = T.ind[k], el = document.querySelector(`#bacia-mini [data-b=${k}] i`); el.style.width = v + "%"; el.style.background = v >= 60 ? "#5cbf6a" : v >= 40 ? "#f0c23b" : "#e8642a"; }
   // o que está na mira ou por perto
-  const p = NPC.perto() || DES.perto() || pertoInteresse(); let t = p ? p.txt : "";
+  const p = G.dirigindo ? null : NPC.perto() || DES.perto() || pertoInteresse(); let t = p ? p.txt : "";
   if (!t) { const a = mira(); if (a) t = (a.n && dicaObra(a.x + a.n[0], a.y + a.n[1], a.z + a.n[2])) || descAlvo(a); if (!t || !a) { const w = H.raioAgua && H.raioAgua(); if (w) { const q = DES.qualidadeAgua(w.x, w.z, T.ind.agua); DES.viuAgua(w.x, w.z, q); t = `Água <b class="q-${q.rot === "poluída" ? "pol" : q.rot}">${q.rot}</b> · ${esc(q.motivo)}`; } } }
   $("#alvo-txt").innerHTML = tecla(t);
   const n = G.outros.size; $("#sala-info").innerHTML = G.rede && G.rede.tipo !== "local" ? `Servidor <b>${esc(G.info && G.info.nome)}</b> · código <b>${G.cod}</b> · ${n + 1} no mutirão` : "";
@@ -463,6 +464,9 @@ export function outroPos(k, v) { if (G.rede && k === G.rede.k) return; if (!v) r
   if (!o.p) { o.p = { ...v }; o.g.visible = true; } o.alvo = v; }
 export function animarOutros(dt, t) {
   for (const o of G.outros.values()) { if (!o.g || !o.alvo || !o.p) continue; const f = Math.min(1, dt * 8); o.p.x += (o.alvo.x - o.p.x) * f; o.p.y += (o.alvo.y - o.p.y) * f; o.p.z += (o.alvo.z - o.p.z) * f;
+    // colega dirigindo o verdinho: o ônibus aparece com ele
+    if (o.alvo.b && !o.bus) { o.bus = modeloVerdinho("Mutirão"); R.cena.add(o.bus); } else if (!o.alvo.b && o.bus) { R.cena.remove(o.bus); o.bus = null; }
+    if (o.bus) { const fx = -Math.sin(o.alvo.br || 0), fz = -Math.cos(o.alvo.br || 0); o.bus.position.set(o.p.x - fx * 2.4, o.p.y - 1, o.p.z - fz * 2.4); o.bus.rotation.y = o.alvo.br || 0; }
     o.g.position.set(o.p.x, o.p.y, o.p.z); let a = o.alvo.r - o.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); o.g.rotation.y += a * f;
     if (o.alvo.i !== o.ultI) { o.ultI = o.alvo.i; ferramentaNaMao(o.g, o.alvo.i, H.fabricar); }
     animarAvatar(o.g, t, o.alvo.v || 0, o.alvo.a ? 1 : 0, nivelAguaSimples(o.p)); }

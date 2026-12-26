@@ -6,6 +6,7 @@ import { ID } from "./blocos.js";
 import { CAUSOS } from "./itens.js";
 import { G, $, esc, aviso, fala, som, dar, tem, salvarEu } from "./estado.js";
 import { montarAvatar, animarAvatar } from "./avatar.js";
+import { htmlLinhas, linhasDe, comecarDirigir, modeloVerdinho } from "./onibus.js";
 
 const P = (pele, cabelo, corCabelo, camisa, baixo, corBaixo, chapeu = "nenhum", corChapeu = "#e04b3c") => ({ pele, cabelo, corCabelo, camisa, baixo, corBaixo, chapeu, corChapeu });
 export const NPCS = [
@@ -96,7 +97,7 @@ function texRio(tit, sub, cor = "#1f5fae") {
 function modeloPlacaRio(tit, sub, cor) { const g = new THREE.Group(); g.add(caixa(0.14, 2, 0.14, lam(0x9aa3ab), 0, 1, 0)); const mt = new THREE.MeshLambertMaterial({ map: texRio(tit, sub, cor) });
   const tab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.1), [lam(0x1f5fae), lam(0x1f5fae), lam(0x1f5fae), lam(0x1f5fae), mt, mt]); tab.position.y = 2.2; g.add(tab); return g; }
 const AFL = () => M.D.afluentes;
-const posLoc = n => { const l = M.D.locs.find(q => q.n === n); if (!l) return [0, 0]; let x = l.x * S + 2.5, z = l.y * S - 4; for (let k = 0; k < 8 && classe(x, z) === 5; k++) { x += 3; } return [x, z]; };
+export const posLoc = n => { const l = M.D.locs.find(q => q.n === n); if (!l) return [0, 0]; let x = l.x * S + 2.5, z = l.y * S - 4; for (let k = 0; k < 8 && classe(x, z) === 5; k++) { x += 3; } return [x, z]; };
 // ---------------- presença no mundo ----------------
 const vivos = new Map(); let tAtual = 0;
 function moradoresDe(loc) { const l = M.D.locs.find(q => q.n === loc); if (!l) return []; const k = hash(l.x | 0, l.y | 0), n = 1 + (k < 0.5 ? 1 : 0); const out = [];
@@ -138,7 +139,7 @@ export function perto() {
   if (!best) return null;
   if (best.tipo === "npc") return { tipo: "npc", o: best, txt: `E: conversar com ${best.n.nome}` };
   if (best.tipo === "placaLoc") return { tipo: "placaLoc", o: best, txt: `E: ler a placa de ${best.loc}` };
-  if (best.tipo === "onibus") return { tipo: "onibus", o: best, txt: "E: ponto de ônibus (viajar)" };
+  if (best.tipo === "onibus") return { tipo: "onibus", o: best, txt: "E: ponto de ônibus (viajar ou dirigir o verdinho)" };
   if (best.tipo === "placaRio") return { tipo: "placaRio", o: best, txt: "E: ler a placa do rio" };
   return null;
 }
@@ -150,7 +151,7 @@ export function interagir(abrirCarta) {
   carta = abrirCarta; const p = perto(); if (!p) return false;
   if (p.tipo === "npc") conversar(p.o.n);
   if (p.tipo === "placaLoc") lerPlaca(p.o.loc);
-  if (p.tipo === "onibus") onibus();
+  if (p.tipo === "onibus") onibus(p.o.loc);
   if (p.tipo === "placaRio") lerPlacaRio(p.o);
   return true;
 }
@@ -189,11 +190,13 @@ function lerPlaca(loc) {
     <div class="ficha"><span><b>Altitude</b>${m.toLocaleString("pt-BR")} m</span><span><b>Relevo</b>${esc(r)}</span><span><b>Solo</b>${esc(sl)}</span><span><b>Bacia</b>${esc(b.replace("Bacia do ", ""))}</span><span><b>Rio mais perto</b>${esc(rio.nome)}${rio.tipo === "principal" ? " (principal)" : rio.tipo === "afluente" ? " (afluente)" : ""}</span></div>
     ${pats.length ? `<p><b>Patrimônios por perto:</b> ${pats.map(esc).join(", ")}.</p>` : ""}<p class="sub">Relevo, solo e bacia: mapas do Atlas Macacu (p. 64, 71 e mapa das bacias).</p>` });
 }
-function onibus() {
+function onibus(locPonto) {
   const lista = Object.keys(G.desc.loc).filter(l => M.D.locs.some(q => q.n === l)).sort((a, b) => a.localeCompare(b, "pt"));
   const casa = G.casa ? `<button class="bt verde" data-v="__casa">Minha casa${G.residencia ? " (" + esc(G.residencia) + ")" : ""}</button>` : "";
   carta && carta({ tipo: "html", html: `<div class="carta-tipo">Ponto de ônibus</div><div class="carta-tit">Para onde?</div><p class="sub">Cada viagem custa 1 moeda. Você tem ${G.moedas}. Só dá para ir às localidades que você já visitou.</p><div class="viagens">${casa}${lista.map(l => `<button class="bt" data-v="${esc(l)}">${esc(l)}</button>`).join("")}</div>` });
-  document.querySelectorAll(".viagens button").forEach(b => b.onclick = () => {
+  const corpo = document.querySelector("#carta-corpo"); if (locPonto && corpo) { corpo.insertAdjacentHTML("beforeend", htmlLinhas(locPonto)); const ls = linhasDe(locPonto);
+    corpo.querySelectorAll("[data-linha]").forEach(b => b.onclick = () => { document.querySelector("#carta").hidden = true; comecarDirigir(locPonto, ls[+b.dataset.linha]); }); }
+  document.querySelectorAll(".viagens button:not([data-linha])").forEach(b => b.onclick = () => {
     if (G.moedas < 1) return aviso("Sem moedas para a passagem. Venda algo na feira!", "alerta", 3);
     let x, z; if (b.dataset.v === "__casa") [x, z] = G.casa; else [x, z] = posLoc(b.dataset.v);
     G.moedas -= 1; G.cont.viagens = (G.cont.viagens || 0) + 1; G.eu.x = x + 1.5; G.eu.z = z + 1.5; G.eu.y = Math.max(chao(x, z), (b.dataset.v === "__casa" ? G.casa[1] : 0)) + 1; G.eu.vy = 0; G.reposicionar = true;
