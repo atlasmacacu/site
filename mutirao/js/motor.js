@@ -33,7 +33,7 @@ function camadaNat(y, h, x, z, c) {
   if (y === h) {
     if (c === 10) { const m = altitude(x, z); if (m > 1300) return hash(x, z) < 0.55 ? ID.granito : ID.musgo; return hash(x, z) < 0.25 ? ID.musgo : ID.grama; }
     if (solo(x, z) === 0 && c !== 5 && c < 6) return hash(x, z) < 0.6 ? ID.pedra_nat : ID.musgo;
-    if (c === 7) { const rv = rodoviaEm(x, z); if (rv && rv.r.n !== "acesso" && rv.d < 0.55 && (rv.s % 8) < 4.5) return ID.faixa; }   // faixa amarela tracejada no meio da rodovia
+    if (c === 7) { const rv = rodoviaEm(x, z); if (rv && rv.r.rod && rv.d < 0.55 && (rv.s % 8) < 4.5) return ID.faixa; }   // faixa amarela tracejada no meio da rodovia
     return TOPO[c] || ID.grama;
   }
   const d = h - y;
