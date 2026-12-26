@@ -187,7 +187,7 @@ function som(tipo) {
    ===================================================================== */
 const FOLHA = {};
 // carregamento com barra de progresso (bytes baixados + etapas de montagem do mapa)
-const TAM = { "mapa/dados.json": 1457942, "mapa/textura.jpg": 2126727, "img/lontrilha.webp": 1.2e6, "img/hidrosfera.webp": 0.78e6, "img/atmosfera.webp": CAP >= 2 ? 0.53e6 : 0, "img/litosfera.webp": CAP >= 3 ? 0.6e6 : 0, "img/pirosfera.webp": CAP >= 4 ? 0.79e6 : 0, "img/biosfera.webp": CAP >= 5 ? 2.52e6 : 0, "mapa/lito.png": 0.03e6, "mapa/altitude.png": 231010, "mapa/clima.png": 0.07e6, "mapa/grade.png": 0.04e6, "mapa/agua.png": 21134, "mapa/afl.png": 0.012e6, "mapa/viz.png": 0.004e6, "mapa/detalhe.png": 0.045e6 };
+const TAM = { "mapa/dados.json": 1457942, "mapa/textura.jpg": 1681549, "img/lontrilha.webp": 1.2e6, "img/hidrosfera.webp": 0.78e6, "img/atmosfera.webp": CAP >= 2 ? 0.53e6 : 0, "img/litosfera.webp": CAP >= 3 ? 0.6e6 : 0, "img/pirosfera.webp": CAP >= 4 ? 0.79e6 : 0, "img/biosfera.webp": CAP >= 5 ? 2.52e6 : 0, "mapa/lito.png": 0.03e6, "mapa/altitude.png": 231010, "mapa/clima.png": 0.07e6, "mapa/grade.png": 0.04e6, "mapa/agua.png": 21134, "mapa/afl.png": 0.012e6, "mapa/viz.png": 0.004e6, "mapa/detalhe.png": 0.045e6 };
 const CARGA = { lido: {}, feitos: 0, etapas: 10, etapa: "baixando o mapa", pct: 0 };
 function progressoCarga() {
   let tot = 0, lido = 0; for (const k in TAM) { tot += TAM[k]; lido += Math.min(TAM[k], CARGA.lido[k] || 0); }
@@ -207,8 +207,8 @@ async function baixar(url) {
 }
 async function etapa(nome) { CARGA.feitos++; CARGA.etapa = nome; progressoCarga(); await new Promise(r => setTimeout(r, 16)); }
 async function carregarFolha(id) {
-  const meta = JSON.parse(await (await baixar(`img/${id}.json?v=4`)).text());
-  const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=4`)); await img.decode().catch(() => {});
+  const meta = JSON.parse(await (await baixar(`img/${id}.json?v=5`)).text());
+  const img = new Image(); img.src = URL.createObjectURL(await baixar(`img/${id}.webp?v=5`)); await img.decode().catch(() => {});
   FOLHA[id] = { meta, img };
 }
 const FPS = { nada: 16, lado: 11, frente: 10, costas: 10, comemora: 12, acena: 12, pulo: 18, poder: 13, dano: 16 };
@@ -459,7 +459,7 @@ async function carregarMapa(folhas) {
   for (let j = 0; j < GH - 1; j++) for (let i = 0; i < GW - 1; i++) { const a = j * GW + i, b = a + 1, c = a + GW, d = c + 1; idx.set([a, c, b, b, c, d], q); q += 6; }
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeVertexNormals();
   CARGA.etapa = "carregando a textura"; progressoCarga();
-  const [tex, det] = await Promise.all([baixar("mapa/textura.jpg?v=7").then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b))), baixar("mapa/detalhe.png").then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b)))]);
+  const [tex, det] = await Promise.all([baixar("mapa/textura.jpg?v=8").then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b))), baixar("mapa/detalhe.png").then(b => new THREE.TextureLoader().loadAsync(URL.createObjectURL(b)))]);
   await etapa("pintando o mapa");
   DET = det; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); det.wrapS = det.wrapT = THREE.RepeatWrapping;
   const matT = new THREE.MeshLambertMaterial({ map: tex });
