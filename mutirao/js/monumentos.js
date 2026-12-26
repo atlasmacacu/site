@@ -12,12 +12,12 @@ const TIPOS = [
   [/casar[aã]o/i, "casarao"], [/esta[cç][aã]o ferrovi/i, "estacao"], [/aqueduto/i, "aqueduto"], [/represa/i, "represa"], [/portal/i, "portal"],
   [/engenho/i, "engenho"], [/antigo f[oó]rum/i, "predio"], [/posto telegr/i, "postinho"], [/^cachoeira/i, "cachoeira"],
   [/^jequitib[aá]$/i, "jequitiba"], [/sapucaieira/i, "sapucaieira"], [/tenda esp|il[eê] ax[eé]/i, "templo"], [/sede do parque|regua/i, "sede"], [/parque de exposi/i, "exposicoes"],
-  [/gruta|furna/i, "gruta"], [/rampa de voo/i, "rampa"], [/pra[cç]a|fonte do encontro|parque da cidade/i, "praca"],
+  [/terra santa/i, "terrasanta"], [/gruta|furna/i, "gruta"], [/rampa de voo/i, "rampa"], [/pra[cç]a|fonte do encontro|parque da cidade/i, "praca"],
   // lugares naturais do Atlas que antes ficavam só com o totem
   [/balne[aá]rio/i, "balneario"], [/^po[cç]o|^pocinho|piscinas|prainha|tanque grande/i, "poco"], [/^pedra |focinho de porco/i, "pedra"],
   [/^pico |mirante/i, "marco"], [/lagoa/i, "lagoa"], [/motocross/i, "pista"],
 ];
-const TAM = { ruina: [6, 8, 18], matriz: [9, 12, 15], igreja: [5, 9, 13], capela: [4, 5, 8], casarao: [8, 6, 13], estacao: [16, 6, 7], aqueduto: [12, 4, 10], represa: [9, 3, 6],
+const TAM = { ruina: [6, 8, 18], matriz: [9, 12, 15], igreja: [5, 9, 13], capela: [4, 5, 8], casarao: [8, 6, 13], estacao: [16, 6, 7], aqueduto: [12, 4, 10], represa: [9, 9, 6], terrasanta: [9, 8, 9],
   portal: [8, 3, 10], exposicoes: [9, 7, 10], engenho: [9, 6, 7], predio: [6, 5, 9], postinho: [4, 4, 6], cachoeira: [4, 7, 12], jequitiba: [7, 7, 22], sapucaieira: [5, 5, 15], templo: [5, 5, 7], tenda: [6, 7, 8], trindade: [7, 8, 16], sede: [6, 6, 7],
   gruta: [5, 5, 7], rampa: [3, 6, 4], praca: [8, 8, 6], balneario: [7, 7, 5], poco: [5, 5, 4], pedra: [8, 8, 17], marco: [3, 3, 7], lagoa: [9, 7, 3], pista: [11, 7, 3] };
 export function carregarMonumentos(pats) {
@@ -28,7 +28,10 @@ export function carregarMonumentos(pats) {
     // na escala do jogo, alguns patrimônios caíam dentro do rio: procura o chão firme mais perto (até ~40 blocos)
     if (tipo !== "cachoeira" && tipo !== "gruta") { const livre = (cx, cz) => { for (let a = -rx - 2; a <= rx + 2; a += 2) for (let b = -rz - 2; b <= rz + 2; b += 2) if (rioVetor(cx + a, cz + b, 1.5)) return false; return true; };
       if (!livre(x, z)) { let ok = null; for (let r = 2; r <= 40 && !ok; r += 2) for (let k = 0; k < 16 && !ok; k++) { const a = k / 16 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (livre(cx, cz)) ok = [cx, cz]; } if (ok) { [x, z] = ok; p.x = x; p.z = z; } } }
-    if (ESTR.some(e => Math.abs(e.x - x) < e.rx + rx + 2 && Math.abs(e.z - z) < e.rz + rz + 2)) continue;
+    // patrimônios muito juntos (na escala do jogo): o segundo vai para o lado, em vez de sumir
+    const bateu = (cx, cz) => ESTR.some(e => Math.abs(e.x - cx) < e.rx + rx + 2 && Math.abs(e.z - cz) < e.rz + rz + 2) || (tipo !== "cachoeira" && tipo !== "gruta" && tipo !== "poco" && rioVetor(cx, cz, rx));
+    if (ESTR.some(e => Math.abs(e.x - x) < e.rx + rx + 2 && Math.abs(e.z - z) < e.rz + rz + 2)) { let ok = null; for (let r = 6; r <= 44 && !ok; r += 3) for (let k = 0; k < 20 && !ok; k++) { const a = k / 20 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (!bateu(cx, cz)) ok = [cx, cz]; }
+      if (!ok) continue; [x, z] = ok; p.x = x; p.z = z; }
     const e = { id: p.id, nome: p.nome, tipo, x, z, rx, rz, h, base: null, arvore: /s[aã]o jos[eé]/i.test(p.nome) };
     ESTR.push(e);
     for (let a = Math.floor((x - rx - 2) / 64); a <= Math.floor((x + rx + 2) / 64); a++) for (let b = Math.floor((z - rz - 2) / 64); b <= Math.floor((z + rz + 2) / 64); b++) { const k = a + "," + b; if (!IDX.has(k)) IDX.set(k, []); IDX.get(k).push(e); }
@@ -181,7 +184,15 @@ const CONSTR = {
     for (let i = 0; i < 16; i++) put(X - 9 + Math.floor(hash(i, 7) * 19), B + 8, Z - 1 + Math.floor(hash(7, i) * 2), ID.folhas, true);
     for (const x of [X - 10, X + 10]) arvoreGrande(put, x, B + 1, Z + 2, 4, 2, ID.folhas);
   },
-  represa: (put, X, B, Z) => { for (let x = X - 9; x <= X + 9; x++) { const alto = Math.abs(x - X) < 2 ? B + 1 : B + 5 - Math.floor(hash(x, 4) * 2); for (let y = B + 1; y <= alto; y++) for (let z = Z - 1; z <= Z + 1; z++) put(x, y, z, ID.pedra_velha); } },
+  // Represa de Soarinho: o paredão de pedra antigo (já rompido no meio) e o lago que ele ainda segura atrás
+  represa: (put, X, B, Z) => { for (let x = X - 9; x <= X + 9; x++) { const alto = Math.abs(x - X) < 2 ? B + 1 : B + 5 - Math.floor(hash(x, 4) * 2); for (let y = B + 1; y <= alto; y++) for (let z = Z - 1; z <= Z + 1; z++) put(x, y, z, hash(x, y + z) < 0.25 ? ID.ruina_musgo : ID.pedra_velha); }
+    for (let x = X - 8; x <= X + 8; x++) for (let z = Z - 9; z <= Z - 2; z++) { const d = Math.hypot((x - X) / 8.5, (z - Z + 5) / 4.5); if (d > 1) continue; for (let y = B - 2; y <= B + 2; y++) put(x, y, z, ID.agua); put(x, B - 3, z, ID.areia); }
+    for (let z = Z + 2; z <= Z + 9; z++) for (let x = X - 1; x <= X + 1; x++) { put(x, B, z, ID.agua); put(x, B - 1, z, ID.areia); } },
+  // Parque Temático Terra Santa: pórtico de entrada, alameda, jardins e um mirante no alto do morro
+  terrasanta: (put, X, B, Z) => { for (let z = Z - 7; z <= Z + 8; z++) for (let x = X - 1; x <= X + 1; x++) put(x, B, z, ID.calcada);
+    for (const a of [-3, 3]) for (let y = B + 1; y <= B + 6; y++) put(X + a, y, Z + 8, ID.b_pedra); for (let x = X - 3; x <= X + 3; x++) { put(x, B + 7, Z + 8, ID.b_pedra); put(x, B + 8, Z + 8, ID.telha_marrom); }
+    for (let x = X - 8; x <= X + 8; x++) for (let z = Z - 7; z <= Z + 7; z++) if (Math.abs(x - X) > 2 && hash(x, z) < 0.18) put(x, B + 1, z, hash(z, x) < 0.5 ? ID.folhas_flor : ID.folhas);
+    caixa(put, X - 3, B + 1, Z - 8, X + 3, B + 1, Z - 4, ID.b_piso); paredes(put, X - 3, B + 2, Z - 8, X + 3, B + 3, Z - 4, ID.tabua_escura, (x, y, z) => z === Z - 4 && Math.abs(x - X) <= 1); },
   portal: (put, X, B, Z) => {
     // Portal da Cidade (foto enviada ao Atlas): pórtico branco sobre a RJ-116, letreiro azul iluminado
     // "Cidade das Águas Cristalinas", pilar direito com faixas de luz amarela e uma onda branca por cima.

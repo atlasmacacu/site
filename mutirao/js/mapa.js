@@ -164,6 +164,18 @@ export function rioVetor(x, z, folga = 0) {
     if (d < bd) { bd = d; best = s; } }
   return best && bd <= folga ? { rio: best.rio, d: bd + best.w, w: best.w } : null;
 }
+// pontes (estrada cruzando rio com nome) perto de um ponto: para as placas azuis com o nome do rio
+const pontesCache = new Map();
+export function pontesPerto(x, z, raio = 110) {
+  const out = [];
+  for (let a = Math.floor((x - raio) / BK); a <= Math.floor((x + raio) / BK); a++) for (let b = Math.floor((z - raio) / BK); b <= Math.floor((z + raio) / BK); b++) {
+    const k = a * 100003 + b; if (!pontesCache.has(k)) { const l = SEG.get(k); if (!l) { pontesCache.set(k, []); continue; } let pronto = true; const achadas = [];
+      for (const s of l) { const L = Math.sqrt(s.L2); for (let t = 0; t <= L; t += 2) { const px = s.x1 + s.dx * t / L, pz = s.z1 + s.dz * t / L; if (Math.floor(px / BK) !== a || Math.floor(pz / BK) !== b) continue;
+        const by = byteEm(px, pz); if (by === 255) { pronto = false; continue; } const c = by & 15; if (c === 6 || c === 7 || c === 8 || c === 13) achadas.push({ x: px, z: pz, rio: s.rio, nx: -s.dz / L, nz: s.dx / L }); } }
+      if (!pronto) { for (const p of achadas) out.push(p); continue; } pontesCache.set(k, achadas); }
+    for (const p of pontesCache.get(k)) out.push(p); }
+  const fica = []; for (const p of out) if (!fica.some(q => q.rio.nome === p.rio.nome && Math.hypot(q.x - p.x, q.z - p.z) < 40)) fica.push(p); return fica;
+}
 export const rioNomeado = (x, z) => !NOMEADO || NOMEADO[Math.min(M.GH - 1, Math.max(0, Math.round(z / S / M.P))) * M.GW + Math.min(M.GW - 1, Math.max(0, Math.round(x / S / M.P)))] === 1;
 const terraVizinha = (x, z) => { for (const [a, d] of [[5, 0], [-5, 0], [0, 5], [0, -5], [9, 9], [-9, -9]]) { const q = byteEm(x + a, z + d); if (q !== 255 && (q & 15) !== 5 && (q & 15) !== 13) return (q & 15) === 6 || (q & 15) === 7 || (q & 15) === 8 ? 2 : q & 15; } return 2; };
 export const classe = (x, z) => { const b = byteEm(x, z); if (b === 255) return 255; const c = b & 15;
@@ -178,9 +190,10 @@ export const densidade = (x, z) => { const b = byteEm(x, z); return b === 255 ? 
 const CASAS_IDX = new Map();
 function indexarCasas() {
   // casas.json está na escala antiga: as posições encolhem e as casas que ficariam encavaladas saem
-  const ocup = new Set(), livre = (x0, z0, x1, z1) => { for (let a = Math.floor(x0 / 4); a <= Math.floor(x1 / 4); a++) for (let b = Math.floor(z0 / 4); b <= Math.floor(z1 / 4); b++) if (ocup.has(a + "," + b)) return false; return true; };
-  MUNDO.casas = MUNDO.casas.map(c => [c[0] / R0, c[1] / R0, ...c.slice(2)]).filter(c => { const x0 = Math.round(c[0] - c[2] / 2) - 2, z0 = Math.round(c[1] - c[3] / 2) - 2, x1 = x0 + c[2] + 3, z1 = z0 + c[3] + 3;
-    if (!livre(x0, z0, x1, z1)) return false; for (let a = Math.floor(x0 / 4); a <= Math.floor(x1 / 4); a++) for (let b = Math.floor(z0 / 4); b <= Math.floor(z1 / 4); b++) ocup.add(a + "," + b); return true; });
+  const ocup = new Set(), livre = (x0, z0, x1, z1) => { for (let a = Math.floor(x0 / 2); a <= Math.floor(x1 / 2); a++) for (let b = Math.floor(z0 / 2); b <= Math.floor(z1 / 2); b++) if (ocup.has(a + "," + b)) return false; return true; };
+  // (casas grandes encolhem um pouco, para caber mais gente nos bairros sem encavalar)
+  MUNDO.casas = MUNDO.casas.map(c => [c[0] / R0, c[1] / R0, Math.min(c[2], 6), Math.min(c[3], 6), ...c.slice(4)]).filter(c => { const x0 = Math.round(c[0] - c[2] / 2) - 1, z0 = Math.round(c[1] - c[3] / 2) - 1, x1 = x0 + c[2] + 1, z1 = z0 + c[3] + 1;
+    if (!livre(x0, z0, x1, z1)) return false; for (let a = Math.floor(x0 / 2); a <= Math.floor(x1 / 2); a++) for (let b = Math.floor(z0 / 2); b <= Math.floor(z1 / 2); b++) ocup.add(a + "," + b); return true; });
   for (const c of MUNDO.casas) { const [x, z, w, l] = c; const o = { x, z, w, l, rot: c[4], cor: c[5], teto: c[6], and: c[7], x0: Math.round(x - w / 2), z0: Math.round(z - l / 2) }; o.x1 = o.x0 + w - 1; o.z1 = o.z0 + l - 1; o.piso = null;
     for (let a = Math.floor(o.x0 / 64); a <= Math.floor(o.x1 / 64); a++) for (let b = Math.floor(o.z0 / 64); b <= Math.floor(o.z1 / 64); b++) { const k = a + "," + b; if (!CASAS_IDX.has(k)) CASAS_IDX.set(k, []); CASAS_IDX.get(k).push(o); } }
 }

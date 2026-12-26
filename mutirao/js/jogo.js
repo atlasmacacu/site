@@ -490,6 +490,7 @@ const ctxMissoes = {
   placaPerto: () => maisPertoDe(VIVO.placas().filter(p => !G.desc.placa[p.titulo]).map(p => [p.X, p.Z])),
   rioPerto: () => { const l = []; for (const r of M.D.rios) for (let i = 0; i < r.p.length; i += 8) l.push([r.p[i][0] * S, r.p[i][1] * S]); for (const a of M.D.afluentes) l.push([a.foz[0] * S, a.foz[1] * S]); return maisPertoDe(l); },
   nascentePerto: () => maisPertoDe(M.D.nascentes.map(([x, y]) => [x * S, y * S])),
+  nascentePlaca: () => maisPertoDe(M.D.afluentes.filter(a => a.nasc).map(a => [a.nasc[0] * S + 3, a.nasc[1] * S + 3])),
   casa: () => G.casa ? [G.casa[0], G.casa[2]] : null, roca: () => G.roca ? [G.roca[0], G.roca[1]] : (G.casa ? [G.casa[0] + 4, G.casa[2] + 3] : null),
   feiraPerto: () => maisPertoDe(VIVO.pontosFeira().map(f => [f.X, f.Z])),
   lixoPerto: () => DES.pertos.lixo(), armadilhaPerto: () => DES.pertos.armadilha(), mosquitoPerto: () => DES.pertos.foco(),
