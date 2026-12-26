@@ -18,11 +18,11 @@ const toast = (t, ms = 3200) => { const el = $('#toast'); el.textContent = t; el
 const mapa = L.map('mapa', {zoomControl: false, attributionControl: true, minZoom: 9, maxZoom: 20, zoomSnap: .25}).setView(centro, 11);
 mapa.attributionControl.setPrefix(false);
 const fundos = {
-  'Ruas': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap'}),
+  'Ruas': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap'}),
   'Satélite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 20, maxNativeZoom: 18, attribution: 'Esri, Maxar'})
 };
 fundos['Satélite'].addTo(mapa);
-const rotulosSat = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, subdomains: 'abcd', attribution: '© CARTO', pane: 'shadowPane'});
+const rotulosSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom: 20, maxNativeZoom: 19, attribution: 'Rótulos © Esri', pane: 'shadowPane'});
 rotulosSat.addTo(mapa); mapa.getPane('shadowPane').style.pointerEvents = 'none';
 const grupoCam = {};
 const zClasse = () => mapa.getContainer().classList.toggle('z-baixo', mapa.getZoom() < 13);
@@ -407,7 +407,7 @@ function pLugar() {
   const ini = R.lat ? [R.lat, R.lon] : mapa.getCenter();
   const m = L.map('mapaReg', {zoomControl: false, attributionControl: false, maxZoom: 20}).setView(ini, R.lat ? 18 : Math.max(mapa.getZoom(), 12));
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 20, maxNativeZoom: 18}).addTo(m);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, subdomains: 'abcd'}).addTo(m);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom: 20, maxNativeZoom: 19}).addTo(m);
   S.mReg = m;
   const confere = () => {
     const p = m.getCenter(); R.lat = +p.lat.toFixed(6); R.lon = +p.lng.toFixed(6);

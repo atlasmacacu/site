@@ -5,7 +5,7 @@ service cloud.firestore {
     match /ranking_localidades/{id} {
       allow read: if true;
       allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','acertos','total','tempo','escala','data','uid','jogador'])
-        && request.resource.data.escala in ['cachoeiras','rj','brasil','mundo']
+        && (request.resource.data.escala in ['cachoeiras','rj','brasil','mundo'] || request.resource.data.escala.matches('^(uf-[a-z]{2}|cont-[a-z]{4,8})$'))
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 30
         && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
@@ -17,7 +17,8 @@ service cloud.firestore {
         && request.resource.data.tempo >= request.resource.data.total * 1.0
         && request.resource.data.tempo < 7200
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     // Ranking do jogo de palavras do Atlas (uma palavra por dia)
     match /ranking_palavras/{id} {
@@ -33,7 +34,8 @@ service cloud.firestore {
         && request.resource.data.tempo is number
         && request.resource.data.tempo > 0 && request.resource.data.tempo < 86400
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     // Ranking da Travessia de Macacu
     match /ranking_travessia/{id} {
@@ -49,7 +51,8 @@ service cloud.firestore {
         && request.resource.data.personagem in ['lontrilha','litosfera','hidrosfera','pirosfera','atmosfera']
         && request.resource.data.dificuldade in ['facil','normal','dificil']
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
       // Ranking da Expedição Macacu
     match /ranking_expedicao/{id} {
@@ -66,7 +69,8 @@ service cloud.firestore {
         && request.resource.data.cartas is int && request.resource.data.cartas >= 0 && request.resource.data.cartas <= 100
         && (!('nivel' in request.resource.data) || (request.resource.data.nivel is int && request.resource.data.nivel >= 1 && request.resource.data.nivel <= 2))
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     // Ranking do "Quem está poluindo?"
     match /ranking_qep/{id} {
@@ -80,7 +84,8 @@ service cloud.firestore {
         && request.resource.data.modo in ['impresso','digital']
         && request.resource.data.jogadores is int && request.resource.data.jogadores >= 1 && request.resource.data.jogadores <= 10
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     match /ranking_conquista/{id} {
       allow read: if true;
@@ -95,7 +100,70 @@ service cloud.firestore {
         && request.resource.data.acertos is int && request.resource.data.acertos >= 0 && request.resource.data.acertos <= 99
         && request.resource.data.temporada is string && request.resource.data.temporada.size() <= 10
         && request.resource.data.data == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
+    }
+    // Ranking do "Corre, Lontrilha!" (geral e semanal; cada partida que bate o recorde da pessoa)
+    match /ranking_corre/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','pontos','distancia','goiabas','semana','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 20
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 10000000
+        && request.resource.data.distancia is int && request.resource.data.distancia >= 0 && request.resource.data.distancia <= 1000000
+        && request.resource.data.goiabas is int && request.resource.data.goiabas >= 0 && request.resource.data.goiabas <= 100000
+        && request.resource.data.semana is string && request.resource.data.semana.size() <= 10
+        && request.resource.data.data == request.time;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
+    }
+    // Ranking do "Não me Toque!" (geral por pontos e desafio do dia por tempo; cada nível completo)
+    match /ranking_naometoque/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','modo','fase','dia','tempo','erros','pontos','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 20
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.modo in ['fase', 'dia']
+        && request.resource.data.fase is int && request.resource.data.fase >= 0 && request.resource.data.fase <= 100000
+        && request.resource.data.dia is string && request.resource.data.dia.size() <= 10
+        && request.resource.data.tempo is number && request.resource.data.tempo > 0 && request.resource.data.tempo <= 36000
+        && request.resource.data.erros is int && request.resource.data.erros >= 0 && request.resource.data.erros <= 99
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 100000000
+        && request.resource.data.data == request.time;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
+    }
+    // Ranking do "Olhares de Macacu" (quebra-cabeça dos patrimônios; geral por pontos e desafio do dia por tempo)
+    match /ranking_olhares/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','modo','fase','dia','tempo','erros','pontos','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 20
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.modo in ['fase', 'dia']
+        && request.resource.data.fase is int && request.resource.data.fase >= 0 && request.resource.data.fase <= 100000
+        && request.resource.data.dia is string && request.resource.data.dia.size() <= 10
+        && request.resource.data.tempo is number && request.resource.data.tempo > 0 && request.resource.data.tempo <= 36000
+        && request.resource.data.erros is int && request.resource.data.erros >= 0 && request.resource.data.erros <= 99
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 100000000
+        && request.resource.data.data == request.time;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
+    }
+    // Ranking do "Mutirão Macacu" (Guardiões do Macacu: pontos por missões, álbum, patrimônios e geoesferas)
+    match /ranking_mutirao/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','modo','fase','dia','tempo','erros','pontos','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 20
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.modo in ['fase', 'dia']
+        && request.resource.data.fase is int && request.resource.data.fase >= 0 && request.resource.data.fase <= 100000
+        && request.resource.data.dia is string && request.resource.data.dia.size() <= 10
+        && request.resource.data.tempo is number && request.resource.data.tempo > 0 && request.resource.data.tempo <= 36000
+        && request.resource.data.erros is int && request.resource.data.erros >= 0 && request.resource.data.erros <= 99
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 100000000
+        && request.resource.data.data == request.time;
+      allow update: if false;
+      allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
       // ---------- Contas e jogadores ("Quem está jogando?") ----------
     // Resultado de ranking pode levar o jogador (uid + jogador). Se levar, tem de ser da conta conectada.
@@ -123,6 +191,18 @@ service cloud.firestore {
         // passaporte do Conquista de Macacu
         match /conquista/{doc} {
           allow read, write: if request.auth != null && request.auth.uid == uid;
+        }
+        // modo carreira da Expedição Macacu (capítulos concluídos)
+        match /expedicao/{doc} {
+          allow read, write: if request.auth != null && request.auth.uid == uid;
+        }
+        // progresso dos jogos (Não me Toque!, Olhares de Macacu, Corre, Lontrilha!, Palavra do Atlas, Expedição, Onde fica?, Mutirão Macacu), o mesmo em qualquer aparelho
+        match /progresso/{jogo} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if request.auth != null && request.auth.uid == uid
+            && jogo in ['naometoque','olhares','corre','palavras','expedicao','ondefica','mutirao']
+            && request.resource.data.keys().hasOnly(['dados','atualizado'])
+            && request.resource.data.dados is string && request.resource.data.dados.size() <= 200000;
         }
       }
     }
@@ -173,6 +253,7 @@ service cloud.firestore {
     match /recordes_ondefica/{rid} { allow read: if true; allow create, update: if recordeOk('ondefica', rid) && request.resource.data.pontos <= (resource == null ? 0 : resource.data.pontos) + 10; allow delete: if equipe(); }
     match /recordes_travessia/{rid} { allow read: if true; allow create, update: if recordeOk('travessia', rid); allow delete: if equipe(); }
     match /recordes_expedicao/{rid} { allow read: if true; allow create, update: if recordeOk('expedicao', rid); allow delete: if equipe(); }
+    match /recordes_trilha/{rid} { allow read: if true; allow create, update: if recordeOk('trilha', rid); allow delete: if equipe(); }
  
     // Certificados do curso: qualquer um confere pelo código; só a equipe lista
     match /certificados/{cod} {
@@ -212,9 +293,17 @@ service cloud.firestore {
     // Para incluir alguém da equipe, acrescente o e-mail na lista abaixo e publique as regras.
     function equipe() {
       return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email in ['atlasmacacu@gmail.com', 'joaogaspar1409@gmail.com'];
+        && request.auth.token.email.lower() in [
+          'atlasmacacu@gmail.com', 'joaogaspar1409@gmail.com',
+          'angelinairibarrem@gmail.com', 'lerocha@id.uff.br', 'danielroberti@id.uff.br'
+        ];
     }
  
+    // Kit de divulgação do projeto (aba do painel): só a equipe lê e grava
+    match /divulgacao/{id} {
+      allow read, write: if equipe();
+    }
+
     // Fotos enviadas pelo público na página Patrimônios (ficam pendentes até a equipe aprovar)
     match /fotos_enviadas/{id} {
       allow create: if request.resource.data.keys().hasOnly(['lugar_id','lugar_nome','nome','instagram','contato','img','largura','altura','autorizo','status','data'])
@@ -237,7 +326,7 @@ service cloud.firestore {
       allow write: if equipe();
     }
 
-    // ===================== EDITOR DOS JOGOS (Expedição Macacu e Travessia de Macacu) =====================
+    // ===================== EDITOR DOS JOGOS (Expedição Macacu, Travessia de Macacu, Quem está poluindo? e Corre, Lontrilha!) =====================
     // Login obrigatório com conta Google. Donos fixos; demais pessoas pela lista edicao_acl/equipe.
     // Só atlasmacacu@gmail.com aprova (escreve) o que vai para os jogos.
     function emailOk() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string; }
@@ -250,7 +339,7 @@ service cloud.firestore {
     }
     function podeEditar() { return dono() || (emailOk() && papelEquipe() in ['editar', 'publicar']); }
     function podePedir() { return dono() || (emailOk() && papelEquipe() == 'publicar'); }
-    function jogoOk(j) { return j in ['expedicao', 'travessia', 'quemestapoluindo']; }
+    function jogoOk(j) { return j in ['expedicao', 'travessia', 'quemestapoluindo', 'corre']; }
 
     match /edicao_acl/{id} {
       allow read: if emailOk();
@@ -282,5 +371,59 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if aprovador();
     }
+    // ===== Participa, Macacu! =====
+    function pmLogado() { return request.auth != null; }
+    function pmConta() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function pmProf(campo) { return campo != null && request.auth != null && exists(/databases/$(database)/documents/pm_campos/$(campo)) && get(/databases/$(database)/documents/pm_campos/$(campo)).data.uid == request.auth.uid; }
+    function pmNovoOk(d) {
+      return d.uid == request.auth.uid && d.status == 'pendente' && d.apoios == 0 && d.demanda == null
+        && d.lat is number && d.lon is number && d.lat > -23 && d.lat < -22 && d.lon > -43.2 && d.lon < -42.3
+        && d.cat is string && d.cat.size() < 20 && d.polo in ['+', '-'] && d.sent is string
+        && d.texto is string && d.texto.size() <= 600 && d.apelido is string && d.apelido.size() <= 30
+        && (d.origem == 'comunidade' && d.campo == null
+            || d.origem == 'campo' && d.campo is string && exists(/databases/$(database)/documents/pm_campos/$(d.campo))
+               && get(/databases/$(database)/documents/pm_campos/$(d.campo)).data.encerrado == false);
+    }
+    match /pm_registros/{rid} {
+      allow read: if resource.data.status == 'publicado' || (pmLogado() && resource.data.uid == request.auth.uid) || equipe() || pmProf(resource.data.campo);
+      allow create: if pmLogado() && pmNovoOk(request.resource.data);
+      allow update: if equipe()
+        || (pmProf(resource.data.campo) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && resource.data.status in ['pendente', 'revisado', 'oculto'] && request.resource.data.status in ['pendente', 'revisado', 'oculto'])
+        || (pmLogado() && resource.data.status == 'publicado' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['apoios'])
+            && request.resource.data.apoios == resource.data.apoios + 1
+            && !exists(/databases/$(database)/documents/pm_registros/$(rid)/apoios/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/pm_registros/$(rid)/apoios/$(request.auth.uid)));
+      allow delete: if equipe();
+      match /apoios/{uid} {
+        allow get: if (pmLogado() && request.auth.uid == uid) || equipe();
+        allow list: if equipe();
+        allow create: if pmLogado() && request.auth.uid == uid
+          && getAfter(/databases/$(database)/documents/pm_registros/$(rid)).data.apoios == get(/databases/$(database)/documents/pm_registros/$(rid)).data.apoios + 1;
+        allow update: if false;
+        allow delete: if equipe();
+      }
+    }
+    match /pm_fotos/{rid} {
+      allow get: if equipe() || (exists(/databases/$(database)/documents/pm_registros/$(rid)) && (
+        get(/databases/$(database)/documents/pm_registros/$(rid)).data.status == 'publicado'
+        || (pmLogado() && get(/databases/$(database)/documents/pm_registros/$(rid)).data.uid == request.auth.uid)
+        || pmProf(get(/databases/$(database)/documents/pm_registros/$(rid)).data.campo)));
+      allow list: if equipe();
+      allow create: if pmLogado() && request.resource.data.uid == request.auth.uid && request.resource.data.img is string
+        && request.resource.data.img.size() < 900000
+        && getAfter(/databases/$(database)/documents/pm_registros/$(rid)).data.uid == request.auth.uid;
+      allow update, delete: if equipe();
+    }
+    match /pm_campos/{cod} {
+      allow get: if true;
+      allow list: if resource.data.relatoPublico == true || (pmLogado() && resource.data.uid == request.auth.uid) || equipe();
+      allow create: if pmConta() && request.resource.data.uid == request.auth.uid && cod.size() == 6
+        && request.resource.data.prof is string && request.resource.data.prof.size() <= 80 && request.resource.data.encerrado == false;
+      allow update: if equipe() || (pmConta() && resource.data.uid == request.auth.uid && request.resource.data.uid == resource.data.uid);
+      allow delete: if equipe() || (pmConta() && resource.data.uid == request.auth.uid);
+    }
+    match /pm_demandas/{id} { allow read: if true; allow write: if equipe(); }
+    match /pm_contatos/{id} { allow read, write: if equipe(); }
   }
 }

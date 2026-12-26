@@ -1,5 +1,8 @@
 # Travessia de Macacu (Atlas Macacu)
 
+> As regras de `firestore.rules` desta pasta são uma cópia do arquivo completo `firebase/firestore.rules`, que vale para o site e para todos os jogos. Colar uma versão antiga ou parcial no Firebase apaga as regras dos outros jogos.
+
+
 Jogo de corrida pelo município de Cachoeiras de Macacu, em 7 fases (mais uma fase extra temática para cada personagem), das lavouras de São José da Boa Morte até o Pico da Caledônia. O jogador escolhe um dos personagens do Atlas (Lontrilha e os super-heróis geológicos), coleta cartas do Atlas, desvia de obstáculos e responde a uma pergunta no posto ao fim de cada fase.
 
 ## Arquivos

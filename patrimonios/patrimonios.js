@@ -103,7 +103,7 @@ const mapa = L.map('mapa', {zoomControl: true, attributionControl: true, minZoom
 mapa.attributionControl.setPrefix(false);
 const fundos = {
   'Satélite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 20, maxNativeZoom: 18, attribution: 'Imagem: Esri, Maxar, Earthstar Geographics'}),
-  'Ruas': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, attribution: '© colaboradores do OpenStreetMap'}),
+  'Ruas': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, attribution: '© colaboradores do OpenStreetMap'}),
   'Relevo': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 17, attribution: '© OpenStreetMap, SRTM · OpenTopoMap (CC-BY-SA)'}),
 };
 fundos['Satélite'].addTo(mapa);

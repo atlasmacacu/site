@@ -1,5 +1,8 @@
 # Onde fica? – Jogo de mapas (Atlas Macacu)
 
+> As regras de `firestore.rules` desta pasta são uma cópia do arquivo completo `firebase/firestore.rules`, que vale para o site e para todos os jogos. Colar uma versão antiga ou parcial no Firebase apaga as regras dos outros jogos.
+
+
 O jogador escolhe uma escala, recebe um nome e uma dica, e precisa clicar no lugar certo do mapa. São 10 rodadas, com cronômetro e ranking separado por escala.
 
 | Escala | O que aparece no mapa |
