@@ -1,0 +1,42 @@
+/* Ilustrações do curso (SVG desenhado para o curso, sem marcas). */
+window.ILUS = {
+  partes: `<svg viewBox="0 0 640 300" role="img" aria-label="Partes de um computador: monitor, gabinete, teclado e mouse" font-family="Montserrat,Arial,sans-serif" font-size="14">
+  <rect x="150" y="20" width="250" height="160" rx="8" fill="#2b2f36"/><rect x="162" y="32" width="226" height="136" fill="#6da7d3"/><path d="M162 150l60-55 40 35 30-25 96 55v8H162z" fill="#3f7d3a"/><circle cx="345" cy="65" r="14" fill="#f5c000"/>
+  <rect x="255" y="180" width="40" height="28" fill="#555"/><rect x="215" y="206" width="120" height="10" rx="4" fill="#444"/>
+  <rect x="440" y="30" width="90" height="190" rx="6" fill="#3a3f47"/><circle cx="485" cy="60" r="10" fill="none" stroke="#9fd0ff" stroke-width="3"/><path d="M485 50v8" stroke="#9fd0ff" stroke-width="3"/><rect x="455" y="90" width="60" height="6" fill="#555"/><rect x="455" y="104" width="60" height="6" fill="#555"/>
+  <rect x="150" y="235" width="250" height="44" rx="6" fill="#d9dde3" stroke="#8a8f96"/>${Array.from({ length: 3 }, (_, r) => Array.from({ length: 13 }, (_, c) => `<rect x="${158 + c * 18.5}" y="${241 + r * 12}" width="15" height="9" rx="2" fill="#fff" stroke="#9aa"/>`).join("")).join("")}
+  <path d="M440 245c0-14 10-20 22-20s22 6 22 20v14c0 14-10 20-22 20s-22-6-22-20z" fill="#d9dde3" stroke="#8a8f96"/><path d="M462 225v22" stroke="#8a8f96"/>
+  <g fill="#1d1d1b" font-weight="700"><text x="40" y="100">Monitor</text><text x="545" y="125">Gabinete</text><text x="40" y="262">Teclado</text><text x="500" y="262">Mouse</text></g>
+  <g stroke="#de824c" stroke-width="2"><path d="M105 96h45"/><path d="M540 121h-10"/><path d="M100 258h50"/><path d="M496 258h-12"/></g></svg>`,
+  aparelhos: `<svg viewBox="0 0 640 220" role="img" aria-label="Computador de mesa, notebook e tablet" font-family="Montserrat,Arial,sans-serif" font-size="14" font-weight="700">
+  <rect x="20" y="20" width="160" height="105" rx="6" fill="#2b2f36"/><rect x="30" y="30" width="140" height="85" fill="#6da7d3"/><rect x="85" y="125" width="30" height="20" fill="#555"/><rect x="60" y="145" width="80" height="8" rx="3" fill="#444"/><rect x="190" y="40" width="40" height="110" rx="4" fill="#3a3f47"/>
+  <rect x="270" y="30" width="170" height="110" rx="6" fill="#2b2f36"/><rect x="280" y="40" width="150" height="90" fill="#89ad52"/><path d="M250 140h210l-16 18H266z" fill="#a8adb5"/><rect x="335" y="146" width="40" height="5" rx="2" fill="#777"/>
+  <rect x="490" y="25" width="120" height="150" rx="12" fill="#2b2f36"/><rect x="500" y="35" width="100" height="130" rx="4" fill="#de824c"/><circle cx="550" cy="31" r="2" fill="#777"/>
+  <g fill="#1d1d1b" text-anchor="middle"><text x="125" y="190">Computador de mesa</text><text x="355" y="190">Notebook</text><text x="550" y="200">Tablet</text></g></svg>`,
+  janela: `<svg viewBox="0 0 640 260" role="img" aria-label="Partes de uma janela" font-family="Montserrat,Arial,sans-serif" font-size="13">
+  <rect x="80" y="20" width="420" height="220" rx="8" fill="#fff" stroke="#999" stroke-width="2"/><rect x="80" y="20" width="420" height="34" rx="8" fill="#f0f0f0"/><rect x="80" y="44" width="420" height="10" fill="#f0f0f0"/>
+  <text x="96" y="42" fill="#333">Documentos</text><path d="M392 37h14" stroke="#333" stroke-width="1.6"/><rect x="424" y="30" width="13" height="13" fill="none" stroke="#333" stroke-width="1.6"/><path d="M462 31l12 12M474 31l-12 12" stroke="#333" stroke-width="1.6"/>
+  <rect x="80" y="54" width="120" height="186" fill="#fafafa"/><rect x="220" y="80" width="40" height="32" rx="3" fill="#ffc83d"/><rect x="290" y="80" width="40" height="32" rx="3" fill="#ffc83d"/><path d="M480 220l18 18" stroke="#999" stroke-width="2"/><path d="M488 220l10 10" stroke="#999" stroke-width="2"/>
+  <g font-weight="700" fill="#1d1d1b"><text x="520" y="30">Minimizar</text><text x="520" y="52">Maximizar</text><text x="520" y="74">Fechar</text><text x="520" y="232">Mudar o tamanho</text><text x="4" y="40">Barra</text><text x="4" y="56">de título</text></g>
+  <g stroke="#de824c" stroke-width="2" fill="none"><path d="M516 26c-60 0-100 2-117 9"/><path d="M516 48c-40 0-70-6-79-8"/><path d="M516 70c-20 0-34-12-38-22"/><path d="M516 228h-14"/><path d="M70 44h22"/></g></svg>`,
+  barra: `<svg viewBox="0 0 640 120" role="img" aria-label="Barra de tarefas com o botão Iniciar no centro" font-family="Montserrat,Arial,sans-serif" font-size="13" font-weight="700">
+  <rect x="0" y="40" width="640" height="44" fill="#eef1f5" stroke="#ccc"/><circle cx="250" cy="62" r="13" fill="#de824c"/><circle cx="290" cy="62" r="9" fill="none" stroke="#333" stroke-width="3"/><rect x="315" y="52" width="26" height="20" rx="3" fill="#ffc83d"/><circle cx="370" cy="62" r="12" fill="#1f8a70"/><rect x="395" y="50" width="20" height="24" rx="2" fill="#fff" stroke="#3b78c4" stroke-width="2"/>
+  <text x="560" y="58" font-weight="400" font-size="12">10:30</text><text x="548" y="74" font-weight="400" font-size="12">26/12/2026</text>
+  <g fill="#1d1d1b"><text x="160" y="22">Iniciar</text><text x="282" y="22">Pesquisar</text><text x="330" y="110">Programas</text><text x="540" y="22">Relógio</text></g>
+  <g stroke="#de824c" stroke-width="2" fill="none"><path d="M205 18c25 0 40 12 45 30"/><path d="M300 26l-8 22"/><path d="M370 96v-10"/><path d="M575 26v14"/></g></svg>`,
+  teclado: `<svg viewBox="0 0 680 230" role="img" aria-label="Teclado de computador com as teclas mais usadas em destaque" font-family="Montserrat,Arial,sans-serif" font-size="12" font-weight="700">
+  <rect x="5" y="5" width="670" height="220" rx="10" fill="#2f343b"/>
+  ${(() => { const L = [["' 1 2 3 4 5 6 7 8 9 0 - =", 0], ["Q W E R T Y U I O P ´ [", 1], ["A S D F G H J K L Ç ~ ]", 2], ["\\ Z X C V B N M , . ; /", 3]]; let o = ""; L.forEach(([t, r]) => { const ks = t.split(" "); ks.forEach((k, c) => { const x = 20 + [0, 62, 74, 52][r] + c * 42, y = 18 + r * 42; o += `<rect x="${x}" y="${y}" width="38" height="36" rx="4" fill="#4a5059"/><text x="${x + 19}" y="${y + 23}" fill="#fff" text-anchor="middle">${k}</text>`; }); }); return o; })()}
+  <rect x="565" y="18" width="95" height="36" rx="4" fill="#c0392b"/><text x="612" y="41" fill="#fff" text-anchor="middle">⌫ Apagar</text>
+  <rect x="20" y="60" width="58" height="36" rx="4" fill="#4a5059"/><text x="49" y="83" fill="#fff" text-anchor="middle">Tab</text>
+  <rect x="580" y="60" width="80" height="78" rx="4" fill="#2e7d32"/><text x="620" y="104" fill="#fff" text-anchor="middle">Enter ↵</text>
+  <rect x="20" y="102" width="70" height="36" rx="4" fill="#4a5059"/><text x="55" y="125" fill="#fff" text-anchor="middle">Caps</text>
+  <rect x="20" y="144" width="48" height="36" rx="4" fill="#de824c"/><text x="44" y="167" fill="#fff" text-anchor="middle">Shift</text><rect x="574" y="144" width="86" height="36" rx="4" fill="#de824c"/><text x="617" y="167" fill="#fff" text-anchor="middle">Shift</text>
+  <rect x="20" y="186" width="60" height="30" rx="4" fill="#6a4fb3"/><text x="50" y="206" fill="#fff" text-anchor="middle">Ctrl</text><rect x="86" y="186" width="50" height="30" rx="4" fill="#4a5059"/><text x="111" y="206" fill="#fff" text-anchor="middle">Alt</text>
+  <rect x="160" y="186" width="300" height="30" rx="4" fill="#1a73c8"/><text x="310" y="206" fill="#fff" text-anchor="middle">Barra de espaço</text></svg>`,
+  pastas: `<svg viewBox="0 0 640 230" role="img" aria-label="Pastas dentro de pastas: Documentos, Escola, Geografia" font-family="Montserrat,Arial,sans-serif" font-size="14" font-weight="700">
+  ${[["Documentos", 30, 20], ["Escola", 120, 85], ["Geografia", 210, 150]].map(([n, x, y]) => `<path d="M${x} ${y + 8}a4 4 0 0 1 4-4h18l6 6h30a4 4 0 0 1 4 4v4H${x}z" fill="#e8a91f"/><path d="M${x} ${y + 16}h62v30a4 4 0 0 1-4 4H${x + 4}a4 4 0 0 1-4-4z" fill="#ffc83d"/><text x="${x + 74}" y="${y + 38}" fill="#1d1d1b">${n}</text>`).join("")}
+  <path d="M60 72v40h56M150 137v40h56" stroke="#999" stroke-width="2" fill="none"/>
+  <path d="M420 120l20-24h40l10 12h70v70H420z" fill="none"/>
+  <rect x="400" y="70" width="44" height="54" fill="#fff" stroke="#8a8a8a" stroke-width="2"/><path d="M408 86h28M408 96h28M408 106h18" stroke="#5a8fd8" stroke-width="3"/><text x="452" y="103" fill="#1d1d1b">Trabalho.txt</text><text x="400" y="150" fill="#555" font-weight="400" font-size="13">Arquivo: guarda o conteúdo.</text><text x="400" y="170" fill="#555" font-weight="400" font-size="13">Pasta: guarda arquivos e outras pastas.</text></svg>`
+};

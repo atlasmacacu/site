@@ -1,0 +1,223 @@
+/* Computador do Atlas — simulador de computador no estilo do Windows 11 (sem marcas da Microsoft) */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Montserrat,system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:14px;color:#1b1b1b;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text;font-family:inherit}
+button{font-family:inherit;font-size:inherit;color:inherit}
+#tela{position:absolute;inset:0;background:#1d3b2a url(../img/serra.jpg) center/cover;overflow:hidden}
+#tela.fundo-macuco{background-image:url(../img/macuco.jpg)}
+#tela.fundo-bacia{background-image:url(../img/bacia.jpg)}
+#tela.fundo-azul{background:linear-gradient(135deg,#0a4a8a,#3b8fd8)}
+
+/* área de trabalho */
+#desk{position:absolute;inset:0 0 48px 0;padding:10px;display:grid;grid-template-rows:repeat(auto-fill,92px);grid-auto-flow:column;grid-auto-columns:88px;gap:4px;align-content:start}
+.ico{width:84px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:6px 2px;border:1px solid transparent;border-radius:4px;cursor:default;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);text-align:center;font-size:12.5px;line-height:1.2;background:none}
+.ico .im{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.ico .im svg,.ico .im img{width:44px;height:44px;object-fit:cover;border-radius:3px}
+.ico span{word-break:break-word;max-height:31px;overflow:hidden}
+.ico.sel{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)}
+.ico.drop{background:rgba(90,170,255,.45);border-color:#9cd0ff}
+.lista .ico{color:#1b1b1b;text-shadow:none}
+.lista .ico.sel{background:#cce4f7;border-color:#99c9ef}
+.lista .ico.drop{background:#b9dcff;border-color:#5aa9f0}
+.ico.cortado{opacity:.45}
+
+/* barra de tarefas (ícones no centro, como no Windows 11) */
+#barra{position:absolute;left:0;right:0;bottom:0;height:48px;background:rgba(238,241,245,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(0,0,0,.08);display:flex;align-items:center;z-index:5000}
+#barra .centro{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;height:100%}
+.tb{width:44px;height:40px;border:0;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;cursor:default}
+.tb:hover,.tb.ativo{background:rgba(255,255,255,.75)}
+.tb svg,.tb img{width:26px;height:26px}
+.tb .marca{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:6px;height:3px;border-radius:3px;background:#8a8a8a}
+.tb.foco .marca{width:16px;background:#0067c0}
+#barra .dir{margin-left:auto;display:flex;align-items:center;gap:2px;padding-right:8px;height:100%}
+.bandeja{border:0;background:none;padding:4px 8px;border-radius:6px;font-size:12px;line-height:1.25;text-align:right;min-height:40px;cursor:default}
+.bandeja:hover,.bandeja.on{background:rgba(255,255,255,.75)}
+.bandeja.on{box-shadow:inset 0 -2px 0 #0067c0}
+#barra .esq{display:flex;gap:2px;padding-left:6px}
+
+/* menu Iniciar */
+#iniciar{position:absolute;left:50%;bottom:58px;transform:translateX(-50%) translateY(12px);width:min(560px,94vw);background:rgba(243,245,248,.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(0,0,0,.1);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:20px 24px 0;opacity:0;pointer-events:none;transition:.15s;z-index:6000}
+#iniciar.aberto{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+#iniciar input{width:100%;height:36px;border:1px solid #c9ccd1;border-bottom:2px solid #0067c0;border-radius:18px;padding:0 16px;font-size:14px;background:#fff;outline:0}
+#iniciar h4{margin:16px 2px 8px;font-size:13px}
+.fixos{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:4px;min-height:96px}
+.fixos button{border:0;background:none;border-radius:6px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;cursor:default}
+.fixos button:hover{background:rgba(255,255,255,.9)}
+.fixos svg{width:32px;height:32px}
+.ini-rodape{margin:14px -24px 0;padding:10px 24px;border-top:1px solid rgba(0,0,0,.08);background:rgba(0,0,0,.03);display:flex;align-items:center;justify-content:space-between;border-radius:0 0 10px 10px}
+.ini-rodape .usu{display:flex;align-items:center;gap:8px}
+.ini-rodape .av{width:30px;height:30px;border-radius:50%;background:#ffb347 url(../img/lontrilha.png) center/80% no-repeat}
+.ini-rodape button{border:0;background:none;width:36px;height:36px;border-radius:6px}
+.ini-rodape button:hover{background:rgba(0,0,0,.06)}
+.vazio-busca{color:#666;padding:10px 4px}
+
+/* janelas */
+.jan{position:absolute;min-width:260px;min-height:170px;background:#fff;border:1px solid rgba(0,0,0,.18);border-radius:8px;box-shadow:0 10px 36px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+.jan.max{left:0!important;top:0!important;width:100%!important;height:calc(100% - 48px)!important;border-radius:0}
+.jan.min{display:none}
+.jan .tit{height:36px;flex:0 0 36px;display:flex;align-items:center;background:#f3f3f3;padding-left:10px;gap:8px;touch-action:none}
+.jan:not(.foco) .tit{background:#fafafa;color:#777}
+.jan .tit svg{width:16px;height:16px;flex:0 0 16px}
+.jan .tit .nome{flex:1;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jan .tit button{width:46px;height:36px;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.jan .tit button:hover{background:rgba(0,0,0,.07)}
+.jan .tit button.fechar:hover{background:#c42b1c;color:#fff}
+.jan .tit button svg{width:12px;height:12px}
+.jan .corpo{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.jan .canto{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,#bbb 55%,#bbb 62%,transparent 62%,transparent 72%,#bbb 72%,#bbb 79%,transparent 79%)}
+.jan.max .canto{display:none}
+
+/* Explorador */
+.exp-barra{display:flex;flex-wrap:wrap;gap:2px;padding:6px 8px;border-bottom:1px solid #e5e5e5;background:#f9f9f9}
+.exp-barra button{border:0;background:none;padding:6px 9px;border-radius:5px;display:flex;align-items:center;gap:5px;font-size:12.5px;min-height:34px}
+.exp-barra button:hover:not(:disabled){background:#e9e9e9}
+.exp-barra button:disabled{opacity:.4}
+.exp-barra svg{width:16px;height:16px}
+.exp-cam{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid #eee;font-size:13px}
+.exp-cam button{border:0;background:none;width:32px;height:30px;border-radius:5px}
+.exp-cam button:hover:not(:disabled){background:#eee}
+.exp-cam button:disabled{opacity:.35}
+.exp-cam .end{flex:1;border:1px solid #ddd;border-radius:5px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-meio{flex:1;display:flex;min-height:0}
+.exp-nav{width:170px;flex:0 0 170px;border-right:1px solid #eee;overflow:auto;padding:6px 4px}
+.exp-nav button{width:100%;border:0;background:none;text-align:left;padding:7px 8px;border-radius:5px;display:flex;align-items:center;gap:8px;font-size:13px}
+.exp-nav button:hover{background:#f0f0f0}
+.exp-nav button.atual{background:#e5f1fb}
+.exp-nav button.drop{background:#b9dcff}
+.exp-nav svg{width:18px;height:18px;flex:0 0 18px}
+.exp-nav hr{border:0;border-top:1px solid #eee;margin:6px 4px}
+.lista{flex:1;overflow:auto;padding:8px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px}
+.exp-status{padding:4px 10px;font-size:12px;color:#555;border-top:1px solid #eee}
+.renomear{width:80px;font-size:12px;text-align:center;border:1px solid #0067c0;outline:0;padding:2px}
+@media (max-width:620px){.exp-nav{width:58px;flex-basis:58px}.exp-nav button span{display:none}}
+
+/* Bloco de notas */
+.menu-app{display:flex;gap:2px;padding:2px 6px;border-bottom:1px solid #e5e5e5;background:#fafafa}
+.menu-app button{border:0;background:none;padding:6px 10px;border-radius:5px;font-size:13px;min-height:32px}
+.menu-app button:hover{background:#ececec}
+.notas{flex:1;border:0;resize:none;outline:0;padding:10px 12px;font:15px/1.5 Consolas,"Cascadia Mono","JetBrains Mono",monospace;color:#111}
+.status-app{padding:3px 10px;font-size:12px;color:#555;border-top:1px solid #eee;display:flex;justify-content:space-between}
+
+/* Fotos */
+.foto-v{flex:1;background:#202020;display:flex;align-items:center;justify-content:center;min-height:0}
+.foto-v img{max-width:100%;max-height:100%}
+.foto-leg{background:#2b2b2b;color:#ddd;font-size:12px;padding:6px 10px}
+
+/* Navegador */
+.nav-abas{display:flex;align-items:flex-end;gap:2px;background:#dfe3e8;padding:6px 6px 0}
+.nav-aba{display:flex;align-items:center;gap:6px;max-width:190px;min-width:90px;padding:7px 8px 7px 12px;border-radius:8px 8px 0 0;font-size:12.5px;background:transparent;border:0}
+.nav-aba.atual{background:#fff}
+.nav-aba span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.nav-aba i{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.nav-aba i:hover{background:rgba(0,0,0,.1)}
+.nav-mais{border:0;background:none;width:30px;height:30px;border-radius:50%;font-size:18px;margin-bottom:2px}
+.nav-mais:hover{background:rgba(0,0,0,.08)}
+.nav-ctl{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid #e5e5e5}
+.nav-ctl button{border:0;background:none;width:34px;height:32px;border-radius:50%;font-size:16px}
+.nav-ctl button:hover:not(:disabled){background:#eee}
+.nav-ctl button:disabled{opacity:.3}
+.nav-ctl input{flex:1;height:32px;border-radius:16px;border:1px solid #ddd;background:#f1f3f4;padding:0 14px;font-size:13.5px;outline:0}
+.nav-ctl input:focus{background:#fff;border-color:#0067c0}
+.nav-pag{flex:1;overflow:auto;background:#fff}
+.pg{padding:22px 26px;max-width:760px;margin:0 auto;font-size:14.5px;line-height:1.55;user-select:text}
+.pg h1{font-size:24px;margin:0 0 10px}
+.pg a{color:#1a5fb4;cursor:pointer;text-decoration:underline}
+.pg .busca{display:flex;gap:6px;margin:16px 0}
+.pg .busca input{flex:1;height:40px;border:1px solid #ccc;border-radius:20px;padding:0 16px;font-size:15px}
+.pg .busca button{border:0;background:#1a5fb4;color:#fff;border-radius:20px;padding:0 18px}
+.pg .res{margin:14px 0}
+.pg .res small{color:#188038;display:block}
+.pg .baixar{display:inline-block;margin-top:10px;background:#1d1d1b;color:#fff;border:0;padding:10px 16px;border-radius:6px;cursor:pointer}
+
+/* menu do botão direito */
+#ctx{position:absolute;min-width:190px;background:rgba(249,249,249,.98);border:1px solid rgba(0,0,0,.14);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px;z-index:9000;display:none}
+#ctx button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 12px;border-radius:5px;font-size:13px;min-height:36px}
+#ctx button:hover{background:#e8e8e8}
+#ctx button:disabled{opacity:.4}
+#ctx hr{border:0;border-top:1px solid #e3e3e3;margin:3px 6px}
+
+/* caixa de diálogo */
+.dialogo{position:absolute;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:8000}
+.dialogo .cx{background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.35);width:min(420px,92%);padding:18px 20px}
+.dialogo h3{margin:0 0 10px;font-size:16px;font-weight:600}
+.dialogo label{display:block;font-size:13px;margin:10px 0 4px}
+.dialogo input,.dialogo select{width:100%;height:36px;border:1px solid #bbb;border-radius:5px;padding:0 10px;font-size:14px}
+.dialogo .bts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dialogo .bts button{min-width:90px;height:34px;border-radius:5px;border:1px solid #bbb;background:#fdfdfd}
+.dialogo .bts button.pri{background:#0067c0;color:#fff;border-color:#0067c0}
+
+/* telas de desligado e bloqueio */
+#off{position:absolute;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:9500;flex-direction:column;gap:18px;color:#bbb}
+#off.on{display:flex}
+#off button{width:86px;height:86px;border-radius:50%;border:3px solid #555;background:#111;color:#4caf50}
+#off button svg{width:40px;height:40px}
+#bloq{position:absolute;inset:0;background:#123 url(../img/serra.jpg) center/cover;display:none;z-index:9400;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#bloq.on{display:block}
+#bloq .hora{position:absolute;top:14%;left:0;right:0;text-align:center;font-size:72px;font-weight:600}
+#bloq .data{position:absolute;top:calc(14% + 92px);left:0;right:0;text-align:center;font-size:18px}
+#bloq .dica{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:14px}
+#bloq .entrar{position:absolute;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#bloq.login .entrar{display:flex}
+#bloq.login .hora,#bloq.login .data,#bloq.login .dica{display:none}
+#bloq .av{width:110px;height:110px;border-radius:50%;background:#ffb347 url(../img/lontrilha.png) center/80% no-repeat;border:3px solid rgba(255,255,255,.7)}
+#bloq input{width:220px;height:38px;border-radius:5px;border:0;border-bottom:2px solid #0067c0;padding:0 12px;font-size:16px;text-align:center}
+#bloq .entrar button{height:36px;padding:0 22px;border-radius:5px;border:0;background:rgba(255,255,255,.85);font-weight:600}
+#bloq .erro{color:#ffb4a8;font-size:13px;min-height:16px}
+
+/* arrastar */
+#fantasma{position:absolute;pointer-events:none;z-index:9900;opacity:.8;display:none}
+
+/* missão */
+#missao{position:absolute;bottom:58px;right:10px;width:min(320px,calc(100% - 20px));background:#fffdf6;border:2px solid #1d1d1b;box-shadow:4px 4px 0 rgba(0,0,0,.25);z-index:7000;font-family:Montserrat,"Segoe UI",sans-serif;display:none}
+#missao.on{display:block}
+#missao .m-cab{touch-action:none;cursor:move;display:flex;align-items:center;justify-content:space-between;background:#de824c;color:#fff;padding:7px 10px;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+#missao .m-cab button{border:0;background:rgba(255,255,255,.25);color:#fff;font-weight:700;border-radius:4px;padding:4px 8px;font-size:11px}
+#missao .m-corpo{padding:10px 12px;max-height:46vh;overflow:auto}
+#missao.mini .m-corpo{display:none}
+#missao h5{margin:0 0 6px;font-size:14px}
+#missao ol{margin:0;padding-left:0;list-style:none;font-size:13px;line-height:1.4}
+#missao li{display:flex;gap:8px;padding:5px 0;color:#777}
+#missao li .ck{flex:0 0 20px;height:20px;border:2px solid #bbb;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+#missao li.feito{color:#2e7d32}
+#missao li.feito .ck{background:#2e7d32;border-color:#2e7d32;color:#fff}
+#missao li.agora{color:#1b1b1b;font-weight:600}
+#missao li.agora .ck{border-color:#de824c}
+#missao .fim{display:none;margin-top:8px;background:#e3f2e1;border:1px solid #2e7d32;padding:8px 10px;font-weight:700;color:#1b5e20}
+#missao.ok .fim{display:block}
+#missao .m-acoes{display:flex;gap:6px;margin-top:8px}
+#missao .m-acoes button{border:1px solid #1d1d1b;background:#fff;font-size:12px;font-weight:700;padding:6px 10px}
+
+/* mouse virtual */
+#cursor{position:absolute;left:0;top:0;width:22px;height:22px;z-index:99999;pointer-events:none;display:none;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.5))}
+#cursor.on{display:block}
+#touchpad{position:absolute;right:min(342px,calc(100% - 242px));bottom:58px;width:230px;background:rgba(40,44,52,.92);border-radius:12px;padding:8px;z-index:9800;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4);touch-action:none}
+#touchpad.on{display:block}
+#touchpad .pad{height:130px;border-radius:8px;background:#3d434d;border:1px solid #59606c;touch-action:none;color:#9aa3b0;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+#touchpad .bts{display:flex;gap:6px;margin-top:6px}
+#touchpad .bts button{flex:1;height:44px;border-radius:7px;border:1px solid #59606c;background:#4a515c;color:#fff;font-weight:700;font-size:13px;touch-action:none}
+#touchpad .bts button.on{background:#0067c0}
+#touchpad .pega{height:14px;margin:-4px 0 4px;cursor:move;display:flex;justify-content:center;touch-action:none}
+#touchpad .pega:before{content:"";width:40px;height:4px;border-radius:2px;background:#777;margin-top:4px}
+
+/* teclado virtual ABNT2 */
+#teclado{position:absolute;left:0;right:0;bottom:48px;background:rgba(32,35,40,.96);padding:6px;z-index:9700;display:none;touch-action:none}
+#teclado.on{display:block}
+#teclado .lin{display:flex;gap:4px;margin-bottom:4px}
+#teclado button{flex:1 1 0;min-width:0;height:min(46px,7.4vh);border-radius:5px;border:1px solid #4b5059;background:#3a3f47;color:#fff;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0;touch-action:none}
+#teclado button small{font-size:10px;color:#aab;margin-bottom:2px}
+#teclado button.esp{background:#2c3037;font-size:12px}
+#teclado button.on{background:#0067c0;border-color:#4da3ff}
+#teclado button.alvo{background:#de824c;border-color:#ffc19a;animation:pisca 1s infinite}
+#teclado button:active{background:#5a616c}
+@keyframes pisca{50%{box-shadow:0 0 0 4px rgba(222,130,76,.5)}}
+.w15{flex-grow:1.5!important}.w2{flex-grow:2!important}.w25{flex-grow:2.5!important}.w6{flex-grow:6!important}
+
+/* aviso flutuante */
+#aviso{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1d1d1b;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;z-index:9950;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+#aviso.on{opacity:1}
+#pendrive-aviso{position:absolute;right:12px;top:12px;background:#fff;border:1px solid #ccc;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:12px 14px;z-index:6500;display:none;width:260px;font-size:13px}
+#pendrive-aviso.on{display:block}
+[hidden]{display:none!important}
+#teclado.on~#touchpad.on{bottom:calc(min(46px,7.4vh)*5 + 82px)}
+.com-teclado #missao .m-corpo{max-height:max(90px,calc(100vh - 430px))}
+.com-teclado #missao{bottom:calc(min(46px,7.4vh)*5 + 82px)}
