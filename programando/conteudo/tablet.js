@@ -26,5 +26,10 @@ window.NOTAS_TABLET = {
   "u5-l9": { aluno: "<p>O 3D pesa para o tablet. Aqui no curso, ele fica um pouco mais leve no modo tablet (menos detalhe nas bordas). Se travar, feche outros aplicativos.</p>",
     prof: "No modo tablet, o curso desliga o antialias e limita a resolução do 3D para os Galaxy Tab A7 Lite darem conta. Feche outros apps antes da aula." },
   "u5-l11": { aluno: "<p>No tablet, use as setas e os botões Q e E da tela. O botão Shift faz correr.</p>" },
-  "u5-l12": { aluno: "<p>No tablet, use as setas, Q, E e Shift da tela. Para responder às perguntas das gotas, toque na alternativa.</p>" }
+  "u5-l12": { aluno: "<p>No tablet, use as setas, Q, E e Shift da tela. Para responder às perguntas das gotas, toque na alternativa.</p>" },
+  "u7-l3": { aluno: "<p>No tablet, os eventos de ponteiro funcionam com o dedo. Teste encostar, arrastar e soltar dentro da área.</p>" },
+  "u7-l4": { aluno: "<p>Este é um dos poucos lugares em que o tablet é melhor que o computador: arrastar com o dedo é natural. No modo blocos, monte o código e depois arraste a peça com o dedo no resultado.</p>",
+    prof: "Os eventos de ponteiro tratam toque e mouse do mesmo jeito. No tablet, confira que o CSS da peça tem touch-action: none; sem isso, o arrasto vira rolagem da página." },
+  "u7-l8": { aluno: "<p>No tablet, jogue deitado: o quadro e a bandeja cabem melhor na tela.</p>" },
+  "u8-l3": { aluno: "<p>No tablet, cada toque é um clique. Toque com calma: dois toques rápidos contam como dois cliques.</p>" }
 };

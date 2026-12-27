@@ -637,9 +637,10 @@ function paginaInicio() {
   <section class="band"><div class="miolo">
     <h2 class="ttl">A <b>trilha</b></h2>
     <p class="mut">Siga na ordem: cada parada usa o que você aprendeu na anterior.</p>
-    <div class="trilha">${C.unidades.map(u => {
+    <div class="trilha">${C.unidades.map((u, k) => {
       const pr = progressoUnidade(u), breve = !u.licoes || !u.licoes.length;
-      return `<a class="parada ${breve ? "breve" : ""}" href="#${u.id}" style="--c:${corDe(u)}">
+      const divisor = u.parte === 2 && !(C.unidades[k - 1] || {}).parte ? `<div class="parte-div"><span class="aba">Parte 2</span><h3>Mais jogos do Atlas</h3><p>Cada unidade reconstrói outro jogo do site, do mais fácil para o mais difícil. Comece depois de terminar a parte 1.</p></div>` : "";
+      return divisor + `<a class="parada ${breve ? "breve" : ""}" href="#${u.id}" style="--c:${corDe(u)}">
         <div class="topo-c"></div><span class="num">${u.num}</span>
         <div class="corpo"><span class="tipo">${esc(u.tipo)}</span><h3>${esc(u.titulo)}</h3><p>${pf(u.resumo)}</p>
         ${breve ? `<span class="estado mut">Em construção</span>` : `<span class="estado">${u.licoes.length} lições · ${pr}% feito</span><div class="prog"><i style="width:${pr}%"></i></div>`}</div></a>`;

@@ -10,7 +10,7 @@
   --ink:light-dark(#1d1d1b,#f1ece2);
   --mut:light-dark(#62625f,#bdb6a8);
   --linha:light-dark(#1d1d1b,#e9e2d4);
-  --laranja:#de824c; --azul:#6da7d3; --verde:#89ad52; --ouro:#c9b247; --lima:#85cf42; --lilas:#9a78b8; --vermelho:#c0392b;
+  --laranja:#de824c; --azul:#6da7d3; --verde:#89ad52; --ouro:#c9b247; --lima:#85cf42; --lilas:#9a78b8; --vermelho:#c0392b; --teal:#3aa39a; --rosa:#c86b98;
   --lar2:light-dark(#f8dcc7,#4a2f1a);
   --ocre2:light-dark(#efe6c0,#3a3420);
   --azul2:light-dark(#dcebf6,#1d3040);
@@ -387,3 +387,6 @@ pre code{background:none;padding:0;border-radius:0;font-size:inherit;overflow-wr
 .mb-acoes{display:flex;gap:8px;justify-content:flex-end}
 .nota.tablet{border-left-color:#3b7dd8}
 .mb .tok-s{color:#2e7d32}.mb .tok-k{color:#1f5fbf;font-weight:600}.mb .tok-n{color:#b3541e}.mb .tok-c{color:#8a8a85;font-style:italic}.mb .tok-tg{color:#9c2f6b}.mb .tok-at{color:#6a4fb3}
+.parte-div{grid-column:1/-1;border-top:3px solid var(--linha);padding:22px 0 4px;margin-top:10px}
+.parte-div h3{font-size:26px;text-transform:uppercase;margin:8px 0 4px;letter-spacing:.02em}
+.parte-div p{margin:0;color:var(--mut,#555)}
