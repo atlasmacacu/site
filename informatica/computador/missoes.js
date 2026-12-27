@@ -182,3 +182,215 @@ window.MISSOES = {
   }
 };
 })();
+
+/* ===================== Módulos 5 a 9 ===================== */
+(function () {
+const L = (a, tipo, f) => a.log().some(l => l.tipo === tipo && (!f || f(l)));
+const has = (s, t) => String(s || "").toLowerCase().includes(t);
+const abaAtual = a => { const j = a.nav(); return j ? (j.abas[j.atualA] || {}).u || "" : ""; };
+const docEl = (a, nome) => a.docEl(a.arquivoTipo("doc", nome));
+const plan = (a, nome) => a.arquivoTipo("plan", nome);
+const apres = (a, nome) => a.arquivoTipo("apres", nome);
+const perto = (x, y) => typeof x === "number" && Math.abs(x - y) < 0.05;
+const formula = (a, f, r, fn) => { const raw = a.celRaw(f, r).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return raw.startsWith("=") && fn.some(n => raw.includes(n)); };
+const CHUVA = [["jan", 177], ["fev", 200], ["mar", 154], ["abr", 120], ["mai", 66], ["jun", 41], ["jul", 43], ["ago", 47], ["set", 68], ["out", 97], ["nov", 150], ["dez", 198]];
+const planChuva = (S, ate, extra) => { const cel = { A1: { v: "Mês", b: false }, B1: { v: "Chuva (mm)", b: false } }; CHUVA.forEach(([m, v], k) => { cel["A" + (k + 2)] = { v: m }; if (k < ate) cel["B" + (k + 2)] = { v: String(v) }; }); if (extra) Object.assign(cel, extra); return S.novoArq("nuvem", "Chuvas em Cachoeiras de Macacu", "plan", { cel }); };
+const pc = (pc, tablet) => ({ pc, tablet });
+
+Object.assign(window.MISSOES, {
+  /* ---------- Módulo 5 · Navegador e internet ---------- */
+  "internet": {
+    titulo: "Abrir um site",
+    intro: "O navegador do Computador do Atlas abre páginas de treino, sem precisar de internet.",
+    passos: [
+      { t: "Abra o Navegador (o globo verde na barra de tarefas).", ok: a => a.abertoAlgum("navegador") },
+      { t: pc("Clique na barra de endereço, lá em cima, digite atlasmacacu.com.br e aperte Enter.", "Toque na barra de endereço, lá em cima, digite atlasmacacu.com.br e toque em Enter."), ok: a => L(a, "digitou-endereco", l => has(l.url, "atlasmacacu.com.br")) && L(a, "visitou", l => l.url === "atlasmacacu.com.br") },
+      { t: "Na página do Atlas, abra o link Jogos do Atlas.", ok: a => L(a, "clicou-link", l => l.url === "atlasmacacu.com.br/jogos") },
+      { t: "Use a seta ← (Voltar) para voltar à página anterior.", ok: a => L(a, "voltou-pagina") && abaAtual(a) === "atlasmacacu.com.br" },
+      { t: "Feche o navegador no X.", ok: a => L(a, "fechou", l => l.app === "navegador") }
+    ]
+  },
+  "abas": {
+    titulo: "Abas e favoritos",
+    preparar: S => { S.abrirNavegador("atlasmacacu.com.br"); },
+    passos: [
+      { t: "Abra uma nova aba no + ao lado da aba do Atlas.", ok: a => L(a, "nova-aba") },
+      { t: "Na nova aba, digite jornaldaescola.exemplo na barra de endereço e abra.", ok: a => L(a, "visitou", l => l.url === "jornaldaescola.exemplo") },
+      { t: "Volte para a aba do Atlas Macacu, tocando nela.", ok: a => L(a, "trocou-aba") && abaAtual(a) === "atlasmacacu.com.br" },
+      { t: "Guarde a página do Atlas nos Favoritos: toque na estrela ☆ no fim da barra de endereço.", ok: a => L(a, "favoritou", l => has(l.url, "atlasmacacu")) },
+      { t: "Feche a aba do Jornal da Escola no ✕ dela.", ok: a => L(a, "fechou-aba") && a.nav() && a.nav().abas.length === 1 && abaAtual(a).startsWith("atlasmacacu") }
+    ]
+  },
+  "pesquisar": {
+    titulo: "Pesquisar bem",
+    intro: "Pergunta da missão: quantas pessoas moravam em Cachoeiras de Macacu no último censo?",
+    preparar: S => { S.abrirNavegador(); },
+    passos: [
+      { t: "No Buscador, pesquise com poucas palavras certeiras: população Cachoeiras de Macacu", ok: a => L(a, "pesquisou", l => has(l.q, "popula") && has(l.q, "macacu")) },
+      { t: "Nos resultados, não abra o anúncio (Patrocinado). Abra o resultado do IBGE, a fonte oficial dos dados de população.", ok: a => L(a, "visitou", l => has(l.url, "ibge.gov.br")) },
+      { t: pc("Selecione o número da população (56.943), copie com Ctrl + C, abra o Bloco de notas e cole com Ctrl + V.", "Abra o Bloco de notas e escreva nele o número da população que aparece na página do IBGE."), ok: a => /56[.\s]?943/.test(a.textoNotas()) },
+      { t: "Feche o navegador. Atenção: a missão só conta se você não tiver clicado no anúncio.", ok: a => L(a, "fechou", l => l.app === "navegador") && !L(a, "visitou", l => has(l.url, "premio-tablet")) }
+    ]
+  },
+  "baixar": {
+    titulo: "Baixar e encontrar o arquivo",
+    preparar: S => { S.abrirNavegador("atlasmacacu.com.br"); },
+    passos: [
+      { t: "Abra a página de mapas do Atlas (link Mapas).", ok: a => L(a, "visitou", l => l.url === "atlasmacacu.com.br/mapas") },
+      { t: "Baixe o mapa do relevo, no botão azul embaixo dele.", ok: a => L(a, "baixou", l => has(l.nome, "relevo")) },
+      { t: "Toque no botão ⤓ (Downloads), no alto do navegador, e escolha Mostrar na pasta.", ok: a => L(a, "mostrou-na-pasta") || L(a, "abriu-pasta", l => l.pasta === "down") },
+      { t: "Na pasta Downloads, abra o arquivo Mapa do relevo.pdf.", ok: a => L(a, "abriu-pdf", l => has(l.nome, "relevo")) },
+      { t: "Mova o PDF para a pasta Documentos, para não perder no meio dos downloads.", ok: a => a.FS.some(f => has(f.nome, "relevo") && f.tipo === "pdf" && f.pai === "docs") }
+    ]
+  },
+
+  /* ---------- Módulo 6 · Contas, senhas e segurança ---------- */
+  "email": {
+    titulo: "Ler e responder um e-mail",
+    preparar: S => { S.correio({ logado: true, msgs: ["helena", "secretaria", "biblioteca"] }); S.novoArq("docs", "Resumo dos rios.txt", "txt", { texto: "Resumo dos rios\n\nO rio Macacu nasce na serra e desce até a baía de Guanabara." }); S.atalho("correio", "E-mail"); },
+    passos: [
+      { t: "Abra o E-mail (o envelope na área de trabalho ou no menu Iniciar).", ok: a => a.abertoAlgum("correio") },
+      { t: "Abra a mensagem da Profa. Helena.", ok: a => L(a, "leu-email", l => l.id === "helena") },
+      { t: "Toque em ↩ Responder.", ok: a => L(a, "respondeu", l => l.id === "helena") },
+      { t: "Toque em 📎 Anexar arquivo e escolha Resumo dos rios.txt, na pasta Documentos.", ok: a => L(a, "anexou", l => has(l.nome, "resumo dos rios")) },
+      { t: "Escreva uma frase para a professora e toque em Enviar.", ok: a => L(a, "enviou", l => has(l.para, "helena.prof@escola.exemplo") && l.anexos.some(n => has(n, "resumo")) && l.texto.trim().length >= 3) }
+    ]
+  },
+  "senha": {
+    titulo: "Criar uma conta com senha forte",
+    intro: "Uma dica: uma frase com três ou mais palavras, que só você sabe, é forte e fácil de lembrar. Exemplo do jeito (não use este!): Lontra-pula-no-Rio-Macacu",
+    preparar: S => { S.correio({ logado: false }); S.atalho("correio", "E-mail"); },
+    passos: [
+      { t: "Abra o E-mail.", ok: a => a.abertoAlgum("correio") },
+      { t: "Toque em Criar conta.", ok: a => L(a, "abriu-criar-conta") },
+      { t: "Escreva seu nome, escolha um endereço e crie uma senha forte: o medidor precisa ficar verde.", ok: a => L(a, "senha-forte") },
+      { t: "Marque a verificação em duas etapas.", ok: a => L(a, "duas-etapas") },
+      { t: "Toque em Criar conta.", ok: a => L(a, "criou-conta", l => l.forte && l.duas) }
+    ]
+  },
+  "golpes": {
+    titulo: "Caça aos golpes",
+    intro: "Cinco mensagens chegaram. Algumas são golpes. Leia cada uma com calma.",
+    preparar: S => { S.correio({ logado: true, msgs: ["banco", "biblioteca", "premio", "secretaria", "suporte"] }); S.atalho("correio", "E-mail"); },
+    passos: [
+      { t: "Abra o E-mail.", ok: a => a.abertoAlgum("correio") },
+      { t: pc("Abra a mensagem do Banco Seguro. Sem clicar, pare a setinha em cima do link e leia, embaixo da janela, para onde ele leva.", "Abra a mensagem do Banco Seguro. Sem tocar rápido no link, toque e segure em cima dele e leia, embaixo da janela, para onde ele leva."), ok: a => L(a, "viu-link", l => l.msg === "banco") },
+      { t: "Classifique as cinco mensagens: em cada uma, escolha Segura ou Golpe. Leia a explicação que aparece.", ok: a => a.correio().msgs.every(m => m.classe && (m.classe === "golpe") === m.golpe) }
+    ]
+  },
+  "sair": {
+    titulo: "Sair da conta e bloquear",
+    intro: "Você está usando um computador da escola, que outras pessoas também usam.",
+    preparar: S => { S.correio({ logado: true }); S.abrir("correio"); },
+    passos: [
+      { t: "No alto do E-mail, toque no seu nome e endereço e escolha Sair da conta.", ok: a => L(a, "saiu-conta") },
+      { t: "Feche o E-mail.", ok: a => L(a, "fechou", l => l.app === "correio") },
+      { t: pc("Bloqueie o computador: menu Iniciar, botão de ligar e desligar, Bloquear. (No Windows de verdade: tecla Windows + L.)", "Bloqueie a tela: menu Iniciar, botão de ligar e desligar, Bloquear. No tablet de verdade, é só apertar o botão de energia uma vez."), ok: a => L(a, "bloqueou") }
+    ]
+  },
+
+  /* ---------- Módulo 7 · Escrever um documento ---------- */
+  "doc-formatar": {
+    titulo: "Formatar um convite",
+    preparar: S => { S.novoArq("nuvem", "Convite da feira", "doc", { html: "<p>Feira de Ciências da escola</p><p>Venha conhecer os trabalhos sobre os rios de Cachoeiras de Macacu.</p><p>Dia: 20 de novembro</p><p>Local: pátio da escola</p><p>Traga a sua família!</p>" }); S.atalho("documento", "Editor de texto"); },
+    passos: [
+      { t: "Abra o Editor de texto e, nele, o documento Convite da feira.", ok: a => L(a, "abriu-arquivo", l => l.app === "documento" && has(l.nome, "convite")) },
+      { t: pc("Clique na primeira linha (Feira de Ciências da escola) e, na caixa Texto normal, escolha Título.", "Toque na primeira linha (Feira de Ciências da escola) e, na caixa Texto normal, escolha Título."), ok: a => has((docEl(a, "convite").querySelector("h1") || {}).textContent, "feira de ci") },
+      { t: "Com o cursor no título, toque no botão Centralizar.", ok: a => { const h = docEl(a, "convite").querySelector("h1"); return !!h && (h.style.textAlign === "center" || h.getAttribute("align") === "center"); } },
+      { t: pc("Selecione a linha Dia: 20 de novembro (arraste o mouse por cima) e toque em N (negrito). Faça o mesmo com a linha do Local.", "Selecione a linha Dia: 20 de novembro (toque duas vezes e arraste as alças) e toque em N (negrito). Faça o mesmo com a linha do Local."), ok: a => { const d = docEl(a, "convite"), bs = [...d.querySelectorAll("b,strong")].map(x => x.textContent.toLowerCase()).join(" "); return bs.includes("novembro") && bs.includes("pátio"); } },
+      { t: "Feche o documento. Não precisa salvar: o editor salva sozinho na nuvem.", ok: a => L(a, "fechou", l => l.app === "documento") }
+    ]
+  },
+  "doc-imagem": {
+    titulo: "Imagem e tabela",
+    preparar: S => { S.novoArq("nuvem", "Patrimônios de Macacu", "doc", { html: "<h1>Patrimônios de Macacu</h1><p>A Pedra do Colégio, na Sede, é um dos patrimônios do município. Ela aparece nas fotos do acervo do Atlas Macacu.</p><p><br></p>" }); S.atalho("documento", "Editor de texto"); },
+    passos: [
+      { t: "Abra o documento Patrimônios de Macacu no Editor de texto.", ok: a => L(a, "abriu-arquivo", l => l.app === "documento" && has(l.nome, "patrim")) },
+      { t: "Toque na linha vazia, no fim do texto, e insira a foto Pedra do Colégio: botão Imagem, pasta Imagens.", ok: a => !!docEl(a, "patrim").querySelector('img[src*="n25"]') },
+      { t: "Depois da foto, insira uma tabela com 3 linhas e 2 colunas (botão Tabela).", ok: a => { const t = docEl(a, "patrim").querySelector("table"); return !!t && t.rows.length >= 3 && t.rows[0].cells.length >= 2; } },
+      { t: "Na primeira linha da tabela, escreva Patrimônio numa célula e Onde fica na outra.", ok: a => { const t = docEl(a, "patrim").querySelector("table"); return !!t && has(t.rows[0].textContent, "patrim") && has(t.rows[0].textContent, "onde fica"); } },
+      { t: "Na segunda linha, escreva Pedra do Colégio e Sede.", ok: a => { const t = docEl(a, "patrim").querySelector("table"); return !!t && t.rows[1] && has(t.rows[1].textContent, "pedra do col") && has(t.rows[1].textContent, "sede"); } }
+    ]
+  },
+  "doc-compartilhar": {
+    titulo: "Nome, compartilhar e PDF",
+    preparar: S => { S.novoArq("nuvem", "Documento sem título", "doc", { html: '<h1 style="text-align: center;">Feira de Ciências da escola</h1><p>Venha conhecer os trabalhos sobre os rios de Cachoeiras de Macacu.</p><p><b>Dia: 20 de novembro</b></p><p><b>Local: pátio da escola</b></p>' }); S.atalho("documento", "Editor de texto"); },
+    passos: [
+      { t: "Abra o Documento sem título no Editor de texto.", ok: a => L(a, "abriu-arquivo", l => l.app === "documento") },
+      { t: "Troque o nome lá em cima, ao lado do ícone azul, para Convite da Feira de Ciências, e aperte Enter.", ok: a => !!a.arquivoTipo("doc", "convite da feira de ci") },
+      { t: "Toque em Compartilhar e compartilhe com helena.prof@escola.exemplo como Comentador.", ok: a => L(a, "compartilhou", l => l.para === "helena.prof@escola.exemplo" && l.perm === "comentador") },
+      { t: "No menu Arquivo, escolha Baixar como PDF.", ok: a => L(a, "baixou", l => l.ext === "pdf" && has(l.de, "convite")) },
+      { t: "Abra a pasta Downloads no Explorador e abra o PDF para conferir.", ok: a => L(a, "abriu-pdf", l => has(l.nome, "convite")) }
+    ]
+  },
+
+  /* ---------- Módulo 8 · Planilhas ---------- */
+  "plan-celulas": {
+    titulo: "Células, linhas e colunas",
+    intro: "Os números são as chuvas médias de cada mês na sede de Cachoeiras de Macacu, em milímetros (Atlas Macacu).",
+    preparar: S => { planChuva(S, 9); S.atalho("planilha", "Planilhas"); },
+    passos: [
+      { t: "Abra Planilhas e, nela, a planilha Chuvas em Cachoeiras de Macacu.", ok: a => L(a, "abriu-arquivo", l => l.app === "planilha") },
+      { t: "Toque na célula B3 (coluna B, linha 3). Veja na barra de fórmulas, em cima, o valor dela: é a chuva de fevereiro.", ok: a => L(a, "selecionou", l => l.ref === "B3") },
+      { t: "Em B11, a chuva de outubro, digite 97 e aperte Enter.", ok: a => a.cel(plan(a, "chuvas"), "B11") === 97 },
+      { t: "Digite 150 em B12 (novembro) e 198 em B13 (dezembro).", ok: a => { const f = plan(a, "chuvas"); return a.cel(f, "B12") === 150 && a.cel(f, "B13") === 198; } },
+      { t: "Deixe a linha de títulos em negrito: toque em A1 e no botão N; depois em B1 e no N.", ok: a => { const f = plan(a, "chuvas"); return a.celB(f, "A1") && a.celB(f, "B1"); } }
+    ]
+  },
+  "plan-formulas": {
+    titulo: "Soma, média e máximo",
+    preparar: S => { planChuva(S, 12, { A1: { v: "Mês", b: true }, B1: { v: "Chuva (mm)", b: true } }); S.atalho("planilha", "Planilhas"); },
+    passos: [
+      { t: "Abra a planilha Chuvas em Cachoeiras de Macacu.", ok: a => L(a, "abriu-arquivo", l => l.app === "planilha") },
+      { t: "Em A15, escreva Total.", ok: a => has(a.celRaw(plan(a, "chuvas"), "A15"), "total") },
+      { t: "Em B15, escreva a fórmula =SOMA(B2:B13) e aperte Enter. Ela soma a chuva do ano todo.", ok: a => { const f = plan(a, "chuvas"); return formula(a, f, "B15", ["SOMA", "SUM"]) && perto(a.cel(f, "B15"), 1361); } },
+      { t: "Em A16, escreva Média, e em B16 a fórmula =MÉDIA(B2:B13).", ok: a => { const f = plan(a, "chuvas"); return has(a.celRaw(f, "A16"), "dia") && formula(a, f, "B16", ["MEDIA", "AVERAGE"]) && perto(a.cel(f, "B16"), 1361 / 12); } },
+      { t: "Em A17, escreva Maior, e em B17 a fórmula =MÁXIMO(B2:B13). Qual é o mês mais chuvoso?", ok: a => { const f = plan(a, "chuvas"); return formula(a, f, "B17", ["MAXIMO", "MAX"]) && a.cel(f, "B17") === 200; } }
+    ]
+  },
+  "plan-grafico": {
+    titulo: "Um gráfico das chuvas",
+    preparar: S => { planChuva(S, 12, { A1: { v: "Mês", b: true }, B1: { v: "Chuva (mm)", b: true } }); S.atalho("planilha", "Planilhas"); },
+    passos: [
+      { t: "Abra a planilha Chuvas em Cachoeiras de Macacu.", ok: a => L(a, "abriu-arquivo", l => l.app === "planilha") },
+      { t: "Toque no botão 📊 Gráfico.", ok: a => L(a, "abriu-grafico") },
+      { t: "Escolha o tipo Colunas, com rótulos A2:A13 (os meses) e valores B2:B13 (as chuvas).", ok: a => L(a, "grafico", l => l.forma === "colunas" && l.rot === "A2:A13" && l.val === "B2:B13") },
+      { t: "Dê ao gráfico o título Chuva por mês em Cachoeiras de Macacu (se já inseriu, toque em Editar gráfico).", ok: a => { const f = plan(a, "chuvas"); return !!(f && f.graf && has(f.graf.titulo, "chuva") && has(f.graf.titulo, "macacu")); } }
+    ]
+  },
+
+  /* ---------- Módulo 9 · Apresentar e imagens ---------- */
+  "captura": {
+    titulo: "Captura de tela",
+    preparar: S => { const f = S.FS().find(x => x.nome === "Lagoa Azul.webp"); if (f) f.pai = "imgs"; },
+    passos: [
+      { t: "Abra a foto Lagoa Azul, na pasta Imagens (Explorador de arquivos).", ok: a => L(a, "viu-foto", l => has(l.nome, "lagoa azul")) },
+      { t: pc("Abra a Ferramenta de Captura: botão Captura, na barra de tarefas (ou Ctrl + Shift + S).", "Abra a Ferramenta de Captura: botão Captura, na barra de tarefas."), ok: a => L(a, "abriu-captura") },
+      { t: pc("Arraste o mouse para escolher só a área da foto.", "Arraste o dedo para escolher só a área da foto."), ok: a => L(a, "capturou", l => l.fontes.some(x => has(x, "n22"))) },
+      { t: "Abra a captura: no aviso, toque em Abrir (ou procure em Imagens › Capturas de tela).", ok: a => L(a, "viu-foto", l => has(l.nome, "captura de tela")) }
+    ]
+  },
+  "slides": {
+    titulo: "Uma apresentação com imagem",
+    preparar: S => { S.atalho("apresentacao", "Apresentações"); },
+    passos: [
+      { t: "Abra Apresentações e toque em Nova apresentação.", ok: a => L(a, "criou-arquivo", l => l.app === "apresentacao") },
+      { t: "No primeiro slide, escreva o título Patrimônios de Macacu.", ok: a => { const f = apres(a); return !!f && has(f.slides[0].tit, "patrim") && has(f.slides[0].tit, "macacu"); } },
+      { t: "Toque em ＋ Slide para criar o segundo slide.", ok: a => { const f = apres(a); return !!f && f.slides.length >= 2; } },
+      { t: "No segundo slide, escreva um título e coloque uma foto: botão Imagem.", ok: a => { const f = apres(a); return !!f && f.slides.slice(1).some(s => s.tit && s.img); } },
+      { t: "Troque o tema, se quiser, e toque em ▶ Apresentar. Passe os slides até o fim.", ok: a => L(a, "apresentou-fim") }
+    ]
+  },
+  "mapas": {
+    titulo: "Um mapa do Atlas no slide",
+    preparar: S => { S.novoArq("nuvem", "Relevo de Macacu", "apres", { slides: [{ tit: "O relevo de Cachoeiras de Macacu", txt: "", img: null }], tema: "serra" }); S.abrirNavegador("atlasmacacu.com.br"); S.atalho("apresentacao", "Apresentações"); },
+    passos: [
+      { t: "No navegador, abra a página de mapas do Atlas.", ok: a => L(a, "visitou", l => l.url === "atlasmacacu.com.br/mapas") },
+      { t: "Faça uma captura só do mapa do relevo (botão Captura).", ok: a => L(a, "capturou", l => l.fontes.some(x => has(x, "relevo"))) },
+      { t: "Abra Apresentações e a apresentação Relevo de Macacu.", ok: a => L(a, "abriu-arquivo", l => l.app === "apresentacao" && has(l.nome, "relevo")) },
+      { t: "No slide, toque em Imagem e escolha a captura (Imagens › Capturas de tela).", ok: a => L(a, "slide-imagem", l => l.captura) },
+      { t: "No texto do slide, escreva uma frase sobre o mapa e a fonte: Atlas Macacu.", ok: a => { const f = apres(a, "relevo"); return !!f && f.slides.some(s => s.txt.length > 15 && has(s.txt, "atlas macacu")); } }
+    ]
+  }
+});
+})();

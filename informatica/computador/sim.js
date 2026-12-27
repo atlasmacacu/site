@@ -69,7 +69,8 @@ function nomeLivre(pai, nome, exceto) {
   return `${m[1]} (${k})${m[2] || ""}`;
 }
 function copiarArq(f, pai) {
-  const c = novoArq(pai, nomeLivre(pai, f.nome), f.tipo, { texto: f.texto, src: f.src, leg: f.leg });
+  const extra = JSON.parse(JSON.stringify(f)); ["id", "pai", "nome", "tipo", "criado"].forEach(k => delete extra[k]);
+  const c = novoArq(pai, nomeLivre(pai, f.nome), f.tipo, extra);
   if (f.tipo === "pasta") filhos(f.id).forEach(x => copiarArq(x, c.id));
   return c;
 }
@@ -89,6 +90,7 @@ function dialogo(html, aoMontar) {
 
 /* ---------------- janelas ---------------- */
 let JAN = [], zTopo = 100, idJ = 1;
+const EXT = {}, EXT_TIPO = {}, EXT_RESET = [], EXT_TECLA = [];
 const APPS = {
   explorador: { nome: "Explorador de arquivos", ico: "explorador" },
   notas: { nome: "Bloco de notas", ico: "notas" },
@@ -217,6 +219,7 @@ function abrirItem(id, ehArq) {
   if (f.tipo === "pasta") { const j = JAN.find(x => x.app === "explorador" && x.foco && !x.min); if (j && j.ir) return j.ir(f.id); return abrirExplorador(f.id); }
   if (f.tipo === "txt") return abrirNotas(f.id);
   if (f.tipo === "img") return abrirFotos(f.id);
+  if (EXT_TIPO[f.tipo]) return EXT_TIPO[f.tipo](f.id);
   if (f.tipo === "pdf") return aviso("Este é um arquivo PDF de treino. No computador da escola, ele abriria no leitor de PDF.");
 }
 function iniciarArrasto(ids, pai) {
@@ -458,31 +461,40 @@ const BUSCA = [
   { u: "atlasmacacu.com.br/mapas", t: "Mapas do Atlas Macacu", d: "Localidades, relevo, rios, clima e uso do solo de Cachoeiras de Macacu.", k: "mapa mapas relevo rios clima localidades" },
   { u: "jornaldaescola.exemplo", t: "Jornal da Escola (site de treino)", d: "Notícias inventadas para o curso: visita à cachoeira e feira de ciências.", k: "jornal escola noticias noticia cachoeira feira" }
 ];
+let FAVS = [], DOWNS = [];
+function painelDownloads(j, b) {
+  marca("abriu-downloads-nav");
+  const r = b.getBoundingClientRect(), lista = DOWNS.map(achar).filter(f => f && f.pai !== "lixeira");
+  const itens = lista.length ? lista.flatMap(f => [[`Abrir ${f.nome}`, () => abrirItem(f.id, true)], [`Mostrar na pasta`, () => { marca("mostrou-na-pasta", { nome: f.nome }); abrirExplorador(f.pai); selecionar(f.pai, [f.id]); }]]) : [["Nenhum download nesta sessão", () => {}]];
+  mostrarMenu(Math.max(4, r.right - 250), r.bottom, itens);
+}
 function abrirNavegador(url) {
   const j = criarJanela("navegador", "", 820, 520);
   j.abas = []; j.atualA = 0;
-  j.corpo.innerHTML = `<div class="nav-abas"></div><div class="nav-ctl"><button data-n="voltar" aria-label="Voltar">←</button><button data-n="avancar" aria-label="Avançar">→</button><button data-n="recarregar" aria-label="Recarregar">⟳</button><input aria-label="Endereço" autocapitalize="off" autocomplete="off" spellcheck="false"></div><div class="nav-pag"></div>`;
+  j.corpo.innerHTML = `<div class="nav-abas"></div><div class="nav-ctl"><button data-n="voltar" aria-label="Voltar">←</button><button data-n="avancar" aria-label="Avançar">→</button><button data-n="recarregar" aria-label="Recarregar">⟳</button><input aria-label="Endereço" autocapitalize="off" autocomplete="off" spellcheck="false"><button data-n="fav" aria-label="Favoritar esta página" title="Favoritar">☆</button><button data-n="downs" aria-label="Downloads" title="Downloads">⤓</button></div><div class="nav-favs"></div><div class="nav-pag"></div>`;
   const ender = j.corpo.querySelector("input"); ajustarEntrada(ender);
   const aba = () => j.abas[j.atualA];
   const norm = u => u.trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "").toLowerCase();
   j.ir = (u, semHist) => {
-    const a = aba(); u = u || "inicio"; let html, t;
+    const a = aba(); u = u || "inicio"; let html, t, ligarPg = null;
     const n = norm(u);
     if (n.startsWith("busca?q=") || (!PAGINAS[n] && !n.includes(".") && n !== "inicio")) {
       const q = n.startsWith("busca?q=") ? decodeURIComponent(n.slice(8)) : u.trim();
       const s = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/\s+/).filter(Boolean);
-      const r = BUSCA.map(x => ({ x, p: s.filter(w => x.k.includes(w) || x.t.toLowerCase().includes(w)).length })).filter(o => o.p).sort((a, b) => b.p - a.p);
-      t = `${q} - Pesquisa`; html = `<h1 style="font-size:18px">Resultados para "${esc(q)}"</h1>${r.length ? r.map(o => `<div class="res"><a data-ir="${o.x.u}">${esc(o.x.t)}</a><small>${o.x.u}</small>${esc(o.x.d)}</div>`).join("") : "<p>Nenhum resultado nas páginas de treino. Tente: atlas, mapas, jogos, jornal.</p>"}`;
+      const r = BUSCA.map(x => ({ x, p: s.filter(w => x.k.includes(w) || x.t.toLowerCase().includes(w)).length })).filter(o => o.p >= (o.x.min || 1)).sort((a, b) => (b.x.ad ? 99 : b.p) - (a.x.ad ? 99 : a.p));
+      t = `${q} - Pesquisa`; html = `<h1 style="font-size:18px">Resultados para "${esc(q)}"</h1>${r.length ? r.map(o => `<div class="res${o.x.ad ? " ad" : ""}">${o.x.ad ? '<span class="patro">Patrocinado</span>' : ""}<a data-ir="${o.x.u}">${esc(o.x.t)}</a><small>${o.x.u}</small>${esc(o.x.d)}</div>`).join("") : "<p>Nenhum resultado nas páginas de treino. Tente: atlas, mapas, jogos, jornal.</p>"}`;
       marca("pesquisou", { q }); u = "busca?q=" + encodeURIComponent(q);
-    } else if (PAGINAS[n]) { const p = PAGINAS[n](); t = p.t; html = p.h; u = n === "inicio" ? "inicio" : n; }
+    } else if (PAGINAS[n]) { const p = PAGINAS[n](j); t = p.t; html = p.h; u = n === "inicio" ? "inicio" : n; ligarPg = p.ligar; }
     else { t = "Página não encontrada"; html = `<h1>Não foi possível abrir esta página</h1><p>O navegador do Computador do Atlas só abre algumas páginas de treino. Confira se o endereço está escrito certinho, ou use o Buscador.</p>`; }
     if (!semHist) { a.hist = a.hist.slice(0, a.pos + 1); a.hist.push(u); a.pos = a.hist.length - 1; }
-    a.u = u; a.t = t; j.corpo.querySelector(".nav-pag").innerHTML = `<div class="pg">${html}</div>`; ender.value = u === "inicio" ? "" : u.startsWith("busca?q=") ? "" : u;
-    j.setTitulo(t + " - Navegador"); desenharAbas(); marca("visitou", { url: u });
+    a.u = u; a.t = t; const pgEl = j.corpo.querySelector(".nav-pag"); pgEl.innerHTML = `<div class="pg">${html}</div>`; pgEl.scrollTop = 0; ender.value = u === "inicio" ? "" : u.startsWith("busca?q=") ? "" : u;
+    j.setTitulo(t + " - Navegador"); desenharAbas(); marca("visitou", { url: u }); if (ligarPg) ligarPg(pgEl.firstElementChild, j);
   };
   const desenharAbas = () => {
     j.corpo.querySelector(".nav-abas").innerHTML = j.abas.map((a, k) => `<button class="nav-aba ${k === j.atualA ? "atual" : ""}" data-a="${k}"><span>${esc(a.t || "Nova aba")}</span><i data-x="${k}" aria-label="Fechar aba">✕</i></button>`).join("") + `<button class="nav-mais" aria-label="Nova aba">+</button>`;
     const B = j.corpo.querySelector.bind(j.corpo); B('[data-n="voltar"]').disabled = aba().pos <= 0; B('[data-n="avancar"]').disabled = aba().pos >= aba().hist.length - 1;
+    const fav = B('[data-n="fav"]'), uu = aba().u; fav.textContent = FAVS.some(f => f.u === uu) ? "★" : "☆"; fav.disabled = !uu || uu === "inicio" || uu.startsWith("busca?q=");
+    B(".nav-favs").innerHTML = FAVS.length ? FAVS.map(f => `<button data-fav="${esc(f.u)}">★ ${esc(f.t)}</button>`).join("") : '<span>Favoritos: toque na estrela ☆ para guardar uma página aqui.</span>';
   };
   j.novaAba = u => { j.abas.push({ hist: [], pos: -1 }); j.atualA = j.abas.length - 1; j.ir(u || "inicio"); marca("nova-aba"); };
   j.corpo.querySelector(".nav-abas").addEventListener("click", e => {
@@ -495,17 +507,20 @@ function abrirNavegador(url) {
     if (b.dataset.n === "voltar") { a.pos--; j.ir(a.hist[a.pos], true); marca("voltou-pagina"); }
     if (b.dataset.n === "avancar") { a.pos++; j.ir(a.hist[a.pos], true); }
     if (b.dataset.n === "recarregar") j.ir(a.hist[a.pos], true);
+    if (b.dataset.n === "fav") { const k = FAVS.findIndex(f => f.u === a.u); if (k >= 0) { FAVS.splice(k, 1); marca("desfavoritou"); } else { FAVS.push({ u: a.u, t: a.t }); marca("favoritou", { url: a.u }); aviso("Página guardada nos Favoritos"); } desenharAbas(); }
+    if (b.dataset.n === "downs") painelDownloads(j, b);
   });
   ender.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); marca("digitou-endereco", { url: ender.value }); j.ir(ender.value); ender.blur(); } });
   j.corpo.querySelector(".nav-pag").addEventListener("click", e => {
     const a = e.target.closest("[data-ir]"); if (a) { e.preventDefault(); marca("clicou-link", { url: a.dataset.ir }); return j.ir(a.dataset.ir); }
-    const d = e.target.closest("[data-baixar]"); if (d) { const f = novoArq("down", nomeLivre("down", d.dataset.baixar), "pdf"); marca("baixou", { id: f.id, nome: f.nome }); aviso(`Download concluído: ${f.nome} (pasta Downloads)`); redesenhar(); }
+    const d = e.target.closest("[data-baixar]"); if (d) { const f = novoArq("down", nomeLivre("down", d.dataset.baixar), "pdf", d.dataset.capa ? { capa: d.dataset.capa } : {}); DOWNS.unshift(f.id); marca("baixou", { id: f.id, nome: f.nome }); aviso(`Download concluído: ${f.nome} (pasta Downloads)`); redesenhar(); }
   });
-  j.corpo.querySelector(".nav-pag").addEventListener("submit", e => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) j.ir("busca?q=" + encodeURIComponent(q)); });
+  j.corpo.querySelector(".nav-favs").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (b) { marca("abriu-favorito", { url: b.dataset.fav }); j.ir(b.dataset.fav); } });
+  j.corpo.querySelector(".nav-pag").addEventListener("submit", e => { if (!e.target.matches("[data-busca]")) return; e.preventDefault(); const q = e.target.q.value.trim(); if (q) j.ir("busca?q=" + encodeURIComponent(q)); });
   j.novaAba(url); return j;
 }
 
-function abrir(app, arg) { fecharIniciar(); if (app === "explorador") return abrirExplorador(arg); if (app === "notas") return abrirNotas(arg); if (app === "navegador") return abrirNavegador(arg); if (app === "fotos") { const f = arg || (filhos("imgs").find(x => x.tipo === "img") || {}).id; if (f) return abrirFotos(f); return aviso("Não há fotos na pasta Imagens."); } }
+function abrir(app, arg) { fecharIniciar(); if (EXT[app]) return EXT[app](arg); if (app === "explorador") return abrirExplorador(arg); if (app === "notas") return abrirNotas(arg); if (app === "navegador") return abrirNavegador(arg); if (app === "fotos") { const f = arg || (filhos("imgs").find(x => x.tipo === "img") || {}).id; if (f) return abrirFotos(f); return aviso("Não há fotos na pasta Imagens."); } }
 
 /* ---------------- pen drive ---------------- */
 let penConectado = false;
@@ -575,7 +590,7 @@ const LINHAS = [
 ];
 const MORTAS = { "´": { a: "á", e: "é", i: "í", o: "ó", u: "ú", A: "Á", E: "É", I: "Í", O: "Ó", U: "Ú" }, "`": { a: "à", A: "À" }, "~": { a: "ã", o: "õ", n: "ñ", A: "Ã", O: "Õ" }, "^": { a: "â", e: "ê", o: "ô", A: "Â", E: "Ê", O: "Ô" } };
 let tk = { shift: false, caps: false, ctrl: false, morta: null }, focoTexto = null;
-document.addEventListener("focusin", e => { if (e.target.matches("input,textarea")) { focoTexto = e.target; ajustarEntrada(e.target); } });
+document.addEventListener("focusin", e => { if (e.target.matches("input,textarea,[contenteditable=true]")) { focoTexto = e.target; ajustarEntrada(e.target); if (tecladoAberto()) setTimeout(() => { try { e.target.scrollIntoView({ block: "nearest" }); } catch (x) {} }, 60); } });
 function tecladoAberto() { return $("#teclado").classList.contains("on"); }
 function ajustarEntrada(el) { if (!el) return; if (tecladoAberto() && MODO === "tablet") el.setAttribute("inputmode", "none"); else el.removeAttribute("inputmode"); }
 function montarTeclado() {
@@ -583,7 +598,7 @@ function montarTeclado() {
   t.innerHTML = LINHAS.map(l => `<div class="lin">${l.map(([k, s, w, rot]) => `<button data-k="${esc(k)}" class="${w || ""} ${rot ? "esp" : ""}">${rot ? esc(rot) : (s ? `<small>${esc(s)}</small>` : "") + esc(k === k.toLowerCase() && k.length === 1 && /[a-zç]/.test(k) ? k.toUpperCase() : k)}</button>`).join("")}</div>`).join("");
   t.addEventListener("pointerdown", e => { const b = e.target.closest("[data-k]"); if (!b) return; e.preventDefault(); teclaVirtual(b.dataset.k); });
 }
-function alvoTexto() { const a = document.activeElement; if (a && a.matches("input,textarea") && tela.contains(a)) return a; if (focoTexto && document.body.contains(focoTexto) && focoTexto.offsetParent) return focoTexto; return null; }
+function alvoTexto() { const a = document.activeElement; if (a && a.matches("input,textarea,[contenteditable=true]") && tela.contains(a)) return a; if (focoTexto && document.body.contains(focoTexto) && focoTexto.offsetParent) return focoTexto; return null; }
 function teclaVirtual(k) {
   if (k === "Fechar") return alternarTeclado(false);
   if (k === "Shift") { tk.shift = !tk.shift; return pintarTeclado(); }
@@ -599,6 +614,17 @@ function teclaVirtual(k) {
   }
   if (!alvo) { document.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })); return; }
   if (k === "Enter" && alvo.tagName === "INPUT") { alvo.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); return; }
+  if (alvo.isContentEditable) {
+    const cmd = (c, v) => document.execCommand(c, false, v);
+    if (k === "Backspace") cmd("delete"); else if (k === "Delete") cmd("forwardDelete"); else if (k === "Enter") cmd("insertParagraph"); else if (k === "Tab") cmd("insertText", "    ");
+    else if (k.startsWith("Arrow")) return;
+    else { const def = LINHAS.flat().find(x => x[0] === k); let ch = k;
+      if (k.length === 1 && /[a-zç]/.test(k)) ch = (tk.shift !== tk.caps) ? k.toUpperCase() : k; else if (tk.shift && def && def[1]) ch = def[1];
+      if (ch === "´" || ch === "`" || ch === "~" || ch === "^") { tk.morta = ch; tk.shift = false; return pintarTeclado(); }
+      if (tk.morta) { const c = MORTAS[tk.morta][ch]; ch = c ? c : (ch === " " ? tk.morta : tk.morta + ch); tk.morta = null; }
+      cmd("insertText", ch); tk.shift = false; }
+    alvo.dispatchEvent(new Event("input", { bubbles: true })); return pintarTeclado();
+  }
   const s = alvo.selectionStart, e2 = alvo.selectionEnd;
   if (k === "Backspace") { if (s === e2 && s > 0) alvo.setRangeText("", s - 1, s, "end"); else alvo.setRangeText("", s, e2, "end"); }
   else if (k === "Delete") { if (s === e2) alvo.setRangeText("", s, s + 1, "end"); else alvo.setRangeText("", s, e2, "end"); }
@@ -620,12 +646,13 @@ function teclaVirtual(k) {
 function pintarTeclado() { $$("#teclado [data-k]").forEach(b => { const k = b.dataset.k; b.classList.toggle("on", (k === "Shift" && tk.shift) || (k === "CapsLock" && tk.caps) || (k === "Control" && tk.ctrl) || (tk.morta && k === (tk.morta === "`" ? "´" : tk.morta === "^" ? "~" : tk.morta))); b.classList.toggle("alvo", teclasAlvo.includes(k)); }); }
 let teclasAlvo = [];
 function destacarTeclas(ks) { teclasAlvo = ks || []; pintarTeclado(); }
-function alternarTeclado(on) { const v = on === undefined ? !tecladoAberto() : on; $("#teclado").classList.toggle("on", v); $("#b-teclado").classList.toggle("on", v); tela.classList.toggle("com-teclado", v); $$("input,textarea", tela).forEach(ajustarEntrada); if (v) { marca("abriu-teclado"); const a = alvoTexto(); if (a) { a.blur(); setTimeout(() => a.focus(), 30); } } }
+function alternarTeclado(on) { const v = on === undefined ? !tecladoAberto() : on; $("#teclado").classList.toggle("on", v); $("#b-teclado").classList.toggle("on", v); tela.classList.toggle("com-teclado", v); tela.style.setProperty("--kb", v ? $("#teclado").offsetHeight + "px" : "0px"); $$("input,textarea,[contenteditable=true]", tela).forEach(ajustarEntrada); if (v) { marca("abriu-teclado"); const a = alvoTexto(); if (a) { a.blur(); setTimeout(() => a.focus(), 30); } } }
 
 /* teclado de verdade (computador) */
 document.addEventListener("keydown", e => {
   if (e.isTrusted) marca("tecla", { k: e.key, origem: "teclado" });
-  const emTexto = e.target.matches && e.target.matches("input,textarea");
+  const emTexto = e.target.matches && (e.target.matches("input,textarea") || e.target.isContentEditable);
+  if (EXT_TECLA.some(f => f(e) === false)) return;
   if ($("#bloq").classList.contains("on") && !$("#bloq").classList.contains("login")) { telaLogin(); return; }
   if (emTexto) return;
   const k = (e.key || "").toLowerCase(), j = JAN.find(x => x.foco && !x.min);
@@ -650,7 +677,7 @@ const API = {
 function iniciarMissao(id) {
   const D = (window.MISSOES || {})[id]; if (!D) return;
   M = Object.assign({}, D, { passos: D.passos.filter(p => !p.so || p.so === MODO).map(p => Object.assign({}, p, { t: typeof p.t === "object" ? p.t[MODO] || p.t.pc : p.t })) }); passo = 0; concluida = false; feito = new Set(); log = [];
-  fsInicial(); JAN.slice().forEach(j => fechar(j, true)); feito = new Set(); log = []; tela.classList.remove("fundo-macuco","fundo-bacia","fundo-azul"); penConectado = false; $("#b-pen") && $("#b-pen").classList.remove("on");
+  fsInicial(); JAN.slice().forEach(j => fechar(j, true)); FAVS = []; DOWNS = []; EXT_RESET.forEach(f => f()); feito = new Set(); log = []; tela.classList.remove("fundo-macuco","fundo-bacia","fundo-azul"); penConectado = false; $("#b-pen") && $("#b-pen").classList.remove("on");
   $("#off").classList.remove("on"); $("#bloq").classList.remove("on", "login"); alternarMouse(false); alternarTeclado(false); destacarTeclas([]);
   concluida = true; if (D.preparar) D.preparar(SIM); concluida = false;
   feito = new Set(); log = [];
@@ -716,5 +743,10 @@ const SIM = {
   estadoInicial: { desligar: () => { $("#off").classList.add("on"); } }
 };
 window.SIM = SIM;
-montar();
+const KIT = { I, APPS, PROGRAMAS, ATALHOS, FIXOS, PAGINAS, BUSCA, API, SIM, EXT, EXT_TIPO, EXT_RESET, EXT_TECLA, MODO, tela, $, $$, esc,
+  criarJanela, fechar, focar, marca, novoArq, achar, filhos, caminho, nomeLivre, redesenhar, aviso, dialogo, mostrarMenu, abrirExplorador, abrirNavegador, abrirItem, ajustarEntrada, alternarTeclado,
+  get FS() { return FS; }, get JAN() { return JAN; }, get log() { return log; } };
+const EXT_POS = []; KIT.EXT_POS = EXT_POS;
+if (window.SIM_EXT) window.SIM_EXT.forEach(f => f(KIT));
+montar(); EXT_POS.forEach(f => f());
 })();
