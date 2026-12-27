@@ -1,0 +1,25 @@
+/* Glossário da formação O Atlas Macacu na sala de aula */
+window.GLOSSARIO = [
+  { termo: "Município", unidade: 2, def: "Todo o território administrado por uma prefeitura, com a área urbana e a rural." },
+  { termo: "Cidade", unidade: 2, semLink: true, def: "A área urbana definida por lei dentro do município." },
+  { termo: "Localidade", unidade: 2, aliases: ["localidades"], def: "Cada uma das 61 partes em que a Lei nº 2.428/2019 dividiu Cachoeiras de Macacu. Pode ter áreas rurais e urbanas." },
+  { termo: "Bairro", unidade: 2, semLink: true, def: "Subdivisão de um núcleo urbano. Uma localidade pode ter vários bairros ou nenhum." },
+  { termo: "Bacia hidrográfica", unidade: 2, aliases: ["bacia"], semLink: true, def: "Área de onde a água da chuva escorre para um mesmo rio. A bacia do rio Macacu ocupa mais de 90% do município." },
+  { termo: "Escala", unidade: 2, semLink: true, def: "No mapa, a relação entre o tamanho no papel e o tamanho real. Também quer dizer o recorte de estudo: local, regional, nacional, mundial." },
+  { termo: "Legenda", unidade: 2, semLink: true, def: "Parte do mapa que explica o que querem dizer as cores e os símbolos." },
+  { termo: "Unidade de conservação", unidade: 2, aliases: ["unidades de conservação", "UC"], def: "Área protegida por lei. Pode ser de proteção integral ou de uso sustentável." },
+  { termo: "Mata Atlântica", unidade: 2, def: "Floresta que cobria todo o território do município; hoje, cerca de metade dele." },
+  { termo: "Sesmaria", unidade: 2, semLink: true, def: "Terra doada pela Coroa portuguesa para ser ocupada e cultivada, no período colonial." },
+  { termo: "Patrimônio", unidade: 2, aliases: ["patrimônios"], semLink: true, def: "Bem natural ou cultural que uma comunidade reconhece como importante e quer preservar." },
+  { termo: "Censo", unidade: 2, def: "Pesquisa do IBGE que conta toda a população do país. Os mais recentes foram em 2010 e 2022." },
+  { termo: "BNCC", unidade: 4, def: "Base Nacional Comum Curricular: o documento que define as aprendizagens essenciais de cada etapa da Educação Básica." },
+  { termo: "Habilidade", unidade: 4, semLink: true, def: "Na BNCC, uma aprendizagem esperada, identificada por um código como EF06GE11." },
+  { termo: "Sequência didática", unidade: 4, def: "Conjunto de aulas encadeadas para alcançar um objetivo, com etapas, recursos e avaliação." },
+  { termo: "Plano B", unidade: 4, semLink: true, def: "A versão da atividade que funciona sem internet, com o Atlas impresso." },
+  { termo: "Evidência", unidade: 5, aliases: ["evidências"], semLink: true, def: "Registro que mostra a aprendizagem: produções, falas, fotos de cartazes e cadernos." },
+  { termo: "Relato de prática", unidade: 5, aliases: ["relato"], semLink: true, def: "Texto em que o professor conta o que planejou, o que aconteceu, o que a turma aprendeu e o que mudaria." },
+  { termo: "Banco de práticas", unidade: 5, def: "Coleção dos relatos autorizados, organizada por segmento e disciplina, para inspirar outros professores." },
+  { termo: "LGPD", unidade: 1, def: "Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Dados de crianças e adolescentes pedem cuidado especial." },
+  { termo: "Laboratório de informática", unidade: 1, aliases: ["laboratório"], semLink: true, def: "Sala da escola com computadores para a turma." },
+  { termo: "Computador do Atlas", unidade: 1, def: "O computador de mentira do curso Informática básica, para treinar sem medo de errar." }
+];
