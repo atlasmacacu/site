@@ -738,7 +738,11 @@ const eu = auth.currentUser.uid;
 // daqui em diante, os mesmos comandos: set(ref(db, "salas/" + cod), {...}), onValue(...)...
 </script>` },
       { t: "nota", tipo: "atencao", x: "<p>Com o banco na internet, as regras são obrigatórias. Nunca deixe <code>\".write\": true</code> para todos: qualquer pessoa no mundo poderia apagar ou encher o seu banco. E combine com a turma o que pode ser escrito no chat.</p>" },
-      { t: "conf", id: "conf-u11-firebase", x: "Liguei o meu jogo no Firebase (com o professor) e joguei com um colega em outro aparelho", xp: 30 }
+      { t: "conf", id: "conf-u11-firebase", x: "Liguei o meu jogo no Firebase (com o professor) e joguei com um colega em outro aparelho", xp: 30 },
+      { t: "h", x: "Desafio aberto: Um jogo on-line seu" },
+      { t: "txt", x: { aluno: "<p>Crie um jogo de turma que use a sala em tempo real: um quiz da turma, uma votação ou uma corrida de perguntas sobre o município. Comece na Sala de treino e só depois passe para um Firebase seu. Aqui não há correção automática: quem confere é você, com a lista abaixo, e alguém que teste o seu jogo.</p>", prof: "<p>Desafio sem testes automáticos, para treinar autonomia. Avalie pela lista de critérios e pela conversa com o estudante sobre as escolhas que ele fez.</p>" } },
+      { t: "tab", cab: ["Critério", "Como conferir"], linhas: [["Duas pessoas jogam ao mesmo tempo, em aparelhos diferentes", "Teste e marque se está ok"], ["Tem regras de segurança que impedem trapaça", "Teste e marque se está ok"], ["Ninguém precisa dar dados pessoais", "Teste e marque se está ok"], ["Você testou com a turma", "Teste e marque se está ok"]] },
+      { t: "conf", id: "conf-u11-aberto", x: "Fiz o desafio aberto e conferi todos os critérios", xp: 40 }
     ] }
   ]
 });

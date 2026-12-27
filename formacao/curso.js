@@ -618,7 +618,10 @@ function montarRobo(b, el) {
 
 /* ---------------- guia do professor (só no modo Professor) ---------------- */
 /* Gabarito e soluções ficam desligados até existir login de professor (por causa dos certificados). */
-let MOSTRAR_GABARITO = false;   // liga quando a conta é de professor aprovado (conta-curso.js)
+let MOSTRAR_GABARITO = false;
+let FORMADOR = false;   // liga quando a conta é de formador aprovado no painel (conta-curso.js)
+let FORMADORES_CARREGADO = false;
+function carregarFormadores(feito) { if (FORMADORES_CARREGADO || window.PROFESSORES) { FORMADORES_CARREGADO = true; return feito(); } const sc = document.createElement("script"); sc.src = "conteudo/formadores.js?v=1"; sc.onload = () => { FORMADORES_CARREGADO = true; feito(); }; document.head.appendChild(sc); }   // liga quando a conta é de professor aprovado (conta-curso.js)
 function notaTabletProf(l) {
   const N = (window.NOTAS_TABLET || {})[l.id], pr = l.blocos.filter(b => b.t === "pratica");
   const NOME_T = { ArrowLeft: "seta esquerda", ArrowUp: "seta para cima", ArrowDown: "seta para baixo", ArrowRight: "seta direita", " ": "Espaço" };
@@ -689,7 +692,7 @@ function paginaInicio() {
       <span class="aba" style="color:#1d1d1b">Formação continuada · 40 horas</span>
       <h1>O Atlas Macacu<b>na sala de aula</b></h1>
       <p>Uma formação para professoras e professores de todos os segmentos e disciplinas da rede: conhecer Cachoeiras de Macacu pelo <b>Atlas impresso</b>, que está na sua escola, usar os <b>jogos e as ferramentas</b> do site com a turma e planejar aulas que partem do lugar onde os estudantes vivem.</p>
-      <div class="acoes"><a class="bt cor" href="#${proximaLicao()}">${S.xp ? "Continuar de onde parei" : "Começar a formação"}</a><a class="bt sec" href="#como-funciona">Como funciona</a><a class="bt sec" href="#progresso">Minha certificação</a></div>
+      <div class="acoes"><a class="bt cor" href="#${proximaLicao()}">${S.xp ? "Continuar de onde parei" : "Começar a formação"}</a><a class="bt sec" href="#como-funciona">Como funciona</a><a class="bt sec" href="#jogos">Os jogos na sala de aula</a><a class="bt sec" href="#progresso">Minha certificação</a></div>
     </div>
     <p class="cred">Pedra do Focinho de Porco · foto: Jefferson Pereira</p>
   </section>
@@ -753,8 +756,10 @@ function paginaProgresso() {
     <div class="cx" style="margin-top:18px"><h2>Medalhas</h2><div class="corpo"><div class="medalhas">${C.unidades.map(u => `<div class="medalha ${S.medalhas[u.id] ? "ganha" : ""}" style="--mc:${corDe(u)}"><div class="disco">${esc(u.medalha.sigla)}</div>${esc(u.medalha.nome)}</div>`).join("")}</div></div></div>
     <div class="cx" style="margin-top:18px"><h2>Certificado da formação</h2><div class="corpo">
       ${(() => { const U = C.unidades.filter(u => u.licoes && u.licoes.length), feitos = U.filter(u => S.medalhas[u.id]).length, ent = ["conf-m4-entrega", "conf-m5-entrega"].map(k => !!S.ganhos[k]);
-        return `<ul style="margin:0 0 10px;padding-left:20px"><li>Módulos concluídos: <b>${feitos} de ${U.length}</b></li><li>Plano de aula enviado: <b>${ent[0] ? "sim" : "ainda não"}</b></li><li>Relato enviado: <b>${ent[1] ? "sim" : "ainda não"}</b></li></ul>
-        <p style="margin:0">${feitos === U.length && ent[0] && ent[1] ? "Tudo pronto do seu lado. Quando a equipe aprovar o plano e o relato, o certificado de 40 horas é emitido pela Secretaria Municipal de Educação e pelo Atlas Macacu." : "O certificado de 40 horas é emitido em conjunto pela Secretaria Municipal de Educação e pelo Atlas Macacu, depois que os cinco módulos estiverem concluídos e a equipe aprovar o plano de aula e o relato."}</p>`; })()}
+        const cert = (S.certificados || {}).formacao;
+        return `<ul style="margin:0 0 10px;padding-left:20px"><li>Módulos concluídos: <b>${feitos} de ${U.length}</b></li><li>Plano de aula compartilhado: <b>${ent[0] ? "sim" : "ainda não"}</b></li><li>Relato compartilhado: <b>${ent[1] ? "sim" : "ainda não"}</b></li></ul>
+        <p style="margin:0 0 10px">O certificado de 40 horas é emitido em conjunto pela Secretaria Municipal de Educação de Cachoeiras de Macacu e pelo Atlas Macacu, depois que os cinco módulos estiverem concluídos e a equipe aceitar o plano de aula e o relato.</p>
+        ${cert ? `<a class="bt" href="certificado.html?c=${esc(cert)}" target="_blank" rel="noopener">Ver o meu certificado</a>` : `<div id="fm-inscricao"><p class="mut" style="margin:0">${window.CURSO_API && window.CURSO_API.temConta ? "Carregando a sua inscrição…" : "Para se inscrever e receber o certificado, entre com a sua conta na tela \"Quem está jogando?\"."}</p></div>`}`; })()}
     </div></div>
     <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="bt sec" id="zerar">Apagar meu progresso</button></div>
     <div id="conf-zerar" hidden class="nota atencao" style="margin-top:10px"><b>Tem certeza?</b><p>Isso apaga pontos, medalhas e todos os códigos salvos neste navegador.</p><button class="bt" id="zerar-sim" style="margin-top:8px">Sim, apagar tudo</button></div>
@@ -882,7 +887,7 @@ function paginaProfessores() {
     <h1 class="ttl" style="margin-top:12px">Para <b>formadores</b></h1>
     <div class="txt" style="max-width:72ch;margin-top:12px">${P.intro || ""}</div>
     <div id="prof-acesso" style="margin-top:16px"></div>
-    <nav class="atalhos-prof"><button data-ir="prof-como">Como conduzir</button><button data-ir="prof-guias">Guias das lições</button><button data-ir="prof-propostas">Outros formatos</button><a href="#prof-atlas">Jogos para os encontros</a></nav>
+    <nav class="atalhos-prof"><button data-ir="prof-como">Como conduzir</button><button data-ir="prof-guias">Guias das lições</button><button data-ir="prof-propostas">Outros formatos</button><a href="#jogos">Os jogos na sala de aula</a></nav>
   </div></section>
   <section class="band"><div class="miolo leitura">
     <h2 class="ttl" id="prof-guias" style="font-size:26px">Guias das <b>lições</b></h2>
@@ -890,14 +895,50 @@ function paginaProfessores() {
     ${C.unidades.map(u => `<div class="un-prof" style="--c:${corDe(u)}"><h3>Módulo ${u.num} · ${esc(u.titulo)}</h3>
       ${u.licoes && u.licoes.length ? `<ol class="licoes">${u.licoes.map((l, k) => `<li><a href="#prof-${l.id}"><span class="n">${k + 1}</span><span><b>${esc(l.titulo)}</b><span class="r">${esc(pfProf(l.resumo))}</span></span><span class="xpl">guia →</span></a></li>`).join("")}</ol>` : `<p class="mut">Em construção. Os guias chegam junto com as lições.</p>`}</div>`).join("")}
 
-    <h2 class="ttl" style="font-size:26px;margin-top:40px">Jogos para os <b>encontros</b></h2>
-    <p>Alguns jogos e ferramentas funcionam muito bem nos encontros presenciais. <a href="#prof-atlas">Veja as ideias →</a></p>
+    <h2 class="ttl" style="font-size:26px;margin-top:40px">Os jogos na <b>sala de aula</b></h2>
+    <p>Cada jogo e ferramenta tem uma ficha com atividades em várias disciplinas, combinando o Atlas impresso, o site e o jogo. <a href="#jogos">Abrir os jogos na sala de aula →</a></p>
 
     <h2 class="ttl" id="prof-propostas" style="font-size:26px;margin-top:40px">Outros <b>formatos</b></h2>
     <div class="propostas">${(P.propostas || []).map(p => `<div class="cx"><h3>${esc(p.h)}</h3><div class="corpo"><span class="quando">${esc(p.quando)}</span><p>${p.x}</p></div></div>`).join("")}</div>
 
     <h2 class="ttl" id="prof-como" style="font-size:26px;margin-top:40px">Como <b>conduzir</b> a formação</h2>
     <div class="corpo-lic">${(P.como || []).map(c => `<h3>${esc(c.h)}</h3><div class="txt">${c.x}</div>`).join("")}</div>
+  </div></section>`;
+}
+function paginaRestrita() {
+  definirCor(OCRE);
+  return `<section class="band cab-un"><div class="miolo">
+    <p class="migalha"><a href="#inicio">Início</a> / Para formadores</p>
+    <span class="aba">Área restrita</span>
+    <h1 class="ttl" style="margin-top:12px">Para <b>formadores</b></h1>
+    <div class="txt" style="max-width:72ch;margin-top:12px"><p>Esta área reúne o roteiro dos encontros, os critérios para ler as entregas e as respostas das perguntas das lições. Ela abre só para formadores autorizados pela equipe do Atlas Macacu.</p><p>Se você vai conduzir a formação, entre com a sua conta e peça acesso abaixo. Quando a equipe liberar, esta página abre sozinha.</p></div>
+    <div id="prof-acesso" style="margin-top:16px"><p class="mut">Carregando a sua conta…</p></div>
+    <p style="margin-top:18px"><a class="bt" href="#jogos">Ver os jogos na sala de aula</a> <a class="bt sec" href="#inicio">Voltar ao início</a></p>
+  </div></section>`;
+}
+function paginaJogos() {
+  definirCor("var(--azul)");
+  const G = window.JOGOS_GUIA || { jogos: [] };
+  return `<section class="band cab-un"><div class="miolo">
+    <p class="migalha"><a href="#inicio">Início</a> / Os jogos na sala de aula</p>
+    <span class="aba">Atlas impresso · site · jogos</span>
+    <h1 class="ttl" style="margin-top:12px">Os jogos na <b>sala de aula</b></h1>
+    <div class="txt" style="max-width:72ch;margin-top:12px">${G.intro || ""}</div>
+    <ol class="passos-jg">${(G.passos || []).map(p => `<li><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("")}</ol>
+    <nav class="indice-jg">${G.jogos.map(j => `<button data-ir="jg-${j.id}" style="--c:var(--${j.cor})">${esc(j.nome)}</button>`).join("")}</nav>
+  </div></section>
+  <section class="band"><div class="miolo leitura">
+    ${G.jogos.map(j => `<article class="recurso jogo-ficha" id="jg-${j.id}" style="--c:var(--${j.cor})">
+      <div class="jf-topo">${j.img ? `<img src="${esc(j.img)}" alt="Tela do ${esc(j.nome)}" loading="lazy">` : ""}<div>
+        <h2>${esc(j.nome)}</h2>
+        <p>${j.sobre}</p>
+        <p class="jf-meta"><span><b>Ensina:</b> ${esc(j.ensina)}</span><span><b>Tempo:</b> ${esc(j.tempo)}</span><span><b>Para:</b> ${esc(j.seg)}</span></p>
+        <p class="jf-meta"><span><b>No Atlas impresso:</b> ${esc(j.atlas)}</span></p>
+        <p><a class="bt sec" href="${esc(j.url)}" target="_blank" rel="noopener">Abrir ${esc(j.nome.replace(/ \(ferramenta\)/, ""))} ↗</a></p>
+      </div></div>
+      <div class="scroll"><table class="tab"><thead><tr><th>Disciplina</th><th>Atividade com o Atlas impresso, o site e o jogo</th></tr></thead><tbody>${j.ativ.map(a => `<tr><td><b>${esc(a[0])}</b></td><td>${a[1]}</td></tr>`).join("")}</tbody></table></div>
+    </article>`).join("")}
+    <div class="nota dica" style="margin-top:26px"><b>Tem uma ideia nova?</b><div class="txt"><p>Conte para a equipe pelo e-mail atlasmacacu@gmail.com. As melhores atividades entram nesta página, com o seu nome.</p></div></div>
   </div></section>`;
 }
 function paginaProfAtlas() {
@@ -949,8 +990,9 @@ function rota() {
   const uc = h.startsWith("cola-") && C.unidades.find(x => "cola-" + x.id === h);
   if (h === "glossario") { html = paginaGlossario(); depois = ligarGlossario; }
   else if (uc && uc.fechamento) { html = paginaCola(uc); depois = () => { const b = $("#imprimir-cola"); if (b) b.onclick = () => window.print(); }; }
+  else if (h === "jogos" || h === "prof-atlas") html = paginaJogos();
+  else if ((h === "professores" || lp) && !(FORMADOR && window.PROFESSORES)) { html = paginaRestrita(); }
   else if (h === "professores") { html = paginaProfessores(); depois = ligarCopiar; }
-  else if (h === "prof-atlas") html = paginaProfAtlas();
   else if (lp) html = paginaProfGuia(lp[0], lp[1]);
   else if (h === "como-funciona") html = paginaComo();
   else if (h === "progresso") { html = paginaProgresso(); depois = ligarProgresso; }
@@ -963,7 +1005,7 @@ function rota() {
   if (depois) depois();
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
-  document.title = (h === "glossario" ? "Glossário · " : uc ? "Folha de consulta · " : lp ? "Guia: " + lp[1].titulo + " · " : h.startsWith("prof") ? "Formadores · " : l ? l.titulo + " · " : u ? `Módulo ${u.num} · ` : "") + "O Atlas Macacu na sala de aula";
+  document.title = (h === "glossario" ? "Glossário · " : h === "jogos" ? "Os jogos na sala de aula · " : uc ? "Folha de consulta · " : lp ? "Guia: " + lp[1].titulo + " · " : h.startsWith("prof") ? "Formadores · " : l ? l.titulo + " · " : u ? `Módulo ${u.num} · ` : "") + "O Atlas Macacu na sala de aula";
   window.dispatchEvent(new Event("curso-rota"));
 }
 function ligarLicao(u, l) {
@@ -989,6 +1031,7 @@ window.CURSO_API = Object.assign(window.CURSO_API || {}, {
   unidades: C.unidades,
   trocar(chave, novo) { CHAVE = chave; S = Object.assign({ apelido: "", xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, certificados: {} }, novo); try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} verificarMedalhas(); painel(); rota(); },
   professor(sim) { MOSTRAR_GABARITO = !!sim; rota(); },
+  formador(sim) { FORMADOR = !!sim; if (FORMADOR) carregarFormadores(rota); else rota(); },
   salvar, toast, rota, painel
 });
 Object.defineProperty(window.CURSO_API, "S", { get() { return S; }, configurable: true });

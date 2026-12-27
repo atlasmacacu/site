@@ -1,5 +1,11 @@
 /* Glossário da Informática básica */
 window.GLOSSARIO = [
+  { termo: "Configurações", unidade: 2, aliases: ["configurações"], semLink: true, def: "O lugar onde ficam os ajustes do computador ou do celular: Wi-Fi, som, brilho, papel de parede, atualizações." },
+  { termo: "Wi-Fi", unidade: 2, def: "Internet sem fio. As redes com cadeado pedem senha; as abertas não são seguras para digitar senhas." },
+  { termo: "Acessibilidade", unidade: 2, def: "Recursos que permitem a todas as pessoas usar o computador: texto maior, lupa, alto contraste, narrador." },
+  { termo: "Atualização", unidade: 2, aliases: ["atualizações"], semLink: true, def: "Nova versão do sistema ou do aplicativo, que corrige falhas e protege contra golpes." },
+  { termo: "Permissão", unidade: 10, aliases: ["permissões"], semLink: true, def: "Autorização para um aplicativo usar a câmera, o microfone ou a localização." },
+  { termo: "Crédito", unidade: 10, semLink: true, def: "O nome de quem fez uma foto, um texto ou um desenho, escrito junto quando a obra é usada." },
   { termo: "Internet", unidade: 5, def: "Rede que liga computadores, tablets e celulares do mundo todo, por cabos, antenas e satélites." },
   { termo: "Site", unidade: 5, def: "Conjunto de páginas da internet, com um endereço, como atlasmacacu.com.br." },
   { termo: "Endereço", unidade: 5, aliases: ["URL"], semLink: true, def: "O caminho de um site, digitado na barra de endereço. O domínio diz de quem é o site." },

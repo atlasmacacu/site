@@ -17,6 +17,7 @@ CURSO.unidades.push({
     blocos: [
       { t: "txt", x: "<p>Um jogo prende a atenção, dá retorno imediato e deixa errar sem medo. Mas, sozinho, ele não garante aprendizagem: quem transforma a partida em conhecimento é a mediação do professor.</p>" },
       { t: "tab", cab: ["Momento", "O que fazer", "Exemplo com o Onde fica?"], linhas: [["Antes", "Uma pergunta que o jogo ajuda a responder, com o Atlas aberto", "Quais localidades ficam na serra?"], ["Durante", "Observar, anotar dúvidas e acertos, deixar a turma conversar", "Quais lugares a turma mais erra?"], ["Depois", "Voltar ao livro, discutir, registrar", "Conferir no mapa de localidades e no de relevo"]] },
+      { t: "nota", tipo: "dica", titulo: "Para consultar sempre", x: "<p>A página <a href=\"#jogos\">Os jogos na sala de aula</a> tem uma ficha de cada jogo e ferramenta do Atlas, com atividades para várias disciplinas que juntam o Atlas impresso, o site e o jogo. Use durante todo o módulo e no seu planejamento.</p>" },
       { t: "quiz", q: "Qual é o papel do professor numa aula com jogo?", ops: ["Mediar: propor a pergunta, observar e conduzir a conversa depois", "Só ligar os aparelhos e deixar jogar", "Proibir que os estudantes conversem durante a partida"], certa: 0, exp: "A conversa antes e depois é o que liga o jogo ao conteúdo." }
     ] },
   { id: "f3-l2", titulo: "Jogos para localizar e conhecer", minutos: 75,
@@ -72,7 +73,7 @@ CURSO.unidades.push({
     objetivos: ["Usar o login e os rankings com cuidado", "Registrar o que a turma aprende jogando", "Escolher o jogo do seu plano de aula"],
     blocos: [
       { t: "txt", x: "<p>Com o login \"Quem está jogando?\", os pontos vão para os rankings e o progresso fica guardado. O Conquista tem a Liga das turmas e um relatório para o professor. Use os rankings para celebrar, não para expor: compare a turma com ela mesma.</p><p>Mais do que os pontos, observe: que perguntas a turma faz? Onde erra? Que lugares reconhece? Essas anotações viram evidências para o relato do módulo 5.</p>" },
-      { t: "nota", tipo: "dica", x: "<p>Escolha agora o jogo ou a ferramenta que vai entrar no seu plano de aula. Anote o nome, o tempo previsto e como ele se liga ao Atlas impresso.</p>" },
+      { t: "nota", tipo: "dica", x: "<p>Escolha agora o jogo ou a ferramenta que vai entrar no seu plano de aula. Anote o nome, o tempo previsto e como ele se liga ao Atlas impresso. As fichas de <a href=\"#jogos\">Os jogos na sala de aula</a> trazem atividades prontas por disciplina.</p>" },
       { t: "quiz", q: "Qual é o melhor uso do ranking com a turma?", ops: ["Celebrar o progresso da turma, sem expor quem foi mal", "Dar nota pela posição no ranking", "Mostrar no telão quem ficou em último"], certa: 0, exp: "O ranking motiva quando celebra. Expor quem foi mal afasta justamente quem mais precisa." },
       { t: "conf", id: "conf-f3-escolha", x: "Escolhi o jogo ou a ferramenta do meu plano de aula", xp: 10 }
     ] }

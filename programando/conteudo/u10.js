@@ -665,7 +665,11 @@ document.querySelector("#fonte").textContent = "Fonte: coleta da turma, com coor
 mostrar();
 ` } },
       { t: "nota", tipo: "dica", titulo: "Vá além", x: "<p>Ideias: ler os dados de uma planilha Google publicada como CSV, com <code>carregar(url)</code>; uma busca por nome; o gráfico dos tipos; mostrar a foto do lugar no cartão; um botão \"Perto de mim\", com <code>navigator.geolocation</code>, que mostra o lugar mais próximo.</p>" },
-      { t: "conf", id: "conf-u10-campo", x: "Coletei dados de verdade (numa saída de campo ou com o mapa) e eles estão no meu guia", xp: 20 }
+      { t: "conf", id: "conf-u10-campo", x: "Coletei dados de verdade (numa saída de campo ou com o mapa) e eles estão no meu guia", xp: 20 },
+      { t: "h", x: "Desafio aberto: Uma ferramenta com dados reais" },
+      { t: "txt", x: { aluno: "<p>Use outra planilha de dados (da escola, de uma pesquisa da turma ou do Atlas) e faça uma ferramenta: um mapa, um gráfico ou um guia com filtros. Aqui não há correção automática: quem confere é você, com a lista abaixo, e alguém que teste o seu jogo.</p>", prof: "<p>Desafio sem testes automáticos, para treinar autonomia. Avalie pela lista de critérios e pela conversa com o estudante sobre as escolhas que ele fez.</p>" } },
+      { t: "tab", cab: ["Critério", "Como conferir"], linhas: [["Os dados vêm de uma planilha publicada, não escritos no código", "Teste e marque se está ok"], ["Tem filtro ou busca", "Teste e marque se está ok"], ["Mostra a fonte dos dados", "Teste e marque se está ok"], ["Funciona no celular", "Teste e marque se está ok"]] },
+      { t: "conf", id: "conf-u10-aberto", x: "Fiz o desafio aberto e conferi todos os critérios", xp: 40 }
     ] }
   ]
 });

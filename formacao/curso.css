@@ -421,3 +421,18 @@ pre code{background:none;padding:0;border-radius:0;font-size:inherit;overflow-wr
 @media (max-width:640px){.lado{grid-template-columns:1fr}}
 .gesto{border:2px solid var(--linha);padding:12px;background:#fff}
 .gesto h4{margin:0 0 6px;text-transform:uppercase;font-size:13px;letter-spacing:.05em}
+
+/* Os jogos na sala de aula */
+.passos-jg{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:0;margin:18px 0 0;max-width:900px;counter-reset:pj}
+.passos-jg li{border:2px solid var(--linha);background:var(--bg);padding:10px 12px;display:grid;gap:2px;counter-increment:pj}
+.passos-jg li b{text-transform:uppercase;font-weight:900}
+.passos-jg li b::before{content:counter(pj) ". "}
+.indice-jg{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.indice-jg button{border:2px solid var(--linha);border-left:8px solid var(--c);background:var(--bg);padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.indice-jg button:hover{background:var(--fundo2,#f3efe6)}
+.jogo-ficha{scroll-margin-top:90px}
+.jf-topo{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:16px;align-items:start;margin-bottom:12px}
+.jf-topo img{width:100%;aspect-ratio:16/10;object-fit:cover;border:2px solid var(--linha);display:block}
+.jf-topo p{margin:0 0 8px}
+.jf-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+@media (max-width:640px){.jf-topo{grid-template-columns:1fr}}

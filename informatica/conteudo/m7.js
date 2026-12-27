@@ -9,7 +9,7 @@ CURSO.unidades.push({
   apresentacao: T("<p>Um <b>editor de texto</b> serve para escrever trabalhos, convites, cartas e relatórios. Neste módulo, você usa um editor on-line, como o <b>Google Documentos</b>: ele salva sozinho na nuvem e deixa outras pessoas lerem e comentarem. No Computador do Atlas, o <b>Editor de texto</b> funciona do mesmo jeito.</p>", "<p>Vamos escrever um convite e deixar ele bonito: título grande, partes em negrito, foto e tabela.</p>"),
   fechamento: {
     pontos: ["Estilos (Título, Subtítulo, Texto normal) organizam o texto e deixam o documento fácil de ler.", "Negrito, itálico e sublinhado destacam palavras; o alinhamento centraliza títulos. Não use espaços nem Enter repetidos para arrumar o texto.", "Imagem ilustra; tabela organiza informações em linhas e colunas. Toda imagem precisa da fonte.", "O editor on-line salva sozinho na nuvem. Dê um nome que diga o que é o documento.", "Compartilhar tem três permissões: Leitor (só vê), Comentador (vê e comenta) e Editor (muda tudo). O PDF guarda o documento pronto para enviar ou imprimir."],
-    cola: [["Texto normal ▾", "escolher Título ou Subtítulo"], ["N / I / S", "negrito, itálico, sublinhado"], ["Ctrl + B (Google) ou Ctrl + N (Word)", "negrito pelo teclado"], ["Centralizar", "título no meio da página"], ["Inserir › Imagem", "colocar uma foto"], ["Inserir › Tabela", "linhas e colunas"], ["Compartilhar", "dar acesso a outra pessoa"], ["Arquivo › Fazer download › PDF", "guardar uma cópia em PDF"]]
+    cola: [["Ctrl + P", "imprimir"], ["Texto normal ▾", "escolher Título ou Subtítulo"], ["N / I / S", "negrito, itálico, sublinhado"], ["Ctrl + B (Google) ou Ctrl + N (Word)", "negrito pelo teclado"], ["Centralizar", "título no meio da página"], ["Inserir › Imagem", "colocar uma foto"], ["Inserir › Tabela", "linhas e colunas"], ["Compartilhar", "dar acesso a outra pessoa"], ["Arquivo › Fazer download › PDF", "guardar uma cópia em PDF"]]
   },
   licoes: [
   { id: "m7-l1", titulo: "Digitar e formatar", minutos: 25,
@@ -42,6 +42,16 @@ CURSO.unidades.push({
       { t: "txt", so: "tablet", x: T("<p>No aplicativo Documentos do tablet, o ícone de pessoa com + compartilha; o menu ⋮ tem Compartilhar e exportar › Salvar como, onde fica a opção PDF.</p>", "<p>No tablet, o bonequinho com + compartilha o documento.</p>") },
       { t: "quiz", q: "A professora vai corrigir o seu texto com comentários, sem mudar nada. Que permissão você dá?", ops: ["Comentador", "Editor", "Nenhuma: ela pede a sua senha"], certa: 0, exp: "Comentador vê e comenta. Editor poderia mudar o texto. E senha não se passa para ninguém." },
       { t: "conf", id: "conf-m7-real", x: "Escrevi um texto curto num editor de verdade (Google Documentos ou Word) e compartilhei com o professor", xp: 15 }
+    ] },
+  { id: "m7-l4", titulo: "Imprimir", minutos: 15,
+    resumo: T("Escolher a impressora, o número de cópias, as páginas e a cor.", "Mandar o texto para o papel."),
+    objetivos: ["Abrir a janela de impressão", "Escolher impressora, cópias e cor", "Economizar papel e tinta"],
+    blocos: [
+      { t: "txt", x: T("<p>Para imprimir, use <b>Arquivo › Imprimir</b> (no computador, o atalho é <b>Ctrl + P</b>). Antes de confirmar, confira: <b>qual impressora</b> (a escola pode ter mais de uma), <b>quantas cópias</b>, <b>quais páginas</b> e se é <b>colorido ou preto e branco</b>. Imprimir só o necessário, em preto e branco e frente e verso economiza papel e tinta.</p>", "<p>Para mandar o texto para o papel, use Arquivo e depois Imprimir. Escolha quantas cópias quer.</p>") },
+      { t: "sim", id: "sim-imprimir", missao: "imprimir", titulo: "Missão: imprimir o bilhete", xp: 20 },
+      { t: "nota", tipo: "dica", so: "tablet", x: "<p>No tablet, a impressão fica no menu ⋮ do aplicativo, em Compartilhar e exportar › Imprimir. O tablet precisa estar na mesma rede Wi-Fi que a impressora.</p>" },
+      { t: "nota", tipo: "prof", x: "<p>Antes de imprimir para a turma toda, imprima uma cópia e confira. Um erro em 30 cópias gasta 30 folhas.</p>" },
+      { t: "quiz", q: "Você vai imprimir um bilhete de texto para 30 famílias. Qual escolha economiza mais tinta?", ops: ["Preto e branco", "Colorido", "Colorido e com fundo"], certa: 0, exp: "Texto não precisa de cor; o preto e branco gasta menos tinta e sai mais barato." }
     ] }
   ]
 });

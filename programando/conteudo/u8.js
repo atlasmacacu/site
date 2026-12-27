@@ -583,7 +583,11 @@ tab.addEventListener("click", (e) => {
 ` } },
       { t: "h", x: "Deixe com a sua cara" },
       { t: "txt", x: { aluno: "<p>Ideias para personalizar:</p><ul><li>trocar a Lontrilha por um personagem dos geossistemas (<code>img/hidrosfera.png</code>, <code>img/litosfera.png</code>, <code>img/atmosfera.png</code>, <code>img/pirosfera.png</code>);</li><li>pintar de vermelho a casa que quebra uma regra, usando <code>encosta</code> e os contadores;</li><li>contar o tempo até vencer (Unidade 3);</li><li>inventar o seu próprio tabuleiro 5 × 5 e testar se tem solução, usando <code>resolvido</code>.</li></ul>", prof: "<p>Para avançados: transformar REG numa lista de fases e passar de fase ao vencer; ou usar posicoes() da lição 7 como começo de um gerador próprio. Diário de bordo como evidência de processo.</p>" } },
-      { t: "conf", id: "u8-proj", x: "Testei o meu Não me Toque! com um colega e fiz pelo menos uma personalização", xp: 30 }
+      { t: "conf", id: "u8-proj", x: "Testei o meu Não me Toque! com um colega e fiz pelo menos uma personalização", xp: 30 },
+      { t: "h", x: "Desafio aberto: Um jogo de lógica novo" },
+      { t: "txt", x: { aluno: "<p>Invente uma regra nova sobre a grade (por exemplo: dois iguais não podem ficar na mesma diagonal, ou um número diz quantos vizinhos há) e faça o jogo conferir a solução. Aqui não há correção automática: quem confere é você, com a lista abaixo, e alguém que teste o seu jogo.</p>", prof: "<p>Desafio sem testes automáticos, para treinar autonomia. Avalie pela lista de critérios e pela conversa com o estudante sobre as escolhas que ele fez.</p>" } },
+      { t: "tab", cab: ["Critério", "Como conferir"], linhas: [["A regra está escrita na tela, em linguagem simples", "Teste e marque se está ok"], ["O jogo confere a solução sozinho", "Teste e marque se está ok"], ["Existe pelo menos uma fase que dá para resolver", "Teste e marque se está ok"], ["Uma colega resolveu a sua fase", "Teste e marque se está ok"]] },
+      { t: "conf", id: "conf-u8-aberto", x: "Fiz o desafio aberto e conferi todos os critérios", xp: 40 }
     ] }
   ]
 });

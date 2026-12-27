@@ -260,13 +260,37 @@ service cloud.firestore {
       allow get: if true;
       allow list: if equipe();
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['nome','curso','unidade','unidade_num','unidade_titulo','medalha','licoes','conclusao','emitido','uid','jogador'])
+        && request.resource.data.keys().hasOnly(['nome','curso','cdoc','unidade','unidade_num','unidade_titulo','medalha','licoes','conclusao','emitido','uid','jogador'])
+        && request.resource.data.get('cdoc', 'progresso') in ['progresso', 'informatica', 'formacao']
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.nome is string && request.resource.data.nome.size() >= 5 && request.resource.data.nome.size() <= 80
         && request.resource.data.unidade is string && request.resource.data.unidade.size() <= 20
         && request.resource.data.emitido == request.time
         && cod.size() == 8
-        && get(/databases/$(database)/documents/contas/$(request.auth.uid)/jogadores/$(request.resource.data.jogador)/curso/progresso).data.medalhas.keys().hasAny([request.resource.data.unidade]);
+        && (
+          // Programando e Informática básica: certificado por unidade ou módulo concluído
+          (request.resource.data.get('cdoc', 'progresso') != 'formacao'
+            && get(/databases/$(database)/documents/contas/$(request.auth.uid)/jogadores/$(request.resource.data.jogador)/curso/$(request.resource.data.get('cdoc', 'progresso'))).data.medalhas.keys().hasAny([request.resource.data.unidade]))
+          // Formação: os cinco módulos concluídos e o certificado liberado pela equipe no painel
+          || (request.resource.data.cdoc == 'formacao' && request.resource.data.unidade == 'formacao'
+            && get(/databases/$(database)/documents/contas/$(request.auth.uid)/jogadores/$(request.resource.data.jogador)/curso/formacao).data.medalhas.keys().hasAll(['f1','f2','f3','f4','f5'])
+            && get(/databases/$(database)/documents/formacao_inscricoes/$(request.auth.uid)).data.liberado == true)
+        );
+      allow update, delete: if equipe();
+    }
+ 
+    // Formação O Atlas Macacu na sala de aula: inscrição de cada cursista; a equipe marca entregas, presença e libera o certificado
+    match /formacao_inscricoes/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || equipe();
+      allow list: if equipe();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome','escola','segmento','disciplina','email','criado'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 5 && request.resource.data.nome.size() <= 80
+        && request.resource.data.escola is string && request.resource.data.escola.size() <= 80
+        && request.resource.data.segmento is string && request.resource.data.segmento.size() <= 60
+        && request.resource.data.disciplina is string && request.resource.data.disciplina.size() <= 60
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.criado == request.time;
       allow update, delete: if equipe();
     }
  

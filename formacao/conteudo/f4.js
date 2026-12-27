@@ -17,7 +17,7 @@ CURSO.unidades.push({
     objetivos: ["Justificar o uso do lugar no ensino", "Relacionar o local com outras escalas", "Reconhecer o que os estudantes já sabem"],
     blocos: [
       { t: "txt", x: "<p>Estudar o lugar onde se vive não é estudar \"só o local\". É partir de algo que os estudantes conhecem para chegar ao que eles ainda não conhecem, e voltar, entendendo melhor o próprio lugar. O Atlas faz isso o tempo todo: a história do município aparece ligada à capitania, a Portugal e à formação do Brasil; as águas de Macacu abastecem a região metropolitana; a Mata Atlântica local faz parte de um dos biomas mais ameaçados do planeta.</p><p>E isso vale para <b>todas as disciplinas</b>: a Matemática dos dados de chuva e de população, a Língua Portuguesa das palavras e dos nomes de lugares do Atlas, a Arte das fotos dos patrimônios, as Ciências da floresta e das águas.</p>" },
-      { t: "nota", tipo: "dica", x: "<p>A ficha da localidade da sua escola, feita no módulo 2, é o melhor ponto de partida: o que existe perto da escola que conversa com o que você ensina?</p>" },
+      { t: "nota", tipo: "dica", x: "<p>A ficha da localidade da sua escola, feita no módulo 2, é o melhor ponto de partida: o que existe perto da escola que conversa com o que você ensina? Para escolher o jogo, veja as atividades por disciplina em <a href=\"#jogos\">Os jogos na sala de aula</a>.</p>" },
       { t: "quiz", q: "O que quer dizer \"partir do lugar\" no planejamento?", ops: ["Começar pelo que a turma conhece do município para chegar ao conteúdo e a outras escalas", "Ensinar só sobre Cachoeiras de Macacu e deixar o resto do currículo", "Fazer todas as aulas fora da escola"], certa: 0, exp: "O lugar é ponto de partida e de chegada, não um limite." }
     ] },
   { id: "f4-l2", titulo: "Como montar uma sequência didática", minutos: 60,
@@ -73,10 +73,10 @@ CURSO.unidades.push({
     blocos: [
       { t: "passos", itens: [
         { h: "Fazer uma cópia do modelo", x: "<p>Abra o " + MODELO() + " e use <b>Arquivo › Fazer uma cópia</b>. Dê o nome: <i>Plano de aula · seu nome · escola</i>.</p>" },
-        { h: "Escrever", x: "<p>Preencha cada parte. Use a ficha da localidade da escola (módulo 2), os capítulos escolhidos (módulo 1) e o jogo escolhido (módulo 3).</p>" },
+        { h: "Escrever", x: "<p>Preencha cada parte. Use os capítulos escolhidos (módulo 1), o jogo escolhido (módulo 3) e cole no fim, como anexo, a <b>ficha da localidade da escola</b> feita no módulo 2.</p>" },
         { h: "Conferir", x: "<p>Releia com os critérios abaixo.</p>" },
         { h: "Compartilhar", x: "<p>Toque em <b>Compartilhar</b> e adicione " + F.email + " como <b>Comentador</b>. A equipe lê e deixa comentários no próprio documento.</p>" }] },
-      { t: "tab", cab: ["Critério", "O que a equipe observa"], linhas: [["Lugar", "O plano parte de Cachoeiras de Macacu e se liga ao conteúdo da disciplina"], ["Atlas impresso", "Usa páginas e mapas do livro, com a referência"], ["Digital", "Usa um jogo ou ferramenta do site, num momento claro"], ["Currículo", "Indica habilidades da BNCC coerentes com a proposta"], ["Etapas", "Tem antes, durante e depois, com tempo realista"], ["Avaliação", "Diz como saber o que a turma aprendeu"], ["Inclusão e plano B", "Prevê formas de todos participarem e a versão sem internet"]] },
+      { t: "tab", cab: ["Critério", "O que a equipe observa"], linhas: [["Lugar", "O plano parte de Cachoeiras de Macacu e se liga ao conteúdo da disciplina"], ["Ficha da localidade", "Vem anexada ao plano"], ["Atlas impresso", "Usa páginas e mapas do livro, com a referência"], ["Digital", "Usa um jogo ou ferramenta do site, num momento claro"], ["Currículo", "Indica habilidades da BNCC coerentes com a proposta"], ["Etapas", "Tem antes, durante e depois, com tempo realista"], ["Avaliação", "Diz como saber o que a turma aprendeu"], ["Inclusão e plano B", "Prevê formas de todos participarem e a versão sem internet"]] },
       { t: "conf", id: "conf-m4-entrega", x: "Compartilhei o meu plano de aula com a equipe do Atlas (" + F.email + ")", xp: 50 }
     ] }
   ]

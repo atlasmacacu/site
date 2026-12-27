@@ -52,6 +52,7 @@ const pfProf = v => (v && typeof v === "object" && !Array.isArray(v)) ? (v.prof 
 function painel() {
   const n = nivel(S.xp);
   $("#painel").innerHTML = `
+    <a class="bt-glos" href="#ideias">Ideias</a>
     <a class="bt-glos" href="#glossario">Glossário</a>
     <a class="bt-prof" href="#professores">Área do professor</a>
     <button class="xp" id="bt-perfil" title="Seu progresso">
@@ -755,6 +756,23 @@ function paginaLicao(u, l) {
 /* ---------------- glossário e folhas de consulta ---------------- */
 const GLOS = () => (window.GLOSSARIO || []).slice().sort((a, b) => a.termo.localeCompare(b.termo, "pt"));
 const slugT = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+function paginaIdeias() {
+  definirCor("var(--vinho)");
+  const B = window.IDEIAS || { grupos: [] };
+  return `<section class="band cab-un"><div class="miolo">
+    <p class="migalha"><a href="#inicio">Início</a> / Banco de ideias</p>
+    <span class="aba">Para o projeto final</span>
+    <h1 class="ttl" style="margin-top:12px">Banco de <b>ideias</b></h1>
+    <div class="txt" style="max-width:72ch;margin-top:12px">${B.intro || ""}</div>
+    <p style="margin-top:14px"><a class="bt cor" href="#u12">Ir para a Unidade 12 · Seu projeto</a></p>
+  </div></section>
+  <section class="band"><div class="miolo leitura">
+    ${B.grupos.map(g => `<div class="recurso" style="--c:var(--${g.cor})"><h2>${esc(g.area)}</h2>
+      <div class="scroll"><table class="tab"><thead><tr><th>Ideia</th><th>O que faz</th><th>Nível</th><th>Unidades que ajudam</th></tr></thead><tbody>
+      ${g.itens.map(i => `<tr><td><b>${esc(i[0])}</b></td><td>${esc(i[1])}</td><td>${esc(B.nivel[i[2]] || "")}</td><td>${esc(i[3])}</td></tr>`).join("")}</tbody></table></div></div>`).join("")}
+    <div class="nota dica" style="margin-top:24px"><b>Fez uma ferramenta?</b><div class="txt"><p>Mande o link para atlasmacacu@gmail.com. As melhores podem entrar no site do Atlas Macacu, com o nome de quem fez.</p></div></div>
+  </div></section>`;
+}
 function paginaGlossario() {
   definirCor("var(--laranja)");
   return `<section class="band"><div class="miolo leitura">
@@ -897,6 +915,7 @@ function rota() {
   const lp = h.startsWith("prof-") && C.unidades.flatMap(x => (x.licoes || []).map(y => [x, y])).find(([, y]) => "prof-" + y.id === h);
   const uc = h.startsWith("cola-") && C.unidades.find(x => "cola-" + x.id === h);
   if (h === "glossario") { html = paginaGlossario(); depois = ligarGlossario; }
+  else if (h === "ideias") html = paginaIdeias();
   else if (uc && uc.fechamento) { html = paginaCola(uc); depois = () => { const b = $("#imprimir-cola"); if (b) b.onclick = () => window.print(); }; }
   else if (h === "professores") { html = paginaProfessores(); depois = ligarCopiar; }
   else if (h === "prof-atlas") html = paginaProfAtlas();
@@ -911,7 +930,7 @@ function rota() {
   if (depois) depois();
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
-  document.title = (h === "glossario" ? "Glossário · " : uc ? "Folha de consulta · " : lp ? "Guia: " + lp[1].titulo + " · " : h.startsWith("prof") ? "Área do professor · " : l ? l.titulo + " · " : u ? `Unidade ${u.num} · ` : "") + "Programando com o Atlas";
+  document.title = (h === "glossario" ? "Glossário · " : h === "ideias" ? "Banco de ideias · " : uc ? "Folha de consulta · " : lp ? "Guia: " + lp[1].titulo + " · " : h.startsWith("prof") ? "Área do professor · " : l ? l.titulo + " · " : u ? `Unidade ${u.num} · ` : "") + "Programando com o Atlas";
   window.dispatchEvent(new Event("curso-rota"));
 }
 function ligarLicao(u, l) {

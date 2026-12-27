@@ -132,8 +132,13 @@ label.mini{cursor:pointer}
   <div class="rola"><table><thead><tr><th>Grupo</th><th class="r">Jogadores</th><th class="r">Equipes ou turmas</th><th class="r">Novos em 7 dias</th></tr></thead><tbody id="escolas"></tbody></table></div>
 
   <h2>Professores</h2>
-  <p class="sub">Quem pede acesso na Área do professor do curso. Professor aprovado vê gabaritos e soluções dos desafios.</p>
-  <div class="rola"><table><thead><tr><th>Nome</th><th>Onde ensina</th><th>Disciplina</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="profs"></tbody></table></div>
+  <p class="sub">Quem pede acesso nos cursos (Programando, Informática básica e a formação). Professor aprovado vê as respostas nos guias. Marque <b>Formador</b> só para quem vai conduzir a formação O Atlas Macacu na sala de aula: só essas contas abrem a área Para formadores.</p>
+  <div class="rola"><table><thead><tr><th>Nome</th><th>Onde ensina</th><th>Disciplina</th><th>E-mail</th><th>Situação</th><th>Formador</th><th></th></tr></thead><tbody id="profs"></tbody></table></div>
+
+  <h2 id="formacao">Formação: inscrições</h2>
+  <p class="sub">Cursistas da formação O Atlas Macacu na sala de aula. Marque as entregas aceitas (plano de aula e relato, que chegam compartilhados com atlasmacacu@gmail.com) e a presença no encontro. Quando tudo estiver certo, clique em <b>Liberar certificado</b>: o cursista emite o certificado de 40 horas em Minha certificação.</p>
+  <p><button class="mini" id="fmCsv" type="button">Baixar a lista (planilha CSV)</button></p>
+  <div class="rola"><table><thead><tr><th>Nome</th><th>Escola</th><th>Segmento · disciplina</th><th>E-mail</th><th>Plano</th><th>Relato</th><th>Presença</th><th>Certificado</th></tr></thead><tbody id="fmInsc"></tbody></table></div>
 
   <h2>Atalhos da equipe</h2>
   <div class="atalhos">
@@ -247,10 +252,43 @@ async function profs() {
     const l = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.status === 'pendente' ? 0 : 1) - (b.status === 'pendente' ? 0 : 1));
     profsPend = l.filter(p => p.status !== 'aprovado').length;
     $('#profs').innerHTML = l.length ? l.map(p => `<tr data-p="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${esc(p.instituicao)}</td><td>${esc(p.disciplina)}</td><td>${esc(p.email)}</td><td>${p.status === 'aprovado' ? '<span class="tag sim">Aprovado</span>' : '<span class="tag nao">Pendente</span>'}</td>
+      <td><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-form ${p.formador ? 'checked' : ''} ${p.status === 'aprovado' ? '' : 'disabled title="Aprove primeiro"'}> formador</label></td>
       <td>${p.status === 'aprovado' ? '<button class="mini" data-tira type="button">Tirar acesso</button>' : '<button class="mini" data-ok type="button">Aprovar</button> <button class="mini perigo" data-tira type="button">Recusar</button>'}</td></tr>`).join('')
-      : '<tr><td colspan="6">Nenhum pedido ainda.</td></tr>';
-  } catch (e) { $('#profs').innerHTML = '<tr><td colspan="6">Não foi possível carregar (publique as regras novas do Firebase).</td></tr>'; }
+      : '<tr><td colspan="7">Nenhum pedido ainda.</td></tr>';
+  } catch (e) { $('#profs').innerHTML = '<tr><td colspan="7">Não foi possível carregar (publique as regras novas do Firebase).</td></tr>'; }
 }
+
+/* ---------- formação: inscrições ---------- */
+let fmLista = [];
+async function fmInsc() {
+  try {
+    const s = await F.getDocs(F.collection(db, 'formacao_inscricoes'));
+    fmLista = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt'));
+    const ck = (p, k) => `<input type="checkbox" data-fm="${k}" ${p[k] ? 'checked' : ''} aria-label="${k}">`;
+    $('#fmInsc').innerHTML = fmLista.length ? fmLista.map(p => `<tr data-i="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${esc(p.escola)}</td><td>${esc([p.segmento, p.disciplina].filter(Boolean).join(' · '))}</td><td>${esc(p.email)}</td>
+      <td>${ck(p, 'entrega1')}</td><td>${ck(p, 'entrega2')}</td><td>${ck(p, 'presenca')}</td>
+      <td>${p.liberado ? '<span class="tag sim">Liberado</span> <button class="mini" data-fmlib="0" type="button">Desfazer</button>' : `<button class="mini" data-fmlib="1" type="button" ${p.entrega1 && p.entrega2 ? '' : 'disabled title="Marque as duas entregas"'}>Liberar certificado</button>`}</td></tr>`).join('')
+      : '<tr><td colspan="8">Nenhuma inscrição ainda.</td></tr>';
+  } catch (e) { $('#fmInsc').innerHTML = '<tr><td colspan="8">Não foi possível carregar (publique as regras novas do Firebase).</td></tr>'; }
+}
+$('#fmCsv').onclick = () => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const linhas = [['Nome', 'Escola', 'Segmento', 'Disciplina', 'E-mail', 'Plano de aula', 'Relato', 'Presença', 'Certificado liberado'].map(q).join(';'),
+    ...fmLista.map(p => [p.nome, p.escola, p.segmento, p.disciplina, p.email, p.entrega1 ? 'sim' : 'não', p.entrega2 ? 'sim' : 'não', p.presenca ? 'sim' : 'não', p.liberado ? 'sim' : 'não'].map(q).join(';'))];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.join('\n')], {type: 'text/csv'})); a.download = 'formacao-inscricoes.csv'; a.click();
+};
+document.addEventListener('change', async e => {
+  const f = e.target.closest('[data-fm]'), fo = e.target.closest('[data-form]');
+  try {
+    if (f) { await F.updateDoc(F.doc(db, 'formacao_inscricoes', f.closest('[data-i]').dataset.i), {[f.dataset.fm]: f.checked}); fmInsc(); }
+    else if (fo) { await F.updateDoc(F.doc(db, 'professores', fo.closest('[data-p]').dataset.p), {formador: fo.checked}); profs(); }
+  } catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; }
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-fmlib]'); if (!b) return;
+  try { await F.updateDoc(F.doc(db, 'formacao_inscricoes', b.closest('[data-i]').dataset.i), {liberado: b.dataset.fmlib === '1'}); fmInsc(); }
+  catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; }
+});
 
 /* ---------- moderação: ranking geral ---------- */
 let rankAtual = JOGOS.find(j => j.geral);
@@ -340,6 +378,7 @@ async function carrega() {
     $('#escolas').innerHTML = Object.entries(g).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${fmt(v.n)}</td><td class="r">${v.t.size || '–'}</td><td class="r">${v.novos || '–'}</td></tr>`).join('') || '<tr><td colspan="4">Nenhum jogador ainda.</td></tr>';
 
     await profs();
+    await fmInsc();
     await rank();
     const rankSus = document.querySelectorAll('#rank .suspeito').length;
 

@@ -1,11 +1,11 @@
-/* Unidade 6 · Por dentro do Atlas: como o site e os jogos de verdade funcionam (leitura, sem programar código novo) */
+/* Unidade 6 · Por dentro do Atlas: como o site e os jogos de verdade funcionam, e como programar fora da plataforma */
 window.CURSO = window.CURSO || { unidades: [] };
 CURSO.unidades.push({
   id: "u6", num: 6, cor: "vermelho", tipo: "Bastidores", titulo: "Por dentro do Atlas",
   medalha: { nome: "Bastidores do Atlas", sigla: "U6" },
   resumo: { aluno: "Descubra como o site e os jogos de verdade são organizados: pastas, mapas, ranking, planilha, GitHub e inteligência artificial.", prof: "Unidade de leitura e investigação: estrutura de um projeto real, origem dos dados geográficos, banco de dados com regras, conteúdo vindo de planilha, versionamento e uso responsável de IA." },
   apresentacao: {
-    aluno: "<p>Até aqui você construiu versões menores dos jogos. Agora é hora de abrir a caixa dos jogos de verdade, os que estão em <b>atlasmacacu.com.br</b>. Você vai descobrir de onde vêm os mapas, como o ranking guarda as partidas de todo mundo sem deixar ninguém trapacear, como a equipe muda o site sem mexer no código e como a inteligência artificial ajudou (e onde ela não pode decidir sozinha). Nesta unidade não há desafio de código: há investigação. Você abre arquivos, observa e responde.</p>",
+    aluno: "<p>Até aqui você construiu versões menores dos jogos. Agora é hora de abrir a caixa dos jogos de verdade, os que estão em <b>atlasmacacu.com.br</b>. Você vai descobrir de onde vêm os mapas, como o ranking guarda as partidas de todo mundo sem deixar ninguém trapacear, como a equipe muda o site sem mexer no código e como a inteligência artificial ajudou (e onde ela não pode decidir sozinha). Você abre arquivos, observa e responde. No fim, sai da plataforma: monta um projeto num editor de verdade e aprende a achar erros com as ferramentas do navegador.</p>",
     prof: "<p>Unidade de fechamento, conceitual. Fecha a pergunta que motivou o curso: <i>como fizeram os jogos?</i> Trata de temas que não cabem num editor de uma página: organização de pastas de um projeto real, dados geográficos (shapefile, GeoJSON, caminhos SVG, modelo digital de elevação), serviço de banco de dados na nuvem (Firebase/Firestore) e regras de segurança, conteúdo editável por planilha publicada como CSV, versionamento com Git e GitHub, domínio próprio, aplicativo instalável (PWA) e programação com apoio de IA. Funciona bem como roda de conversa no laboratório, com os alunos abrindo os jogos e o repositório. Duração sugerida: 4 a 5 aulas de 50 minutos.</p>"
   },
   licoes: [
@@ -174,6 +174,78 @@ allow update: if false;`, legenda: "Trecho simplificado das regras do Onde fica?
       { t: "quiz", q: "A IA escreveu a altitude de uma serra do município para uma carta do jogo. O que fazer antes de publicar?", ops: ["Conferir numa fonte confiável, como o Atlas ou o IBGE", "Publicar logo, porque a IA não costuma errar números", "Perguntar de novo à IA até ela repetir o mesmo número"], certa: 0, exp: "Perguntar de novo à mesma IA não é conferir. Fonte confiável é o Atlas, o IBGE, um mapa oficial." },
       { t: "quiz", q: "Qual pedido tem mais chance de dar certo?", ops: ["“No jogo.js da Travessia, faça a Lontrilha pular com a barra de espaço, sem mudar o ranking.”", "“Deixa o jogo da Travessia mais legal e mais divertido para os meus alunos jogarem.”", "“Faz um jogo igual à Travessia, mas melhor, com tudo o que você achar interessante.”"], certa: 0, exp: "Ele diz onde, o quê e o que não pode mudar." },
       { t: "conf", id: "u6-fim", x: "Terminei o curso e sei explicar como os jogos do Atlas funcionam por dentro", xp: 30 }
+    ] },
+
+  /* ------------------------------------------------------------------ */
+  { id: "u6-l7", titulo: "Fora da plataforma: um editor de verdade", minutos: 40,
+    resumo: { aluno: "Monte um projeto com pastas e arquivos num editor de verdade, abra no navegador e publique.", prof: "Transição do editor guiado para o ambiente real: VS Code (computador) ou github.dev (tablet), estrutura de pastas, abrir o index.html no navegador, ciclo editar-salvar-recarregar e publicação no GitHub Pages." },
+    blocos: [
+      { t: "txt", x: { aluno: "<p>Até aqui, você programou dentro do curso, com o código e o resultado lado a lado e a correção automática. Quem faz ferramentas de verdade trabalha num <b>editor de código</b>, com uma pasta para o projeto e um arquivo para cada parte. É o que a equipe do Atlas faz. Agora é a sua vez.</p>", prof: "<p>Esta lição tira a rede de proteção. O objetivo é que o estudante consiga, sozinho, criar a pasta do projeto, escrever os três arquivos, abrir no navegador e publicar. Reserve tempo de laboratório: a primeira vez costuma travar em detalhes (extensão .txt escondida, arquivo salvo fora da pasta).</p>" } },
+      { t: "tab", cab: ["Onde você está", "Editor", "Como abrir o resultado"], linhas: [
+        ["Computador da escola ou de casa", "<b>Visual Studio Code</b> (gratuito, code.visualstudio.com) ou, sem instalar, <b>vscode.dev</b> no navegador", "Dois cliques no index.html, ou a extensão Live Server, que recarrega sozinha"],
+        ["Tablet ou celular", "<b>github.dev</b>: abra o seu repositório no GitHub e troque github.com por github.dev no endereço", "Publique no GitHub Pages e abra o endereço do site"]
+      ] },
+      { t: "passos", itens: [
+        { h: "Crie a pasta do projeto", x: "<p>Uma pasta com um nome sem espaços nem acentos, como <code>minha-localidade</code>. Tudo do projeto fica dentro dela.</p>" },
+        { h: "Crie os três arquivos", x: "<p><code>index.html</code>, <code>estilo.css</code> e <code>jogo.js</code>. No index.html, ligue os outros dois: <code>&lt;link rel=\"stylesheet\" href=\"estilo.css\"&gt;</code> e <code>&lt;script src=\"jogo.js\"&gt;&lt;/script&gt;</code>.</p>" },
+        { h: "Copie um projeto seu", x: "<p>Abra a lição de projeto da Unidade 1 ou 2, copie o seu código (o botão <b>Meu código</b> mostra tudo) e cole nos arquivos.</p>" },
+        { h: "Abra no navegador", x: "<p>Dê dois cliques no index.html. Mudou o código? Salve (Ctrl + S) e recarregue a página (F5).</p>" },
+        { h: "Publique", x: "<p>Suba os arquivos para um repositório no GitHub e ligue o GitHub Pages, como na última lição da Unidade 1.</p>" }
+      ] },
+      { t: "nota", tipo: "atencao", x: "<p>No Windows, ative <b>Exibir › Extensões de nomes de arquivos</b> no Explorador. Assim você não cria, sem perceber, um <code>index.html.txt</code>.</p>" },
+      { t: "quiz", q: "Você mudou o jogo.js, mas a página continua igual. O que conferir primeiro?", ops: ["Se salvou o arquivo e recarregou a página", "Se precisa comprar um editor melhor", "Se o computador está conectado à impressora"], certa: 0, exp: "No editor de verdade, nada muda até você salvar o arquivo e recarregar o navegador." },
+      { t: "conf", id: "conf-u6-fora", x: "Montei um projeto meu num editor de verdade, abri no navegador e publiquei", xp: 30 }
+    ] },
+
+  /* ------------------------------------------------------------------ */
+  { id: "u6-l8", titulo: "Achar erros: Console e Inspecionar", minutos: 40,
+    resumo: { aluno: "Use o Console e o Inspecionar do navegador para descobrir onde o código quebrou.", prof: "Depuração sem correção automática: ler mensagens de erro (ReferenceError, TypeError), número da linha, console.log para conferir valores, inspecionar elementos e CSS." },
+    blocos: [
+      { t: "txt", x: { aluno: "<p>Fora do curso, ninguém avisa \"teste 3 falhou\". Quem avisa é o próprio navegador. Aperte <b>F12</b> (ou clique com o botão direito na página e escolha <b>Inspecionar</b>). Na aba <b>Console</b> aparecem os erros em vermelho, com o arquivo e o número da linha. Na aba <b>Elementos</b>, você vê o HTML da página e o CSS de cada parte.</p>", prof: "<p>Ensinar a ler a mensagem de erro é o passo mais importante para a autonomia. Peça que a turma leia a mensagem em voz alta e diga o que ela significa antes de mexer no código.</p>" } },
+      { t: "tab", cab: ["Mensagem", "O que quer dizer", "O que fazer"], linhas: [
+        ["<code>ReferenceError: x is not defined</code>", "Você usou um nome que não existe", "Confira se escreveu o nome igual a onde ele foi criado"],
+        ["<code>TypeError: Cannot read properties of null</code>", "Você procurou um elemento que não está na página", "Confira o id no HTML e no querySelector"],
+        ["<code>SyntaxError: Unexpected token</code>", "Falta ou sobra um sinal: ( ) { } \" ,", "Olhe a linha indicada e a anterior"],
+        ["Nada aparece, sem erro", "O código roda, mas faz outra coisa", "Use <code>console.log(variavel)</code> para ver os valores"]
+      ] },
+      { t: "pratica", id: "u6-p1", titulo: "Conserte o código quebrado", xp: 40,
+        inst: { aluno: "<p>Este código deveria listar três núcleos urbanos e o total, mas está cheio de erros. Abra o <b>Console</b> do resultado, leia as mensagens e conserte uma por uma.</p>", prof: "<p>Três erros clássicos: laço que passa do fim da lista (aparece undefined), nome de variável errado (ReferenceError) e objeto escrito errado (ReferenceError). O estudante precisa ler o Console.</p>" },
+        arqs: { "index.html": `<h1>Núcleos urbanos</h1>
+<ul id="lista"></ul>
+<p id="total"></p>`, "jogo.js": `const nucleos = ["Sede", "Japuíba", "Papucaia"];
+const lista = document.querySelector("#lista");
+
+for (let i = 0; i <= nucleos.length; i++) {
+  const item = document.createElement("li");
+  item.textContent = nucleos[i];
+  lista.appendChild(item);
+}
+
+document.querySelector("#total").textContent = "Total: " + nucleo.length;
+docment.title = "Núcleos urbanos";
+` },
+        edit: ["jogo.js"], cssExtra: "h1{color:#c0392b;text-transform:uppercase}li{font-size:18px}",
+        desafio: { x: "<p>1. A lista deve ter exatamente 3 itens, sem nenhum <b>undefined</b>.<br>2. A página deve mostrar <b>Total: 3</b>.<br>3. O título da aba do navegador deve ser <b>Núcleos urbanos</b>.</p>",
+          testes: [
+            ["A lista tem exatamente 3 itens", d => d.querySelectorAll("#lista li").length === 3],
+            ["Nenhum item diz undefined", d => ![...d.querySelectorAll("#lista li")].some(li => /undefined/.test(li.textContent))],
+            ["A página mostra Total: 3", d => /Total: 3/.test((d.querySelector("#total") || {}).textContent || "")],
+            ["O título da aba é Núcleos urbanos", d => d.title === "Núcleos urbanos"]
+          ], dica: "O Console aponta a linha de cada erro. No laço, a última posição de uma lista com 3 itens é a 2: use <code>&lt;</code> em vez de <code>&lt;=</code>." },
+        solucao: { "jogo.js": `const nucleos = ["Sede", "Japuíba", "Papucaia"];
+const lista = document.querySelector("#lista");
+
+for (let i = 0; i < nucleos.length; i++) {
+  const item = document.createElement("li");
+  item.textContent = nucleos[i];
+  lista.appendChild(item);
+}
+
+document.querySelector("#total").textContent = "Total: " + nucleos.length;
+document.title = "Núcleos urbanos";
+` } },
+      { t: "nota", tipo: "dica", x: "<p>Ninguém decora tudo. Quem programa pesquisa o tempo todo. A melhor referência em português é a <b>MDN</b> (developer.mozilla.org/pt-BR). Pesquise a mensagem de erro, ou o nome do comando seguido de MDN.</p>" },
+      { t: "quiz", q: "O Console mostra: ReferenceError: pontuacao is not defined (jogo.js:12). O que isso indica?", ops: ["Na linha 12 do jogo.js, o nome pontuacao foi usado sem ter sido criado, ou foi escrito diferente", "O computador está sem internet e não carregou a pontuação", "O arquivo jogo.js tem só 12 linhas e precisa de mais"], certa: 0, exp: "ReferenceError aponta um nome desconhecido, com o arquivo e a linha." }
     ]
   }
   ]

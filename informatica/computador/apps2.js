@@ -96,7 +96,7 @@ function abrirDocumento(id) {
   j.corpo.querySelector(".menu-app").addEventListener("click", e => {
     const b = e.target.closest("[data-m]"); if (!b) return; const r = b.getBoundingClientRect();
     if (b.dataset.m === "inserir") return mostrarMenu(r.left, r.bottom, [["Imagem", inserirImagem], ["Tabela", inserirTabela], ["Linha horizontal", () => { restaurar(); document.execCommand("insertHorizontalRule"); mudou(); }]]);
-    mostrarMenu(r.left, r.bottom, [["Novo documento", () => inicio("documento")], ["Compartilhar", () => compartilhar(f)], "-", ["Baixar como PDF (.pdf)", () => baixar(f, "pdf")], ["Baixar como Word (.docx)", () => baixar(f, "docx")], "-", ["Imprimir", () => dialogo(`<h3>Imprimir</h3><p>Impressora da sala de informática · 1 cópia</p><div class="bts"><button class="pri" data-x>Imprimir</button></div>`, (d, fe) => d.querySelector("[data-x]").onclick = () => { fe(); marca("imprimiu", { nome: f.nome }); aviso("Enviado para a impressora (de mentira)."); })]]);
+    mostrarMenu(r.left, r.bottom, [["Novo documento", () => inicio("documento")], ["Compartilhar", () => compartilhar(f)], "-", ["Baixar como PDF (.pdf)", () => baixar(f, "pdf")], ["Baixar como Word (.docx)", () => baixar(f, "docx")], "-", ["Imprimir", () => K.imprimir(f)]]);
   });
   const fecharOrig = j.antesDeFechar; j.antesDeFechar = () => { document.removeEventListener("selectionchange", guardar); return fecharOrig ? fecharOrig() : true; };
   marca("abriu-arquivo", { app: "documento", nome: f.nome, id: f.id });

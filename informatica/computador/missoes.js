@@ -394,3 +394,88 @@ Object.assign(window.MISSOES, {
   }
 });
 })();
+
+/* ===================== Configurações, acessibilidade, impressão e módulo 10 ===================== */
+(function () {
+const L = (a, tipo, f) => a.log().some(l => l.tipo === tipo && (!f || f(l)));
+const has = (s, t) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(t);
+const abaAtual = a => { const j = a.nav(); return j ? (j.abas[j.atualA] || {}).u || "" : ""; };
+const cfg = a => a.cfg ? a.cfg() : {};
+const pc = (pc, tablet) => ({ pc, tablet });
+Object.assign(window.MISSOES, {
+  "config-basico": {
+    titulo: "Ajustar o computador",
+    intro: "O computador da sala está sem internet, com o som baixo e a tela escura. Vamos arrumar tudo pelas Configurações.",
+    preparar: S => { S.atalho("config", "Configurações"); },
+    passos: [
+      { t: "Abra as Configurações: o ícone da engrenagem na área de trabalho, ou procure no menu Iniciar.", ok: a => L(a, "abriu-config") },
+      { t: "Em Rede e internet, ligue o Wi-Fi e conecte na rede Escola-Estudantes. A senha, escrita no quadro da sala, é macacu2026.", ok: a => cfg(a).rede === "Escola-Estudantes" },
+      { t: "Em Sistema, deixe o volume entre 40% e 60% e o brilho em 80% ou mais.", ok: a => { const c = cfg(a); return !c.mudo && c.volume >= 40 && c.volume <= 60 && c.brilho >= 80 && L(a, "config", l => l.chave === "volume"); } },
+      { t: "Em Windows Update, baixe e instale as atualizações.", ok: a => a.tem("atualizou") },
+      { t: "Em Personalização, troque o papel de parede por um de que você goste.", ok: a => L(a, "trocou-fundo") }
+    ]
+  },
+  "acessibilidade": {
+    titulo: "Acessibilidade",
+    intro: "Uma colega enxerga pouco de longe. Vamos deixar o computador mais fácil de usar para ela, e depois voltar ao normal.",
+    preparar: S => { S.atalho("config", "Configurações"); },
+    passos: [
+      { t: "Abra as Configurações e entre em Acessibilidade.", ok: a => L(a, "config-secao", l => l.secao === "acess") },
+      { t: "Mude o tamanho do texto para 150%. Veja como os ícones e as letras crescem.", ok: a => cfg(a).escala === 150 },
+      { t: "Ligue a Lupa e passe o ponteiro pela tela. Depois desligue no botão Desligar a lupa, no alto.", ok: a => L(a, "lupa", l => l.on) && L(a, "lupa", l => !l.on) && !cfg(a).lupa },
+      { t: "Ligue o Alto contraste, veja como fica e desligue de novo.", ok: a => L(a, "config", l => l.chave === "contraste" && l.valor) && !cfg(a).contraste },
+      { t: "Volte o tamanho do texto para 100%.", ok: a => cfg(a).escala === 100 && L(a, "config", l => l.chave === "escala" && l.valor === 100) }
+    ]
+  },
+  "imprimir": {
+    titulo: "Imprimir do jeito certo",
+    preparar: S => { S.novoArq("nuvem", "Bilhete aos responsáveis", "doc", { html: "<h1>Saída de campo</h1><p>Na próxima sexta-feira, a turma vai visitar a Pedra do Colégio, na Sede. Saída às 8h e retorno às 11h.</p><p>Assinatura do responsável: ______________________</p>" }); S.atalho("documento", "Editor de texto"); },
+    passos: [
+      { t: "Abra o Editor de texto e, nele, o documento Bilhete aos responsáveis.", ok: a => L(a, "abriu-arquivo", l => l.app === "documento" && has(l.nome, "bilhete")) },
+      { t: "No menu Arquivo, escolha Imprimir.", ok: a => L(a, "abriu-imprimir", l => has(l.nome, "bilhete")) },
+      { t: "Mande para a Impressora da secretaria, 30 cópias, em preto e branco (gasta menos tinta).", ok: a => L(a, "imprimiu", l => has(l.nome, "bilhete") && has(l.impressora, "secretaria") && l.copias === 30 && l.cor === "pb") }
+    ]
+  },
+  "checar": {
+    titulo: "Checar antes de compartilhar",
+    intro: "Uma mensagem chegou no grupo da família dizendo que o Pix vai ser taxado. Será verdade?",
+    passos: [
+      { t: pc("Abra o Navegador e digite na barra de endereço: grupodafamilia.exemplo/urgente", "Abra o Navegador e digite na barra de endereço: grupodafamilia.exemplo/urgente"), ok: a => L(a, "visitou", l => l.url === "grupodafamilia.exemplo/urgente") },
+      { t: "Abra uma aba nova e pesquise no Buscador: pix taxado checagem", ok: a => L(a, "visitou", l => /^busca\?q=/.test(l.url) && has(decodeURIComponent(l.url), "pix")) },
+      { t: "Nos resultados, abra a checagem da agência Aos Fatos e leia o que ela concluiu.", ok: a => a.tem("leu-checagem") },
+      { t: "Volte à aba da mensagem e escolha o que fazer com ela.", ok: a => L(a, "decidiu", l => l.acao === "checar") }
+    ]
+  },
+  "privacidade": {
+    titulo: "Permissões dos aplicativos",
+    intro: "Um jogo de cobrinha instalado no computador pede localização, câmera e microfone. Um jogo de cobrinha precisa disso?",
+    preparar: S => { S.atalho("config", "Configurações"); },
+    passos: [
+      { t: "Abra as Configurações e entre em Privacidade e segurança.", ok: a => L(a, "config-secao", l => l.secao === "priv") },
+      { t: "Desligue a localização, a câmera e o microfone do Jogo Cobrinha Turbo.", ok: a => { const p = (cfg(a).perm || {}).cobrinha || {}; return p.localizacao === false && p.camera === false && p.microfone === false; } },
+      { t: "Deixe a câmera ligada para Câmera e Fotos: esse aplicativo precisa dela.", ok: a => ((cfg(a).perm || {}).fotos || {}).camera === true && L(a, "permissao", l => l.app === "cobrinha") }
+    ]
+  },
+  "final": {
+    titulo: "Desafio final: o trabalho sobre o clima",
+    intro: "Junte tudo o que aprendeu: pesquisar, escrever, calcular e apresentar. O tema é o clima de Cachoeiras de Macacu.",
+    preparar: S => { S.atalho("documento", "Editor de texto"); S.atalho("planilha", "Planilhas"); S.atalho("apresentacao", "Apresentações"); },
+    passos: [
+      { t: "No Navegador, pesquise sobre o clima de Cachoeiras de Macacu e abra a página do Atlas Macacu.", ok: a => L(a, "visitou", l => l.url === "atlasmacacu.com.br/clima") },
+      { t: "No Editor de texto, crie um documento e dê o nome Trabalho sobre o clima.", ok: a => !!a.arquivoTipo("doc", "clima") },
+      { t: "Escreva um título (estilo Título) e um parágrafo com o mês mais chuvoso e o menos chuvoso, segundo o Atlas.", ok: a => { const d = a.docEl(a.arquivoTipo("doc", "clima")); const t = d.textContent.toLowerCase(); return !!d.querySelector("h1") && t.includes("fevereiro") && t.includes("junho"); } },
+      { t: "Numa planilha nova chamada Chuva do verão, escreva dez, jan e fev com as chuvas 198, 177 e 200, e some com a fórmula =SOMA.", ok: a => { const f = a.arquivoTipo("plan", "ver"); if (!f) return false; return Object.keys(f.cel || {}).some(r => String(a.celRaw(f, r)).toUpperCase().replace(/\s/g, "").match(/^=(SOMA|SUM)\(/) && Math.abs(a.cel(f, r) - 575) < 0.01); } },
+      { t: "Numa apresentação nova, faça um slide com título, uma imagem e a fonte: Atlas Macacu.", ok: a => { const f = a.arquivoTipo("apres"); return !!f && f.slides.some(x => x.img && has(x.txt + " " + x.tit, "atlas macacu")); } }
+    ]
+  },
+  "creditos": {
+    titulo: "Usar uma foto com crédito",
+    intro: "Você vai usar uma foto da Lagoa Azul num trabalho. Quem fez a foto?",
+    passos: [
+      { t: "No Navegador, abra a página atlasmacacu.com.br/patrimonios/lagoa-azul (ou pesquise lagoa azul no Buscador).", ok: a => L(a, "visitou", l => l.url === "atlasmacacu.com.br/patrimonios/lagoa-azul") },
+      { t: "Abra o Crédito da foto, embaixo da imagem.", ok: a => a.tem("viu-credito") },
+      { t: "Abra o Bloco de notas e escreva a legenda com o crédito. Por exemplo: Lagoa Azul, Santa Fé. Foto: @guiademacacu e Jâmerson Carvalho.", ok: a => { const t = a.textoNotas(); return has(t, "lagoa") && (has(t, "jamerson") || has(t, "guiademacacu")); } }
+    ]
+  }
+});
+})();

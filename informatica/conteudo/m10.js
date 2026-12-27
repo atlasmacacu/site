@@ -28,6 +28,7 @@ CURSO.unidades.push({
       ] },
       { t: "nota", tipo: "dica", x: "<p>Quando a mensagem traz uma foto, dá para fazer uma <b>busca reversa de imagem</b>: no Chrome, toque e segure na imagem (ou clique com o botão direito) e escolha pesquisar a imagem. Muitas vezes aparece a foto original, de outro lugar ou de anos atrás.</p>" },
       { t: "nota", tipo: "prof", x: "<p>Proposta de aula: em grupos, cada um recebe um dos boatos da tabela, procura a checagem nas agências, apresenta para a turma quais sinais o boato tinha e o que a checagem descobriu. Depois, a turma cria um cartaz \"Antes de compartilhar\" para a escola.</p>" },
+      { t: "sim", id: "sim-checar", missao: "checar", titulo: "Missão: checar antes de compartilhar", xp: 25 },
       { t: "quiz", q: "Uma mensagem diz: \"URGENTE! Repasse para todos os seus grupos antes que apaguem!\" O que isso indica?", ops: ["Sinais típicos de boato: pressa e pedido para repassar", "Que a notícia é importante e já foi conferida", "Que a mensagem veio de uma fonte oficial"], certa: 0, exp: "Pressa e pedido de repasse são marcas de boato. Cheque antes." },
       { t: "conf", id: "conf-m10-checar", x: "Abri uma checagem numa agência (Lupa, Aos Fatos ou Boatos.org) e entendi por que a mensagem era falsa", xp: 15 }
     ] },
@@ -39,6 +40,7 @@ CURSO.unidades.push({
       { t: "h3", x: "Respeito também na internet" },
       { t: "txt", x: T("<p><b>Cyberbullying</b> é humilhar, ameaçar ou expor alguém pela internet: apelidos, montagens, grupos para zoar um colega, espalhar fotos. Quem curte e compartilha também participa. Se acontecer com você ou com alguém: não responda com mais ofensas, guarde a prova (captura de tela), bloqueie e conte para um adulto de confiança. A " + L("https://canaldeajuda.org.br", "SaferNet Brasil") + " tem um canal de ajuda e orientação para problemas na internet.</p>", "<p>Zoar ou ameaçar alguém pela internet machuca de verdade. Se acontecer com você ou com um colega, conte para um adulto de confiança.</p>") },
       { t: "nota", tipo: "prof", x: "<p>Ao trabalhar fotos e trabalhos da turma na internet, siga as regras da escola sobre uso de imagem de estudantes e peça autorização dos responsáveis. Combinados construídos com a turma (o que pode ser postado, como falar nos grupos) funcionam melhor do que listas prontas.</p>" },
+      { t: "sim", id: "sim-privacidade", missao: "privacidade", titulo: "Missão: permissões dos aplicativos", xp: 20 },
       { t: "quiz", q: "Qual destas informações é mais seguro deixar fora de um perfil público?", ops: ["O endereço da sua casa e o nome da sua escola", "A sua cor preferida", "O nome do seu jogo favorito"], certa: 0, exp: "Endereço e escola dizem onde você está. São dados pessoais." },
       { t: "quiz", q: "Um grupo da turma está zoando um colega com uma montagem. O que fazer?", ops: ["Não compartilhar, guardar a prova e contar a um adulto", "Curtir para não ficar de fora do grupo", "Mandar a montagem para o colega ver"], certa: 0, exp: "Curtir e repassar espalham a humilhação. Ajude a parar." }
     ] },
@@ -49,6 +51,7 @@ CURSO.unidades.push({
       { t: "txt", x: T("<p>Estar na internet não quer dizer que é livre para usar. Fotos, textos, músicas e vídeos têm <b>autor</b>, e a lei de direitos autorais (Lei nº 9.610/1998) protege o trabalho dessas pessoas. Na escola, para estudar, você pode usar trechos e imagens, mas sempre <b>citando a fonte</b>: quem fez e onde encontrou.</p><p>Copiar o texto de outra pessoa e entregar como seu é <b>plágio</b>. Melhor: leia, entenda e escreva com as suas palavras, citando de onde tirou as ideias.</p>", "<p>Toda foto e todo texto têm um dono. Quando usar, escreva de onde veio. Copiar e dizer que é seu não vale!</p>") },
       { t: "tab", cab: ["Situação", "Como citar"], linhas: [["Foto do site do Atlas", "Foto: acervo do Atlas Macacu"], ["Mapa do Atlas impresso", "Fonte: Atlas Macacu, página do mapa"], ["Dado do IBGE", "Fonte: IBGE, Censo Demográfico 2022"], ["Texto de um site", "Nome do site, título da página e endereço"]] },
       { t: "nota", tipo: "dica", x: "<p>Algumas obras têm <b>licenças livres</b> (como as Creative Commons), que já autorizam o uso com algumas condições, quase sempre citar o autor. Obras muito antigas, cujo prazo de proteção acabou, ficam em <b>domínio público</b>.</p>" },
+      { t: "sim", id: "sim-creditos", missao: "creditos", titulo: "Missão: usar uma foto com crédito", xp: 20 },
       { t: "quiz", q: "Você colocou no trabalho uma foto da Cachoeira de São Joaquim tirada do site do Atlas. O que escreve embaixo?", ops: ["Foto: acervo do Atlas Macacu", "Nada: foto da internet é de todo mundo", "Foto: tirada por mim"], certa: 0, exp: "Citar a fonte dá crédito a quem fez e mostra de onde veio." }
     ] },
   { id: "m10-l4", titulo: "Inteligência artificial com cuidado", minutos: 25,
@@ -61,6 +64,15 @@ CURSO.unidades.push({
       { t: "quiz", q: "Uma IA respondeu que um rio de Cachoeiras de Macacu tem um nome que você nunca ouviu. O que faz?", ops: ["Confere no Atlas Macacu ou em outra fonte confiável", "Copia a resposta: a IA sabe tudo", "Pergunta de novo até ela repetir a mesma coisa"], certa: 0, exp: "A IA pode inventar. Repetir a pergunta não prova nada. Confira numa fonte confiável." },
       { t: "quiz", q: "O que não se deve contar para um assistente de IA?", ops: ["Seu endereço, telefone e dados de colegas", "A matéria que você está estudando", "Que você quer uma explicação mais simples"], certa: 0, exp: "Dados pessoais ficam com você. O resto é ótimo para pedir ajuda." },
       { t: "conf", id: "conf-m10-fim", x: "Combinei com a turma regras para usar a internet e a IA com responsabilidade", xp: 15 }
+    ] },
+  { id: "m10-l5", titulo: "Desafio final", minutos: 40,
+    resumo: T("Um trabalho completo sobre o clima do município: pesquisar, escrever, calcular e apresentar.", "Um trabalho com tudo o que você aprendeu."),
+    objetivos: ["Pesquisar numa fonte confiável", "Escrever um documento com título", "Somar dados numa planilha", "Montar um slide com imagem e fonte"],
+    blocos: [
+      { t: "txt", x: T("<p>Hora de juntar tudo. Você vai fazer um pequeno trabalho sobre o clima de Cachoeiras de Macacu, usando o Navegador, o Editor de texto, as Planilhas e as Apresentações. As informações vêm do Atlas Macacu: no Atlas impresso, o clima está nas páginas 68 e 69.</p>", "<p>Agora você vai fazer um trabalho inteiro sobre a chuva e o calor em Cachoeiras de Macacu, usando tudo o que aprendeu.</p>") },
+      { t: "sim", id: "sim-final", missao: "final", titulo: "Desafio final", xp: 40 },
+      { t: "nota", tipo: "prof", x: "<p>O desafio final pode virar um trabalho de verdade: a turma faz a mesma coisa nos aplicativos reais e apresenta para a escola. Cada grupo pode escolher outro tema do Atlas (rios, patrimônios, população).</p>" },
+      { t: "conf", id: "conf-m10-final", x: "Fiz o mesmo trabalho nos aplicativos de verdade (documento, planilha e apresentação)", xp: 20 }
     ] }
   ]
 });

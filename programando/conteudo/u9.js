@@ -647,7 +647,11 @@ document.querySelector("#jogar").addEventListener("click", jogar);
 montar();
 ` } },
       { t: "nota", tipo: "dica", titulo: "Vá além", x: "<p>Ideias: um terceiro símbolo, como <code>B</code> (boia, que salva de uma batida); a velocidade aumentando aos poucos; um botão que sorteia uma fase aleatória (sem nenhuma XXX!); placas com nomes de localidades de Cachoeiras de Macacu a cada 10 linhas.</p>" },
-      { t: "conf", id: "conf-u9-troca", x: "Troquei o código da minha fase com um colega e joguei a fase dele", xp: 20 }
+      { t: "conf", id: "conf-u9-troca", x: "Troquei o código da minha fase com um colega e joguei a fase dele", xp: 20 },
+      { t: "h", x: "Desafio aberto: Um editor de fases para a turma" },
+      { t: "txt", x: { aluno: "<p>Melhore o editor: um botão para compartilhar a fase como texto, novos tipos de obstáculo com nomes do município, ou um modo em que a fase é sorteada. Aqui não há correção automática: quem confere é você, com a lista abaixo, e alguém que teste o seu jogo.</p>", prof: "<p>Desafio sem testes automáticos, para treinar autonomia. Avalie pela lista de critérios e pela conversa com o estudante sobre as escolhas que ele fez.</p>" } },
+      { t: "tab", cab: ["Critério", "Como conferir"], linhas: [["Dá para criar, salvar e carregar uma fase", "Teste e marque se está ok"], ["Tem pelo menos um elemento novo que não estava na lição", "Teste e marque se está ok"], ["O jogo continua funcionando no celular", "Teste e marque se está ok"], ["Você explicou o formato da fase para alguém", "Teste e marque se está ok"]] },
+      { t: "conf", id: "conf-u9-aberto", x: "Fiz o desafio aberto e conferi todos os critérios", xp: 40 }
     ] }
   ]
 });

@@ -568,7 +568,11 @@ function vitoria() {
 ` } },
       { t: "h", x: "Deixe com a sua cara" },
       { t: "txt", x: { aluno: "<p>Algumas ideias para personalizar (cada uma usa algo que você já aprendeu):</p><ul><li>trocar a foto por <code>img/focinho-porco.jpg</code> (Pedra do Focinho de Porco, foto Friburgo Trekking) e mudar a mensagem;</li><li>contar as jogadas e mostrar no final;</li><li>colocar um cronômetro (Unidade 3);</li><li>mostrar a foto clarinha no fundo do quadro, como no jogo real, com <code>opacity</code>;</li><li>salvar o melhor tempo no navegador (Unidade 3).</li></ul>", prof: "<p>Para a avaliação, peça um curto diário de bordo: o que planejou, que erro apareceu, como resolveu. Para avançados, proponha peças de tamanhos diferentes ou girar a peça com um toque (o jogo real gira nos níveis altos).</p>" } },
-      { t: "conf", id: "u7-proj", x: "Testei o meu quebra-cabeça com um colega e fiz pelo menos uma personalização", xp: 30 }
+      { t: "conf", id: "u7-proj", x: "Testei o meu quebra-cabeça com um colega e fiz pelo menos uma personalização", xp: 30 },
+      { t: "h", x: "Desafio aberto: Um quebra-cabeça que você inventa" },
+      { t: "txt", x: { aluno: "<p>Faça um quebra-cabeça diferente do que a lição pediu: por exemplo, peças que giram, um mapa do município em vez de foto, ou um modo com tempo. Você decide como. Aqui não há correção automática: quem confere é você, com a lista abaixo, e alguém que teste o seu jogo.</p>", prof: "<p>Desafio sem testes automáticos, para treinar autonomia. Avalie pela lista de critérios e pela conversa com o estudante sobre as escolhas que ele fez.</p>" } },
+      { t: "tab", cab: ["Critério", "Como conferir"], linhas: [["As peças podem ser arrastadas com o dedo e com o mouse", "Teste e marque se está ok"], ["O jogo sabe quando terminou", "Teste e marque se está ok"], ["Tem uma imagem ou informação de Cachoeiras de Macacu, com crédito", "Teste e marque se está ok"], ["Outra pessoa jogou sem precisar de explicação", "Teste e marque se está ok"]] },
+      { t: "conf", id: "conf-u7-aberto", x: "Fiz o desafio aberto e conferi todos os critérios", xp: 40 }
     ] }
   ]
 });

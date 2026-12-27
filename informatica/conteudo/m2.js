@@ -1,15 +1,15 @@
-/* Módulo 2 · Área de trabalho e janelas */
+/* Módulo 2 · Área de trabalho, janelas e configurações */
 window.CURSO = window.CURSO || { unidades: [] };
 (function () {
 const T = (aluno, crianca, profTrilha) => ({ aluno, crianca, profTrilha });
 CURSO.unidades.push({
-  id: "m2", num: 2, cor: "azul", tipo: "Windows", titulo: "Área de trabalho e janelas",
+  id: "m2", num: 2, cor: "azul", tipo: "Windows", titulo: "Área de trabalho, janelas e configurações",
   medalha: { nome: "Dono(a) das janelas", sigla: "M2" },
-  resumo: T("Ícones, menu Iniciar, barra de tarefas e janelas: abrir, minimizar, maximizar, fechar e trocar de programa.", "Aprenda a abrir programas e mexer nas janelas."),
+  resumo: T("Ícones, menu Iniciar, barra de tarefas e janelas; as Configurações e a acessibilidade.", "Aprenda a abrir programas e mexer nas janelas."),
   apresentacao: T("<p>Os computadores dos laboratórios da rede usam o <b>Windows 11</b>, um sistema que organiza tudo em janelas. Neste módulo, você aprende a se movimentar nele: a área de trabalho, o menu Iniciar, a barra de tarefas e as janelas.</p>", "<p>Vamos aprender a abrir programas e a mexer nas janelas do computador.</p>"),
   fechamento: {
-    pontos: ["A área de trabalho é a tela inicial, com ícones de programas e arquivos.", "O menu Iniciar, no centro da barra de tarefas, mostra os programas e tem uma caixa de pesquisa.", "Cada programa abre numa janela, que pode ser minimizada, maximizada, movida, redimensionada e fechada.", "A barra de tarefas mostra os programas abertos: um tracinho embaixo do ícone indica que ele está aberto."],
-    cola: [["— (traço)", "minimizar: esconde a janela na barra"], ["▢ (quadrado)", "maximizar: a janela ocupa a tela toda"], ["✕", "fechar o programa"], ["Barra de título", "arraste para mover a janela"], ["Canto de baixo à direita", "arraste para mudar o tamanho"], ["Ícone na barra de tarefas", "abrir, esconder ou trazer o programa para a frente"]]
+    pontos: ["A área de trabalho é a tela inicial, com ícones de programas e arquivos.", "O menu Iniciar, no centro da barra de tarefas, mostra os programas e tem uma caixa de pesquisa.", "Cada programa abre numa janela, que pode ser minimizada, maximizada, movida, redimensionada e fechada.", "A barra de tarefas mostra os programas abertos: um tracinho embaixo do ícone indica que ele está aberto.", "As Configurações reúnem os ajustes do computador; a Acessibilidade deixa o computador usável por todas as pessoas."],
+    cola: [["— (traço)", "minimizar: esconde a janela na barra"], ["▢ (quadrado)", "maximizar: a janela ocupa a tela toda"], ["✕", "fechar o programa"], ["Barra de título", "arraste para mover a janela"], ["Canto de baixo à direita", "arraste para mudar o tamanho"], ["Ícone na barra de tarefas", "abrir, esconder ou trazer o programa para a frente"], ["Configurações (engrenagem)", "Wi-Fi, som, brilho, papel de parede, atualizações"], ["Acessibilidade", "texto maior, lupa, alto contraste, narrador"]]
   },
   licoes: [
   { id: "m2-l1", titulo: "A área de trabalho e os ícones", minutos: 20,
@@ -53,6 +53,29 @@ CURSO.unidades.push({
       { t: "nota", tipo: "dica", so: "pc", x: "<p>No computador da escola, o atalho <b>Alt + Tab</b> troca de janela pelo teclado: segure Alt e vá apertando Tab.</p>" },
       { t: "nota", tipo: "prof", x: "<p>Uma situação real para treinar: o mapa do Atlas aberto numa janela e o Bloco de notas em outra, para anotar o que a turma observa. Duas janelas lado a lado são o começo de muitas atividades de pesquisa.</p>" },
       { t: "quiz", q: "Por onde você segura uma janela para mudá-la de lugar?", ops: ["Pela barra de título, a faixa de cima", "Pelo meio da janela, onde está o conteúdo", "Pelo botão de fechar, no canto de cima"], certa: 0, exp: "A barra de título é a alça da janela." }
+    ] },
+  { id: "m2-l5", titulo: "Configurações do computador", minutos: 25,
+    resumo: T("Wi-Fi, som, brilho, papel de parede, hora, teclado e atualizações.", "Ligar a internet, o som e a luz da tela."),
+    objetivos: ["Abrir as Configurações", "Conectar numa rede Wi-Fi com senha", "Ajustar som e brilho", "Instalar atualizações"],
+    blocos: [
+      { t: "txt", x: T("<p>As <b>Configurações</b> (a engrenagem no menu Iniciar) reúnem os ajustes do computador. No Windows 11 elas ficam divididas em seções: <b>Sistema</b> (tela, som, armazenamento), <b>Rede e internet</b> (Wi-Fi), <b>Personalização</b> (papel de parede), <b>Hora e idioma</b> (data, hora e o desenho do teclado), <b>Acessibilidade</b>, <b>Privacidade e segurança</b>, <b>Bluetooth e dispositivos</b> (impressoras) e <b>Windows Update</b>.</p><p>Os ajustes mais usados também ficam à mão nos botões <b>Wi-Fi</b> e <b>Som</b>, perto do relógio: um toque abre as configurações rápidas, com o Wi-Fi e as barrinhas de volume e brilho.</p>", "<p>A engrenagem das <b>Configurações</b> guarda os ajustes do computador: ligar a internet (Wi-Fi), aumentar o som, deixar a tela mais clara e trocar o fundo da tela.</p>") },
+      { t: "tab", cab: ["Quero...", "Onde fica"], linhas: [["Ligar a internet", "Rede e internet › Wi-Fi (ou o botão Wi-Fi, perto do relógio)"], ["Aumentar ou baixar o som", "Sistema › Som (ou o botão Som, perto do relógio)"], ["Clarear a tela", "Sistema › Tela › Brilho"], ["Trocar o fundo da tela", "Personalização › Papel de parede"], ["Arrumar a hora ou o teclado", "Hora e idioma"], ["Deixar o computador protegido", "Windows Update"]] },
+      { t: "sim", id: "sim-config", missao: "config-basico", titulo: "Missão: ajustar o computador", xp: 25 },
+      { t: "nota", tipo: "atencao", x: T("<p>Redes sem senha (abertas), como as de praças e lojas, deixam outras pessoas verem o que passa por elas. Nelas, não entre no banco nem digite senhas.</p>", "<p>Wi-Fi sem senha não é seguro para digitar senhas.</p>") },
+      { t: "nota", tipo: "dica", so: "tablet", x: "<p>No tablet de verdade, os mesmos ajustes ficam em <b>Configurações</b> (a engrenagem) e no painel rápido, que aparece quando você desliza o dedo do alto da tela para baixo.</p>" },
+      { t: "nota", tipo: "prof", x: "<p>Combine com a turma: no laboratório, ninguém muda a rede nem instala nada sem pedir. A missão é um treino para casa e para o próprio celular, onde essas decisões são de cada um.</p>" },
+      { t: "quiz", q: "Por que é importante instalar as atualizações do sistema?", ops: ["Elas corrigem falhas que golpistas poderiam usar", "Elas deixam a internet mais barata todo mês", "Elas apagam os arquivos antigos do computador"], certa: 0, exp: "As atualizações de segurança fecham brechas descobertas no sistema." }
+    ] },
+  { id: "m2-l6", titulo: "Acessibilidade", minutos: 20,
+    resumo: T("Tamanho do texto, lupa, alto contraste e narrador: o computador para todas as pessoas.", "Letras grandes, lupa e uma voz que lê a tela."),
+    objetivos: ["Aumentar o tamanho do texto", "Usar a lupa", "Ligar o alto contraste e o narrador"],
+    blocos: [
+      { t: "txt", x: T("<p>Acessibilidade é o que permite que todas as pessoas usem o computador, inclusive quem enxerga pouco, não enxerga, ouve pouco ou tem dificuldade de usar o mouse. Em <b>Configurações › Acessibilidade</b> ficam: o <b>tamanho do texto</b>, que deixa letras e ícones maiores; a <b>lupa</b>, que amplia a parte da tela onde está o ponteiro; o <b>alto contraste</b>, com cores mais fortes; e o <b>narrador</b>, que lê em voz alta o que você toca.</p>", "<p>Tem gente que enxerga pouco. O computador pode deixar as letras grandes, aumentar a tela com uma lupa e até ler em voz alta.</p>") },
+      { t: "sim", id: "sim-acess", missao: "acessibilidade", titulo: "Missão: acessibilidade", xp: 25 },
+      { t: "nota", tipo: "curio", x: T("<p>Pessoas cegas usam computadores e celulares com leitores de tela, que leem tudo em voz alta. Por isso as imagens dos sites devem ter uma descrição em texto.</p>", "<p>Pessoas cegas usam o celular com uma voz que lê tudo para elas.</p>") },
+      { t: "nota", tipo: "prof", x: "<p>Na turma há estudantes com baixa visão? Deixe o tamanho do texto em 125% ou 150% no aparelho dela antes da aula, e combine com ela o que funciona melhor.</p>" },
+      { t: "quiz", q: "Uma colega enxerga pouco e não consegue ler as letras da tela. Qual ajuste ajuda mais?", ops: ["Aumentar o tamanho do texto em Acessibilidade", "Diminuir o brilho da tela em Sistema", "Desligar o Wi-Fi em Rede e internet"], certa: 0, exp: "O tamanho do texto deixa letras e ícones maiores em todo o computador." },
+      { t: "conf", id: "conf-m2-acess", x: "Mostrei a alguém da minha casa ou da turma como aumentar o tamanho do texto no celular ou no computador", xp: 10 }
     ] }
   ]
 });

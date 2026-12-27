@@ -58,6 +58,7 @@ try {
   const db = F.getFirestore(initializeApp(FB));
   const s = await F.getDoc(F.doc(db, 'certificados', c));
   if (!s.exists()) throw new Error('não encontrado');
+  if (s.data().cdoc && s.data().cdoc !== 'progresso') throw new Error('outro curso');
   const x = s.data();
   document.title = `Certificado · ${x.nome}`;
   document.getElementById('barra').hidden = false;

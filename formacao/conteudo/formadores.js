@@ -1,4 +1,4 @@
-/* Área dos formadores da formação O Atlas Macacu na sala de aula */
+/* Área dos formadores (carregada só para contas de formador aprovadas no painel) da formação O Atlas Macacu na sala de aula */
 (function () {
 const F = window.FORMACAO;
 window.PROFESSORES = {
@@ -16,11 +16,7 @@ window.PROFESSORES = {
     { h: "Duplas de disciplinas", quando: "Anos finais e Ensino Médio", x: "Dois professores de disciplinas diferentes planejam juntos a partir do mesmo capítulo do Atlas, usando as habilidades que o capítulo indica para cada disciplina." },
     { h: "Versão sem laboratório", quando: "Escolas sem internet estável", x: "Os módulos 2 e 4 funcionam com o Atlas impresso e os capítulos em PDF baixados antes. O formador leva os jogos no projetor, em partidas coletivas." }
   ],
-  atlas: [
-    { nome: "Conquista de Macacu", cor: "verde", url: F.site + "conquista/", sobre: "Equipes disputam as 61 localidades respondendo a desafios com o Atlas, impresso ou digital. Ótimo para o encontro de abertura.", ideias: [["Geografia", "Localidades, relevo e bacias do município"], ["História", "Desafios sobre patrimônios e caminhos"], ["Formação", "Partida no modo Jogar na turma para apresentar o Atlas"]] },
-    { nome: "Onde fica?", cor: "azul", url: F.site + "ondefica/", sobre: "Encontrar no mapa um lugar a partir do nome, em quatro escalas.", ideias: [["Geografia", "Escalas: do município ao mundo"], ["Anos iniciais", "Reconhecer as localidades vizinhas da escola"]] },
-    { nome: "Patrimônios no mapa", cor: "ouro", url: F.site + "patrimonios/", sobre: "Os patrimônios do município com foto, história e como chegar.", ideias: [["História e Arte", "Escolher um patrimônio e pesquisar com a família"], ["Língua Portuguesa", "Escrever um texto de divulgação de um patrimônio"]] }
-  ]
+  atlas: []
 };
 window.GUIAS = window.GUIAS || {};
 window.GUIAS["f4-l6"] = { resumo: "A primeira entrega. Combine o prazo e lembre que o plano deve ser compartilhado como Comentador, para a equipe deixar comentários no documento.", preparo: "<p>Confira se o modelo de plano de aula está aberto para qualquer pessoa com o link.</p>" };
