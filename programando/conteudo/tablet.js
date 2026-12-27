@@ -31,5 +31,10 @@ window.NOTAS_TABLET = {
   "u7-l4": { aluno: "<p>Este é um dos poucos lugares em que o tablet é melhor que o computador: arrastar com o dedo é natural. No modo blocos, monte o código e depois arraste a peça com o dedo no resultado.</p>",
     prof: "Os eventos de ponteiro tratam toque e mouse do mesmo jeito. No tablet, confira que o CSS da peça tem touch-action: none; sem isso, o arrasto vira rolagem da página." },
   "u7-l8": { aluno: "<p>No tablet, jogue deitado: o quadro e a bandeja cabem melhor na tela.</p>" },
-  "u8-l3": { aluno: "<p>No tablet, cada toque é um clique. Toque com calma: dois toques rápidos contam como dois cliques.</p>" }
+  "u8-l3": { aluno: "<p>No tablet, cada toque é um clique. Toque com calma: dois toques rápidos contam como dois cliques.</p>" },
+  "u9-l4": { aluno: "<p>No tablet, use os botões ◀ ▶ embaixo da pista. No modo blocos, monte o código e depois jogue tocando nos botões.</p>" },
+  "u9-l8": { aluno: "<p>No tablet, o editor e a pista ficam um embaixo do outro. Role a página para ver os dois.</p>" },
+  "u10-l7": { aluno: "<p>No tablet, os pontos do mapa são pequenos: aproxime com dois dedos para tocar com mais precisão.</p>" },
+  "u11-l2": { aluno: "<p>No tablet, os dois \"tablets de mentira\" (Ana e Bia) ficam um embaixo do outro. Role a página para ver o recado chegando.</p>" },
+  "u11-l8": { aluno: "<p>Com o Firebase, cada colega joga no próprio tablet: é a melhor hora para usar os tablets da escola!</p>" }
 };

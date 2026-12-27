@@ -537,6 +537,51 @@ function desenhar() {
         ["2. Apagar os que saíram", "<code>obs.filter(...)</code> cria uma lista nova só com os que ainda estão na tela (a ponta direita, <code>o.x + o.w</code>, maior que 0)."],
         ["3. Criar novos", "<code>distProx</code> conta quanto falta para o próximo. Quando chega a zero, cria um obstáculo na borda direita (<code>x: W</code>) e sorteia a próxima distância."]] },
       { t: "nota", tipo: "dica", titulo: "Por que sortear a distância?", x: "<p>Com distâncias sempre iguais, o jogador decora o ritmo e o jogo fica chato. Com distâncias sorteadas entre um mínimo e um máximo, cada partida é diferente, mas sempre dá para passar. Isso se chama <b>geração procedural</b>: o jogo monta o percurso sozinho, seguindo regras.</p>" },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>Antes de mexer no jogo, treine a ideia com uma lista pequena: fazer todos andarem e apagar quem saiu da tela.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u4-a4", titulo: "Uma lista que anda", xp: 20,
+        inst: "<p>Complete <code>andar</code> e <code>limpar</code>. Veja o resultado embaixo.</p>",
+        arqs: { "aquece.js": `let obs = [{ x: 30, w: 20 }, { x: 120, w: 30 }, { x: 260, w: 25 }];
+
+// 1. Diminua o x de cada obstáculo em d (todos andam para a esquerda)
+function andar(lista, d) {
+
+}
+
+// 2. Devolva só os obstáculos que ainda aparecem: x + w maior que 0 (use filter)
+function limpar(lista) {
+
+}
+
+andar(obs, 60);
+obs = limpar(obs);
+document.querySelector("#saida").textContent = JSON.stringify(obs);
+`, "index.html": `<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. <code>andar</code> move todos para a esquerda.<br>2. <code>limpar</code> tira os que saíram da tela.</p>",
+          testes: [
+            ["Todos andam", () => { const l = [{ x: 10, w: 5 }, { x: 50, w: 5 }]; andar(l, 7); return l[0].x === 3 && l[1].x === 43; }],
+            ["Quem saiu é apagado", () => { const l = limpar([{ x: -30, w: 20 }, { x: -10, w: 20 }, { x: -20, w: 20 }]); return l.length === 1 && l[0].x === -10; }],
+            ["O resultado aparece", d => d.querySelector('#saida').textContent === JSON.stringify([{ x: 60, w: 30 }, { x: 200, w: 25 }])]
+          ], dica: "andar: for (const o of lista) o.x -= d;  limpar: return lista.filter(o => o.x + o.w > 0);" },
+        solucao: { "aquece.js": `let obs = [{ x: 30, w: 20 }, { x: 120, w: 30 }, { x: 260, w: 25 }];
+
+// 1. Diminua o x de cada obstáculo em d (todos andam para a esquerda)
+function andar(lista, d) {
+  for (const o of lista) o.x -= d;
+}
+
+// 2. Devolva só os obstáculos que ainda aparecem: x + w maior que 0 (use filter)
+function limpar(lista) {
+  return lista.filter(o => o.x + o.w > 0);
+}
+
+andar(obs, 60);
+obs = limpar(obs);
+document.querySelector("#saida").textContent = JSON.stringify(obs);
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "Andar", x: "<p>Comece só com o laço que diminui <code>o.x</code> em <code>vel * dt</code>. Verifique: os obstáculos se mexem?</p>" }, { h: "Apagar", x: "<p>Depois, a linha do filter, igual ao aquecimento.</p>" }, { h: "Criar", x: "<p>Por último, a contagem de <code>distProx</code> e o sorteio do obstáculo novo. Use <code>Math.random()</code> para a largura, a altura e a próxima distância.</p>" }] },
       { t: "pratica", id: "u4-p4", titulo: "Vem aí um trator", xp: 50,
         inst: "<p>A personagem já pula. Os obstáculos vermelhos já sabem se desenhar, mas não aparecem. Escreva <code>atualizarObstaculos(dt)</code>.</p>",
         arqs: { "jogo.js": [JS_BASE, JS_PERSONAGEM, JS_FISICA, JS_OBS_BASE].join("\n\n") + `
@@ -597,6 +642,37 @@ function desenhar() {
       { t: "txt", x: "<p>Se as quatro respostas forem sim, as caixas se sobrepõem: bateu! Em JavaScript, <code>&amp;&amp;</code> quer dizer <b>e</b>: o resultado só é verdadeiro se tudo for verdadeiro.</p>" },
       { t: "h", x: "Um tempinho de proteção" },
       { t: "txt", x: "<p>Quando a personagem bate, ela continua encostada no obstáculo por vários quadros. Sem cuidado, perderia todas as vidas de uma vez! Por isso, depois de uma batida, ela fica <b>invencível</b> por 1,5 segundo e pisca. A variável <code>inv</code> conta esse tempo, diminuindo a cada quadro.</p>" },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>Duas caixas se sobrepõem quando se sobrepõem nos dois sentidos: na horizontal <b>e</b> na vertical. Treine primeiro só uma direção, com dois segmentos numa reta.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u4-a5", titulo: "Segmentos que se encostam", xp: 20,
+        inst: "<p>Complete <code>sobrepoe</code>: o segmento A vai de a1 até a2, e o B, de b1 até b2.</p>",
+        arqs: { "aquece.js": `// true se os segmentos [a1, a2] e [b1, b2] se sobrepõem. Encostar só na ponta não conta.
+// Dica: eles se sobrepõem quando a1 < b2 e b1 < a2.
+function sobrepoe(a1, a2, b1, b2) {
+
+}
+
+document.querySelector("#saida").textContent =
+  "0–10 e 5–15: " + sobrepoe(0, 10, 5, 15) + "\\n0–10 e 10–20: " + sobrepoe(0, 10, 10, 20) + "\\n0–10 e 30–40: " + sobrepoe(0, 10, 30, 40);
+`, "index.html": `<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. Segmentos sobrepostos: true.<br>2. Longe ou só encostando: false.</p>",
+          testes: [
+            ["Sobrepostos", () => sobrepoe(0, 10, 5, 15) === true && sobrepoe(5, 15, 0, 10) === true && sobrepoe(0, 20, 5, 6) === true],
+            ["Longe", () => sobrepoe(0, 10, 30, 40) === false && sobrepoe(30, 40, 0, 10) === false],
+            ["Encostando a ponta não conta", () => sobrepoe(0, 10, 10, 20) === false && sobrepoe(10, 20, 0, 10) === false]
+          ], dica: "return a1 < b2 && b1 < a2;" },
+        solucao: { "aquece.js": `// true se os segmentos [a1, a2] e [b1, b2] se sobrepõem. Encostar só na ponta não conta.
+// Dica: eles se sobrepõem quando a1 < b2 e b1 < a2.
+function sobrepoe(a1, a2, b1, b2) {
+  return a1 < b2 && b1 < a2;
+}
+
+document.querySelector("#saida").textContent =
+  "0–10 e 5–15: " + sobrepoe(0, 10, 5, 15) + "\\n0–10 e 10–20: " + sobrepoe(0, 10, 10, 20) + "\\n0–10 e 30–40: " + sobrepoe(0, 10, 30, 40);
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "bate(a, b)", x: "<p>Use a mesma ideia duas vezes: na horizontal (<code>a.x</code> até <code>a.x + a.w</code>) e na vertical (<code>a.y</code> até <code>a.y + a.h</code>). As duas precisam ser verdadeiras.</p>" }, { h: "Tirar uma vida", x: "<p>Em <code>verificarColisoes</code>, primeiro o caso fácil: se <code>inv > 0</code>, <code>return</code>. Depois, o laço pelos obstáculos.</p>" }, { h: "Fim de jogo", x: "<p>Por último: vidas em zero, <code>acabou = true</code>.</p>" }] },
       { t: "pratica", id: "u4-p5", titulo: "Três vidas", xp: 55,
         inst: "<p>O jogo já tem obstáculos. Escreva a função <code>bate</code> e a <code>verificarColisoes</code>. A personagem pisca quando está protegida.</p>",
         arqs: { "jogo.js": [JS_BASE, JS_PERSONAGEM_PISCA, JS_FISICA, JS_OBS_BASE, JS_OBS_SOL].join("\n\n") + `
@@ -703,6 +779,41 @@ itens = itens.filter(it => !it.pego);                  // tira as que foram pega
       { t: "txt", x: "<p>O sinal <code>!</code> quer dizer <b>não</b>: <code>!it.pego</code> é \"não foi pega\". Os pontos também crescem com a distância: a cada quadro, somamos um pouquinho, proporcional à velocidade.</p>" },
       { t: "h", x: "O placar (HUD)" },
       { t: "txt", x: "<p>As informações que ficam por cima do jogo (pontos, vidas, tempo) se chamam <b>HUD</b>. Elas são pintadas por último, para ficarem na frente de tudo. Para não mostrar números quebrados, use <code>Math.floor(pontos)</code>.</p>" },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>O placar é texto escrito no canvas, com <code>fillText</code>. Treine escrever os pontos sem casas decimais.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u4-a6", titulo: "Escrever no canvas", xp: 20,
+        inst: "<p>Complete <code>desenharPlacar</code>: escreva <code>Pontos: 12</code> em (10, 24) e <code>Vidas: 3</code> em (10, 48).</p>",
+        arqs: { "aquece.js": `const ctx = document.querySelector("#tela").getContext("2d");
+
+// Escreva "Pontos: " + os pontos SEM casas decimais (Math.floor) em (10, 24)
+// e "Vidas: " + vidas em (10, 48), com a fonte "bold 18px Montserrat" e a cor "#1d1d1b".
+function desenharPlacar(c, pontos, vidas) {
+
+}
+
+desenharPlacar(ctx, 12.7, 3);
+`, "index.html": `<canvas id="tela" width="240" height="70" style="border:2px solid #1d1d1b"></canvas>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. Os pontos aparecem sem casas decimais, no canto.<br>2. As vidas aparecem embaixo.</p>",
+          testes: [
+            ["Pontos sem casas decimais, no canto", () => { const f = []; desenharPlacar({ fillText: (t, x, y) => f.push([t, x, y]) }, 12.7, 3); return f.some(([t, x, y]) => t === 'Pontos: 12' && x === 10 && y === 24); }],
+            ["Vidas embaixo", () => { const f = []; desenharPlacar({ fillText: (t, x, y) => f.push([t, x, y]) }, 99.2, 2); return f.some(([t, x, y]) => t === 'Vidas: 2' && x === 10 && y === 48) && f.some(([t]) => t === 'Pontos: 99'); }]
+          ], dica: "c.fillText(\"Pontos: \" + Math.floor(pontos), 10, 24); c.fillText(\"Vidas: \" + vidas, 10, 48);" },
+        solucao: { "aquece.js": `const ctx = document.querySelector("#tela").getContext("2d");
+
+// Escreva "Pontos: " + os pontos SEM casas decimais (Math.floor) em (10, 24)
+// e "Vidas: " + vidas em (10, 48), com a fonte "bold 18px Montserrat" e a cor "#1d1d1b".
+function desenharPlacar(c, pontos, vidas) {
+  c.font = "bold 18px Montserrat";
+  c.fillStyle = "#1d1d1b";
+  c.fillText("Pontos: " + Math.floor(pontos), 10, 24);
+  c.fillText("Vidas: " + vidas, 10, 48);
+}
+
+desenharPlacar(ctx, 12.7, 3);
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "Pegar a goiaba", x: "<p>Em <code>coletarItens</code>, use o <code>bate</code> da lição anterior. Para apagar da lista sem pular ninguém, percorra a lista de trás para a frente, ou use <code>filter</code>.</p>" }, { h: "Pontos pela distância", x: "<p>Uma linha em <code>atualizar</code>: <code>pontos += vel * dt / 25</code>.</p>" }, { h: "O placar", x: "<p>Igual ao aquecimento, com <code>Math.floor</code>.</p>" }] },
       { t: "pratica", id: "u4-p6", titulo: "Goiabas de São José", xp: 55,
         inst: "<p>As goiabas já aparecem, mas a personagem passa por elas sem pegar. Escreva <code>coletarItens</code>, os pontos pela distância e o <code>desenharHud</code>.</p>",
         arqs: { "jogo.js": [JS_BASE, JS_PERSONAGEM_PISCA, JS_FISICA, JS_OBS_BASE, JS_OBS_SOL].join("\n\n") + `
@@ -819,6 +930,53 @@ requestAnimationFrame(laco);
       { t: "cod", lang: "js", x: FASES_ATLAS },
       { t: "txt", x: "<p>Cada fase é um objeto com nome, cores, velocidade e uma pergunta. Para criar uma fase nova, não é preciso mexer no funcionamento do jogo: basta acrescentar um objeto na lista. As perguntas vêm da Travessia do Atlas.</p>" },
       { t: "nota", tipo: "dica", titulo: "HTML por cima do canvas", x: "<p>A pergunta não é pintada no canvas: é uma caixa de HTML (<code>#posto</code>) posicionada por cima dele com CSS. Assim, os botões funcionam com clique e toque sem nenhum cálculo de posição.</p>" },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>O posto de controle mostra uma pergunta com um botão para cada opção. Treine criar botões a partir de uma lista.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u4-a7", titulo: "Botões a partir de uma lista", xp: 20,
+        inst: "<p>Complete <code>criarOpcoes</code>: um botão para cada opção, que chama <code>escolher(i)</code>.</p>",
+        arqs: { "aquece.js": `const OPCOES = ["Rio Macacu", "Rio Paraíba do Sul", "Rio São Francisco"];
+
+function escolher(i) {
+  document.querySelector("#saida").textContent = "Você escolheu: " + OPCOES[i];
+}
+
+// Para cada opção (com o número i), crie um <button> em #op com o texto da opção.
+// Ao tocar no botão, chame escolher(i).
+function criarOpcoes(lista) {
+
+}
+
+criarOpcoes(OPCOES);
+`, "index.html": `<div id="op"></div>
+<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. Um botão para cada opção, na ordem.<br>2. Cada botão escolhe a sua opção.</p>",
+          testes: [
+            ["Três botões, na ordem", d => { const b = d.querySelectorAll('#op button'); return b.length === 3 && b[0].textContent === 'Rio Macacu' && b[2].textContent === 'Rio São Francisco'; }],
+            ["Cada botão escolhe a sua opção", d => { d.querySelectorAll('#op button')[1].click(); return d.querySelector('#saida').textContent === 'Você escolheu: Rio Paraíba do Sul'; }]
+          ], dica: "lista.forEach((texto, i) => { const b = document.createElement(\"button\"); b.textContent = texto; b.addEventListener(\"click\", () => escolher(i)); op.appendChild(b); });" },
+        solucao: { "aquece.js": `const OPCOES = ["Rio Macacu", "Rio Paraíba do Sul", "Rio São Francisco"];
+
+function escolher(i) {
+  document.querySelector("#saida").textContent = "Você escolheu: " + OPCOES[i];
+}
+
+// Para cada opção (com o número i), crie um <button> em #op com o texto da opção.
+// Ao tocar no botão, chame escolher(i).
+function criarOpcoes(lista) {
+  const op = document.querySelector("#op");
+  lista.forEach((texto, i) => {
+    const b = document.createElement("button");
+    b.textContent = texto;
+    b.addEventListener("click", () => escolher(i));
+    op.appendChild(b);
+  });
+}
+
+criarOpcoes(OPCOES);
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "Mostrar o posto", x: "<p>Em <code>concluirFase</code>: <code>modo = \"pergunta\"</code>, o nome e o texto da pergunta, e o <code>#posto</code> visível. Verifique antes dos botões.</p>" }, { h: "Os botões", x: "<p>Limpe <code>#p-opcoes</code> e crie os botões como no aquecimento.</p>" }, { h: "Responder", x: "<p>Em <code>responder(i)</code>: pontos se acertou, esconder o posto, próxima fase ou fim.</p>" }] },
       { t: "pratica", id: "u4-p7", titulo: "O posto de controle", xp: 60,
         inst: "<p>O jogo completo está quase pronto: já tem as três fases, o laço com os modos e a função <code>iniciarFase</code>. Falta o posto. Escreva <code>concluirFase</code> e <code>responder</code> no fim do <code>jogo.js</code>.</p>",
         arqs: { "jogo.js": JS_JOGO_FASES(FASES_ATLAS, `// 1. Mude o modo para "pergunta", escreva o nome da fase em #p-fase,

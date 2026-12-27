@@ -58,5 +58,15 @@ window.GLOSSARIO = [
   { termo: "Banco de dados", unidade: 6, def: "Lugar organizado para guardar informações e buscá-las depois. Um banco na internet deixa que todos os aparelhos vejam os mesmos dados, como o ranking." },
   { termo: "Inteligência artificial", unidade: 6, def: "Programas que aprendem padrões a partir de muitos exemplos e conseguem, por exemplo, escrever textos e códigos. Ajudam muito, mas erram: tudo precisa ser testado e conferido." },
   { termo: "Firebase", unidade: 6, def: "Um serviço do Google com banco de dados na internet. Os jogos do Atlas guardam lá os rankings, com regras de segurança." },
-  { termo: "Commit", unidade: 6, def: "No GitHub, cada mudança salva no projeto, com data e descrição. O histórico de commits permite voltar atrás." }
+  { termo: "Commit", unidade: 6, def: "No GitHub, cada mudança salva no projeto, com data e descrição. O histórico de commits permite voltar atrás." },
+  { termo: "Editor de fases", unidade: 9, def: "Programa que muda os dados de uma fase sem mexer no código do jogo." },
+  { termo: "JSON", unidade: 9, def: "Jeito de escrever listas e objetos como texto, para guardar ou enviar. JSON.stringify faz o texto; JSON.parse volta." },
+  { termo: "Validação", unidade: 9, def: "Conferir se um dado está certo antes de usar, principalmente o que vem de fora do programa." },
+  { termo: "CSV", unidade: 10, def: "Planilha em forma de texto: uma linha por registro e valores separados por vírgula." },
+  { termo: "fetch", unidade: 10, def: "Comando que busca um arquivo ou dado na internet." },
+  { termo: "async e await", unidade: 10, def: "Palavras para esperar algo que demora (como a internet) sem travar a página." },
+  { termo: "Latitude e longitude", unidade: 10, def: "Os dois números que dizem onde fica um lugar na Terra: ao norte ou ao sul do Equador, a leste ou a oeste de Greenwich." },
+  { termo: "Banco de dados em tempo real", unidade: 11, def: "Banco na internet que avisa todos os aparelhos ligados a ele quando um dado muda." },
+  { termo: "Anfitrião", unidade: 11, def: "Quem criou a sala do jogo e faz o papel de juiz. Se sair, o jogador mais antigo assume." },
+  { termo: "Regras de segurança", unidade: 11, def: "Regras que ficam no servidor e decidem quem pode ler ou escrever cada dado." }
 ];

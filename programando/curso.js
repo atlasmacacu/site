@@ -86,7 +86,7 @@ function realce(src, lang) {
 /* ---------------- montar o documento da prática ---------------- */
 const BASE_CSS = `body{font-family:Montserrat,Arial,sans-serif;margin:16px;color:#1d1d1b;line-height:1.5}`;
 const FONTE = `<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">`;
-const absImg = t => String(t).replace(/(["'(])(img|lib)\/([a-zA-Z0-9._-]+)/g, (m, a, d, f) => a + new URL(d + "/" + f, location.href).href);
+const absImg = t => String(t).replace(/(["'(])(img|lib|dados)\/([a-zA-Z0-9._-]+)/g, (m, a, d, f) => a + new URL(d + "/" + f, location.href).href);
 function montarDoc(arqs, opc = {}) {
   const html = arqs["index.html"] ?? "";
   const css = Object.keys(arqs).filter(a => a.endsWith(".css")).map(a => arqs[a]).join("\n");
@@ -116,7 +116,9 @@ function montarDoc(arqs, opc = {}) {
     const lista = opc.testes.map(([d, f]) => `[${JSON.stringify(d)}, ${f.toString()}]`).join(",\n");
     doc += `<script>
       (function(){var T=[${lista}];var SRC=${JSON.stringify({ html: html, css: css, js: jsNomes.map(a => arqs[a] || "").join("\n") }).replace(/<\/script/gi, "<\\/script")};
-      function rodar(){var r=T.map(function(t){try{return !!t[1](document,SRC)}catch(e){return false}});parent.postMessage({pcaTeste:${JSON.stringify(opc.pid)},res:r},"*");}
+      window.esperar=function(f,ms){ms=ms||4000;return new Promise(function(ok){var t0=Date.now();(function v(){var r=false;try{r=f()}catch(e){}if(r)return ok(r);if(Date.now()-t0>ms)return ok(false);setTimeout(v,60)})()})};
+      window.dormir=function(ms){return new Promise(function(ok){setTimeout(ok,ms)})};
+      function rodar(){var r=T.map(function(t){try{return t[1](document,SRC)}catch(e){return false}});Promise.all(r.map(function(x){return Promise.resolve(x).then(function(v){return !!v},function(){return false})})).then(function(res){parent.postMessage({pcaTeste:${JSON.stringify(opc.pid)},res:res},"*")});}
       if(document.readyState==="complete")setTimeout(rodar,250);else window.addEventListener("load",function(){setTimeout(rodar,250)});})();
     <\/script>`;
   }

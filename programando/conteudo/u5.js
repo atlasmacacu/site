@@ -434,6 +434,46 @@ function desenhar() {
       { t: "h", x: "Desenhar no lugar certo" },
       { t: "txt", x: "<p>Em vez de fazer contas em cada desenho, mudamos o próprio pincel. <code>ctx.translate(-cam.x, -cam.y)</code> desloca tudo o que vier depois. <code>save</code> guarda o pincel como estava, e <code>restore</code> devolve. Assim, o mapa e a personagem são desenhados com as coordenadas do mundo, e o placar, depois do restore, fica parado no canto da tela.</p>" },
       { t: "cod", lang: "js", x: JS_DESENHAR_CAMERA("", "\n  // o placar vem aqui, fixo na tela") },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>A câmera segue a Lontrilha, mas não pode mostrar o que fica fora do mundo. Isso é <b>segurar um número entre dois limites</b>. Treine com uma faixa de letras.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u5-a2", titulo: "Segurar entre dois limites", xp: 20,
+        inst: "<p>Complete <code>limitar</code>. A janela de 10 letras acompanha a posição sem sair da faixa.</p>",
+        arqs: { "aquece.js": `const FAIXA = "SERRA~~RIO~~MATA~~CAMPO~~SEDE";   // um mundo de 29 letras
+
+// Devolva v, mas nunca menor que min nem maior que max
+function limitar(v, min, max) {
+
+}
+
+function janela(pos) {
+  const ini = limitar(pos - 5, 0, FAIXA.length - 10);
+  return FAIXA.slice(ini, ini + 10);
+}
+document.querySelector("#saida").textContent = [0, 14, 28].map(p => p + ": " + janela(p)).join("\\n");
+`, "index.html": `<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. Valores dentro dos limites ficam como estão.<br>2. Abaixo do mínimo vira o mínimo; acima do máximo vira o máximo.</p>",
+          testes: [
+            ["Dentro fica igual", () => limitar(5, 0, 10) === 5],
+            ["Abaixo vira o mínimo", () => limitar(-3, 0, 10) === 0],
+            ["Acima vira o máximo", () => limitar(42, 0, 10) === 10 && limitar(19, 0, 19) === 19],
+            ["A janela não sai da faixa", d => d.querySelector('#saida').textContent.split('\n')[0] === '0: SERRA~~RIO' && d.querySelector('#saida').textContent.endsWith('~CAMPO~~SEDE'.slice(-10))]
+          ], dica: "return Math.max(min, Math.min(max, v));" },
+        solucao: { "aquece.js": `const FAIXA = "SERRA~~RIO~~MATA~~CAMPO~~SEDE";   // um mundo de 29 letras
+
+// Devolva v, mas nunca menor que min nem maior que max
+function limitar(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function janela(pos) {
+  const ini = limitar(pos - 5, 0, FAIXA.length - 10);
+  return FAIXA.slice(ini, ini + 10);
+}
+document.querySelector("#saida").textContent = [0, 14, 28].map(p => p + ": " + janela(p)).join("\\n");
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "Centralizar", x: "<p>Primeiro, sem limites: <code>cam.x = p.x - W / 2</code> e o mesmo no y. A Lontrilha fica no meio, mas a câmera sai do mundo nos cantos.</p>" }, { h: "Limitar", x: "<p>Depois, segure cada um com a ideia do aquecimento: entre 0 e <code>MUNDO_W - W</code> (e <code>MUNDO_H - H</code>).</p>" }] },
       { t: "pratica", id: "u5-p2", titulo: "A câmera da expedição", xp: 45,
         inst: "<p>O mundo inteiro já está no arquivo <code>mundo.js</code> (abra e veja o mapa feito de letras!). A Lontrilha anda, mas a câmera está parada: ela some da tela. Escreva <code>atualizarCamera</code>.</p>",
         arqs: { "jogo.js": montar([JS_BASE, JS_TECLAS_SOL, JS_PERSONAGEM, `// A câmera: o canto de cima à esquerda da tela, no mundo
@@ -477,6 +517,51 @@ const letra = MAPA[l][c];` },
 const ny = p.y + dy * VEL * dt;
 if (livre(nx, p.y)) p.x = nx;
 if (livre(p.x, ny)) p.y = ny;` },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>Para saber em que bloco do mapa está um ponto, dividimos a posição pelo tamanho do bloco e arredondamos para baixo. Treine com um mapa pequeno.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u5-a3", titulo: "Do pixel para o bloco", xp: 20,
+        inst: "<p>Complete <code>letraEm</code>. Cada bloco tem 32 pixels.</p>",
+        arqs: { "aquece.js": `const T = 32;
+const MAPA = [
+  "^^^^",
+  "..~.",
+  "..=.",
+];
+
+// Devolva a letra do bloco onde fica o ponto (x, y), em pixels.
+// coluna = Math.floor(x / T), linha = Math.floor(y / T). Fora do mapa: "^".
+function letraEm(x, y) {
+
+}
+
+document.querySelector("#saida").textContent = [letraEm(80, 40), letraEm(70, 70), letraEm(10, 10), letraEm(500, 10)].join(" ");
+`, "index.html": `<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. Acha a letra certa a partir dos pixels.<br>2. Fora do mapa, devolve \"^\".</p>",
+          testes: [
+            ["Acha a água e a ponte", () => letraEm(80, 40) === '~' && letraEm(70, 70) === '='],
+            ["Acha o campo", () => letraEm(5, 40) === '.' && letraEm(127, 95) === '.'],
+            ["Fora do mapa é parede", () => letraEm(500, 10) === '^' && letraEm(-1, 40) === '^' && letraEm(10, 96) === '^']
+          ], dica: "const c = Math.floor(x / T), l = Math.floor(y / T); if (l < 0 || l >= MAPA.length || c < 0 || c >= MAPA[0].length) return \"^\"; return MAPA[l][c];" },
+        solucao: { "aquece.js": `const T = 32;
+const MAPA = [
+  "^^^^",
+  "..~.",
+  "..=.",
+];
+
+// Devolva a letra do bloco onde fica o ponto (x, y), em pixels.
+// coluna = Math.floor(x / T), linha = Math.floor(y / T). Fora do mapa: "^".
+function letraEm(x, y) {
+  const c = Math.floor(x / T), l = Math.floor(y / T);
+  if (l < 0 || l >= MAPA.length || c < 0 || c >= MAPA[0].length) return "^";
+  return MAPA[l][c];
+}
+
+document.querySelector("#saida").textContent = [letraEm(80, 40), letraEm(70, 70), letraEm(10, 10), letraEm(500, 10)].join(" ");
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "tipoEm", x: "<p>É o aquecimento, com o mapa de verdade (<code>MAPA</code> e <code>T</code> do mundo.js). Teste no Console: <code>tipoEm(p.x, p.y)</code>.</p>" }, { h: "livre", x: "<p>Uma linha: o tipo não é água nem serra.</p>" }, { h: "Testar no jogo", x: "<p>Ande até o rio: a Lontrilha para na margem. Procure a ponte.</p>" }] },
       { t: "pratica", id: "u5-p3", titulo: "Não dá para nadar", xp: 45,
         inst: "<p>A Lontrilha atravessa tudo, até a serra! Escreva <code>tipoEm</code> e <code>livre</code>. Depois, procure as pontes para cruzar o rio.</p>",
         arqs: { "jogo.js": montar([JS_BASE, JS_TECLAS_SOL, JS_PERSONAGEM, "const cam = { x: 0, y: 0 };\n" + JS_CAMERA_SOL, `// 1. Que letra do mapa existe no ponto (x, y) do mundo? Fora do mapa, devolva "^".
@@ -517,6 +602,44 @@ if (distancia < p.r + 10) {
 }` },
       { t: "h", x: "Uma mochila com contadores" },
       { t: "txt", x: "<p>A mochila é um objeto com um contador para cada tipo: <code>{ gota: 0, pedrinha: 0, folha: 0 }</code>. Cada item tem um <code>tipo</code>. Para somar 1 no contador certo, usamos o tipo como chave: <code>mochila[it.tipo]++</code>. Se <code>it.tipo</code> for <b>\"gota\"</b>, isso é o mesmo que <code>mochila.gota++</code>.</p>" },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>Para pegar um item, a Lontrilha precisa estar perto dele. \"Perto\" é uma distância. Treine a conta da distância entre dois pontos.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u5-a4", titulo: "Distância entre dois pontos", xp: 20,
+        inst: "<p>Complete <code>distancia</code> e <code>perto</code>.</p>",
+        arqs: { "aquece.js": `// Distância entre os pontos a e b (cada um com x e y). Use Math.hypot(dx, dy).
+function distancia(a, b) {
+
+}
+
+// true se a distância for menor que r
+function perto(a, b, r) {
+
+}
+
+const lontra = { x: 100, y: 100 }, gota = { x: 130, y: 140 };
+document.querySelector("#saida").textContent = "Distância: " + distancia(lontra, gota) + " · Perto (60)? " + perto(lontra, gota, 60);
+`, "index.html": `<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. A distância de (100, 100) a (130, 140) é 50.<br>2. <code>perto</code> compara com o raio.</p>",
+          testes: [
+            ["Distância certa", () => distancia({ x: 100, y: 100 }, { x: 130, y: 140 }) === 50 && distancia({ x: 0, y: 0 }, { x: 0, y: 7 }) === 7],
+            ["Perto e longe", () => perto({ x: 0, y: 0 }, { x: 3, y: 4 }, 6) === true && perto({ x: 0, y: 0 }, { x: 30, y: 40 }, 50) === false]
+          ], dica: "distancia: return Math.hypot(b.x - a.x, b.y - a.y); perto: return distancia(a, b) < r;" },
+        solucao: { "aquece.js": `// Distância entre os pontos a e b (cada um com x e y). Use Math.hypot(dx, dy).
+function distancia(a, b) {
+  return Math.hypot(b.x - a.x, b.y - a.y);
+}
+
+// true se a distância for menor que r
+function perto(a, b, r) {
+  return distancia(a, b) < r;
+}
+
+const lontra = { x: 100, y: 100 }, gota = { x: 130, y: 140 };
+document.querySelector("#saida").textContent = "Distância: " + distancia(lontra, gota) + " · Perto (60)? " + perto(lontra, gota, 60);
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "Achar os itens perto", x: "<p>Em <code>coletar</code>, percorra <code>itens</code> de trás para a frente e use a distância do aquecimento com <code>p.r + 10</code>.</p>" }, { h: "Pôr na mochila", x: "<p>Some 1 em <code>mochila[item.tipo]</code> e tire o item da lista com <code>splice</code>.</p>" }, { h: "Mostrar a mochila", x: "<p>Por último, <code>desenharMochila</code> com <code>fillText</code>, como o placar da Travessia.</p>" }] },
       { t: "pratica", id: "u5-p4", titulo: "Gotas, pedrinhas e folhas", xp: 50,
         inst: "<p>Os itens já estão espalhados: gotas azuis perto dos rios, pedrinhas cinzas perto da serra e folhas verdes nas matas. Escreva <code>coletar</code> e o placar da mochila.</p>",
         arqs: { "jogo.js": montar([JS_BASE, ITENS_JS, JS_TECLAS_SOL, JS_PERSONAGEM, "const cam = { x: 0, y: 0 };\n" + JS_CAMERA_SOL, JS_BLOCOS_SOL, JS_ITENS_BASE, `// 1. Pegue os itens a menos de p.r + 10 pixels: some 1 na mochila, no tipo certo, e tire o item da lista
@@ -558,6 +681,49 @@ function desenharMochila() {
         ["Explorando, alguém perto", "Começa a conversa: modo = \"conversa\", fala 0 na caixa de diálogo."],
         ["Conversando, ainda há falas", "Mostra a próxima fala."],
         ["Conversando, era a última fala", "Esconde a caixa, modo = \"explorando\"."]] },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>Uma conversa é uma lista de falas e um número que diz em qual fala estamos. Treine avançar e terminar a conversa.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u5-a5", titulo: "Uma conversa em passos", xp: 20,
+        inst: "<p>Complete <code>proxima</code>: cada toque mostra a fala seguinte; depois da última, a conversa acaba.</p>",
+        arqs: { "aquece.js": `const FALAS = ["Oi! Eu sou a Hidrosfera.", "Eu cuido das águas de Macacu.", "Até logo!"];
+let i = 0;
+
+// Devolva a fala de número i e avance i. Depois da última fala, devolva null.
+function proxima() {
+
+}
+
+document.querySelector("#falar").addEventListener("click", () => {
+  const f = proxima();
+  document.querySelector("#saida").textContent = f === null ? "(fim da conversa)" : f;
+});
+`, "index.html": `<button id="falar">Falar</button>
+<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. As falas vêm em ordem.<br>2. Depois da última, vem null.</p>",
+          testes: [
+            ["As falas em ordem", () => { i = 0; return proxima() === FALAS[0] && proxima() === FALAS[1] && proxima() === FALAS[2]; }],
+            ["Depois da última, null", () => { i = 0; proxima(); proxima(); proxima(); return proxima() === null && proxima() === null; }],
+            ["O botão mostra a fala", d => { i = 0; d.querySelector('#falar').click(); return d.querySelector('#saida').textContent === FALAS[0]; }]
+          ], dica: "if (i >= FALAS.length) return null; const f = FALAS[i]; i++; return f;" },
+        solucao: { "aquece.js": `const FALAS = ["Oi! Eu sou a Hidrosfera.", "Eu cuido das águas de Macacu.", "Até logo!"];
+let i = 0;
+
+// Devolva a fala de número i e avance i. Depois da última fala, devolva null.
+function proxima() {
+  if (i >= FALAS.length) return null;
+  const f = FALAS[i];
+  i++;
+  return f;
+}
+
+document.querySelector("#falar").addEventListener("click", () => {
+  const f = proxima();
+  document.querySelector("#saida").textContent = f === null ? "(fim da conversa)" : f;
+});
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "perto()", x: "<p>Percorra os personagens, guardando o mais próximo a menos de 60 pixels (use a <code>distancia</code> da lição 4).</p>" }, { h: "Começar a conversa", x: "<p>Em <code>acao</code>: sem conversa e com alguém perto, crie <code>conversa</code> com <code>i: 0</code> e mostre a fala.</p>" }, { h: "Avançar e terminar", x: "<p>Com conversa: avance <code>i</code>, como no aquecimento. Passou da última? <code>conversa = null</code>.</p>" }] },
       { t: "pratica", id: "u5-p5", titulo: "Bate-papo com os geossistemas", xp: 55,
         inst: "<p>Os personagens já aparecem no mapa, e a tecla E já chama a função <code>acao</code>. Escreva <code>perto</code> e <code>acao</code>. A Litosfera está perto da serra, ao norte; a Hidrosfera e a Atmosfera, do outro lado do rio.</p>",
         arqs: { "jogo.js": montar(JOGO_L5_TOPO.concat([JS_FALAS_SIMPLES, `function mostrarFala() {
@@ -607,6 +773,49 @@ function acao() {
         ["Sem missão, ou missão já cumprida", "As falas normais do personagem."],
         ["Tem itens suficientes na mochila", "Tira os itens da mochila, marca <code>feita = true</code> e devolve só o agradecimento."],
         ["Ainda faltam itens", "O pedido e quantos itens a mochila tem: <b>Você tem 2 na mochila.</b>"]] },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>Uma missão pede itens. Para cumprir, o jogo confere se a mochila tem o bastante e, se tiver, tira os itens. Treine essas duas partes.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u5-a6", titulo: "Ter ou não ter", xp: 20,
+        inst: "<p>Complete <code>tem</code> e <code>pagar</code>.</p>",
+        arqs: { "aquece.js": `const mochila = { gota: 3, pedra: 1, folha: 0 };
+
+// true se a mochila tem pelo menos qtd do tipo
+function tem(tipo, qtd) {
+
+}
+
+// Se tiver, tira qtd do tipo e devolve true. Se não, não mexe e devolve false.
+function pagar(tipo, qtd) {
+
+}
+
+document.querySelector("#saida").textContent = "Pagar 2 gotas: " + pagar("gota", 2) + " · Pagar 5 pedras: " + pagar("pedra", 5) + "\\n" + JSON.stringify(mochila);
+`, "index.html": `<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. <code>tem</code> confere a quantidade.<br>2. <code>pagar</code> só tira quando tem.</p>",
+          testes: [
+            ["tem confere", () => { mochila.gota = 4; return tem('gota', 4) === true && tem('gota', 5) === false; }],
+            ["pagar tira quando tem", () => { mochila.folha = 6; return pagar('folha', 5) === true && mochila.folha === 1; }],
+            ["pagar não tira quando falta", () => { mochila.pedra = 1; return pagar('pedra', 5) === false && mochila.pedra === 1; }]
+          ], dica: "tem: return mochila[tipo] >= qtd; pagar: if (!tem(tipo, qtd)) return false; mochila[tipo] -= qtd; return true;" },
+        solucao: { "aquece.js": `const mochila = { gota: 3, pedra: 1, folha: 0 };
+
+// true se a mochila tem pelo menos qtd do tipo
+function tem(tipo, qtd) {
+  return mochila[tipo] >= qtd;
+}
+
+// Se tiver, tira qtd do tipo e devolve true. Se não, não mexe e devolve false.
+function pagar(tipo, qtd) {
+  if (!tem(tipo, qtd)) return false;
+  mochila[tipo] -= qtd;
+  return true;
+}
+
+document.querySelector("#saida").textContent = "Pagar 2 gotas: " + pagar("gota", 2) + " · Pagar 5 pedras: " + pagar("pedra", 5) + "\\n" + JSON.stringify(mochila);
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "Sem missão", x: "<p>Primeiro o caso simples: sem missão, ou já feita, devolva <code>n.falas</code>.</p>" }, { h: "Cumprir", x: "<p>Tem o bastante? Use a ideia do aquecimento: tire os itens, marque <code>feita</code> e devolva o agradecimento.</p>" }, { h: "Pedir", x: "<p>Senão, devolva o pedido e quanto a pessoa tem na mochila.</p>" }] },
       { t: "pratica", id: "u5-p6", titulo: "Ajude a Hidrosfera", xp: 55,
         inst: "<p>As missões já aparecem no canto da tela. Escreva a nova <code>falasDe(n)</code>. Depois, colete 5 gotas e volte à Hidrosfera.</p>",
         arqs: { "jogo.js": montar(JOGO_L6_TOPO.concat([`// As falas mudam conforme a missão (veja a tabela da lição)
@@ -644,6 +853,49 @@ function falasDe(n) {
 localStorage.setItem("expedicao_salva", JSON.stringify(dados));` },
       { t: "h", x: "Carregar é o caminho de volta" },
       { t: "txt", x: "<p>Ao carregar, lemos o texto, transformamos de volta em objeto com <code>JSON.parse</code> e colocamos cada informação no lugar: a posição, os contadores da mochila (<code>Object.assign</code> copia os valores de um objeto para outro), os itens que ainda faltam pegar e as missões já cumpridas.</p>" },
+      { t: "h", x: "Aquecimento" },
+      { t: "txt", x: { aluno: "<p>Salvar o jogo é guardar um objeto no navegador e recuperar depois. Treine com um objeto pequeno.</p>", prof: "<p>O aquecimento isola a ideia nova num exercício de poucas linhas. Quem já domina pode pular direto para o jogo.</p>" } },
+      { t: "pratica", id: "u5-a7", titulo: "Guardar um objeto", xp: 20,
+        inst: "<p>Complete <code>guardar</code> e <code>recuperar</code>.</p>",
+        arqs: { "aquece.js": `const CHAVE = "aquecimento-expedicao";
+
+// Guarde o objeto no localStorage, como texto JSON
+function guardar(obj) {
+
+}
+
+// Devolva o objeto guardado, ou null se não houver nada
+function recuperar() {
+
+}
+
+guardar({ x: 120, y: 80, mochila: { gota: 2 } });
+document.querySelector("#saida").textContent = JSON.stringify(recuperar());
+`, "index.html": `<p id="saida"></p>`, "estilo.css": "body { font-family: Montserrat, Arial, sans-serif; margin: 12px; }\n#saida { font-weight: 800; font-family: monospace; white-space: pre-wrap; }" },
+        edit: ["aquece.js"],
+        desafio: { x: "<p>1. <code>guardar</code> e <code>recuperar</code> devolvem o mesmo objeto.<br>2. Sem nada guardado, <code>recuperar</code> dá null.</p>",
+          testes: [
+            ["Guarda e recupera", () => { guardar({ a: 1, b: [2, 3] }); const r = recuperar(); return r && r.a === 1 && r.b[1] === 3 && localStorage.getItem(CHAVE) === JSON.stringify({ a: 1, b: [2, 3] }); }],
+            ["Sem nada, null", () => { localStorage.removeItem(CHAVE); const r = recuperar(); guardar({ x: 120, y: 80, mochila: { gota: 2 } }); return r === null; }]
+          ], dica: "guardar: localStorage.setItem(CHAVE, JSON.stringify(obj)); recuperar: const t = localStorage.getItem(CHAVE); return t ? JSON.parse(t) : null;" },
+        solucao: { "aquece.js": `const CHAVE = "aquecimento-expedicao";
+
+// Guarde o objeto no localStorage, como texto JSON
+function guardar(obj) {
+  localStorage.setItem(CHAVE, JSON.stringify(obj));
+}
+
+// Devolva o objeto guardado, ou null se não houver nada
+function recuperar() {
+  const t = localStorage.getItem(CHAVE);
+  return t ? JSON.parse(t) : null;
+}
+
+guardar({ x: 120, y: 80, mochila: { gota: 2 } });
+document.querySelector("#saida").textContent = JSON.stringify(recuperar());
+` } },
+      { t: "h", x: "Agora no jogo, em etapas" },
+      { t: "passos", itens: [{ h: "salvar()", x: "<p>Monte um objeto com x, y, mochila, coletados e feitas, e guarde como no aquecimento.</p>" }, { h: "carregar(): o começo", x: "<p>Sem nada guardado, devolva false. Com algo, ponha a posição e a mochila.</p>" }, { h: "carregar(): itens e missões", x: "<p>Tire de <code>itens</code> os que estão em coletados (filter) e marque as missões feitas.</p>" }] },
       { t: "pratica", id: "u5-p7", titulo: "Continuar depois", xp: 55,
         inst: "<p>O jogo já chama <code>carregar()</code> ao abrir e <code>salvar()</code> a cada 5 segundos, e a coleta já anota os ids na lista <code>coletados</code>. Escreva as duas funções. Depois, jogue, recarregue o resultado e veja: a Lontrilha continua onde estava!</p>",
         arqs: { "jogo.js": montar(JOGO_L7_TOPO.concat([`const CHAVE = "expedicao_salva";
