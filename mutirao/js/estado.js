@@ -59,7 +59,12 @@ export function aviso(txt, tipo = "", seg = 4) {
 let filaFala = [], falando = false;
 export function fala(quem, txt, seg = 6, retrato = "lontrilha") {
   G.log.push({ t: Date.now(), txt: `<b>${quem}:</b> ${txt}`, tipo: "fala" }); if (G.log.length > 80) G.log.shift();
-  txt = tecla(txt); filaFala.push({ quem, txt, seg, retrato }); if (!falando) proxFala();
+  txt = tecla(txt);
+  // avisos de missão envelhecem: um "Próxima missão" ou "Capítulo" novo tira da fila os anteriores que ainda não apareceram
+  // (quando várias missões se cumprem de uma vez, a Lontrilha não fica repetindo missões que já passaram)
+  const prox = /Próxima missão:/, cap = /<b>Capítulo \d/, novo = prox.test(txt) ? prox : cap.test(txt) ? cap : null;
+  if (novo) for (let i = filaFala.length - 1; i >= 0; i--) if (prox.test(filaFala[i].txt) || (novo === cap && cap.test(filaFala[i].txt))) filaFala.splice(i, 1);
+  filaFala.push({ quem, txt, seg, retrato }); if (!falando) proxFala();
 }
 function proxFala() {
   const el = $("#fala"), f = filaFala.shift(); if (!el || !f) { falando = false; if (el) el.hidden = true; return; }

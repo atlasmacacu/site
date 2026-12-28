@@ -38,6 +38,13 @@
     expedicao: {menu: '#tela-inicio', pos: 'be'},
     quemestapoluindo: {menu: '#tela-menu', pos: 'bd'},
     participa: {menu: '', pos: 'be', dentro: '#instalarAqui'},
+    // jogos que ficavam com o botão aparecendo também no meio da partida (só a tela inicial mostra o botão)
+    trilhadasesferas: {menu: '#tela-trilha', pos: 'be'},
+    conquista: {menu: '#tela-mesa', pos: 'be'},
+    corre: {menu: '#tela-menu', pos: 'be'},
+    naometoque: {menu: '#menu', pos: 'be'},
+    olhares: {menu: '#menu', pos: 'be'},
+    mutirao: {menu: '#menu', pos: 'be'},
     app: {menu: '', pos: 'be', so: () => /^#?(inicio)?$/.test(location.hash)}   // site: só na página inicial
   };
   const CONF = TELAS[JOGO] || {menu: '', pos: 'be'};
@@ -82,6 +89,8 @@
 .ai-bt:focus-visible{outline:3px solid #6da7d3;outline-offset:2px}
 .ai-be{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
 .ai-bd{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+.ai-te{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}
+.ai-td{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
 .ai-dentro{position:static;margin:4px 0 14px;box-shadow:none}
 .ai-x{margin-left:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:15px;line-height:1}
 .ai-fundo{position:fixed;inset:0;z-index:2147483001;background:rgba(10,18,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -137,6 +146,34 @@
     if (!bt) return;
     const ver = !INSTALADO && !jaInstalado && podeInstalar() && !fechadoRecente() && naTelaInicial() && !document.querySelector('.ai-fundo');
     bt.classList.toggle('on', ver);
+    if (ver && !bt.classList.contains('ai-dentro')) posicionar();
+  }
+  // o botão flutuante não pode cobrir botões do jogo: tenta o canto escolhido e depois os outros três;
+  // se todos estiverem ocupados, ele fica escondido nessa tela
+  const CANTOS = ['be', 'bd', 'te', 'td'];
+  const OCUPA = 'button,a,input,select,textarea,label,[role=button],h1,h2,.slot';
+  function livreEm(c) {
+    const w = bt.offsetWidth || 150, h = bt.offsetHeight || 46, m = 12, f = 4;
+    const x0 = c[1] === 'e' ? m : innerWidth - m - w, y0 = c[0] === 'b' ? innerHeight - m - h : m, x1 = x0 + w, y1 = y0 + h;
+    for (const el of document.querySelectorAll(OCUPA)) {
+      if (el === bt || bt.contains(el) || el.closest('.ai-fundo')) continue;
+      const r = el.getBoundingClientRect(); if (r.width < 6 || r.height < 6) continue;
+      const ix0 = Math.max(x0 - f, r.left), iy0 = Math.max(y0 - f, r.top), ix1 = Math.min(x1 + f, r.right), iy1 = Math.min(y1 + f, r.bottom);
+      if (ix0 >= ix1 || iy0 >= iy1) continue;
+      // só conta se o elemento estiver mesmo à vista ali (não escondido atrás de outra tela)
+      const topo = document.elementFromPoint((ix0 + ix1) / 2, (iy0 + iy1) / 2);
+      if (topo && (topo === el || el.contains(topo) || topo.contains(el))) return false;
+    }
+    return true;
+  }
+  function posicionar() {
+    const ordem = [CONF.pos, ...CANTOS.filter(c => c !== CONF.pos)];
+    const atual = CANTOS.find(c => bt.classList.contains('ai-' + c)) || CONF.pos;
+    bt.style.visibility = 'hidden';   // fora do caminho enquanto confere os cantos
+    let ok = null; for (const c of ordem) if (livreEm(c)) { ok = c; break; }
+    bt.style.visibility = '';
+    if (!ok) { bt.classList.remove('on'); return; }
+    if (ok !== atual) { bt.classList.remove('ai-' + atual); bt.classList.add('ai-' + ok); }
   }
 
   /* ---------- painel ---------- */

@@ -12,8 +12,8 @@
   if (!/^[a-z0-9]{2,30}$/.test(id) || id === 'jogar') return;
   const chave = 'atlas_jogou_' + id;
   try { if (sessionStorage.getItem(chave)) return; sessionStorage.setItem(chave, '1'); } catch (e) { return; }
-  const doc = `projects/${P}/databases/(default)/documents/estatisticas/jogadas`;
-  const corpo = { writes: [{ transform: { document: doc, fieldTransforms: [{ fieldPath: id, increment: { integerValue: '1' } }] } }] };
+  const doc = `projects/${P}/databases/(default)/documents/estatisticas/jogadas/jogos/${id}`;
+  const corpo = { writes: [{ transform: { document: doc, fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }] } }] };
   setTimeout(() => {
     fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents:commit?key=${K}`,
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), keepalive: true }).catch(() => {});
@@ -25,10 +25,10 @@ window.AtlasJogadas = window.AtlasJogadas || {
   async ler() {
     const P = 'atlasmacacu-d2fd3', K = 'AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ';
     try {
-      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/estatisticas/jogadas?key=${K}`);
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/estatisticas/jogadas/jogos?pageSize=100&key=${K}`);
       if (!r.ok) return {};
-      const f = (await r.json()).fields || {}, o = {};
-      for (const [k, v] of Object.entries(f)) o[k] = +(v.integerValue ?? v.doubleValue ?? 0) || 0;
+      const o = {};
+      for (const d of (await r.json()).documents || []) { const id = d.name.split('/').pop(), v = (d.fields || {}).n || {}; o[id] = +(v.integerValue ?? v.doubleValue ?? 0) || 0; }
       return o;
     } catch (e) { return {}; }
   }

@@ -78,5 +78,13 @@
     "tags": "Quebra-cabeça · fotos da comunidade · mapa · ranking",
     "cor": "laranja",
     "imagem": "assets/jogos/olhares.webp"
+  },
+  {
+    "titulo": "Mutirão Macacu",
+    "url": "mutirao/",
+    "descricao": "Cave, plante, construa e explore Cachoeiras de Macacu em blocos: rios com nome, patrimônios no lugar certo, bichos com foto e som, missões em capítulos e álbum do Macacu. Sozinho ou em mutirão online com a turma.",
+    "tags": "Construir e explorar · missões · online com a turma",
+    "cor": "lima",
+    "imagem": "assets/jogos/mutirao.webp"
   }
 ]
