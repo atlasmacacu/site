@@ -5,7 +5,7 @@ import * as THREE from "../../expedicao/mapa/three.module.min.js";
 import { M, S, K, MUNDO, classe, densidade, alturaNat, alturaSuave, rodoviaEm, casasPerto, casaEm, carregarTile, tileDe, geo, solo, altitude, alagavel, hash, dentro } from "./mapa.js";
 import { BLOCOS, ID, NOME_ID, FACE_UV, OPACO, SOLIDO, CORES_PAREDE, atlasTextura, uvTile } from "./blocos.js";
 import { ITENS, PLANTAS } from "./itens.js";
-import { estruturasPerto, construirEstrutura, alturaEstrutura, monumentoEm } from "./monumentos.js";
+import { estruturasPerto, construirEstrutura, alturaEstrutura, monumentoEm, clareiraEm } from "./monumentos.js";
 export { THREE };
 
 export const CH = 16;
@@ -71,7 +71,7 @@ function arvoreEm(i, j) {
   const quintal = (c === 2 || c === 3 || c === 4) && casaEm(x, z, 7);
   if (quintal) p = Math.max(p, 0.09);
   if (r >= p) return null;
-  if (casaEm(x, z, 2) || monumentoEm(x, z, 2)) return null;
+  if (casaEm(x, z, 2) || monumentoEm(x, z, 5) || clareiraEm(x, z)) return null;   // clareira em volta dos patrimônios: as copas não cobrem a construção
   { const rv = rodoviaEm(x, z); if (rv && rv.d < rv.r.hw + 3) return null; }   // nada de árvore na pista nem no acostamento
   const t = hash(x + 91, z + 17), m = altitude(x, z);
   let tipo = "redonda";

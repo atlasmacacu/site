@@ -34,8 +34,8 @@ export function carregarMonumentos(pats) {
     const agua = ["cachoeira", "gruta", "poco", "balneario", "lagoa"].includes(tipo);
     const naPista = (cx, cz) => { if (tipo === "portal") return false; const rv = rodoviaEm(cx, cz); return !!rv && rv.r.rod && rv.d < rv.r.hw + 1.5; };
     const ocupado = (cx, cz) => ESTR.some(e => Math.abs(e.x - cx) < e.rx + rx + 2 && Math.abs(e.z - cz) < e.rz + rz + 2);
-    const livre = (cx, cz) => { if (ocupado(cx, cz)) return false; if (agua) return true;
-      for (let a = -rx; a <= rx; a += 2) for (let b = -rz; b <= rz; b += 2) if (rioVetor(cx + a, cz + b, 1) || naPista(cx + a, cz + b)) return false; return true; };
+    const livre = (cx, cz) => { if (ocupado(cx, cz)) return false;
+      for (let a = -rx; a <= rx; a += 2) for (let b = -rz; b <= rz; b += 2) if ((!agua && rioVetor(cx + a, cz + b, 1)) || naPista(cx + a, cz + b)) return false; return true; };
     if (!livre(x, z)) { let ok = null; for (let r = 2; r <= 24 && !ok; r += 2) for (let k = 0; k < 24 && !ok; k++) { const a = k / 24 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (livre(cx, cz)) ok = [cx, cz]; }
       // sem lugar livre perto: só não pode ficar em cima de outro patrimônio (vai para o lado, até 44 blocos)
       if (!ok) for (let r = 4; r <= 44 && !ok; r += 2) for (let k = 0; k < 24 && !ok; k++) { const a = k / 24 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (!ocupado(cx, cz)) ok = [cx, cz]; }
@@ -72,6 +72,11 @@ export function estruturasPerto(x0, z0, x1, z1) {
   return [...s];
 }
 export const alturaEstrutura = e => baseDe(e) + e.h + 2;
+// clareiras: em volta da placa de entrada e dos moradores de cada localidade e dos pontos de ônibus não nascem
+// árvores (antes a placa e o ponto ficavam escondidos no meio da mata). Registradas por jogo.js ao carregar.
+const CLAR = new Map();
+export function addClareira(x, z, r) { for (let a = Math.floor((x - r) / 32); a <= Math.floor((x + r) / 32); a++) for (let b = Math.floor((z - r) / 32); b <= Math.floor((z + r) / 32); b++) { const k = a + "," + b; if (!CLAR.has(k)) CLAR.set(k, []); CLAR.get(k).push([x, z, r * r]); } }
+export function clareiraEm(x, z) { for (const [cx, cz, r2] of CLAR.get(Math.floor(x / 32) + "," + Math.floor(z / 32)) || []) if ((x - cx) ** 2 + (z - cz) ** 2 <= r2) return true; return false; }
 // ponto de chão livre mais perto (fora de casas, patrimônios construídos, rio e pista), para placas, pontos de
 // ônibus, totens e moradores: antes eles ficavam no telhado das casas, porque o chão é o bloco sólido mais alto
 const LIVRE = new Map();

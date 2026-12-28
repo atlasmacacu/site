@@ -14,14 +14,14 @@ import * as NPC from "./npcs.js";
 import * as MIS from "./missoes.js";
 import * as INT from "./interacao.js";
 import { escolherResidencia, construirCasaInicial } from "./residencia.js";
-import { carregarMonumentos, monumentoEm } from "./monumentos.js";
+import { carregarMonumentos, monumentoEm, addClareira, ESTR } from "./monumentos.js";
 import { registrar } from "./album.js";
 import { passoObra } from "./obra.js";
 import { iniciarAmbiente, passoAmbiente } from "./ambiente.js";
 import "./arquivos.js";   // lista para o modo sem internet (o service worker baixa tudo)
 import { ligarNuvem, salvarNuvem, enviarRankingTalvez } from "./nuvem.js";
 import { ligarTurma, passoTurma } from "./turma.js";
-import { dirigindo, passoOnibus, sairDirigir, cameraOnibus, posOnibus, definirSolido } from "./onibus.js";
+import { dirigindo, passoOnibus, sairDirigir, cameraOnibus, posOnibus, definirSolido, pontoRodoviaDe } from "./onibus.js";
 ligarNuvem();
 addEventListener("mm-salvou", () => salvarNuvem());
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarRankingTalvez(true); });
@@ -63,6 +63,10 @@ async function iniciar() {
   const prog = (t, f) => { $("#carga-txt").textContent = t + "…"; $("#carga-barra").style.width = Math.round(f * 100) + "%"; };
   await carregarMapa(prog);
   carregarMonumentos(M.pat); DES.iniciarDesafios();
+  // o rótulo da Sede no mapa do Expedição fica no meio do polígono da localidade, a ~1,2 km do centro da cidade, num morro:
+  // a placa, o ponto do verdinho, os moradores e a casa de quem escolhe morar na Sede passam para perto da praça da Matriz
+  { const mt = ESTR.find(e => e.tipo === "matriz"), sd = M.D.locs.find(l => l.n === "Sede"); if (mt && sd) { sd.x = mt.x / S; sd.y = (mt.z + mt.rz + 14) / S; } }
+  for (const l of M.D.locs) { const [x, z] = NPC.posLoc(l.n); addClareira(x + 1, z + 2, 10); const q = pontoRodoviaDe(l.n); if (q) addClareira(q.abrigo[0], q.abrigo[1], 5); }
   // cor da água de cada trecho: limpa (azul), turva (barrenta) ou poluída (verde-escura)
   R.tintaAgua = (x, z) => { const q = DES.qualidadeAgua(x, z, VIVO.T.ind.agua).q; return q >= 70 ? [1, 1, 1] : q >= 45 ? [1.08, 0.86, 0.52] : [0.6, 0.68, 0.36]; };
   prog("montando o mundo de blocos", 0.5);
