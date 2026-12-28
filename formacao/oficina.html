@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avaliação da mini oficina · Atlas Macacu</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../assets/app/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/css/site.css" rel="stylesheet"/>
+<style>
+[hidden]{display:none!important}
+.of{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 60px;font-family:"Nunito Sans",sans-serif}
+.of-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.of-topo img{height:46px;width:auto}
+.of-topo .tx{font:800 12.5px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+.faixa4{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--laranja) 0 25%,var(--azul) 0 50%,var(--verde) 0 75%,var(--ouro) 0);margin:14px 0 18px}
+.of h1{font:900 clamp(24px,5vw,32px)/1.15 Montserrat,sans-serif;margin:0 0 8px}
+.of .sub{color:var(--ink2);margin:0 0 18px}
+.q{background:var(--bg2);border-radius:14px;padding:16px 18px;margin:0 0 12px;border-left:6px solid var(--c,var(--verde))}
+.q > label,.q legend{display:block;font:800 15.5px/1.35 Montserrat,sans-serif;margin:0 0 10px;padding:0}
+.q fieldset{border:0;margin:0;padding:0}
+.q small{display:block;color:var(--ink2);font-size:13px;margin:-4px 0 10px}
+.q input[type=text],.q textarea,.q select{width:100%;box-sizing:border-box;font:16px "Nunito Sans",sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--bg);color:var(--ink)}
+.q textarea{min-height:82px;resize:vertical}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.duas{grid-template-columns:1fr}}
+.escala{display:flex;gap:8px;flex-wrap:wrap}
+.escala label,.opcoes label{position:relative;cursor:pointer}
+.escala input,.opcoes input{position:absolute;opacity:0;pointer-events:none}
+.escala span{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;border:2px solid var(--linha);background:var(--bg);font:900 19px Montserrat,sans-serif}
+.escala input:checked + span{background:var(--c,var(--verde));border-color:transparent;color:#fff}
+.escala input:focus-visible + span,.opcoes input:focus-visible + span{outline:3px solid var(--azul);outline-offset:2px}
+.legenda{display:flex;justify-content:space-between;max-width:288px;font-size:12.5px;color:var(--ink2);margin-top:6px}
+.opcoes{display:flex;gap:8px;flex-wrap:wrap}
+.opcoes span{display:inline-block;padding:10px 16px;border-radius:999px;border:2px solid var(--linha);background:var(--bg);font:700 14.5px Montserrat,sans-serif}
+.opcoes input:checked + span{background:var(--c,var(--verde));border-color:transparent;color:#fff}
+details.est{background:var(--bg);border:1px solid var(--linha);border-radius:12px;padding:10px 14px;margin:0 0 8px}
+details.est summary{cursor:pointer;font:800 14.5px Montserrat,sans-serif}
+details.est textarea{margin-top:10px;min-height:64px}
+.envio{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.bt-of{font:800 16px Montserrat,sans-serif;padding:14px 26px;border-radius:12px;border:0;background:var(--laranja);color:#fff;cursor:pointer}
+.bt-of:disabled{opacity:.6;cursor:default}
+.erro{color:#b4412b;font-weight:700}
+.fim{text-align:center;padding:30px 10px}
+.fim h2{font:900 26px Montserrat,sans-serif;margin:10px 0}
+.fim a{font:800 15px Montserrat,sans-serif}
+.of .rodape{margin-top:34px;display:block;background:none;color:var(--ink2);font-size:12.5px;padding:0}
+.rodape img{height:34px;width:auto}
+</style>
+</head>
+<body>
+<main class="of">
+  <div class="of-topo">
+    <img src="../assets/img/brasao-cachoeiras.png" alt="Brasão de Cachoeiras de Macacu">
+    <img src="img/logo-escuro.png" alt="Atlas Macacu">
+    <div class="tx">Secretaria Municipal de Educação<br>Formação O Atlas Macacu na sala de aula</div>
+  </div>
+  <div class="faixa4"></div>
+
+  <section id="semCodigo" hidden>
+    <h1>Avaliação da mini oficina</h1>
+    <p class="sub">Digite o código que a equipe mostrou no encontro.</p>
+    <div class="q"><label for="codigo">Código da oficina</label>
+      <input type="text" id="codigo" maxlength="8" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;font:800 22px Montserrat,sans-serif;letter-spacing:.15em;max-width:220px"></div>
+    <div class="envio"><button class="bt-of" id="abrir" type="button">Abrir a avaliação</button><span class="erro" id="erroCod" role="alert"></span></div>
+  </section>
+
+  <form id="form" hidden novalidate>
+    <h1>Como foi a mini oficina?</h1>
+    <p class="sub" id="ofInfo"></p>
+    <p class="sub">As respostas não pedem o seu nome e ajudam a equipe a melhorar a oficina, a formação e os jogos. Leva uns 5 minutos.</p>
+
+    <div class="q" style="--c:var(--azul)"><fieldset><legend>1. Onde você atua?</legend>
+      <div class="duas">
+        <input type="text" name="escola" maxlength="80" placeholder="Escola" aria-label="Escola" required>
+        <select name="segmento" aria-label="Segmento" required>
+          <option value="">Segmento…</option>
+          <option>Educação Infantil</option><option>Anos iniciais</option><option>Anos finais</option>
+          <option>Ensino Médio</option><option>EJA</option><option>Gestão ou coordenação</option><option>Outro</option>
+        </select>
+      </div>
+      <input type="text" name="disciplina" maxlength="60" placeholder="Disciplina (se tiver)" aria-label="Disciplina" style="margin-top:10px">
+    </fieldset></div>
+
+    <div class="q" style="--c:var(--laranja)"><fieldset><legend>2. Quanto a oficina ajudou você a conhecer o Atlas impresso?</legend>
+      <div class="escala" data-n="nota_atlas"></div><div class="legenda"><span>1 · pouco</span><span>5 · muito</span></div></fieldset></div>
+
+    <div class="q" style="--c:var(--laranja)"><fieldset><legend>3. Quanto ajudou a conhecer os jogos e o site?</legend>
+      <div class="escala" data-n="nota_jogos"></div><div class="legenda"><span>1 · pouco</span><span>5 · muito</span></div></fieldset></div>
+
+    <div class="q"><label for="jogo">4. Qual jogo você pretende usar com a sua turma? Para ensinar o quê?</label>
+      <select id="jogo" name="jogo" required>
+        <option value="">Escolha um jogo…</option>
+        <option>Onde fica?</option><option>Palavras do Atlas</option><option>Olhares de Macacu</option>
+        <option>Travessia de Macacu</option><option>Expedição Macacu</option><option>Corre, Lontrilha!</option>
+        <option>Não me Toque!</option><option>Trilha das Esferas</option><option>Quem está poluindo?</option>
+        <option>Conquista de Macacu</option><option>Patrimônios no mapa</option><option>Mapas do Atlas</option>
+        <option>Ainda não sei</option>
+      </select>
+      <textarea name="ensinar" maxlength="600" placeholder="Para ensinar o quê, com que turma?" style="margin-top:10px" aria-label="Para ensinar o quê"></textarea></div>
+
+    <div class="q" style="--c:var(--ouro)"><label for="facil">5. O que foi fácil? Onde você travou?</label>
+      <textarea id="facil" name="facil" maxlength="600"></textarea></div>
+
+    <div class="q" style="--c:var(--ouro)"><label for="aprender">6. O que você gostaria de aprender na formação?</label>
+      <textarea id="aprender" name="aprender" maxlength="600"></textarea></div>
+
+    <div class="q" style="--c:var(--azul)"><fieldset><legend>7. Você vai se inscrever na formação O Atlas Macacu na sala de aula?</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="inscrever" value="sim" required><span>Sim</span></label>
+        <label><input type="radio" name="inscrever" value="nao"><span>Não</span></label>
+        <label><input type="radio" name="inscrever" value="talvez"><span>Ainda não sei</span></label>
+      </div></fieldset></div>
+
+    <div class="q" style="--c:var(--mata,#14231b)"><fieldset><legend>Fichas das estações <span style="font-weight:600;color:var(--ink2)">(opcional)</span></legend>
+      <small>Se preferir, passe para cá o que anotou nas fichas: o que daria para ensinar com os jogos de cada estação e o que atrapalhou.</small>
+      <details class="est"><summary>Estação 1 · Localizar: Onde fica?, Palavras do Atlas, Olhares de Macacu</summary><textarea name="est1" maxlength="600" aria-label="Estação 1"></textarea></details>
+      <details class="est"><summary>Estação 2 · Explorar: Travessia, Expedição, Corre, Lontrilha!</summary><textarea name="est2" maxlength="600" aria-label="Estação 2"></textarea></details>
+      <details class="est"><summary>Estação 3 · Pensar: Não me Toque!, Trilha das Esferas</summary><textarea name="est3" maxlength="600" aria-label="Estação 3"></textarea></details>
+      <details class="est"><summary>Estação 4 · Em grupo: Quem está poluindo?</summary><textarea name="est4" maxlength="600" aria-label="Estação 4"></textarea></details>
+    </fieldset></div>
+
+    <div class="envio"><button class="bt-of" id="enviar" type="submit">Enviar avaliação</button><span class="erro" id="erro" role="alert"></span></div>
+  </form>
+
+  <section id="fim" class="fim" hidden>
+    <img src="img/lontrilha.png" alt="" width="110" height="110" style="object-fit:contain">
+    <h2>Obrigado!</h2>
+    <p>A sua avaliação chegou para a equipe do Atlas Macacu.</p>
+    <p><a href="./">Conhecer a formação O Atlas Macacu na sala de aula</a></p>
+  </section>
+
+  <p class="rodape"><span>Atlas Macacu · atlasmacacu@gmail.com</span></p>
+</main>
+
+<script type="module">
+const FB = {
+  apiKey: "AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ",
+  authDomain: "atlasmacacu-d2fd3.firebaseapp.com",
+  projectId: "atlasmacacu-d2fd3",
+  storageBucket: "atlasmacacu-d2fd3.firebasestorage.app",
+  messagingSenderId: "998354576277",
+  appId: "1:998354576277:web:8cf3240035277cab888c9c"
+};
+const V = "10.12.2";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let F, db, oficina = null;
+
+async function firebase() {
+  if (F) return;
+  const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const a = app.getApps().length ? app.getApp() : app.initializeApp(FB);
+  db = F.getFirestore(a);
+}
+
+// escalas de 1 a 5
+document.querySelectorAll('.escala').forEach(e => {
+  e.innerHTML = [1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="${e.dataset.n}" value="${n}" required><span>${n}</span></label>`).join('');
+});
+
+const limpa = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+const ENVIADO = c => 'oficina_enviada_' + c;
+
+async function abrir(cod) {
+  cod = limpa(cod);
+  $('#erroCod').textContent = '';
+  if (cod.length < 4) { $('#semCodigo').hidden = false; if (cod) $('#erroCod').textContent = 'Código incompleto.'; return; }
+  try {
+    await firebase();
+    const s = await F.getDoc(F.doc(db, 'oficinas', cod));
+    if (!s.exists()) { $('#semCodigo').hidden = false; $('#erroCod').textContent = 'Não achamos uma oficina com esse código.'; return; }
+    oficina = {id: cod, ...s.data()};
+    if (!oficina.aberta) { $('#semCodigo').hidden = false; $('#erroCod').textContent = 'A avaliação desta oficina já foi encerrada.'; return; }
+    $('#semCodigo').hidden = true;
+    let enviado = false; try { enviado = localStorage.getItem(ENVIADO(cod)) === '1'; } catch (e) {}
+    if (enviado) { $('#fim').hidden = false; return; }
+    $('#ofInfo').innerHTML = `<b>${esc(oficina.nome || 'Mini oficina')}</b>${oficina.local ? ' · ' + esc(oficina.local) : ''}${oficina.data ? ' · ' + esc(oficina.data.split('-').reverse().join('/')) : ''}`;
+    $('#form').hidden = false;
+    history.replaceState(null, '', '?c=' + cod);
+  } catch (e) {
+    console.warn(e);
+    $('#semCodigo').hidden = false;
+    $('#erroCod').textContent = 'Sem conexão com o servidor. Confira a internet e tente de novo.';
+  }
+}
+
+$('#abrir').onclick = () => abrir($('#codigo').value);
+$('#codigo').addEventListener('keydown', e => { if (e.key === 'Enter') abrir($('#codigo').value); });
+
+$('#form').addEventListener('input', () => { $('#erro').textContent = ''; });
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData($('#form'));
+  const t = k => String(f.get(k) || '').trim();
+  const faltam = [];
+  if (!t('escola')) faltam.push('1 (escola)');
+  if (!t('segmento')) faltam.push('1 (segmento)');
+  if (!t('nota_atlas')) faltam.push('2');
+  if (!t('nota_jogos')) faltam.push('3');
+  if (!t('jogo')) faltam.push('4');
+  if (!t('inscrever')) faltam.push('7');
+  if (faltam.length) { $('#erro').textContent = 'Falta responder: ' + faltam.join(', ') + '.'; return; }
+  const dados = {
+    oficina: oficina.id,
+    escola: t('escola').slice(0, 80), segmento: t('segmento').slice(0, 40), disciplina: t('disciplina').slice(0, 60),
+    nota_atlas: Number(t('nota_atlas')), nota_jogos: Number(t('nota_jogos')),
+    jogo: t('jogo').slice(0, 40), ensinar: t('ensinar').slice(0, 600),
+    facil: t('facil').slice(0, 600), aprender: t('aprender').slice(0, 600),
+    inscrever: t('inscrever'),
+    est1: t('est1').slice(0, 600), est2: t('est2').slice(0, 600), est3: t('est3').slice(0, 600), est4: t('est4').slice(0, 600),
+    criado: F.serverTimestamp()
+  };
+  $('#enviar').disabled = true; $('#erro').textContent = '';
+  try {
+    await F.addDoc(F.collection(db, 'oficina_respostas'), dados);
+    try { localStorage.setItem(ENVIADO(oficina.id), '1'); } catch (e) {}
+    $('#form').hidden = true; $('#fim').hidden = false; scrollTo(0, 0);
+  } catch (err) {
+    console.warn(err);
+    $('#erro').textContent = 'Não foi possível enviar. Confira a internet e tente de novo.';
+    $('#enviar').disabled = false;
+  }
+});
+
+abrir(new URLSearchParams(location.search).get('c'));
+</script>
+</body>
+</html>

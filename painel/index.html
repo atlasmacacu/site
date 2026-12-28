@@ -140,6 +140,22 @@ label.mini{cursor:pointer}
   <p><button class="mini" id="fmCsv" type="button">Baixar a lista (planilha CSV)</button></p>
   <div class="rola"><table><thead><tr><th>Nome</th><th>Escola</th><th>Segmento · disciplina</th><th>E-mail</th><th>Plano</th><th>Relato</th><th>Presença</th><th>Certificado</th></tr></thead><tbody id="fmInsc"></tbody></table></div>
 
+  <h2 id="oficina">Mini oficina: avaliações</h2>
+  <p class="sub">Crie a oficina antes do encontro: o código e o QR code abrem a avaliação no celular dos professores, sem login. As respostas ficam só para a equipe. Encerre a avaliação depois do encontro.</p>
+  <div class="linha">
+    <input id="ofNome" type="text" maxlength="80" placeholder="Nome (ex.: Mini oficina · rede municipal)" style="flex:2;min-width:200px;padding:8px 10px;border-radius:8px;border:1px solid var(--linha)">
+    <input id="ofLocal" type="text" maxlength="80" placeholder="Local" style="flex:1;min-width:140px;padding:8px 10px;border-radius:8px;border:1px solid var(--linha)">
+    <input id="ofData" type="date" style="padding:7px 10px;border-radius:8px;border:1px solid var(--linha)">
+    <button class="mini" id="ofCriar" type="button">Criar oficina</button>
+  </div>
+  <div class="rola"><table><thead><tr><th>Código</th><th>Oficina</th><th>Data</th><th class="r">Respostas</th><th>Avaliação</th><th></th></tr></thead><tbody id="ofLista"></tbody></table></div>
+  <div id="ofQr" hidden style="margin:14px 0;padding:16px;border:1px solid var(--linha);border-radius:12px;display:flex;gap:18px;align-items:center;flex-wrap:wrap"></div>
+  <div id="ofResp" hidden>
+    <div class="linha" style="margin-top:14px"><b id="ofTit"></b><button class="mini" id="ofCsv" type="button">Baixar as respostas (planilha CSV)</button></div>
+    <div class="nums" id="ofNums"></div>
+    <div class="rola" style="margin-top:12px"><table><thead><tr><th>Escola · segmento</th><th class="r">Atlas</th><th class="r">Jogos</th><th>Jogo e o que ensinar</th><th>Fácil · travou</th><th>Quer aprender</th><th>Inscrever?</th></tr></thead><tbody id="ofTab"></tbody></table></div>
+  </div>
+
   <h2>Atalhos da equipe</h2>
   <div class="atalhos">
     <a href="https://docs.google.com/spreadsheets/d/1VfZHRYkJQJPEjWkD_7kjpJ-8lBQYmmBeMjtz2dVuE4w/edit" target="_blank" rel="noopener"><b>Planilha do site</b><small>textos, mapas, eventos, aba “jogos”</small></a>
@@ -290,6 +306,83 @@ document.addEventListener('click', async e => {
   catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; }
 });
 
+/* ---------- mini oficina: avaliações ---------- */
+let ofLista = [], ofSel = null, ofRespostas = [];
+const ofLink = c => new URL('../formacao/oficina.html?c=' + c, location.href).href;
+const ofCodigo = () => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; const r = crypto.getRandomValues(new Uint8Array(6)); for (const x of r) c += L[x % L.length]; return c; };
+async function ofCarrega() {
+  try {
+    const [s, r] = await Promise.all([F.getDocs(F.collection(db, 'oficinas')), F.getDocs(F.collection(db, 'oficina_respostas'))]);
+    ofRespostas = r.docs.map(d => ({id: d.id, ...d.data()}));
+    ofLista = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const n = c => ofRespostas.filter(x => x.oficina === c).length;
+    $('#ofLista').innerHTML = ofLista.length ? ofLista.map(o => `<tr data-of="${esc(o.id)}"><td><b style="font-family:Montserrat,sans-serif;letter-spacing:.08em">${esc(o.id)}</b></td><td>${esc(o.nome)}${o.local ? ' · ' + esc(o.local) : ''}</td><td>${esc((o.data || '').split('-').reverse().join('/'))}</td><td class="r">${n(o.id)}</td>
+      <td>${o.aberta ? '<span class="tag sim">Aberta</span> <button class="mini" data-ofab="0" type="button">Encerrar</button>' : '<span class="tag nao">Encerrada</span> <button class="mini" data-ofab="1" type="button">Reabrir</button>'}</td>
+      <td><button class="mini" data-ofqr type="button">QR code</button> <button class="mini" data-ofver type="button">Respostas</button></td></tr>`).join('')
+      : '<tr><td colspan="6">Nenhuma oficina criada.</td></tr>';
+    if (ofSel) ofMostra(ofSel);
+  } catch (e) { console.warn(e); $('#ofLista').innerHTML = '<tr><td colspan="6">Não foi possível carregar (publique as regras novas do Firebase).</td></tr>'; }
+}
+$('#ofCriar').onclick = async () => {
+  const nome = $('#ofNome').value.trim();
+  if (!nome) { $('#ofNome').focus(); return; }
+  try {
+    let c = ofCodigo(); while (ofLista.some(o => o.id === c)) c = ofCodigo();
+    await F.setDoc(F.doc(db, 'oficinas', c), {nome: nome.slice(0, 80), local: $('#ofLocal').value.trim().slice(0, 80), data: $('#ofData').value || '', aberta: true, criado: F.serverTimestamp()});
+    $('#ofNome').value = $('#ofLocal').value = $('#ofData').value = '';
+    await ofCarrega(); ofQr(c);
+  } catch (err) { $('#erro').textContent = 'Não foi possível criar: ' + err.message; }
+};
+let qrLib;
+async function ofQr(c) {
+  const box = $('#ofQr'); box.hidden = false; box.style.display = 'flex';
+  const url = ofLink(c);
+  try {
+    if (!qrLib) qrLib = await new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; sc.onload = () => ok(window.qrcode); sc.onerror = erro; document.head.appendChild(sc); });
+    const q = qrLib(0, 'M'); q.addData(url); q.make();
+    const svg = q.createSvgTag({cellSize: 6, margin: 2, scalable: true});
+    box.innerHTML = `<div style="width:190px;background:#fff;padding:6px;border-radius:8px">${svg}</div>
+      <div><p style="font:900 30px Montserrat,sans-serif;letter-spacing:.12em;margin:0">${esc(c)}</p><p class="nota" style="word-break:break-all">${esc(url)}</p>
+      <p><button class="mini" id="ofCopia" type="button">Copiar o link</button> <button class="mini" id="ofBaixa" type="button">Baixar o QR code (SVG)</button></p></div>`;
+    $('#ofBaixa').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'})); a.download = 'oficina-' + c + '-qrcode.svg'; a.click(); };
+  } catch (e) {
+    box.innerHTML = `<div><p style="font:900 30px Montserrat,sans-serif;letter-spacing:.12em;margin:0">${esc(c)}</p><p class="nota">${esc(url)}</p><p><button class="mini" id="ofCopia" type="button">Copiar o link</button></p></div>`;
+  }
+  $('#ofCopia').onclick = () => navigator.clipboard.writeText(url).then(() => { $('#ofCopia').textContent = 'Link copiado'; });
+}
+const media = (l, k) => l.length ? (l.reduce((a, x) => a + (x[k] || 0), 0) / l.length).toLocaleString('pt-BR', {maximumFractionDigits: 1}) : '—';
+function ofMostra(c) {
+  ofSel = c; const o = ofLista.find(x => x.id === c); if (!o) return;
+  const l = ofRespostas.filter(x => x.oficina === c).sort((a, b) => (a.criado?.seconds || 0) - (b.criado?.seconds || 0));
+  $('#ofResp').hidden = false; $('#ofTit').textContent = `${o.nome} · ${l.length} resposta${l.length === 1 ? '' : 's'}`;
+  const conta = (k, v) => l.filter(x => x[k] === v).length;
+  const jogos = Object.entries(l.reduce((a, x) => (a[x.jogo] = (a[x.jogo] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  $('#ofNums').innerHTML = `<div class="num" style="--c:var(--laranja)"><span>Conhecer o Atlas impresso</span><b>${media(l, 'nota_atlas')}</b><small>média de 1 a 5</small></div>
+    <div class="num" style="--c:var(--laranja)"><span>Conhecer os jogos e o site</span><b>${media(l, 'nota_jogos')}</b><small>média de 1 a 5</small></div>
+    <div class="num" style="--c:var(--azul)"><span>Vão se inscrever</span><b>${conta('inscrever', 'sim')}</b><small>${conta('inscrever', 'talvez')} ainda não sabem · ${conta('inscrever', 'nao')} não</small></div>
+    <div class="num"><span>Jogos mais citados</span><small style="font-size:13.5px;margin-top:6px">${jogos.length ? jogos.map(([j, n]) => `${esc(j)} (${n})`).join('<br>') : '—'}</small></div>`;
+  const ins = {sim: 'Sim', nao: 'Não', talvez: 'Ainda não sabe'};
+  const est = x => [1, 2, 3, 4].filter(i => x['est' + i]).map(i => `<br><small class="nota"><b>Estação ${i}:</b> ${esc(x['est' + i])}</small>`).join('');
+  $('#ofTab').innerHTML = l.length ? l.map(x => `<tr><td>${esc(x.escola)}<br><small class="nota">${esc([x.segmento, x.disciplina].filter(Boolean).join(' · '))}</small></td><td class="r">${x.nota_atlas}</td><td class="r">${x.nota_jogos}</td>
+    <td><b>${esc(x.jogo)}</b>${x.ensinar ? '<br>' + esc(x.ensinar) : ''}${est(x)}</td><td>${esc(x.facil)}</td><td>${esc(x.aprender)}</td><td>${ins[x.inscrever] || ''}</td></tr>`).join('')
+    : '<tr><td colspan="7">Nenhuma resposta ainda.</td></tr>';
+  $('#ofCsv').onclick = () => {
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const cab = ['Data e hora', 'Escola', 'Segmento', 'Disciplina', 'Ajudou a conhecer o Atlas (1-5)', 'Ajudou a conhecer os jogos e o site (1-5)', 'Jogo que pretende usar', 'Para ensinar o quê', 'O que foi fácil, onde travou', 'O que quer aprender', 'Vai se inscrever', 'Estação 1', 'Estação 2', 'Estação 3', 'Estação 4'];
+    const linhas = [cab.map(q).join(';'), ...l.map(x => [x.criado ? new Date(x.criado.seconds * 1000).toLocaleString('pt-BR') : '', x.escola, x.segmento, x.disciplina, x.nota_atlas, x.nota_jogos, x.jogo, x.ensinar, x.facil, x.aprender, ins[x.inscrever] || '', x.est1, x.est2, x.est3, x.est4].map(q).join(';'))];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.join('\n')], {type: 'text/csv'})); a.download = 'oficina-' + c + '-respostas.csv'; a.click();
+  };
+}
+document.addEventListener('click', async e => {
+  const tr = e.target.closest('[data-of]'); if (!tr) return;
+  const c = tr.dataset.of;
+  if (e.target.closest('[data-ofqr]')) ofQr(c);
+  else if (e.target.closest('[data-ofver]')) { ofMostra(c); $('#ofResp').scrollIntoView({behavior: 'smooth'}); }
+  else { const b = e.target.closest('[data-ofab]'); if (!b) return;
+    try { await F.updateDoc(F.doc(db, 'oficinas', c), {aberta: b.dataset.ofab === '1'}); ofCarrega(); }
+    catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; } }
+});
+
 /* ---------- moderação: ranking geral ---------- */
 let rankAtual = JOGOS.find(j => j.geral);
 function selRank() {
@@ -379,6 +472,7 @@ async function carrega() {
 
     await profs();
     await fmInsc();
+    await ofCarrega();
     await rank();
     const rankSus = document.querySelectorAll('#rank .suspeito').length;
 

@@ -294,6 +294,35 @@ service cloud.firestore {
       allow update, delete: if equipe();
     }
  
+    // Mini oficina da formação: a equipe cria a oficina no painel (o código vai no QR code) e abre ou encerra a avaliação
+    match /oficinas/{cod} {
+      allow get: if true;
+      allow list, write: if equipe();
+    }
+    // Avaliações da mini oficina: anônimas, só enquanto a oficina está aberta; só a equipe lê
+    match /oficina_respostas/{id} {
+      allow read, update, delete: if equipe();
+      allow create: if request.resource.data.keys().hasOnly(['oficina','escola','segmento','disciplina','nota_atlas','nota_jogos','jogo','ensinar','facil','aprender','inscrever','est1','est2','est3','est4','criado'])
+        && request.resource.data.keys().hasAll(['oficina','escola','segmento','nota_atlas','nota_jogos','jogo','inscrever','criado'])
+        && request.resource.data.oficina is string && request.resource.data.oficina.size() <= 8
+        && get(/databases/$(database)/documents/oficinas/$(request.resource.data.oficina)).data.aberta == true
+        && request.resource.data.escola is string && request.resource.data.escola.size() >= 2 && request.resource.data.escola.size() <= 80
+        && request.resource.data.segmento is string && request.resource.data.segmento.size() <= 40
+        && request.resource.data.get('disciplina', '') is string && request.resource.data.get('disciplina', '').size() <= 60
+        && request.resource.data.nota_atlas is int && request.resource.data.nota_atlas >= 1 && request.resource.data.nota_atlas <= 5
+        && request.resource.data.nota_jogos is int && request.resource.data.nota_jogos >= 1 && request.resource.data.nota_jogos <= 5
+        && request.resource.data.jogo is string && request.resource.data.jogo.size() <= 40
+        && request.resource.data.inscrever in ['sim', 'nao', 'talvez']
+        && request.resource.data.get('ensinar', '') is string && request.resource.data.get('ensinar', '').size() <= 600
+        && request.resource.data.get('facil', '') is string && request.resource.data.get('facil', '').size() <= 600
+        && request.resource.data.get('aprender', '') is string && request.resource.data.get('aprender', '').size() <= 600
+        && request.resource.data.get('est1', '') is string && request.resource.data.get('est1', '').size() <= 600
+        && request.resource.data.get('est2', '') is string && request.resource.data.get('est2', '').size() <= 600
+        && request.resource.data.get('est3', '') is string && request.resource.data.get('est3', '').size() <= 600
+        && request.resource.data.get('est4', '') is string && request.resource.data.get('est4', '').size() <= 600
+        && request.resource.data.criado == request.time;
+    }
+
     // Professores: cada um pede o próprio acesso; a equipe aprova no painel
     match /professores/{uid} {
       allow get: if (request.auth != null && request.auth.uid == uid) || equipe();
