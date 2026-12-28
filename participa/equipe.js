@@ -1,5 +1,5 @@
 /* Participa, Macacu! — painel da equipe do Atlas (moderação, demandas, contatos, dados abertos) */
-import {fb, usuario, entrarGoogle, sair, ehEquipe, msgErro, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA, ico, carinha, logo} from './comum.js?v=2';
+import {fb, usuario, entrarGoogle, sair, ehEquipe, msgErro, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA, ico, carinha, logo} from './comum.js?v=3';
 
 $('#logo').innerHTML = logo();
 const E = $('#eq');

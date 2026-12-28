@@ -38,27 +38,18 @@ export async function usuario() {
   if (auth.currentUser) return auth.currentUser;
   return new Promise(ok => { const off = au.onAuthStateChanged(auth, u => { off(); ok(u); }); });
 }
-/* garante alguém conectado: visitante anônimo se ninguém entrou */
+/* garante alguém conectado com a conta Google (a mesma da tela Quem está jogando?); sem login anônimo */
 export async function garanteUsuario() {
-  const {au, auth} = await fb();
   const u = await usuario();
-  if (u) return u;
-  const r = await au.signInAnonymously(auth);
-  return r.user;
+  if (u && !u.isAnonymous) return u;
+  return entrarGoogle();
 }
-/* entrar com Google; se for visitante, tenta manter o mesmo usuário (os registros continuam dele) */
+/* entrar com Google */
 export async function entrarGoogle() {
   const {au, auth} = await fb();
   const prov = new au.GoogleAuthProvider();
   prov.setCustomParameters({prompt: 'select_account'});
-  const u = auth.currentUser;
-  if (u && u.isAnonymous) {
-    try { return (await au.linkWithPopup(u, prov)).user; }
-    catch (e) {
-      if (e && /credential-already-in-use|email-already-in-use/.test(e.code || '')) return (await au.signInWithPopup(auth, prov)).user;
-      throw e;
-    }
-  }
+  if (auth.currentUser && auth.currentUser.isAnonymous) await au.signOut(auth);
   return (await au.signInWithPopup(auth, prov)).user;
 }
 export async function sair() { const {au, auth} = await fb(); await au.signOut(auth); }
@@ -69,7 +60,8 @@ export function msgErro(e) {
   if (/popup-blocked/.test(c)) return 'O navegador bloqueou a janela de login. Permita janelas para este site e tente de novo.';
   if (/network/.test(c)) return 'Sem conexão com a internet.';
   if (/admin-restricted|operation-not-allowed/.test(c)) return 'Este tipo de acesso ainda não foi ativado no Firebase.';
-  if (/permission-denied/.test(c)) return 'Sem permissão para isso.';
+  if (/precisa-login/.test(c)) return 'Entre com a conta do Atlas para enviar.';
+  if (/permission-denied/.test(c)) return 'Sem permissão para isso. Confira se você entrou com a conta do Atlas.';
   return 'Não foi possível concluir agora. Tente de novo.';
 }
 
