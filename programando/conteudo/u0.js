@@ -25,7 +25,7 @@ CURSO.unidades.push({
       { t: "txt",
         aluno: "<p>Pense numa receita de bolo. Ela tem uma lista de passos: separe a farinha, misture com os ovos, leve ao forno. Quem segue a receita faz um passo de cada vez, na ordem.</p><p><b>Programar é escrever uma receita para o computador.</b> A diferença é que o computador não adivinha nada. Se a receita disser \"leve ao forno\" e esquecer de dizer por quanto tempo, ele não vai pensar \"ah, deve ser meia hora\". Ele vai fazer exatamente o que está escrito, nem mais, nem menos.</p>",
         prof: "<p>Um <b>programa</b> é uma sequência de instruções escritas numa linguagem que o computador consegue executar. Ao conjunto ordenado de passos que resolve um problema damos o nome de <b>algoritmo</b>. Receitas, roteiros e itinerários são algoritmos do cotidiano e servem como ponte para a ideia.</p><p>O ponto central para iniciantes é a <b>precisão</b>: o computador executa literalmente cada instrução, sem interpretar intenções. Muitos estudantes chegam com a ideia de que o computador \"sabe\" o que fazer. Desfazer essa ideia cedo ajuda a enfrentar os erros com mais tranquilidade.</p>" },
-      { t: "nota", tipo: "curio", x: { aluno: "<p>Todos os jogos do Atlas, do Onde fica? à Travessia, são feitos de instruções assim, só que muitas: a Travessia tem mais de duas mil linhas!</p>", prof: "<p>Para dimensionar: o site do Atlas tem cerca de 940 linhas de código, a Palavra do Atlas cerca de 410 e a Travessia de Macacu mais de 2.000, sem contar os arquivos de conteúdo.</p>" } },
+      { t: "nota", tipo: "curio", x: { aluno: "<p>Todos os jogos do Atlas, do Onde fica? à Travessia, são feitos de instruções assim, só que muitas: a Travessia tem mais de duas mil linhas!</p>", prof: "<p>Para dimensionar: o site do Atlas tem cerca de 940 linhas de código, o Palavras do Atlas cerca de 410 e a Travessia de Macacu mais de 2.000, sem contar os arquivos de conteúdo.</p>" } },
       { t: "h", x: "Guie a Lontrilha" },
       { t: "txt",
         aluno: "<p>A Lontrilha precisa chegar ao lugar laranja. Ela só entende quatro instruções: andar uma casa para o <b>Norte</b>, <b>Sul</b>, <b>Leste</b> ou <b>Oeste</b>. Monte o programa clicando nas direções e depois clique em <b>Executar</b>. Cuidado com o rio e com a mata!</p>",
@@ -66,7 +66,7 @@ CURSO.unidades.push({
       { t: "h", x: "Os endereços do Atlas" },
       { t: "tab", cab: ["Projeto", "Para abrir", "A pasta no GitHub"], linhas: [
         ["Site do Atlas", "atlasmacacu.github.io/site", "github.com/atlasmacacu/site"],
-        ["Palavra do Atlas", "atlasmacacu.github.io/palavras", "github.com/atlasmacacu/palavras"],
+        ["Palavras do Atlas", "atlasmacacu.github.io/palavras", "github.com/atlasmacacu/palavras"],
         ["Onde fica?", "atlasmacacu.github.io/ondefica", "github.com/atlasmacacu/ondefica"],
         ["Travessia de Macacu", "atlasmacacu.github.io/travessia", "github.com/atlasmacacu/travessia"]] },
       { t: "txt", aluno: "<p>Essas pastas são <b>públicas</b>: qualquer pessoa pode abrir e ler os arquivos. Muita gente aprende a programar assim, lendo o código de projetos de verdade.</p>",
@@ -135,7 +135,7 @@ button{background:#1d1d1b;color:#fff;border:0;padding:10px 16px;font-weight:800;
       { t: "cod", lang: "html", x: `<h1>Cachoeiras de Macacu</h1>\n<p>Um município com serras, rios e muita história.</p>` },
       { t: "txt", x: "<p><code>&lt;h1&gt;</code> é um título bem grande. <code>&lt;p&gt;</code> é um parágrafo.</p>" },
       { t: "pratica", id: "u0-p1", titulo: "Seu cartão do Atlas", xp: 25,
-        inst: { aluno: "<p>Este é um cartão parecido com os do jogo de palavras. Mude o texto dentro das etiquetas: escreva sobre o lugar onde você mora ou estuda.</p>", prof: "<p>O estudante altera o título e o texto de um cartão no estilo da Palavra do Atlas. O CSS é fornecido e pode ser apenas lido.</p>" },
+        inst: { aluno: "<p>Este é um cartão parecido com os do jogo de palavras. Mude o texto dentro das etiquetas: escreva sobre o lugar onde você mora ou estuda.</p>", prof: "<p>O estudante altera o título e o texto de um cartão no estilo do Palavras do Atlas. O CSS é fornecido e pode ser apenas lido.</p>" },
         arqs: {
           "index.html": `<div class="cartao">
   <span class="tema">Localidades</span>
@@ -216,7 +216,7 @@ mensagem.textContent = "Bem-vinda ao Atlas, " + nome + "! Vamos explorar " + lug
       { t: "h", x: "O Console do navegador" },
       { t: "txt",
         aluno: "<p>Fora deste curso, os erros aparecem num lugar escondido do navegador, o <b>Console</b>. Para abrir, aperte <b>F12</b> no computador e clique na aba <b>Console</b>. As mensagens vêm em inglês, mas você já sabe ler as principais!</p>",
-        prof: "<p>Nas ferramentas de desenvolvedor do navegador (F12), a aba <b>Console</b> exibe erros e mensagens. É também possível digitar comandos. Um exercício interessante: abrir a Palavra do Atlas, digitar <code>PALAVRAS.length</code> no Console e apertar Enter. O resultado (124) é o número de palavras do jogo. Consultas assim não alteram o jogo publicado.</p>" },
+        prof: "<p>Nas ferramentas de desenvolvedor do navegador (F12), a aba <b>Console</b> exibe erros e mensagens. É também possível digitar comandos. Um exercício interessante: abrir o Palavras do Atlas, digitar <code>PALAVRAS.length</code> no Console e apertar Enter. O resultado é o número de palavras do jogo (mais de 200). Consultas assim não alteram o jogo publicado.</p>" },
       { t: "quiz", q: "A mensagem diz: \"nomee is not defined\". O que provavelmente aconteceu?", ops: ["O nome foi escrito diferente de como foi criado", "O computador está com vírus", "Falta uma imagem na página"], certa: 0, exp: "\"is not defined\" quer dizer que o nome não existe. Quase sempre é um erro de digitação." },
       { t: "nota", tipo: "dica", titulo: "Pronto para a próxima unidade", x: { aluno: "<p>Você já sabe o que é programar, como um site chega até a tela, quais são as três linguagens e como consertar um erro. Na Unidade 1, você vai construir um site inteiro e colocá-lo na internet.</p>", prof: "<p>Concluída a unidade, os estudantes têm o vocabulário mínimo (instrução, arquivo, HTML, CSS, JavaScript, erro, linha) para a Unidade 1, que trabalha HTML e CSS em profundidade e termina com a publicação de um site.</p>" } }
     ] }

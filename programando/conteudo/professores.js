@@ -28,7 +28,7 @@ atlas: [
       ["Matemática", "Escala, distâncias e áreas nos mapas; leitura de gráficos e tabelas do Atlas."],
       ["Arte", "Identidade visual do Atlas: cores por capítulo, ilustrações e fotografia de paisagem."]
     ] },
-  { nome: "Palavra do Atlas", url: "https://atlasmacacu.github.io/palavras", cor: "verde",
+  { nome: "Palavras do Atlas", url: "https://atlasmacacu.github.io/palavras", cor: "verde",
     sobre: "Uma palavra secreta por dia, ligada a Cachoeiras de Macacu. As cores indicam letras certas, no lugar errado ou ausentes. Ao final, um cartão explica a palavra.",
     ideias: [
       ["Língua Portuguesa", "Ortografia, formação de palavras e vocabulário. A turma justifica cada palpite em voz alta."],
@@ -67,7 +67,7 @@ atlas: [
 /* propostas que vão além das lições */
 propostas: [
   { h: "Jogo de palavras da sua disciplina", quando: "depois da Unidade 2",
-    x: "Cada turma monta uma Palavra do Atlas com os termos de um conteúdo: verbos em inglês, elementos químicos, figuras geométricas, movimentos artísticos. As fichas viram material de revisão." },
+    x: "Cada turma monta o seu próprio Palavras do Atlas com os termos de um conteúdo: verbos em inglês, elementos químicos, figuras geométricas, movimentos artísticos. As fichas viram material de revisão." },
   { h: "Página da turma ou do projeto", quando: "depois da Unidade 1",
     x: "Uma página publicada com o trabalho da turma: resultados de uma feira de ciências, um glossário, entrevistas com moradores, a memória de uma festa da cidade." },
   { h: "Mapa das nossas histórias", quando: "Unidade 1 + site do Atlas",

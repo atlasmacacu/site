@@ -1,7 +1,7 @@
 /* Trilha das Esferas — Atlas Macacu
  * Jogo de combinar 3 peças pela trilha de Cachoeiras de Macacu.
  * Arquivos: fases.js (regiões e fases), jogo.js (este: tabuleiro, telas, progresso).
- * Cartões: usa os cartões da Palavra do Atlas (../palavras/js/palavras.js e ../palavras/img/).
+ * Cartões: usa os cartões do Palavras do Atlas (../palavras/js/palavras.js e ../palavras/img/).
  */
 (() => {
 'use strict';

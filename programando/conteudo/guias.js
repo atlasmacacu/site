@@ -464,12 +464,12 @@ window.GUIAS = {
 "u2-l1": {
   resumo: "Começa a programação propriamente dita. Variáveis e concatenação parecem simples, mas o espaço dentro das aspas e a diferença entre texto e número merecem atenção.",
   plano: [
-    ["5 min", "Abertura", "Jogue a Palavra do Atlas com a turma e pergunte: o que o jogo precisa lembrar enquanto a gente joga?"],
+    ["5 min", "Abertura", "Jogue o Palavras do Atlas com a turma e pergunte: o que o jogo precisa lembrar enquanto a gente joga?"],
     ["10 min", "Variáveis", "Use caixas de verdade com etiquetas (secreta, tentativas, linha) e papéis dentro."],
     ["20 min", "Prática", "Criar variáveis e escrever frases."],
     ["5 min", "Fechamento", "Pergunta rápida: o que é const e o que é let?"]
   ],
-  preparo: "<p>Duas ou três caixas de sapato com etiquetas para a analogia. Abra a Palavra do Atlas no projetor.</p>",
+  preparo: "<p>Duas ou três caixas de sapato com etiquetas para a analogia. Abra o Palavras do Atlas no projetor.</p>",
   erros: [
     ["as palavras ficam grudadas (Você tem6tentativas)", "O espaço precisa estar dentro das aspas: \"Você tem \" + ..."],
     ["coloca o número entre aspas", "Funciona na frase, mas deixa de ser número. Mostre que \"6\" + 1 dá 61."],

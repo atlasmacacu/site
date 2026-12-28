@@ -11,7 +11,7 @@ Jogo de corrida pelo município de Cachoeiras de Macacu, em 7 fases (mais uma fa
 - `js/jogo.js`: o jogo (desenho, controles, pontuação).
 - `js/config.js`: tamanho das fases, link do PDF e **Firebase** (ranking online).
 - `img/`: fotos do Atlas usadas na apresentação das fases e os personagens.
-- `firestore.rules`: regras do Firebase para **os três jogos** (Onde fica?, Palavra do Atlas e Travessia).
+- `firestore.rules`: regras do Firebase para **os três jogos** (Onde fica?, Palavras do Atlas e Travessia).
 
 ## Publicar no GitHub Pages
 1. Crie um repositório (por exemplo, `travessia-de-macacu`) e envie todo o conteúdo, com as pastas `css`, `js` e `img`.

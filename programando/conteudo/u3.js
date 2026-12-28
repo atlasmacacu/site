@@ -417,7 +417,7 @@ text { font-weight: 700; font-size: 16px; }` } },
                  prof: ["Interpretar uma estrutura de dados geográficos (lista de objetos)", "Criar elementos SVG com createElementNS e setAttribute", "Associar dados aos elementos com data-atributos"] },
     blocos: [
       { t: "h", x: "Um mapa guardado numa lista" },
-      { t: "txt", x: "<p>Ninguém escreveu à mão os 61 paths do mapa. Eles ficam guardados numa <b>lista de objetos</b>, como as fichas da Palavra do Atlas. Cada localidade tem um <b>id</b> (um número), um <b>nome</b> e a <b>forma</b> (o <code>d</code> do path). O JavaScript lê a lista e desenha tudo com um laço.</p>" },
+      { t: "txt", x: "<p>Ninguém escreveu à mão os 61 paths do mapa. Eles ficam guardados numa <b>lista de objetos</b>, como as fichas do Palavras do Atlas. Cada localidade tem um <b>id</b> (um número), um <b>nome</b> e a <b>forma</b> (o <code>d</code> do path). O JavaScript lê a lista e desenha tudo com um laço.</p>" },
       { t: "cod", lang: "js", rot: "mapa.js (como os dados são organizados)", x: `const MAPA = {
   largura: 1000,
   altura: 978,
@@ -432,7 +432,7 @@ text { font-weight: 700; font-size: 16px; }` } },
   ]
 };` },
       { t: "h", x: "Criar formas com JavaScript" },
-      { t: "txt", x: "<p>Na Palavra do Atlas, usamos <code>document.createElement(\"div\")</code>. Para o SVG é quase igual, mas com um detalhe: precisamos dizer que a forma é do SVG, usando o endereço do SVG, que chamamos de <code>NS</code>. Sem ele, o navegador cria a forma, mas não a desenha.</p>" },
+      { t: "txt", x: "<p>No Palavras do Atlas, usamos <code>document.createElement(\"div\")</code>. Para o SVG é quase igual, mas com um detalhe: precisamos dizer que a forma é do SVG, usando o endereço do SVG, que chamamos de <code>NS</code>. Sem ele, o navegador cria a forma, mas não a desenha.</p>" },
       { t: "cod", lang: "js", x: `const NS = "http://www.w3.org/2000/svg";
 const svg = document.querySelector("#mapa");
 
@@ -556,7 +556,7 @@ svg.addEventListener("click", function (evento) {
                  prof: ["Implementar o embaralhamento de Fisher-Yates", "Copiar listas com o operador de espalhamento", "Transformar e recortar listas com map e slice"] },
     blocos: [
       { t: "h", x: "O problema do sorteio" },
-      { t: "txt", x: "<p>Na Palavra do Atlas, sorteamos <b>uma</b> palavra com <code>Math.random</code>. No Onde fica?, são 10 rodadas, e seria chato a mesma localidade cair duas vezes. A solução é pensar como num baralho: <b>embaralhe tudo</b> e pegue as 10 cartas de cima.</p>" },
+      { t: "txt", x: "<p>No Palavras do Atlas, sorteamos <b>uma</b> palavra com <code>Math.random</code>. No Onde fica?, são 10 rodadas, e seria chato a mesma localidade cair duas vezes. A solução é pensar como num baralho: <b>embaralhe tudo</b> e pegue as 10 cartas de cima.</p>" },
       { t: "h", x: "Como embaralhar" },
       { t: "txt", x: "<p>Existe um jeito clássico, inventado por dois matemáticos, Fisher e Yates. Comece pela última carta e troque-a com uma carta sorteada entre ela e as de antes. Depois, faça o mesmo com a penúltima, e assim por diante, até a primeira.</p>" },
       { t: "cod", lang: "js", x: JS_EMBARALHAR },
@@ -593,7 +593,7 @@ li { font-weight: 700; padding: 2px 0; }` },
             ["Todas as posições recebem itens diferentes", () => { const ult = new Set(); for (let k = 0; k < 40; k++) ult.add(embaralhar([1, 2, 3, 4, 5])[4]); return ult.size >= 4; }],
             ["A página mostra 10 nomes", d => d.querySelectorAll("#sorteio li").length === 10],
             ["Os 10 nomes são diferentes e existem no mapa", d => { const t = [...d.querySelectorAll("#sorteio li")].map(li => li.textContent.trim()); return new Set(t).size === 10 && t.every(n => MAPA.localidades.some(l => l.nome === n)); }]
-          ], dica: "Copie o laço da lição para dentro da função. Para a lista na página, use um for...of com createElement(\"li\"), como na Palavra do Atlas." },
+          ], dica: "Copie o laço da lição para dentro da função. Para a lista na página, use um for...of com createElement(\"li\"), como no Palavras do Atlas." },
         solucao: { "jogo.js": JS_EMBARALHAR + `
 
 const nomes = MAPA.localidades.map(l => l.nome);

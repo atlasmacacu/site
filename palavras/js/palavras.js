@@ -1178,5 +1178,797 @@ window.PALAVRAS = [
   "imagem": "img/p85_3.jpg",
   "secao": "Apresentação",
   "link": "https://www.atlasmacacu.com.br/apresenta%C3%A7%C3%A3o"
+ },
+ {
+  "palavra": "INTEMPERISMO",
+  "tema": "Solos e clima",
+  "pagina": "60, 70",
+  "cartao": "Decomposição das rochas pela ação da água e do clima. Junto com a erosão, forma os solos na camada mais superficial da Litosfera.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "CALEDÔNIA",
+  "tema": "Geologia e relevo",
+  "pagina": "84",
+  "cartao": "O Pico da Caledônia, na divisa com Nova Friburgo, é o ponto mais alto do município, com 2.219 metros. Seu topo é de granito da Suíte Nova Friburgo.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "HORIZONTE",
+  "tema": "Solos e clima",
+  "pagina": "70",
+  "cartao": "Camada do solo. Os solos se organizam em horizontes (O, A, B, C e D), como um bolo, e os de cima são mais escuros por causa da matéria orgânica.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "MARIQUITA",
+  "tema": "Geologia e relevo",
+  "pagina": "84",
+  "cartao": "A Pedra da Mariquita separa nascentes de afluentes dos rios Macacu e Guapiaçu. É esculpida no granito da Suíte Cordeiro.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "PEDOLOGIA",
+  "tema": "Solos e clima",
+  "pagina": "70, 72",
+  "cartao": "Ciência que estuda os solos. Os pedólogos usam cortes de morro e cavam trincheiras para observar e mapear os seis tipos de solo do município.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "AQUÍFERO",
+  "tema": "Águas",
+  "pagina": "78",
+  "cartao": "Rocha capaz de guardar e fornecer água. No município há aquíferos nas fraturas das rochas da serra e nos sedimentos dos vales, onde ficam os poços das casas.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "PEDRA DO FARAÓ",
+  "tema": "Geologia e relevo",
+  "pagina": "84, 85",
+  "cartao": "Pico de 1.719 metros formado pelo gnaisse do Grupo São Fidélis, rocha de 630 a 615 milhões de anos, a mais antiga do município.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "CAMBISSOLO",
+  "tema": "Solos e clima",
+  "pagina": "72",
+  "cartao": "Solo jovem e pouco desenvolvido, com horizontes A, B e C. Fica nas áreas mais íngremes do município, perto de afloramentos de rocha.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "CAPITANIA",
+  "tema": "Nome e história",
+  "pagina": "17",
+  "cartao": "Principal divisão administrativa da colônia. A história da região sempre esteve ligada à capitania do Rio de Janeiro e a Portugal.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "ÁGUA MINERAL",
+  "tema": "Águas",
+  "pagina": "78, 94",
+  "cartao": "Água subterrânea especial e naturalmente potável. Cachoeiras de Macacu é o maior produtor de água mineral do estado do Rio de Janeiro.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "SÃO FIDÉLIS",
+  "tema": "Geologia e relevo",
+  "pagina": "84, 85",
+  "cartao": "Grupo de rochas metamórficas onde fica a maioria dos pontos geoturísticos do município. Formou-se no fechamento dos antigos oceanos, na união do Gondwana.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "LATOSSOLO",
+  "tema": "Solos e clima",
+  "pagina": "73",
+  "cartao": "Solo muito profundo, de mais de 4 metros, com baixa fertilidade natural e excelente drenagem. No município, é muito usado para pastagens.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "COMPANHIA DE JESUS",
+  "tema": "Nome e história",
+  "pagina": "17, 18",
+  "cartao": "Ordem de padres que recebeu uma sesmaria na região, criou a Fazenda da Papucaia e o aldeamento de São Barnabé, em 1579.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "PIRÂMIDE ETÁRIA",
+  "tema": "População e serviços",
+  "pagina": "93",
+  "cartao": "Gráfico da população por idade e sexo. A do município tem a base mais estreita e o topo mais largo: a população está ficando mais velha.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "MANANCIAL",
+  "tema": "Águas",
+  "pagina": "75",
+  "cartao": "Fonte de água para abastecer as cidades. Com boa qualidade nos trechos altos e médios, a bacia Guapi-Macacu é um manancial estratégico da região.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "CASSOROTIBA",
+  "tema": "Geologia e relevo",
+  "pagina": "55, 85",
+  "cartao": "Gnaisse formado nas colisões continentais do Gondwana. Os balneários Bertholdo Duarte, Faraó de Cima e Faraó de Baixo ficam sobre ele.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "ARGISSOLO",
+  "tema": "Solos e clima",
+  "pagina": "73",
+  "cartao": "Solo com muita argila no horizonte B, o que dificulta a circulação da água e aumenta a erosão. Fica a leste de Japuíba e de Papucaia.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "MANGUEZAL",
+  "tema": "Natureza",
+  "pagina": "75, 87",
+  "cartao": "Uma das formações da Mata Atlântica. As águas do Macacu chegam à Baía de Guanabara e alimentam o manguezal de Guapimirim.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "CARMELITAS",
+  "tema": "Nome e história",
+  "pagina": "18, 19",
+  "cartao": "Padres que receberam terras na região e criaram fazendas em Guapiaçu e em Papucaia. A capela da Fazenda do Carmo era carmelita.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "CEASA",
+  "tema": "Economia",
+  "pagina": "35",
+  "cartao": "Centro de distribuição do Rio de Janeiro para onde segue boa parte da produção agrícola do município.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "CONSTITUIÇÃO",
+  "tema": "População e serviços",
+  "pagina": "92",
+  "cartao": "Conjunto de leis aprovado em 1988. Estabelece direitos e deveres de todos, como o dever de proteger o meio ambiente e os patrimônios do município.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "IMUNANA",
+  "tema": "Águas",
+  "pagina": "75",
+  "cartao": "Canal construído na década de 1940 pelo DNOS. Ele desviou o curso natural do rio Macacu para a bacia do rio Guapimirim.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "CORDEIRO",
+  "tema": "Geologia e relevo",
+  "pagina": "84",
+  "cartao": "Nome da suíte de rochas que forma a Pedra da Mariquita, a Pedra do Focinho de Porco e o Pico do André, rochas de 615 a 540 milhões de anos.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "NEOSSOLO",
+  "tema": "Solos e clima",
+  "pagina": "73",
+  "cartao": "Solo em estágio inicial, sem horizonte B. O litólico fica nas encostas íngremes; o flúvico fica nos vales dos rios e pode ter boa fertilidade.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "MATA CILIAR",
+  "tema": "Natureza",
+  "pagina": "87",
+  "cartao": "Floresta da beira dos rios. Houve projetos de recuperação das matas ciliares do rio Macacu no Taboado e no Morro do Céu.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "ESTRADA REAL",
+  "tema": "Nome e história",
+  "pagina": "18",
+  "cartao": "Caminho oficial criado para controlar o ouro de Minas Gerais. Nele, as pessoas pagavam taxas e provavam que não levavam ouro contrabandeado.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "COMÉRCIO",
+  "tema": "Economia",
+  "pagina": "94",
+  "cartao": "Comércio e serviços privados geram 36% das riquezas do município. Muita gente trabalha nos núcleos urbanos da Sede, de Japuíba e de Papucaia.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "SANEAMENTO",
+  "tema": "População e serviços",
+  "pagina": "92, 104",
+  "cartao": "Coleta de lixo, água encanada e rede de esgoto. No município, quem cuida desses serviços é a autarquia municipal de água e esgoto, a AMAE.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "CACERIBU",
+  "tema": "Águas",
+  "pagina": "75",
+  "cartao": "Rio que era afluente do Macacu. Depois da construção do canal de Imunana, passou a ter a sua própria saída na Baía de Guanabara.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "SAMBÊ",
+  "tema": "Geologia e relevo",
+  "pagina": "75, 91",
+  "cartao": "Serra no leste do município, perto do Maciço Alcalino de Rio Bonito, onde correm nascentes do rio São João. Faz parte do Monumento Natural da Serra de Soarinho.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "PLANOSSOLO",
+  "tema": "Solos e clima",
+  "pagina": "74",
+  "cartao": "Solo de áreas planas, mal drenado. Alguns foram usados para extrair a areola, muito usada no emboço das paredes.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "ENDEMISMO",
+  "tema": "Natureza",
+  "pagina": "87",
+  "cartao": "Quando uma espécie só existe em um lugar. A Mata Atlântica tem alto grau de endemismo e é um dos pontos de maior biodiversidade do planeta.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "REGISTRO",
+  "tema": "Nome e história",
+  "pagina": "18",
+  "cartao": "Ponto de controle das Estradas Reais, onde se cobravam taxas. Havia dois na região, ambos às margens do rio Macacu.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "INDÚSTRIA",
+  "tema": "Economia",
+  "pagina": "94",
+  "cartao": "O município tem cerca de 100 indústrias, com destaque para alimentos, construção civil e bebidas. A maior fica no Setenta.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "ATENÇÃO PRIMÁRIA",
+  "tema": "População e serviços",
+  "pagina": "97",
+  "cartao": "Porta de entrada do SUS, com as equipes de Saúde da Família e as Unidades Básicas de Saúde, espalhadas perto de onde as pessoas vivem.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "SÃO JOÃO",
+  "tema": "Águas",
+  "pagina": "75",
+  "cartao": "Uma pequena área no leste do município fica no alto curso da bacia do rio São João. Suas nascentes são protegidas por unidades de conservação.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "SETE QUEDAS",
+  "tema": "Patrimônio",
+  "pagina": "85, 86",
+  "cartao": "Cachoeira que corre sobre os gnaisses do Grupo São Fidélis, as rochas mais antigas do município. É nela que termina o passeio do Lontrilha pela geodiversidade.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "MATACÃO",
+  "tema": "Geologia e relevo",
+  "pagina": "82",
+  "cartao": "Imenso bloco de rocha. Nas serras, os paredões rochosos se desplacam e os matacões caem no pé das encostas íngremes.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "GLEISSOLO",
+  "tema": "Solos e clima",
+  "pagina": "74",
+  "cartao": "Solo encharcado das áreas mais baixas, de cor acinzentada. Pode ser cultivado com plantas adaptadas ao excesso de água.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "BIODIVERSIDADE",
+  "tema": "Natureza",
+  "pagina": "87",
+  "cartao": "Variedade de seres vivos. A Mata Atlântica do município abriga invertebrados, peixes, anfíbios, répteis, aves, mamíferos, fungos e plantas.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "OURO",
+  "tema": "Nome e história",
+  "pagina": "18",
+  "cartao": "Encontrado em Minas Gerais por volta de 1695. Para controlar o seu contrabando, as autoridades criaram estradas oficiais e a vila de Santo Antônio de Sá.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "QUIABO",
+  "tema": "Economia",
+  "pagina": "95",
+  "cartao": "Mais de 130 produtores cultivam quiabo no município, segundo a tabela de produção agrícola do Atlas.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "HOSPITAL",
+  "tema": "População e serviços",
+  "pagina": "98",
+  "cartao": "O Hospital Municipal Dr. Celso Martins, na Sede, é o único do município, com urgência e emergência 24 horas e 80 leitos.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "RETIFICAÇÃO",
+  "tema": "Águas",
+  "pagina": "35, 87",
+  "cartao": "Obra que deixa reto o leito de um rio. A retificação dos rios Macacu e Guapiaçu ampliou as terras de cultivo em lugares como Quizanga e Ilha Vecchi.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "TERCEIRA DIMENSÃO",
+  "tema": "Patrimônio",
+  "pagina": "85",
+  "cartao": "Cachoeira do alto curso do rio Macacu, que corre sobre os gnaisses do Grupo São Fidélis. Faz parte do circuito das águas do município.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "DESLIZAMENTO",
+  "tema": "Geologia e relevo",
+  "pagina": "80, 82",
+  "cartao": "Movimento de massa nas encostas. Sem a floresta, os solos ficaram expostos às chuvas fortes do verão, e os deslizamentos ficaram mais frequentes.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "TERRA ROXA",
+  "tema": "Solos e clima",
+  "pagina": "72",
+  "cartao": "O solo mais famoso do Brasil, cujo nome oficial é Nitossolo Vermelho. O Atlas o cita ao apresentar a classificação brasileira dos solos.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "CAPOEIRA",
+  "tema": "Natureza",
+  "pagina": "87",
+  "cartao": "Mata em início de recuperação. Ainda há muitas queimadas em áreas de capoeira, e algumas delas estão virando pasto.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "SERTÃO",
+  "tema": "Nome e história",
+  "pagina": "19",
+  "cartao": "Os Sertões de Cantagalo eram a grande região entre Minas Gerais e o Rio de Janeiro, limitada ao sul pelo rio Macacu e ocupada por indígenas.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "ASSENTAMENTO",
+  "tema": "Rural e urbano",
+  "pagina": "34, 35",
+  "cartao": "Terra destinada a famílias de agricultores. O assentamento de São José da Boa Morte nasceu em 1981, depois da terceira ocupação da fazenda pelos lavradores.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "JILÓ",
+  "tema": "Economia",
+  "pagina": "35, 95",
+  "cartao": "Mais de 100 produtores cultivam jiló no município. Ele aparece entre as produções de destaque, ao lado de banana, milho verde e quiabo.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "ESCOLA RURAL",
+  "tema": "População e serviços",
+  "pagina": "100",
+  "cartao": "Escola menor, perto da comunidade, como a E.M. Engenheiro Elias Faraht, em São José da Boa Morte, e a E.M. Ernestina Ferreira Campos, no Guapiaçu.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "ASSOREAMENTO",
+  "tema": "Águas",
+  "pagina": "80",
+  "cartao": "Acúmulo de sedimentos no fundo dos rios. Com o desmatamento, os rios ficaram assoreados, e no fim do século XIX a navegação pelo Macacu entrou em colapso.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "POÇO DAS BRUXAS",
+  "tema": "Patrimônio",
+  "pagina": "85",
+  "cartao": "Poço do circuito das águas do alto Macacu. Corre sobre depósitos de encosta que cobrem as rochas metamórficas do Grupo São Fidélis.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "GEOTURISMO",
+  "tema": "Geologia e relevo",
+  "pagina": "84",
+  "cartao": "Turismo que mostra a geodiversidade. No município, começou em 2001, com uma placa do Projeto Caminhos Geológicos sobre a origem da Serra do Mar.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "CLIMA",
+  "tema": "Solos e clima",
+  "pagina": "68",
+  "cartao": "Resulta da interação entre a Atmosfera, a Hidrosfera e o relevo. No município, é predominantemente tropical, mais ameno no norte, por causa das altitudes.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "RESTINGA",
+  "tema": "Natureza",
+  "pagina": "87",
+  "cartao": "Uma das formações da Mata Atlântica, ao lado dos manguezais, das matas de baixada, da floresta ombrófila densa e dos campos de altitude.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "FEBRES",
+  "tema": "Nome e história",
+  "pagina": "20",
+  "cartao": "As febres de Macacu (malária, tifo, febre amarela e cólera) atingiam a vila de Santo Antônio de Sá, construída em terreno pantanoso, no século XIX.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "CINTURÃO VERDE",
+  "tema": "Rural e urbano",
+  "pagina": "35",
+  "cartao": "Plano de cercar a capital com áreas produtoras de alimentos. Por isso foram criados assentamentos agrícolas no município.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "INHAME",
+  "tema": "Economia",
+  "pagina": "95",
+  "cartao": "Cerca de 100 produtores cultivam inhame no município, segundo a tabela de produção agrícola do Atlas.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "TRANSPORTE",
+  "tema": "População e serviços",
+  "pagina": "100",
+  "cartao": "Com o fechamento de escolas rurais, o transporte escolar passou a fazer trajetos cada vez mais longos para levar os estudantes.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "INUNDAÇÃO",
+  "tema": "Águas",
+  "pagina": "82",
+  "cartao": "Os maiores riscos de inundação estão nas planícies da baixada. É justamente nas planícies dos rios Macacu e Guapiaçu que fica a maioria dos núcleos urbanos.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "TANQUE GRANDE",
+  "tema": "Patrimônio",
+  "pagina": "85",
+  "cartao": "Atrativo do vale do rio Guapiaçu, no mesmo circuito das águas da Prainha, da REGUA e da Cachoeira da Quizanga.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "GEODIVERSIDADE",
+  "tema": "Geologia e relevo",
+  "pagina": "51, 84",
+  "cartao": "Variedade de rochas, relevo, solos e águas de um lugar. O Atlas conta a geodiversidade do município com as mascotes dos geossistemas.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "SUBTROPICAL",
+  "tema": "Solos e clima",
+  "pagina": "68",
+  "cartao": "Domínio climático do norte do município, influenciado pela Serra dos Órgãos. Nas áreas mais altas, passa a ser subtropical frio.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "REGUA",
+  "tema": "Natureza",
+  "pagina": "80, 91",
+  "cartao": "Reserva Ecológica de Guapiaçu: ONG criada em 2001 que protege a Mata Atlântica na bacia do rio Guapiaçu, restaura habitats e reintroduz espécies.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "ITABORAÍ",
+  "tema": "Nome e história",
+  "pagina": "20",
+  "cartao": "Município criado em 1833 com uma das freguesias de Santo Antônio de Sá. Em 1875, a antiga vila passou para Itaboraí, onde estão as suas ruínas.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "ÊXODO RURAL",
+  "tema": "Rural e urbano",
+  "pagina": "35, 87",
+  "cartao": "Saída da população do campo para a cidade. Hoje, menos de 15% dos moradores do município vivem na área rural.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "MILHO VERDE",
+  "tema": "Economia",
+  "pagina": "35, 95",
+  "cartao": "Uma das culturas com mais produtores no município: são 156, o mesmo número da goiaba, segundo a tabela do Atlas.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "CIEP",
+  "tema": "População e serviços",
+  "pagina": "100",
+  "cartao": "Escolas construídas na década de 1990 às margens das rodovias, como o CIEP 353, em Papucaia, e o CIEP 140, na Sede.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "CORREDEIRA",
+  "tema": "Águas",
+  "pagina": "84, 85",
+  "cartao": "Trecho de rio com água rápida sobre as rochas. Junto com cachoeiras, poços, prainhas e tanques, mostra a riqueza das águas do município.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "SAPUCAIEIRA",
+  "tema": "Patrimônio",
+  "pagina": "85",
+  "cartao": "Atrativo do vale do rio Macacu, na baixada, no mesmo circuito das águas do Balneário da Boa Vista e do Parque da Cidade.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "MONTANHISMO",
+  "tema": "Geologia e relevo",
+  "pagina": "80",
+  "cartao": "O município é muito procurado para montanhismo, trekking e rapel, principalmente nas áreas preservadas das unidades de conservação.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "FEVEREIRO",
+  "tema": "Solos e clima",
+  "pagina": "68",
+  "cartao": "Na sede do município, é o mês mais quente, com média de 27 °C, e também o mais chuvoso, com cerca de 200 mm de chuva.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "PARAÍSO",
+  "tema": "Natureza",
+  "pagina": "91",
+  "cartao": "A Estação Ecológica do Paraíso foi a única unidade de conservação do município até o início dos anos 2000. Hoje sua área faz parte do Parque dos Três Picos.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "FARINHA",
+  "tema": "Nome e história",
+  "pagina": "19",
+  "cartao": "A farinha de mandioca das fazendas da região era levada ao Rio de Janeiro. Com ela e a aguardente, comerciantes compravam pessoas escravizadas na África.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "URBANIZAÇÃO",
+  "tema": "Rural e urbano",
+  "pagina": "35",
+  "cartao": "Crescimento da população urbana em relação à rural. No Brasil, ela se intensificou a partir da segunda metade do século XX.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "BATATA DOCE",
+  "tema": "Economia",
+  "pagina": "35, 95",
+  "cartao": "A produção de batata-doce do município está entre as maiores do estado do Rio de Janeiro.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "PRAÇA",
+  "tema": "População e serviços",
+  "pagina": "100",
+  "cartao": "As primeiras escolas do município ficavam ao redor das praças dos núcleos urbanos, como o Colégio Estadual Sol Nascente, em Papucaia.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "MARGEM",
+  "tema": "Águas",
+  "pagina": "91",
+  "cartao": "A APA da Bacia do Rio Macacu protege uma faixa de 150 metros nas margens dos rios Macacu e Guapiaçu e de 50 metros nas margens dos seus afluentes.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "IGREJA VELHA",
+  "tema": "Patrimônio",
+  "pagina": "19",
+  "cartao": "Nome popular da Igreja da Santíssima Trindade, perto de Papucaia, aberta em 1743. Hoje está em ruínas.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "SERRA DOS ÓRGÃOS",
+  "tema": "Geologia e relevo",
+  "pagina": "68, 80",
+  "cartao": "Serra no norte do município. Suas escarpas têm a floresta mais preservada e deixam as temperaturas mais amenas nas áreas altas.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "JULHO",
+  "tema": "Solos e clima",
+  "pagina": "68",
+  "cartao": "Na sede do município, é o mês mais frio, com temperatura média de 21 °C. No outono e no inverno, as chuvas diminuem bastante.",
+  "imagem": null,
+  "secao": "Patrimônios municipais",
+  "link": "https://www.atlasmacacu.com.br/patrim%C3%B4nios-municipais"
+ },
+ {
+  "palavra": "ICMS ECOLÓGICO",
+  "tema": "Natureza",
+  "pagina": "94",
+  "cartao": "Recurso que o município recebe por preservar o ambiente. Cachoeiras de Macacu é o primeiro colocado no ranking do ICMS Ecológico do estado do Rio de Janeiro.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "LEI ÁUREA",
+  "tema": "Nome e história",
+  "pagina": "33, 93",
+  "cartao": "Assinada em 1888, pôs fim à escravidão. Depois dela, muitos documentos foram queimados, e por isso não se sabe ao certo quantas pessoas foram escravizadas.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "LOTEAMENTO",
+  "tema": "Rural e urbano",
+  "pagina": "36",
+  "cartao": "Divisão de uma propriedade em lotes. Loteamentos como São Pedro e Recanto dos Pássaros ajudaram a expandir os núcleos urbanos do município.",
+  "imagem": null,
+  "secao": "História",
+  "link": "https://www.atlasmacacu.com.br/hist%C3%B3ria"
+ },
+ {
+  "palavra": "PECUÁRIA",
+  "tema": "Economia",
+  "pagina": "95",
+  "cartao": "Criação de gado. O município tem um rebanho de corte de mais de 19 mil cabeças e também produz leite.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
+ },
+ {
+  "palavra": "LIXÃO",
+  "tema": "População e serviços",
+  "pagina": "104",
+  "cartao": "Depósito de lixo a céu aberto e sem controle. O lixo do município já foi para lixões no Morro do Céu e em Areia Branca, em Japuíba.",
+  "imagem": null,
+  "secao": "Formação sócio-espacial",
+  "link": "https://www.atlasmacacu.com.br/forma%C3%A7%C3%B5es-s%C3%B3cio-espaciais"
  }
 ];

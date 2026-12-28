@@ -8,7 +8,7 @@ Jogo de combinar 3 peças iguais, no estilo Candy Crush, pela trilha de Cachoeir
 - **120 fases em 8 regiões**, cada uma com um desafio novo: São José da Boa Morte (lavouras), Papucaia (lixo), Japuíba (mudas), Rio Macacu (lama), Guapiaçu (águas), Sede e Boca do Mato (fogo), Serra do Mar (rochas) e Três Picos (tudo junto).
 - **Expedição sem fim:** depois da fase 120, fases novas para sempre.
 - **Desafio do dia:** uma fase por dia, igual para todo mundo; dá cartão, impulsos e conta os dias seguidos.
-- **Álbum do Atlas:** cada fase vencida pela primeira vez dá um cartão (os 124 cartões da Palavra do Atlas, com texto e página do Atlas).
+- **Álbum do Atlas:** cada fase vencida pela primeira vez dá um cartão (os cartões do Palavras do Atlas, com texto e página do Atlas).
 - **Impulsos:** Pá, Mão da Lontrilha (troca livre) e Mochila (+5 jogadas). Ganhos com 3 estrelas, regiões completas, Desafio do dia e Baú de estrelas (a cada 15 estrelas).
 - **Progresso:** fica no aparelho; com login ("Quem está jogando?") também fica na conta (campo `trilha` em `contas/{uid}`), então continua em outro tablet com a mesma conta.
 - **Ranking geral:** soma dos recordes de todas as fases (pontos ÷ 10), coleção `recordes_trilha`.

@@ -2,7 +2,7 @@
  *
  * As fases são geradas por uma "semente": a fase 37 é sempre igual para todo mundo.
  * Para mudar textos das regiões, edite REGIOES. Os fatos citados vêm dos cartões
- * da Palavra do Atlas (texto oficial do Atlas Macacu, com a página).
+ * do Palavras do Atlas (texto oficial do Atlas Macacu, com a página).
  */
 window.TRILHA = (() => {
   // Peças: 0 gota (Hidrosfera) 1 pedrinha (Litosfera) 2 folha (Mata Atlântica)

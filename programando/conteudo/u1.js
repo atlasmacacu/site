@@ -447,7 +447,7 @@ nav a { color: #1d1d1b; font-weight: 700; text-decoration: none; }
 
 <div class="atalhos">
   <div class="atalho"><b>Onde fica?</b><br>Ache as localidades no mapa</div>
-  <div class="atalho"><b>Palavra do Atlas</b><br>Uma palavra por dia</div>
+  <div class="atalho"><b>Palavras do Atlas</b><br>Uma palavra por dia</div>
   <div class="atalho"><b>Travessia</b><br>Corra pelo município</div>
 </div>` },
         edit: ["estilo.css"],
@@ -738,7 +738,7 @@ footer { padding: 12px 20px; border-top: 3px solid var(--principal); }` } },
       { t: "meucod", pid: "u1-p9", arqs: { "index.html": "<!-- Faça o projeto da lição 9 primeiro -->", "estilo.css": "/* Faça o projeto da lição 9 primeiro */" } },
       { t: "nota", tipo: "dica", titulo: "Se algo der errado", x: "<ul><li><b>Aparece \"404\":</b> espere mais alguns minutos e confira se o arquivo se chama exatamente <code>index.html</code>, tudo em minúsculas.</li><li><b>A página aparece sem cores:</b> o nome no <code>&lt;link href=\"estilo.css\"&gt;</code> precisa ser igual ao nome do arquivo no GitHub.</li><li><b>A imagem não aparece:</b> confira se a pasta e o nome no <code>src</code> são iguais aos do GitHub, inclusive maiúsculas.</li></ul>" },
       { t: "conf", id: "u1-publicou", x: "Publiquei a minha página no GitHub Pages", xp: 40 },
-      { t: "nota", tipo: "curio", titulo: "E agora?", x: { aluno: "<p>Você construiu e publicou um site, do mesmo jeito que o site do Atlas. Na próxima unidade começam os <b>jogos</b>: você vai aprender JavaScript construindo um jogo parecido com a Palavra do Atlas.</p>", prof: "<p>Com a unidade concluída, os estudantes dominam a base de HTML e CSS usada em todos os projetos do Atlas. As unidades seguintes introduzem JavaScript a partir da construção dos jogos, do mais simples (Palavra do Atlas) ao mais complexo.</p>" } }
+      { t: "nota", tipo: "curio", titulo: "E agora?", x: { aluno: "<p>Você construiu e publicou um site, do mesmo jeito que o site do Atlas. Na próxima unidade começam os <b>jogos</b>: você vai aprender JavaScript construindo um jogo parecido com o Palavras do Atlas.</p>", prof: "<p>Com a unidade concluída, os estudantes dominam a base de HTML e CSS usada em todos os projetos do Atlas. As unidades seguintes introduzem JavaScript a partir da construção dos jogos, do mais simples (Palavras do Atlas) ao mais complexo.</p>" } }
     ] }
   ]
 });
