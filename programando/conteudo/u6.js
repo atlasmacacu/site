@@ -11,7 +11,7 @@ CURSO.unidades.push({
   licoes: [
 
   /* ------------------------------------------------------------------ */
-  { id: "u6-l1", titulo: "As pastas de um projeto de verdade", minutos: 25,
+  { id: "u6-l1", titulo: "As pastas de um projeto de verdade", minutos: 15,
     resumo: { aluno: "Veja como o site e os jogos do Atlas estão organizados em pastas e arquivos.", prof: "Estrutura de diretórios, separação de responsabilidades (estrutura, visual, comportamento, dados) e caminhos relativos." },
     blocos: [
       { t: "txt", x: { aluno: "<p>Nas práticas do curso, tudo cabia em três caixinhas: HTML, CSS e JavaScript. Um projeto de verdade tem muito mais arquivos, mas segue a <b>mesma ideia</b>: cada tipo de coisa fica no seu lugar. O site do Atlas inteiro é uma pasta. Dentro dela, cada jogo é outra pasta.</p>", prof: "<p>O site do Atlas é estático: só arquivos HTML, CSS, JS, imagens e dados, sem servidor próprio rodando programa. Cada jogo é uma subpasta independente, o que permite publicar, testar e consertar um sem quebrar os outros.</p>" } },
@@ -41,7 +41,7 @@ CURSO.unidades.push({
   },
 
   /* ------------------------------------------------------------------ */
-  { id: "u6-l2", titulo: "De onde vêm os mapas", minutos: 30,
+  { id: "u6-l2", titulo: "De onde vêm os mapas", minutos: 15,
     resumo: { aluno: "Entenda como um mapa feito por geógrafos vira um desenho que o jogo entende.", prof: "Dados vetoriais (shapefile, GeoJSON) convertidos em caminhos SVG; dados matriciais (modelo digital de elevação) guardados como imagem." },
     blocos: [
       { t: "txt", x: { aluno: "<p>Os mapas dos jogos não foram desenhados à mão, ponto por ponto. Eles vêm de <b>dados geográficos</b> de verdade, os mesmos que geógrafos usam em programas de mapas. O trabalho foi transformar esses dados num formato que o navegador entende.</p>", prof: "<p>Os jogos usam bases oficiais e do próprio Atlas: limites do IBGE, shapefiles de localidades e de escolas cedidos pela prefeitura e pelo Estado, rede hidrográfica, uso e cobertura do solo de 2019 (UERJ/FFP) e curvas de nível do IBGE (base RJ25).</p>" } },
@@ -69,7 +69,7 @@ CURSO.unidades.push({
   },
 
   /* ------------------------------------------------------------------ */
-  { id: "u6-l3", titulo: "O ranking on-line e as regras", minutos: 30,
+  { id: "u6-l3", titulo: "O ranking on-line e as regras", minutos: 15,
     resumo: { aluno: "Descubra como as partidas de todo mundo ficam guardadas num só lugar e como o ranking se protege de trapaça.", prof: "Banco de dados na nuvem (Firebase/Firestore), coleções e documentos, leitura e escrita, regras de segurança." },
     blocos: [
       { t: "txt", x: { aluno: "<p>Na Unidade 3, o recorde ficava no <b>localStorage</b>: só no seu navegador. O ranking dos jogos do Atlas mostra partidas de alunos de várias escolas. Para isso, as partidas vão para um <b>banco de dados na internet</b>, um lugar onde todos os aparelhos conseguem escrever e ler. O Atlas usa um serviço gratuito do Google chamado <b>Firebase</b>.</p>", prof: "<p>O Firestore guarda documentos (objetos parecidos com JSON) dentro de coleções. Cada jogo tem a sua: <code>ranking_localidades</code>, <code>ranking_palavras</code>, <code>ranking_expedicao</code>… O código do jogo usa a biblioteca do Firebase para criar documentos e para buscar os melhores resultados.</p>" } },
@@ -110,7 +110,7 @@ allow update: if false;`, legenda: "Trecho simplificado das regras do Onde fica?
   },
 
   /* ------------------------------------------------------------------ */
-  { id: "u6-l4", titulo: "O site que a equipe muda pela planilha", minutos: 25,
+  { id: "u6-l4", titulo: "O site que a equipe muda pela planilha", minutos: 15,
     resumo: { aluno: "Veja como a equipe do Atlas muda notícias, eventos e mapas do site sem mexer no código.", prof: "Separação entre conteúdo e código; planilha Google publicada como CSV; arquivo de reserva em JSON." },
     blocos: [
       { t: "txt", x: { aluno: "<p>Nem todo mundo da equipe do Atlas programa. Mesmo assim, qualquer pessoa da equipe consegue colocar uma notícia nova no site. O segredo: o <b>conteúdo</b> fica numa planilha Google, e o <b>código</b> só lê essa planilha e monta a página.</p>", prof: "<p>Cada aba da planilha (mapas, notícias, eventos, jogos, equipe, menu…) é publicada na web como CSV. O <code>site.js</code> baixa esse CSV a cada visita, transforma cada linha num objeto e monta a página. Se a planilha falhar, o site usa a cópia guardada em <code>data/*.json</code>.</p>" } },
@@ -126,7 +126,7 @@ allow update: if false;`, legenda: "Trecho simplificado das regras do Onde fica?
   },
 
   /* ------------------------------------------------------------------ */
-  { id: "u6-l5", titulo: "GitHub: o histórico de tudo", minutos: 25,
+  { id: "u6-l5", titulo: "GitHub: o histórico de tudo", minutos: 15,
     resumo: { aluno: "Entenda como o GitHub guarda cada mudança dos jogos e como o site chega ao endereço atlasmacacu.com.br.", prof: "Versionamento (commits, histórico, voltar atrás), hospedagem no GitHub Pages, domínio próprio e aplicativo instalável (PWA)." },
     blocos: [
       { t: "txt", x: { aluno: "<p>Na Unidade 1, você publicou uma página no GitHub Pages. O site do Atlas é publicado do mesmo jeito. A diferença é que o GitHub também guarda o <b>histórico</b>: cada vez que alguém muda algo, fica registrado o que mudou, quando e por quê. Cada registro se chama <b>commit</b>.</p>", prof: "<p>O repositório do site tem dezenas de commits, cada um com uma mensagem descrevendo a mudança. Se uma mudança quebrar um jogo, dá para comparar com a versão anterior ou voltar atrás. O GitHub Pages publica o site, e o domínio atlasmacacu.com.br aponta para ele.</p>" } },
@@ -151,7 +151,7 @@ allow update: if false;`, legenda: "Trecho simplificado das regras do Onde fica?
   },
 
   /* ------------------------------------------------------------------ */
-  { id: "u6-l6", titulo: "Programar com inteligência artificial", minutos: 30,
+  { id: "u6-l6", titulo: "Programar com inteligência artificial", minutos: 15,
     resumo: { aluno: "Saiba como a inteligência artificial ajudou a fazer os jogos e por que quem decide é sempre uma pessoa.", prof: "Uso responsável de IA generativa na programação: autoria, verificação, dados reais, testes e o papel do conhecimento de quem pede." },
     blocos: [
       { t: "txt", x: { aluno: "<p>Muitos jogos do Atlas foram feitos com a ajuda de uma <b>inteligência artificial</b> que escreve código. Então para que aprender a programar? Porque a IA escreve muito rápido, mas <b>quem sabe o que o jogo precisa é você</b>. E só quem entende o código consegue perceber quando a IA errou.</p>", prof: "<p>Os jogos do Atlas foram desenvolvidos em parceria entre o professor e uma IA. As decisões pedagógicas, a escolha dos dados, a revisão dos textos e os testes com as turmas foram humanos. O curso existe justamente para que estudantes e professores consigam ler, conferir e modificar o que foi produzido.</p>" } },
@@ -177,7 +177,7 @@ allow update: if false;`, legenda: "Trecho simplificado das regras do Onde fica?
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u6-l7", titulo: "Fora da plataforma: um editor de verdade", minutos: 40,
+  { id: "u6-l7", titulo: "Fora da plataforma: um editor de verdade", minutos: 15,
     resumo: { aluno: "Monte um projeto com pastas e arquivos num editor de verdade, abra no navegador e publique.", prof: "Transição do editor guiado para o ambiente real: VS Code (computador) ou github.dev (tablet), estrutura de pastas, abrir o index.html no navegador, ciclo editar-salvar-recarregar e publicação no GitHub Pages." },
     blocos: [
       { t: "txt", x: { aluno: "<p>Até aqui, você programou dentro do curso, com o código e o resultado lado a lado e a correção automática. Quem faz ferramentas de verdade trabalha num <b>editor de código</b>, com uma pasta para o projeto e um arquivo para cada parte. É o que a equipe do Atlas faz. Agora é a sua vez.</p>", prof: "<p>Esta lição tira a rede de proteção. O objetivo é que o estudante consiga, sozinho, criar a pasta do projeto, escrever os três arquivos, abrir no navegador e publicar. Reserve tempo de laboratório: a primeira vez costuma travar em detalhes (extensão .txt escondida, arquivo salvo fora da pasta).</p>" } },
@@ -198,7 +198,7 @@ allow update: if false;`, legenda: "Trecho simplificado das regras do Onde fica?
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u6-l8", titulo: "Achar erros: Console e Inspecionar", minutos: 40,
+  { id: "u6-l8", titulo: "Achar erros: Console e Inspecionar", minutos: 35,
     resumo: { aluno: "Use o Console e o Inspecionar do navegador para descobrir onde o código quebrou.", prof: "Depuração sem correção automática: ler mensagens de erro (ReferenceError, TypeError), número da linha, console.log para conferir valores, inspecionar elementos e CSS." },
     blocos: [
       { t: "txt", x: { aluno: "<p>Fora do curso, ninguém avisa \"teste 3 falhou\". Quem avisa é o próprio navegador. Aperte <b>F12</b> (ou clique com o botão direito na página e escolha <b>Inspecionar</b>). Na aba <b>Console</b> aparecem os erros em vermelho, com o arquivo e o número da linha. Na aba <b>Elementos</b>, você vê o HTML da página e o CSS de cada parte.</p>", prof: "<p>Ensinar a ler a mensagem de erro é o passo mais importante para a autonomia. Peça que a turma leia a mensagem em voz alta e diga o que ela significa antes de mexer no código.</p>" } },

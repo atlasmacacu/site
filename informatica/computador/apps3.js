@@ -70,7 +70,8 @@ const SECOES = [
   ["acess", "Acessibilidade", "Texto, lupa, contraste, narrador"],
   ["priv", "Privacidade e segurança", "Permissões dos aplicativos"],
   ["disp", "Bluetooth e dispositivos", "Impressoras"],
-  ["update", "Windows Update", "Atualizações"]
+  ["update", "Windows Update", "Atualizações"],
+  ["sobre", "Sobre", "Hardware e sistema deste computador"]
 ];
 let JC = null;
 function abrirConfig(sec) {
@@ -100,6 +101,15 @@ function pagina(sec) {
   if (sec === "priv") return `<h2>${tit}</h2><p class="cfg-sub">Cada aplicativo só deve ter as permissões de que precisa.</p>${APPS_PRIV.map(([id, n]) => `<h3>${n}</h3>${[["localizacao", "Localização"], ["camera", "Câmera"], ["microfone", "Microfone"]].map(([p, pn]) => tog(`perm.${id}.${p}`, C.perm[id][p], pn)).join("")}`).join("")}`;
   if (sec === "disp") return `<h2>${tit}</h2><h3>Impressoras</h3>${C.impressoras.map(p => `<div class="cfg-linha"><div><b>${esc(p)}</b><small>${C.padrao === p ? "Padrão" : "Pronta"}</small></div>${C.padrao === p ? "" : `<button data-pad="${esc(p)}">Definir como padrão</button>`}</div>`).join("")}`;
   if (sec === "update") return `<h2>${tit}</h2><div class="cfg-linha"><div><b>${C.atualizado ? "Você está em dia" : "Há atualizações disponíveis"}</b><small>${C.atualizado ? "Última verificação: agora" : "Atualizações de segurança corrigem falhas que golpistas poderiam usar"}</small></div><button data-a="update" ${C.atualizado ? "disabled" : ""}>${C.atualizado ? "Atualizado" : "Baixar e instalar"}</button></div><div class="cfg-barra" id="up-barra" hidden><i></i></div>`;
+  if (sec === "sobre") return `<h2>${tit}</h2><p class="cfg-sub">As peças (hardware) e o sistema (software) deste computador.</p>
+    <h3>Hardware</h3>
+    <div class="cfg-linha"><div><b>Processador</b><small>O \"cérebro\" que faz as contas</small></div><span>4 núcleos, 2,4 GHz</span></div>
+    <div class="cfg-linha"><div><b>Memória RAM</b><small>Guarda o que está aberto agora; apaga ao desligar</small></div><span>8 GB</span></div>
+    <div class="cfg-linha"><div><b>Armazenamento (SSD)</b><small>Guarda os arquivos mesmo desligado</small></div><span>128 GB (38 GB usados)</span></div>
+    <div class="cfg-linha"><div><b>Placa de vídeo</b><small>Desenha as imagens na tela</small></div><span>Integrada ao processador</span></div>
+    <h3>Software</h3>
+    <div class="cfg-linha"><div><b>Sistema operacional</b><small>O programa principal, que faz o computador funcionar</small></div><span>Windows 11 (de treino)</span></div>
+    <div class="cfg-linha"><div><b>Aplicativos instalados</b><small>Programas para tarefas: navegador, editor de texto, planilhas...</small></div><span>12</span></div>`;
   return "";
 }
 function redesenharCfg() {

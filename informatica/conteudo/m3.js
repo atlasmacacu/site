@@ -18,12 +18,13 @@ CURSO.unidades.push({
     blocos: [
       { t: "ilus", svg: ILUS.teclado, leg: "Teclado ABNT2: as teclas coloridas são as que você mais vai usar." },
       { t: "txt", x: T("<p>As letras não estão em ordem alfabética: elas seguem uma ordem antiga, das máquinas de escrever, que começa com <b>Q W E R T Y</b>. Em cima ficam os números. Nas pontas ficam as teclas especiais: <b>Enter</b> (pula linha ou confirma), <b>Backspace</b> (apaga), <b>Shift</b> (maiúscula), e embaixo a <b>barra de espaço</b>.</p><p>Onde você vai escrever aparece um risquinho piscando: é o <b>cursor</b>. Tudo o que você digita entra onde o cursor está.</p>", "<p>As letras do teclado não estão na ordem do ABC. Procure com calma! O risquinho que pisca mostra onde a letra vai aparecer.</p>") },
+      { t: "txt", trilha: ["jovens", "prof"], x: T("<p><b>Por que as letras são fora de ordem?</b> O desenho do teclado, chamado QWERTY por causa das primeiras letras, vem das máquinas de escrever do século XIX. O teclado brasileiro se chama <b>ABNT2</b> e tem a tecla Ç e as teclas de acento. As teclas F e J têm um risquinho em relevo: é onde ficam os dedos indicadores, para digitar sem olhar.</p>", "") },
       { t: "sim", id: "sim-letras", missao: "letras", titulo: "Missão: primeiras palavras", xp: 20 },
       { t: "nota", tipo: "dica", x: "<p>Para ganhar velocidade, apoie os dedos indicadores nas teclas F e J. Elas têm um risquinho em relevo, para você achar sem olhar.</p>" },
       { t: "nota", tipo: "prof", x: "<p>Jogos de digitação com nomes de localidades e rios de Cachoeiras de Macacu (as do Atlas impresso) juntam treino de teclado e conhecimento do município. Uma dupla dita, a outra digita, e depois trocam.</p>" },
       { t: "quiz", q: "O que é o cursor?", ops: ["O risquinho que pisca e mostra onde o texto vai entrar", "A setinha do mouse que anda pela tela", "A tecla que apaga a letra anterior"], certa: 0, exp: "O cursor de texto é o risquinho piscando. A setinha é do mouse." }
     ] },
-  { id: "m3-l2", titulo: "Maiúsculas, acentos e símbolos", minutos: 25,
+  { id: "m3-l2", titulo: "Maiúsculas, acentos e símbolos", minutos: 20,
     resumo: T("Shift, Caps Lock, as teclas de acento e a arroba.", "Letras maiúsculas e acentos."),
     objetivos: ["Fazer letras maiúsculas com Shift", "Escrever palavras com acento e til", "Achar símbolos como @"],
     blocos: [
@@ -38,11 +39,12 @@ CURSO.unidades.push({
     objetivos: ["Mover o cursor para o lugar certo", "Apagar com Backspace e Delete", "Pular linha com Enter e salvar"],
     blocos: [
       { t: "txt", x: T("<p>Para corrigir, primeiro coloque o cursor no lugar certo: clique (ou toque) no ponto do texto, ou use as setas do teclado. Depois:</p><ul><li><b>Backspace</b> (⌫) apaga a letra que está <b>antes</b> do cursor;</li><li><b>Delete</b> apaga a letra que está <b>depois</b> do cursor;</li><li><b>Enter</b> pula para a linha de baixo;</li><li>a <b>barra de espaço</b> separa as palavras.</li></ul>", "<p>Coloque o risquinho onde está o erro. A tecla Apagar tira a letra de trás. Enter pula linha.</p>") },
+      { t: "txt", trilha: ["jovens", "prof"], x: T("<p><b>Backspace e Delete</b> apagam em direções diferentes: o Backspace apaga o que está antes do cursor (à esquerda); o Delete apaga o que está depois (à direita). O <b>cursor</b> é o tracinho que pisca e mostra onde o texto vai entrar; para mudá-lo de lugar, clique no ponto desejado ou use as setas. O Enter começa um novo parágrafo; o espaço separa as palavras, e não deve ser usado para alinhar o texto.</p>", "") },
       { t: "sim", id: "sim-editar", missao: "editar", titulo: "Missão: corrigir o recado", xp: 25 },
       { t: "nota", tipo: "dica", x: "<p>Salvou e mudou de ideia? Pode abrir o arquivo de novo, corrigir e salvar outra vez. O arquivo guarda sempre a última versão salva.</p>" },
       { t: "quiz", q: "O cursor está logo depois da palavra <b>dai</b>. Qual tecla apaga o <b>i</b>?", ops: ["Backspace", "Delete", "Enter"], certa: 0, exp: "Backspace apaga o que está antes do cursor." }
     ] },
-  { id: "m3-l4", titulo: "Atalhos: copiar, colar e desfazer", minutos: 20,
+  { id: "m3-l4", titulo: "Atalhos: copiar, colar e desfazer", minutos: 25,
     resumo: T("Ctrl + A, C, V e Z: os atalhos que todo mundo usa.", "Copie e cole um texto."),
     objetivos: ["Selecionar texto", "Copiar e colar", "Desfazer um erro"],
     blocos: [

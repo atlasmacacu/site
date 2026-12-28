@@ -1,144 +1,123 @@
-/* Os jogos e as ferramentas do Atlas na sala de aula: uma ficha por jogo, com atividades em várias disciplinas
-   que combinam o Atlas impresso, o Atlas digital (site) e o jogo. Aberto a todos os cursistas. */
+/* Os jogos na sala de aula: uma ficha por jogo, com atividades interdisciplinares.
+   Cada atividade parte de uma pergunta, passa pelo Atlas impresso, pelo site e pelo jogo, e termina num produto.
+   As disciplinas aparecem como etiquetas: a mesma atividade serve a vários componentes. Aberto a todos os cursistas. */
 (function () {
 const S = "https://atlasmacacu.com.br/";
+const at = (titulo, pergunta, livro, site, jogo, depois, comp, seg, tempo) => ({ titulo, pergunta, livro, site, jogo, depois, comp, seg, tempo });
 window.JOGOS_GUIA = {
-  intro: "<p>Cada ficha traz o que o jogo ensina, quanto tempo leva e atividades para várias disciplinas. Todas seguem o mesmo caminho: <b>o Atlas impresso</b> abre a pergunta, <b>o site</b> (mapas, capítulos em PDF, Patrimônios) amplia, e <b>o jogo</b> coloca a turma para usar o que leu. Depois, volte ao livro para registrar.</p><p>Os jogos funcionam no navegador do computador, do tablet e do celular, sem instalar nada. Onde a internet for fraca, toda atividade tem uma parte que se faz só com o livro.</p>",
-  passos: [["Antes", "Uma pergunta com o Atlas impresso aberto"], ["Durante", "O jogo, em duplas ou grupos; o professor observa e anota"], ["Depois", "De volta ao livro e ao site: conferir, discutir, registrar"]],
+  intro: "<p>Cada ficha traz o que o jogo pede, o que ele ensina e atividades que juntam <b>o Atlas impresso</b>, <b>o site</b> e <b>o jogo</b>. As atividades partem de uma pergunta e terminam num produto da turma. As disciplinas aparecem como etiquetas, porque a mesma atividade costuma servir a várias: escolha a que faz sentido para você e convide colegas de outras áreas.</p><p>Os jogos funcionam no navegador do computador, do tablet e do celular. Toda atividade tem uma parte que se faz só com o livro, para os dias sem internet.</p>",
+  passos: [["Pergunta", "Um problema ou uma curiosidade do lugar"], ["Livro", "Leitura e investigação no Atlas impresso"], ["Site", "Ampliar: mapas, fotos, dados"], ["Jogo", "Usar, testar, errar e acertar"], ["Produto", "Voltar ao livro, discutir e criar algo"]],
   jogos: [
   { id: "ondefica", nome: "Onde fica?", url: S + "ondefica/", img: "img/jogos/onde-fica.webp", cor: "azul",
     sobre: "Recebe-se o nome de um lugar e uma dica, e é preciso clicar nele no mapa. São 10 rodadas, com cronômetro e ranking, em quatro escalas: localidades de Cachoeiras de Macacu, municípios do RJ, estados do Brasil e países do mundo.",
-    ensina: "Localização, escalas geográficas, leitura de mapa, vocabulário de lugares", tempo: "10 a 20 min", seg: "Do 3º ano ao Ensino Médio e EJA",
+    ensina: "Localização, escalas geográficas, leitura de mapa, nomes de lugares", tempo: "10 a 20 min por partida",
     atlas: "Localizando nosso município (p. 14 e 15) e mapa de localidades (p. 23)",
     ativ: [
-      ["Geografia", "Com o mapa de localidades (p. 23), cada dupla marca a localidade onde mora e as vizinhas. Depois joga a escala de localidades e anota as que errou; no fim, a turma confere no livro e monta a lista das mais difíceis."],
-      ["História", "Escolha cinco localidades com nome de origem indígena, religiosa ou de antigas fazendas e investigue a origem dos nomes com as famílias e no capítulo de história (p. 17 a 21). A turma joga procurando essas localidades."],
-      ["Matemática", "Use o ranking: cada dupla joga três vezes e registra acertos e tempo numa tabela. Calcule a média, compare as rodadas e faça um gráfico de barras da evolução."],
-      ["Língua Portuguesa", "Cada estudante escreve uma dica no estilo do jogo para uma localidade (\"fica perto do rio..., tem uma igreja de...\"). As dicas viram um jogo de adivinhar na sala, conferido no mapa do Atlas."],
-      ["Inglês", "Na escala de países, a turma joga e depois monta um cartaz com o nome dos países em inglês e em português, ligando ao mapa-múndi."],
-      ["Anos iniciais", "Do bairro ao município: cada criança diz onde mora; a turma desenha o caminho de casa até a escola e depois procura a localidade no mapa do Atlas e no jogo, com o professor no projetor."]
+      at("Mapa afetivo da turma", "Que lugares do município fazem parte da nossa vida?", "Cada estudante marca no mapa de localidades (p. 23) onde mora, onde estuda, onde trabalham os familiares e onde passeia, com símbolos combinados pela turma.", "No projetor, o mapa ampliado recebe os símbolos de todos; a turma observa onde há mais marcas e onde não há nenhuma.", "Partidas na escala das localidades, com a meta de acertar as localidades que apareceram no mapa da turma.", "Mapa coletivo com legenda e um texto curto \"O meu lugar\", lido em voz alta.", ["Geografia", "Língua Portuguesa", "Arte", "Matemática"], "Do 2º ano ao 9º ano e EJA", "3 aulas"),
+      at("De onde vem o que a gente consome?", "De que lugares vêm a água, os alimentos e os produtos da nossa casa?", "Leitura da página de atividades econômicas (p. 94), que mostra o município como maior produtor de água mineral do estado.", "Rótulos e embalagens trazidos de casa; pesquisa da origem dos produtos em sites oficiais e das empresas.", "Localizar a origem de cada produto nas escalas dos municípios do RJ, dos estados e dos países.", "Mapa de fluxos (setas da origem até a casa) e um gráfico com a quantidade de produtos por origem.", ["Geografia", "Matemática", "Ciências", "Língua Portuguesa"], "Do 4º ano ao Ensino Médio e EJA", "3 a 4 aulas"),
+      at("O mundo nas notícias", "Onde acontecem as notícias que ouvimos?", "O mapa de localização (p. 14) para situar o município no estado e no país.", "Uma notícia por semana, de um jornal local, estadual ou internacional.", "Antes de ler a notícia, a turma localiza o lugar no jogo, na escala certa.", "Mural \"O mundo nas notícias\", com o recorte, o mapa e uma frase sobre por que aquilo importa para nós.", ["Língua Portuguesa", "Geografia", "História", "Língua Inglesa"], "Do 5º ano ao Ensino Médio", "15 min por semana"),
+      at("Países e línguas", "Onde se fala a língua que estamos aprendendo?", "O mapa de localização (p. 14) para começar pelo nosso lugar no mundo.", "Pesquisa sobre os países onde a língua é oficial.", "Partidas na escala dos países, com a meta de achar os países pesquisados.", "Cartaz bilíngue com os países, as bandeiras e uma frase de cumprimento em cada variante.", ["Língua Inglesa", "Língua Espanhola", "Geografia"], "Do 6º ano ao Ensino Médio", "2 aulas")
     ] },
   { id: "palavras", nome: "Palavras do Atlas", url: S + "palavras/", img: "img/jogos/palavras.webp", cor: "lilas",
-    sobre: "Uma palavra secreta por dia, tirada do Atlas: localidades, rios, rochas, patrimônios. Cada resposta abre um cartão para saber mais no livro.",
-    ensina: "Vocabulário do município, ortografia, leitura e pesquisa", tempo: "5 a 15 min", seg: "Do 3º ano ao Ensino Médio e EJA",
+    sobre: "Uma palavra secreta por dia, tirada do Atlas: localidades, rios, rochas, patrimônios. As cores mostram as letras certas no lugar certo, as certas no lugar errado e as que não existem. Cada resposta abre um cartão para saber mais.",
+    ensina: "Vocabulário do município, ortografia, raciocínio com letras, pesquisa", tempo: "5 a 15 min",
     atlas: "O cartão de cada palavra indica o capítulo para ler",
     ativ: [
-      ["Língua Portuguesa", "Palavra do dia na entrada da aula. Depois de descobrir, a turma lê o cartão, procura a palavra no Atlas impresso e escreve uma frase própria com ela. No fim do mês, o glossário da turma vira um painel."],
-      ["Geografia", "Classifique as palavras descobertas na semana em grupos: relevo, águas, vegetação, lugares, patrimônio. Cada grupo localiza as suas no mapa do Atlas."],
-      ["Ciências", "Quando a palavra for uma rocha, um rio ou um bicho, a turma pesquisa no capítulo de geodiversidade (p. 51 a 86) e explica o que é, com desenho."],
-      ["História", "Para palavras de patrimônio, leia o trecho do capítulo de patrimônios (p. 46 a 50) e veja a foto na página Patrimônios do site: quando foi construído? por quem? para quê?"],
-      ["Matemática", "Conte em quantas tentativas a turma acerta a cada dia e registre num gráfico de linha ao longo do mês."],
-      ["Sem internet", "O professor escolhe uma palavra do Atlas e a turma joga no quadro, com as mesmas regras de cores."]
+      at("Dicionário ilustrado do município", "Que palavras precisamos conhecer para falar do nosso lugar?", "Depois de descobrir a palavra, a turma lê o trecho do Atlas indicado no cartão.", "Fotos da página Patrimônios ou dos mapas ampliados para ilustrar.", "A palavra do dia, sempre no começo da aula.", "Um verbete por palavra (definição com as próprias palavras, frase de exemplo, desenho ou foto, página do Atlas). No fim do bimestre, o dicionário da turma.", ["Língua Portuguesa", "Arte", "Geografia", "Ciências", "História"], "Do 3º ano ao 9º ano e EJA", "15 min por dia"),
+      at("As letras do nosso lugar", "Quais letras aparecem mais nos nomes dos lugares do município?", "A lista de localidades (p. 22 a 29) como fonte das palavras.", "Uma planilha para contar as letras de todos os nomes.", "Usar a contagem como estratégia: começar pelas letras mais frequentes dá mais pistas?", "Gráfico de barras da frequência das letras e um texto explicando a melhor estratégia para o jogo.", ["Matemática", "Língua Portuguesa", "Geografia"], "Do 5º ano ao 9º ano", "2 aulas"),
+      at("Nomes que contam histórias", "O que os nomes das localidades contam sobre o passado?", "As versões para o nome Macacu (p. 16) e a lista de localidades.", "Pesquisa em dicionários de tupi e em fontes sobre a história local.", "Partidas com palavras que são nomes de lugares.", "Fichas \"Nome, origem provável, o que ele conta\", com a fonte de cada informação, e uma roda de conversa com familiares.", ["História", "Língua Portuguesa", "Geografia"], "Do 3º ano ao Ensino Médio", "3 aulas"),
+      at("A turma cria o próprio jogo", "Conseguimos fazer um jogo de palavra secreta com o capítulo que estamos estudando?", "Cada grupo escolhe dez palavras de um capítulo do Atlas e escreve uma dica para cada.", "Os cartões do jogo como modelo de texto curto.", "Jogar o Palavras para entender as regras.", "Versão em papel ou no quadro, com as palavras do grupo, jogada pela turma vizinha.", ["Língua Portuguesa", "Ciências", "Geografia", "História"], "Do 4º ano ao 9º ano", "2 aulas")
     ] },
   { id: "olhares", nome: "Olhares de Macacu", url: S + "olhares/", img: "img/jogos/olhares.webp", cor: "verde",
-    sobre: "Quebra-cabeças com as fotos dos patrimônios de Cachoeiras de Macacu enviadas pela comunidade. Ao montar cada foto, descobre-se no mapa onde fica o lugar.",
-    ensina: "Patrimônio, paisagem, observação, localização", tempo: "10 a 20 min", seg: "Da Educação Infantil ao Ensino Médio e EJA",
+    sobre: "Quebra-cabeças com as fotos dos patrimônios de Cachoeiras de Macacu enviadas pela comunidade. Ao montar cada foto, descobre-se no mapa onde fica o lugar e quem fez a foto.",
+    ensina: "Patrimônio, paisagem, observação, localização, crédito de imagens", tempo: "10 a 20 min",
     atlas: "Patrimônios municipais (p. 46 a 50) e a página Patrimônios do site",
     ativ: [
-      ["Arte", "Depois de montar uma foto, a turma faz uma releitura do lugar (desenho, pintura ou colagem) e compara com a foto do Atlas. Quem puder, fotografa um lugar do bairro e envia pela página Patrimônios."],
-      ["História", "Cada grupo escolhe um patrimônio montado no jogo e pesquisa no Atlas e com as famílias: o que era, o que é hoje, o que mudou na paisagem."],
-      ["Geografia", "Com o mapa de atrativos (p. 47 e 49), a turma localiza os patrimônios montados e discute por que estão onde estão: perto do rio, da estrada, da serra."],
-      ["Língua Portuguesa", "Escrever a legenda e um pequeno texto de divulgação do patrimônio, como num guia turístico."],
-      ["Educação Infantil", "No projetor, as crianças montam juntas a foto de uma cachoeira ou de uma igreja; depois contam o que veem e desenham o lugar."],
-      ["Matemática", "Explorar as peças: quantas peças tem o quebra-cabeça? quantas por linha e por coluna? Relacionar com multiplicação e área."]
+      at("Antes e depois", "Como as paisagens do município mudaram?", "Fotos e mapas antigos do capítulo de história (p. 17 a 21) e o capítulo de patrimônios.", "As fotos atuais da página Patrimônios.", "Montar a foto atual do lugar.", "Painel \"Antes e depois\" com fotos antigas da família ou do Atlas ao lado das atuais e uma legenda sobre o que mudou e por quê.", ["História", "Geografia", "Arte", "Língua Portuguesa"], "Do 4º ano ao Ensino Médio e EJA", "3 aulas"),
+      at("Fotógrafos do lugar", "Como fazer uma boa foto de um patrimônio e usá-la com respeito?", "As fotos do Atlas como referência de enquadramento e luz; o crédito que acompanha cada uma.", "Enviar a melhor foto da turma pela página Patrimônios, com crédito.", "Montar fotos de outros autores e observar o crédito no fim.", "Exposição de fotos com legenda e crédito, e uma conversa sobre direitos autorais e autorização de imagem.", ["Arte", "Língua Portuguesa", "Geografia"], "Do 5º ano ao Ensino Médio", "2 aulas + saída fotográfica"),
+      at("Partes de um todo", "Quantas peças tem a imagem e que fração cada uma representa?", "Um mapa do Atlas recortado em quadrados iguais, montado em grupo.", "A foto inteira na página Patrimônios.", "Montar o quebra-cabeça e contar linhas, colunas e peças.", "Registro com frações, multiplicação e área, e uma releitura da imagem em mosaico.", ["Matemática", "Arte"], "Do 3º ao 6º ano", "2 aulas"),
+      at("O que eu vejo?", "O que cada criança enxerga numa paisagem?", "Fotos de cachoeiras e igrejas do Atlas, mostradas em roda.", "A foto ampliada no projetor.", "Montar a foto juntos, com o professor no projetor, cada criança indicando uma peça.", "Desenho do lugar e uma frase ditada ao professor.", ["Educação Infantil", "Arte", "Linguagem oral"], "Educação Infantil e 1º ano", "1 aula")
     ] },
   { id: "trilhadasesferas", nome: "Trilha das Esferas", url: S + "trilhadasesferas/", img: "img/jogos/trilhadasesferas.webp", cor: "ouro",
     sobre: "Combinar três peças iguais (gotas, pedrinhas, folhas, magmas, nuvens, goiabas) e atravessar Cachoeiras de Macacu em 120 fases, com Desafio do dia e cartões do Atlas.",
-    ensina: "As esferas da Terra, raciocínio, leitura dos cartões", tempo: "10 a 15 min", seg: "Do 2º ano ao 9º ano e EJA",
+    ensina: "As esferas da Terra (água, rochas, vida, atmosfera, fogo), leitura dos cartões, estratégia", tempo: "10 a 15 min",
     atlas: "Geodiversidade (p. 51 a 86)",
     ativ: [
-      ["Ciências", "Relacione cada peça a uma esfera (água, rochas, vida, atmosfera, fogo). Com o capítulo de geodiversidade, a turma monta um esquema mostrando como as esferas se encontram em um lugar do município."],
-      ["Geografia", "Os cartões ganhos viram fichas de estudo: cada dupla lê um cartão, procura o assunto no Atlas e apresenta em um minuto."],
-      ["Matemática", "Estratégia: em grupo, discutir qual jogada rende mais pontos e por quê. Registrar pontuações e comparar estratégias."],
-      ["Língua Portuguesa", "Cada estudante escolhe um cartão e escreve um texto curto, \"Você sabia?\", para o mural da escola."],
-      ["Anos iniciais", "Brincar de classificar: separar figuras de água, pedra, planta e ar, e depois jogar uma fase juntos."]
+      at("Uma paisagem, cinco esferas", "O que há de água, rocha, vida, ar e fogo numa paisagem do município?", "Escolher uma foto de paisagem do Atlas e identificar os elementos de cada esfera, com o capítulo de geodiversidade.", "A mesma paisagem no mapa ampliado e nas fotos da página Patrimônios.", "Jogar observando as peças de cada esfera e ler os cartões ganhos.", "Esquema com setas mostrando como as esferas se influenciam naquele lugar (a chuva desgasta a rocha, a floresta segura o solo).", ["Ciências", "Geografia", "Arte"], "Do 4º ano ao Ensino Médio", "2 aulas"),
+      at("A água em movimento", "Para onde vai a água da chuva?", "O mapa de hidrografia (p. 76 e 77) e o texto sobre a serra e as nascentes (p. 16).", "Os dados de chuva da sede (p. 68) numa planilha.", "Fases com gotas e nuvens, ligando o jogo ao ciclo da água.", "Experimento simples de evaporação e condensação, com medidas e registro, e um cartaz do ciclo da água em Cachoeiras de Macacu.", ["Ciências", "Matemática", "Geografia"], "Do 3º ao 7º ano", "3 aulas"),
+      at("Cartões viram aula", "Conseguimos explicar uma descoberta em um minuto?", "Cada estudante procura no Atlas o assunto do cartão que ganhou.", "Imagens do site para apoiar a fala.", "Jogar até ganhar um cartão novo.", "Apresentações de um minuto, gravadas ou ao vivo, formando a \"enciclopédia falada\" da turma.", ["Língua Portuguesa", "Ciências", "Geografia"], "Do 4º ano ao 9º ano e EJA", "2 aulas")
     ] },
   { id: "naometoque", nome: "Não me Toque!", url: S + "naometoque/", img: "img/jogos/naometoque.webp", cor: "vermelho",
     sobre: "Quebra-cabeça de lógica com a Lontrilha e os personagens das esferas: um por linha, por coluna e por cor, sem que ninguém encoste em ninguém. Fases infinitas, desafio do dia e ranking.",
-    ensina: "Raciocínio lógico, dedução, organização espacial", tempo: "10 a 20 min", seg: "Do 4º ano ao Ensino Médio e EJA",
+    ensina: "Raciocínio lógico, dedução, organização espacial, argumentação", tempo: "10 a 20 min",
     atlas: "Os personagens são as esferas do capítulo de geodiversidade (p. 51 a 86)",
     ativ: [
-      ["Matemática", "Linhas, colunas e regiões: a turma resolve uma fase no papel quadriculado antes de jogar e explica a estratégia em voz alta (\"se aqui não pode, então...\")."],
-      ["Língua Portuguesa", "Escrever o passo a passo da solução de uma fase, usando conectivos de causa e conclusão (porque, então, portanto)."],
-      ["Ciências", "Quem são os personagens? Cada dupla escolhe uma esfera e, com o Atlas, explica o que ela representa no município."],
-      ["Educação Física", "Versão no pátio: uma grade de giz no chão e estudantes no lugar das peças, seguindo as mesmas regras."],
-      ["Para toda a escola", "Desafio do dia na entrada: quem resolve registra o tempo, e a turma acompanha a evolução ao longo da semana."]
+      at("Explicar o raciocínio", "Como provar que uma jogada é a única possível?", "—", "—", "Resolver uma fase em dupla, falando em voz alta cada dedução.", "Passo a passo escrito da solução, com conectivos de causa e conclusão (porque, então, portanto), lido por outra dupla que tenta seguir.", ["Matemática", "Língua Portuguesa"], "Do 5º ano ao Ensino Médio", "1 a 2 aulas"),
+      at("Regras para ocupar o território", "Onde se pode construir, e onde não se deve?", "Mapas de uso do solo (p. 81), hidrografia (p. 77) e unidades de conservação (p. 89 a 91).", "Os mapas ampliados para observar margens de rios e encostas.", "Jogar para entender como regras de distância e de posição limitam as escolhas.", "Em papel quadriculado, a turma cria um desafio com regras de ocupação (não construir perto do rio, uma escola por região, um posto de saúde a certa distância) e troca com outro grupo.", ["Geografia", "Matemática", "Ciências", "Sociologia"], "Do 7º ano ao Ensino Médio e EJA", "3 aulas"),
+      at("Os personagens contam histórias", "Quem são os personagens das esferas e o que fazem no município?", "O capítulo de geodiversidade, para saber o que cada esfera representa.", "Imagens dos personagens nos jogos do site.", "Jogar e observar os personagens.", "História em quadrinhos em que os personagens resolvem um problema real do município (uma enchente, uma queimada).", ["Língua Portuguesa", "Arte", "Ciências"], "Do 3º ao 7º ano", "3 aulas"),
+      at("A grade no pátio", "Conseguimos resolver a fase com o corpo?", "—", "—", "Uma fase projetada como referência.", "Grade de giz no pátio; estudantes ocupam as casas seguindo as regras, em equipes e com tempo.", ["Educação Física", "Matemática"], "Do 2º ao 7º ano", "1 aula")
     ] },
   { id: "travessia", nome: "Travessia de Macacu", url: S + "travessia/", img: "img/jogos/travessia.webp", cor: "laranja",
     sobre: "Atravessar o município fase a fase, da baixada à serra, respondendo às perguntas dos postos com o que está no Atlas.",
-    ensina: "Perfil do relevo, leitura do Atlas para responder, paisagens do município", tempo: "15 a 30 min", seg: "Do 4º ano ao Ensino Médio e EJA",
+    ensina: "Perfil do relevo, paisagens do município, leitura do Atlas para responder", tempo: "15 a 30 min",
     atlas: "Padrão de relevo (p. 64) e as páginas indicadas nas perguntas",
     ativ: [
-      ["Geografia", "Antes de jogar, a turma desenha o perfil do caminho da baixada até a serra usando o mapa de relevo (p. 64). Depois de jogar, compara o desenho com as fases."],
-      ["Ciências", "Em cada fase, anote como a vegetação e a temperatura mudam com a altitude e confira no Atlas (vegetação, p. 88; clima, p. 68 e 69)."],
-      ["Educação Física", "Relacione o esforço de subir a serra com o corpo: frequência cardíaca, respiração, hidratação. Se possível, uma caminhada curta no entorno da escola."],
-      ["Matemática", "Altitude e escala: calcule a diferença de altitude entre a baixada e a serra com os números do mapa de relevo."],
-      ["Atlas impresso", "Deixe um Atlas por dupla: as respostas dos postos ficam mais fáceis e a turma aprende a procurar no livro."]
+      at("O perfil do caminho", "Como muda o terreno da baixada até a serra?", "Mapa de relevo (p. 64): escolher uma linha reta entre dois lugares e anotar as altitudes.", "Mapa ampliado para ler as cores com precisão.", "Jogar a travessia e comparar as fases com o perfil.", "Perfil topográfico em papel quadriculado, com escala vertical e horizontal, e um texto sobre o que muda (vegetação, temperatura, ocupação).", ["Geografia", "Matemática", "Ciências"], "Do 6º ano ao Ensino Médio", "3 aulas"),
+      at("Diário de travessia", "Como seria atravessar o município a pé?", "Os capítulos de caminhos (p. 39 a 45) e de paisagens.", "Fotos da página Patrimônios ao longo do trajeto.", "Jogar e anotar o que aparece em cada posto.", "Crônica ou diário de viagem em primeira pessoa, com mapa do trajeto desenhado.", ["Língua Portuguesa", "História", "Geografia", "Arte"], "Do 5º ano ao Ensino Médio e EJA", "2 a 3 aulas"),
+      at("O corpo na subida", "O que acontece com o corpo quando subimos uma serra?", "O mapa de relevo para entender a diferença de altitude.", "—", "Jogar observando a subida.", "Medição da frequência cardíaca antes e depois de subir escadas ou uma ladeira perto da escola, gráfico da turma e conversa sobre hidratação e segurança em trilhas.", ["Educação Física", "Ciências", "Matemática"], "Do 6º ano ao Ensino Médio", "2 aulas")
     ] },
   { id: "expedicao", nome: "Expedição Macacu", url: S + "expedicao/", img: "img/jogos/expedicao.webp", cor: "verde",
     sobre: "Explorar o relevo de Cachoeiras de Macacu em 3D com a Lontrilha, encontrar os personagens das geoesferas e cumprir os desafios de cada capítulo, com modo carreira.",
-    ensina: "Relevo, águas, clima, fogo e vida; relações entre as esferas", tempo: "30 a 50 min (um capítulo)", seg: "Do 5º ano ao Ensino Médio e EJA",
+    ensina: "Relevo, águas, clima, fogo e vida; relações entre as esferas", tempo: "30 a 50 min por capítulo",
     atlas: "Geodiversidade (p. 51 a 86), hidrografia (p. 76 e 77), clima (p. 68 e 69), Mata Atlântica (p. 87 e 88)",
     ativ: [
-      ["Geografia", "Um capítulo por aula. Antes, a turma lê a página do Atlas sobre o tema (relevo, águas ou clima); depois de jogar, explica com as próprias palavras a relação entre serra, chuva e nascentes."],
-      ["Ciências", "Capítulo da vida: as espécies do jogo viram fichas de pesquisa (onde vivem, do que se alimentam, que ameaças sofrem), conferidas no capítulo da Mata Atlântica."],
-      ["História", "Durante a exploração, a turma registra os patrimônios que encontra e pesquisa a história de dois deles no Atlas."],
-      ["Arte", "Fazer uma maquete simples do relevo do entorno da escola com papelão ou argila, usando o mapa de relevo como base."],
-      ["Língua Portuguesa", "Diário de expedição: cada estudante escreve o que viu e descobriu, como um explorador."],
-      ["Atenção", "É em 3D: teste antes nos aparelhos da escola."]
+      at("Antes e depois do trabalho de campo", "O que vamos ver na saída de campo, e o que vimos de fato?", "Os mapas do Atlas do lugar visitado: relevo, hidrografia, vegetação.", "Fotos do lugar na página Patrimônios.", "Explorar no 3D o trajeto e o lugar antes de ir.", "Caderno de campo com croqui, fotos, observações e a comparação entre o que se esperava e o que se viu.", ["Geografia", "Ciências", "Arte", "Língua Portuguesa"], "Do 5º ano ao Ensino Médio", "2 aulas + saída"),
+      at("Maquete do relevo", "Como representar a serra em três dimensões?", "Mapa de relevo (p. 64) como base.", "O relevo em 3D no jogo como referência visual.", "Explorar a área escolhida antes de construir.", "Maquete em camadas de papelão ou isopor, com escala, legenda e os rios principais.", ["Geografia", "Matemática", "Arte"], "Do 6º ano ao Ensino Médio", "3 a 4 aulas"),
+      at("Chuva forte: estamos preparados?", "O que pode acontecer no município numa chuva muito forte?", "Clima (p. 68 e 69), relevo e hidrografia: onde a água se concentra?", "Mapas ampliados das áreas próximas da escola.", "Capítulos da Hidrosfera e da Atmosfera.", "Mapa de áreas de atenção perto da escola e um cartaz com o que fazer numa chuva forte, feito com orientações oficiais da Defesa Civil.", ["Geografia", "Ciências", "Língua Portuguesa"], "Do 6º ano ao Ensino Médio e EJA", "3 aulas"),
+      at("Quem vive na floresta?", "Que seres vivos encontramos na Mata Atlântica do município?", "Capítulo da Mata Atlântica (p. 87 e 88).", "Pesquisa sobre as espécies em fontes confiáveis.", "Capítulo da Biosfera, registrando as espécies encontradas.", "Fichas de espécies (onde vive, do que se alimenta, ameaças) e uma cadeia alimentar ilustrada.", ["Ciências", "Língua Portuguesa", "Arte"], "Do 3º ao 9º ano", "3 aulas")
     ] },
   { id: "corre", nome: "Corre, Lontrilha!", url: S + "corre/", img: "img/jogos/corre.webp", cor: "azul",
     sobre: "Fugir da tromba d'água com a Lontrilha pelos trilhos da antiga Leopoldina: pular, rolar, trocar de trilho, pegar goiabas e fichas do Atlas, passando por Cachoeiras de Macacu, pela cidade do Rio de Janeiro e pelo Brasil.",
-    ensina: "Caminhos e ferrovia, cheias e trombas d'água, informações do Atlas nas fichas", tempo: "10 a 20 min", seg: "Do 3º ano ao Ensino Médio e EJA",
+    ensina: "Caminhos e ferrovia, cheias e trombas d'água, informações do Atlas nas fichas", tempo: "10 a 20 min",
     atlas: "Os caminhos de Macacu (p. 39 a 45)",
     ativ: [
-      ["História", "Com o capítulo dos caminhos, a turma monta uma linha do tempo: o rio como estrada, a ferrovia, as rodovias. O que ligava o município ao Rio de Janeiro em cada época?"],
-      ["Geografia", "O que é uma tromba d'água? Relacione com a chuva na serra e os rios (clima, p. 68 e 69; hidrografia, p. 77) e discuta o que fazer em caso de cheia."],
-      ["Ciências", "As fichas pegas no jogo viram perguntas para a turma responder com o Atlas aberto."],
-      ["Matemática", "Pontos e velocidade: compare pontuações, calcule diferenças e médias, e discuta por que fica mais difícil com o tempo."],
-      ["Educação Física", "Circuito no pátio inspirado no jogo: pular, abaixar e mudar de pista ao comando."]
+      at("Quando o trem passava", "Como os caminhos mudaram a vida no município?", "Capítulo dos caminhos (p. 39 a 45): o rio como estrada, a Estrada de Ferro de Cantagalo, as rodovias.", "Fotos e mapas antigos; patrimônios ligados à ferrovia na página Patrimônios.", "Correr pelos trilhos e ler as fichas.", "Linha do tempo dos caminhos e entrevistas com moradores mais velhos sobre o trem e as estradas, transformadas em podcast ou texto.", ["História", "Geografia", "Língua Portuguesa"], "Do 4º ano ao Ensino Médio e EJA", "3 a 4 aulas"),
+      at("Tromba d'água: sinais e cuidados", "O que é uma tromba d'água e como se proteger?", "Clima (p. 68 e 69) e hidrografia (p. 77): chuva na serra e rios que sobem rápido.", "Fotos de cachoeiras do município na página Patrimônios.", "Jogar e conversar: por que a água chega de repente?", "Cartaz ou vídeo curto de alerta para frequentadores de cachoeiras, com os sinais de perigo e o que fazer.", ["Ciências", "Geografia", "Língua Portuguesa", "Educação Física"], "Do 4º ano ao Ensino Médio", "2 aulas"),
+      at("Mais rápido, mais longe", "Por que o jogo fica mais difícil com o tempo?", "—", "Uma planilha para registrar as partidas.", "Cada estudante joga três partidas e anota distância, pontos e tempo.", "Tabela e gráfico das partidas, cálculo de médias e da velocidade média, e uma explicação sobre aceleração.", ["Matemática", "Física"], "Do 6º ano ao Ensino Médio", "2 aulas")
     ] },
   { id: "conquista", nome: "Conquista de Macacu", url: S + "conquista/", img: "img/jogos/conquista.webp", cor: "laranja",
     sobre: "Equipes disputam as 61 localidades do município respondendo a desafios com o Atlas, impresso ou digital, cuidando juntas do equilíbrio do município. Dá para jogar on-line, na turma (projetor e tablets) ou treinar contra o computador, sem internet. Ao fim, há um relatório para o professor.",
-    ensina: "Leitura do Atlas, localidades, trabalho em equipe, argumentação", tempo: "40 a 50 min", seg: "Do 5º ano ao Ensino Médio e EJA",
+    ensina: "Leitura do Atlas, localidades, trabalho em equipe, argumentação", tempo: "40 a 50 min",
     atlas: "Todo o Atlas: os desafios mandam procurar no livro",
     ativ: [
-      ["Geografia e História", "Revisão de unidade: cada equipe com um Atlas impresso. O relatório do fim mostra os temas que a turma mais errou, para retomar na aula seguinte."],
-      ["Matemática", "Estratégia e probabilidade: que localidade vale mais a pena disputar? Registrar as jogadas e analisar em tabela."],
-      ["Língua Portuguesa", "Depois da partida, cada equipe escreve uma notícia da \"conquista\", com título, lide e fatos tirados do Atlas."],
-      ["Projeto interdisciplinar", "Cada professor prepara a turma num capítulo (Ciências: águas; História: patrimônios; Matemática: população) e a partida final junta tudo."],
-      ["Formação de professores", "Ótimo para abrir encontros: uma partida no modo Jogar na turma apresenta o Atlas e os jogos de uma vez."]
+      at("Revisão com relatório", "O que a turma já sabe sobre o município, e o que ainda não sabe?", "Um Atlas impresso por equipe, consultado durante a partida.", "O relatório do fim da partida, com os temas mais errados.", "Partida no modo Jogar na turma.", "Aula de retomada dos temas do relatório, com as páginas do Atlas, e nova partida para comparar.", ["Geografia", "História", "Ciências"], "Do 5º ano ao Ensino Médio e EJA", "2 aulas"),
+      at("Conselho municipal simulado", "Como decidir o que é melhor para o município?", "Cada equipe estuda a sua localidade no Atlas: população, rios, patrimônios, atividades.", "Dados do IBGE Cidades e fotos da página Patrimônios.", "Partida em que cada equipe defende a sua região e cuida do equilíbrio do município.", "Assembleia simulada: cada equipe propõe uma ação para a sua localidade, com orçamento limitado, e a turma vota com argumentos.", ["Geografia", "Sociologia", "Língua Portuguesa", "Matemática", "História"], "Do 8º ano ao Ensino Médio e EJA", "3 a 4 aulas"),
+      at("Gincana da escola", "Quem conhece mais o município?", "Cada disciplina prepara desafios com o capítulo que trabalhou.", "Os desafios podem incluir mapas e fotos do site.", "Final da gincana com o Conquista no projetor.", "Gincana com turmas misturadas e um painel com o que cada equipe aprendeu.", ["Escola toda"], "Anos finais, Ensino Médio e EJA", "1 dia")
     ] },
   { id: "quemestapoluindo", nome: "Quem está poluindo?", url: S + "quemestapoluindo/", img: "img/jogos/quemestapoluindo.webp", cor: "lilas",
     sobre: "Jogo em grupo no mapa 3D do município. Os Guardiões fazem tarefas ambientais em lugares reais e tentam descobrir o Sabotador, que polui e provoca crises. Salas privadas com código (o chat livre só existe se quem criou ativar), jogo com o computador e modo treino.",
-    ensina: "Problemas ambientais e soluções, cooperação, argumentação", tempo: "20 a 40 min", seg: "Do 6º ano ao Ensino Médio e EJA",
+    ensina: "Problemas ambientais e soluções, cooperação, argumentação", tempo: "20 a 40 min",
     atlas: "Uso e cobertura do solo (p. 81), unidades de conservação (p. 89 a 91), coleta de resíduos (p. 104 a 106)",
     ativ: [
-      ["Ciências", "Cada crise do jogo vira um tema: lixo, queimada, esgoto, desmatamento. A turma pesquisa causas e soluções no Atlas e propõe uma ação para a escola."],
-      ["Geografia", "Localize no mapa do Atlas os lugares das tarefas e discuta quem é responsável por cada problema (moradores, empresas, poder público)."],
-      ["Língua Portuguesa", "Argumentação: depois da partida, cada um defende por escrito quem era o Sabotador, com provas do que viu."],
-      ["Educação para a convivência", "Combine as regras do chat antes; depois, converse sobre acusar sem provas e trabalhar em equipe."],
-      ["Ligação com o Participa", "Os problemas do jogo podem virar um levantamento real no entorno da escola, registrado com fotos."]
+      at("Investigação ambiental do entorno", "Que problemas e que boas práticas existem perto da escola?", "Uso do solo (p. 81), hidrografia (p. 77) e coleta de resíduos (p. 104 a 106).", "Mapa ampliado do entorno para planejar o percurso.", "Uma partida para levantar os tipos de problema ambiental.", "Levantamento com fotos e localização, gráfico dos problemas mais frequentes e uma carta à Prefeitura ou à direção, com propostas.", ["Ciências", "Geografia", "Matemática", "Língua Portuguesa"], "Do 6º ano ao Ensino Médio e EJA", "4 aulas"),
+      at("Acusar com provas", "Como saber se uma acusação é justa?", "—", "Agências de checagem (Lupa, Aos Fatos, Boatos.org) para comparar com boatos reais.", "Partida em sala privada, seguida de conversa sobre como cada um decidiu em quem votar.", "Debate regrado e um texto argumentativo sobre evidências, boatos e responsabilidade ao acusar alguém.", ["Língua Portuguesa", "Sociologia", "Ética e cidadania"], "Do 8º ano ao Ensino Médio", "2 aulas"),
+      at("Quem resolve?", "De quem é a responsabilidade por cada problema ambiental?", "Unidades de conservação (p. 89 a 91) e serviços públicos no Atlas.", "Sites oficiais da Prefeitura e dos órgãos ambientais.", "Anotar as crises do jogo.", "Quadro \"problema, quem resolve, o que eu posso fazer\" e um mural para a escola.", ["Geografia", "Ciências", "História"], "Do 5º ano ao Ensino Médio e EJA", "2 aulas")
     ] },
   { id: "patrimonios", nome: "Patrimônios no mapa (ferramenta)", url: S + "patrimonios/", img: "img/patr-jogo.jpg", cor: "verde",
     sobre: "Cachoeiras, picos, igrejas, ruínas, praças e engenhos no mapa, com foto, história e como chegar. Qualquer pessoa pode enviar fotos, com crédito.",
-    ensina: "Patrimônio, pesquisa, localização, participação", tempo: "Livre", seg: "Todos",
+    ensina: "Patrimônio, pesquisa, localização, participação", tempo: "Livre",
     atlas: "Patrimônios municipais (p. 46 a 50)",
     ativ: [
-      ["História e Arte", "Cada grupo adota um patrimônio: pesquisa no Atlas e no site, entrevista moradores e produz um cartaz ou vídeo curto."],
-      ["Geografia", "Planejar um roteiro de visita a três patrimônios: distâncias, caminhos e o que observar na paisagem."],
-      ["Língua Portuguesa", "Escrever o texto que falta em um patrimônio, ou melhorar um existente, e enviar sugestões para a equipe."],
-      ["Arte e Tecnologia", "Saída fotográfica: a turma fotografa um patrimônio e envia pela página, com crédito para a escola."]
+      at("Adote um patrimônio", "O que sabemos, e o que ainda não sabemos, sobre um patrimônio do município?", "O capítulo de patrimônios e o de história.", "A ficha do patrimônio no site, com fotos e como chegar.", "Montar a foto no Olhares de Macacu.", "Dossiê do patrimônio (história, estado de conservação, entrevistas, fotos novas enviadas ao site) apresentado à escola.", ["História", "Arte", "Língua Portuguesa", "Geografia"], "Do 5º ano ao Ensino Médio e EJA", "4 aulas"),
+      at("Roteiro de visita", "Como planejar uma visita a três patrimônios?", "Mapas de localidades e de caminhos.", "Distâncias e rotas a partir da página Patrimônios.", "Localizar os patrimônios no Onde fica?, quando houver.", "Roteiro com mapa, horários, distâncias, custos e o que observar em cada parada.", ["Geografia", "Matemática", "Língua Portuguesa"], "Do 6º ano ao Ensino Médio", "2 aulas")
     ] },
   { id: "mapas", nome: "Mapas e capítulos em PDF (ferramenta)", url: S + "#mapas", img: "img/localidades.webp", cor: "azul",
     sobre: "Os mapas do Atlas em alta resolução e cada capítulo em PDF, para projetar, imprimir ou ler no aparelho.",
-    ensina: "Leitura de mapas, pesquisa", tempo: "Livre", seg: "Todos",
+    ensina: "Leitura de mapas, pesquisa, comparação", tempo: "Livre",
     atlas: "O livro inteiro, em versão digital",
     ativ: [
-      ["Todas as disciplinas", "Projete o mapa do capítulo enquanto a turma acompanha no livro: aproximar no digital ajuda a ver detalhes que o impresso não mostra."],
-      ["Matemática", "Use a escala dos mapas para calcular distâncias reais entre a escola e lugares conhecidos."],
-      ["Geografia", "Sobreponha mapas: relevo, hidrografia e uso do solo da mesma área, e explique as relações."],
-      ["Sem laboratório", "Baixe e imprima o capítulo antes da aula."]
+      at("Mapas sobrepostos", "O que acontece quando comparamos mapas da mesma área?", "Relevo, hidrografia, vegetação e uso do solo no livro, lado a lado.", "Os mesmos mapas ampliados no projetor, alternando entre eles.", "—", "Texto explicando duas relações encontradas (onde há floresta, há serra; onde há cidade, há baixada).", ["Geografia", "Ciências"], "Do 6º ano ao Ensino Médio", "2 aulas"),
+      at("Distâncias reais", "Qual é a distância real entre a escola e outros lugares?", "Escala dos mapas do Atlas.", "Mapa ampliado para medir com mais precisão.", "—", "Tabela de distâncias calculadas com a escala, conferidas depois com uma ferramenta de mapas.", ["Matemática", "Geografia"], "Do 5º ao 9º ano", "1 a 2 aulas")
     ] }
   ]
 };

@@ -10,7 +10,7 @@ function escreva(texto) {
 }`;
 const CSS_SIMPLES = "h1{color:#89ad52;text-transform:uppercase}p{font-size:18px}";
 
-const TIPOS = { id: "u2-tipos", titulo: "Tipos de dados: texto, número e outros", minutos: 30,
+const TIPOS = { id: "u2-tipos", titulo: "Tipos de dados: texto, número e outros", minutos: 40,
   resumo: { aluno: "Conheça os tipos de valores que o JavaScript guarda e evite a confusão entre texto e número.", prof: "Tipos primitivos (string, number, boolean), listas e objetos, typeof, conversão com Number e o erro clássico da concatenação." },
   objetivos: { aluno: ["Reconhecer texto, número, verdadeiro ou falso, lista e objeto", "Descobrir o tipo de um valor com typeof", "Consertar a confusão entre \"6\" e 6"],
                prof: ["Distinguir os tipos primitivos e compostos", "Usar typeof para inspecionar valores", "Converter texto em número com Number e explicar a coerção na concatenação"] },
@@ -74,7 +74,7 @@ escreva(pontos + 5);`, ops: ["15", "105", "Um erro"], certa: 1, exp: "pontos é 
     { t: "quiz", q: "Qual destes valores é do tipo número?", ops: ["\"2219\"", "2219", "[2219]"], certa: 1, exp: "Sem aspas e sem colchetes, 2219 é um número. Com aspas é texto; com colchetes, uma lista." }
   ] };
 
-const DOM = { id: "u2-dom", titulo: "A página por dentro", minutos: 35,
+const DOM = { id: "u2-dom", titulo: "A página por dentro", minutos: 40,
   resumo: { aluno: "Descubra como o JavaScript encontra e muda as partes da página.", prof: "O DOM como árvore de elementos; querySelector, textContent, classList e criação de elementos." },
   objetivos: { aluno: ["Entender que a página é uma árvore de caixas", "Encontrar um elemento pelo id ou pela classe", "Mudar textos, classes e criar elementos novos"],
                prof: ["Compreender o DOM como representação em árvore do documento", "Selecionar elementos com querySelector", "Alterar conteúdo e estilo e inserir nós com createElement e appendChild"] },
@@ -145,7 +145,7 @@ for (const nome of vizinhas) {
 msg.textContent = "Acertou!";`, ops: ["Cria um elemento novo com o texto Acertou!", "Troca o texto do elemento com a classe aviso", "Troca o texto do elemento com o id aviso"], certa: 1, exp: "O ponto em \".aviso\" quer dizer classe. O código acha esse elemento e troca o texto dele." }
   ] };
 
-const CONSOLE = { id: "u2-console", titulo: "O Console: ver o que o programa pensa", minutos: 30,
+const CONSOLE = { id: "u2-console", titulo: "O Console: ver o que o programa pensa", minutos: 35,
   resumo: { aluno: "Use o console.log para espiar os valores e achar erros escondidos.", prof: "Depuração com console.log, inspeção de valores e de tamanho, ferramentas do desenvolvedor (F12)." },
   objetivos: { aluno: ["Mostrar valores no Console com console.log", "Descobrir um erro que não aparece na tela", "Abrir o Console de verdade no navegador"],
                prof: ["Usar registros (console.log) como estratégia de depuração", "Formular hipóteses e testá-las inspecionando o estado do programa", "Conhecer as ferramentas do desenvolvedor do navegador"] },

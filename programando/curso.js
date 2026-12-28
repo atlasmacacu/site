@@ -45,6 +45,15 @@ function verificarMedalhas() {
 }
 
 /* ---------------- texto conforme o perfil ---------------- */
+const ETAPAS = [
+  { n: 1, t: "Primeiros passos", d: "Páginas, lógica e mapas: o básico de HTML, CSS e JavaScript, refazendo o Palavras do Atlas e o Onde fica?.", u: ["u0", "u1", "u2", "u3"] },
+  { n: 2, t: "Jogos em movimento", d: "Animação, colisão, câmera e fases, refazendo a Travessia e a Expedição.", u: ["u4", "u5"] },
+  { n: 3, t: "Bastidores e ferramentas de verdade", d: "Como o site e os jogos do Atlas são organizados, e como programar fora do curso: editor, Console, GitHub.", u: ["u6"] },
+  { n: 4, t: "Mais jogos do Atlas", d: "Arrastar, grades e fases feitas de dados, refazendo o Olhares de Macacu, o Não me Toque! e o Corre, Lontrilha!.", u: ["u7", "u8", "u9"] },
+  { n: 5, t: "Dados e on-line", d: "Planilhas publicadas, gráficos e jogos em tempo real, refazendo partes do Conquista de Macacu e do Quem Está Poluindo?.", u: ["u10", "u11"] },
+  { n: 6, t: "Projeto final", d: "Uma ferramenta sua, do problema à publicação.", u: ["u12"] }
+];
+const etapaDe = u => ETAPAS.find(e => e.u.includes(u.id));
 const pf = v => (v && typeof v === "object" && !Array.isArray(v)) ? (v.aluno ?? v.prof ?? "") : (v ?? "");
 const pfProf = v => (v && typeof v === "object" && !Array.isArray(v)) ? (v.prof ?? v.aluno ?? "") : (v ?? "");
 
@@ -642,7 +651,8 @@ function paginaInicio() {
     <p class="mut">Siga na ordem: cada parada usa o que você aprendeu na anterior.</p>
     <div class="trilha">${C.unidades.map((u, k) => {
       const pr = progressoUnidade(u), breve = !u.licoes || !u.licoes.length;
-      const divisor = u.parte === 2 && !(C.unidades[k - 1] || {}).parte ? `<div class="parte-div"><span class="aba">Parte 2</span><h3>Mais jogos do Atlas</h3><p>Cada unidade reconstrói outro jogo do site, do mais fácil para o mais difícil. Comece depois de terminar a parte 1.</p></div>` : "";
+      const et = etapaDe(u), etAnt = k ? etapaDe(C.unidades[k - 1]) : null;
+      const divisor = et && (!etAnt || etAnt.n !== et.n) ? `<div class="parte-div"><span class="aba">Etapa ${et.n}</span><h3>${et.t}</h3><p>${et.d}</p></div>` : "";
       return divisor + `<a class="parada ${breve ? "breve" : ""}" href="#${u.id}" style="--c:${corDe(u)}">
         <div class="topo-c"></div><span class="num">${u.num}</span>
         <div class="corpo"><span class="tipo">${esc(u.tipo)}</span><h3>${esc(u.titulo)}</h3><p>${pf(u.resumo)}</p>

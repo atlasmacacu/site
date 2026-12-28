@@ -710,7 +710,7 @@ function paginaInicio() {
   <section class="band"><div class="miolo"><a class="chamada-prof" href="#professores">
     <span class="aba">Para professores</span>
     <h2>Vai usar o curso com a turma?</h2>
-    <p>Na Área do professor há orientações para o laboratório e para os tablets, e o curso é o primeiro módulo da formação O Atlas Macacu na sala de aula.</p>
+    <p>Na Área do professor há orientações para o laboratório e para os tablets, e o curso é a preparação sugerida para a formação O Atlas Macacu na sala de aula.</p>
     <span class="bt">Abrir a Área do professor →</span></a></div></section>`;
 }
 function proximaLicao() {

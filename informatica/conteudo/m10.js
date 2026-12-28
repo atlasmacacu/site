@@ -13,7 +13,7 @@ CURSO.unidades.push({
     cola: [["Lupa", "agencialupa.org"], ["Aos Fatos", "aosfatos.org"], ["Boatos.org", "boatos.org"], ["Na dúvida", "não compartilhe"], ["Dado pessoal", "endereço, telefone, escola, localização"], ["SaferNet", "canaldeajuda.org.br: orientação sobre problemas na internet"], ["Citar a fonte", "Foto: acervo do Atlas Macacu"], ["IA", "conferir, não copiar, contar que usou"]]
   },
   licoes: [
-  { id: "m10-l1", titulo: "Checar notícias", minutos: 30,
+  { id: "m10-l1", titulo: "Checar notícias", minutos: 25,
     resumo: T("Os sinais de um boato e como checar em agências de checagem.", "Mentira na internet: como descobrir."),
     objetivos: ["Reconhecer os sinais de um boato", "Usar agências de checagem", "Decidir quando não compartilhar"],
     blocos: [
@@ -32,7 +32,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "Uma mensagem diz: \"URGENTE! Repasse para todos os seus grupos antes que apaguem!\" O que isso indica?", ops: ["Sinais típicos de boato: pressa e pedido para repassar", "Que a notícia é importante e já foi conferida", "Que a mensagem veio de uma fonte oficial"], certa: 0, exp: "Pressa e pedido de repasse são marcas de boato. Cheque antes." },
       { t: "conf", id: "conf-m10-checar", x: "Abri uma checagem numa agência (Lupa, Aos Fatos ou Boatos.org) e entendi por que a mensagem era falsa", xp: 15 }
     ] },
-  { id: "m10-l2", titulo: "Privacidade e respeito", minutos: 25,
+  { id: "m10-l2", titulo: "Privacidade e respeito", minutos: 15,
     resumo: T("Dados pessoais, pegada digital e convivência na internet.", "Guarde seus segredos e respeite os colegas."),
     objetivos: ["Reconhecer dados pessoais", "Entender a pegada digital", "Saber o que fazer diante de cyberbullying"],
     blocos: [
@@ -44,7 +44,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "Qual destas informações é mais seguro deixar fora de um perfil público?", ops: ["O endereço da sua casa e o nome da sua escola", "A sua cor preferida", "O nome do seu jogo favorito"], certa: 0, exp: "Endereço e escola dizem onde você está. São dados pessoais." },
       { t: "quiz", q: "Um grupo da turma está zoando um colega com uma montagem. O que fazer?", ops: ["Não compartilhar, guardar a prova e contar a um adulto", "Curtir para não ficar de fora do grupo", "Mandar a montagem para o colega ver"], certa: 0, exp: "Curtir e repassar espalham a humilhação. Ajude a parar." }
     ] },
-  { id: "m10-l3", titulo: "Direitos autorais", minutos: 20,
+  { id: "m10-l3", titulo: "Direitos autorais", minutos: 15,
     resumo: T("Usar imagens e textos dando crédito ao autor.", "Diga quem fez a foto."),
     objetivos: ["Entender que imagens e textos têm autor", "Citar a fonte", "Conhecer licenças livres"],
     blocos: [
@@ -54,7 +54,7 @@ CURSO.unidades.push({
       { t: "sim", id: "sim-creditos", missao: "creditos", titulo: "Missão: usar uma foto com crédito", xp: 20 },
       { t: "quiz", q: "Você colocou no trabalho uma foto da Cachoeira de São Joaquim tirada do site do Atlas. O que escreve embaixo?", ops: ["Foto: acervo do Atlas Macacu", "Nada: foto da internet é de todo mundo", "Foto: tirada por mim"], certa: 0, exp: "Citar a fonte dá crédito a quem fez e mostra de onde veio." }
     ] },
-  { id: "m10-l4", titulo: "Inteligência artificial com cuidado", minutos: 25,
+  { id: "m10-l4", titulo: "Inteligência artificial com cuidado", minutos: 15,
     resumo: T("O que a IA faz, por que ela erra e como usar com responsabilidade.", "A IA é um robô que conversa, mas pode errar."),
     objetivos: ["Entender o que é IA generativa", "Conferir o que a IA responde", "Usar a IA com ética e segurança"],
     blocos: [
@@ -65,11 +65,12 @@ CURSO.unidades.push({
       { t: "quiz", q: "O que não se deve contar para um assistente de IA?", ops: ["Seu endereço, telefone e dados de colegas", "A matéria que você está estudando", "Que você quer uma explicação mais simples"], certa: 0, exp: "Dados pessoais ficam com você. O resto é ótimo para pedir ajuda." },
       { t: "conf", id: "conf-m10-fim", x: "Combinei com a turma regras para usar a internet e a IA com responsabilidade", xp: 15 }
     ] },
-  { id: "m10-l5", titulo: "Desafio final", minutos: 40,
+  { id: "m10-l5", titulo: "Desafio final", minutos: 25,
     resumo: T("Um trabalho completo sobre o clima do município: pesquisar, escrever, calcular e apresentar.", "Um trabalho com tudo o que você aprendeu."),
     objetivos: ["Pesquisar numa fonte confiável", "Escrever um documento com título", "Somar dados numa planilha", "Montar um slide com imagem e fonte"],
     blocos: [
       { t: "txt", x: T("<p>Hora de juntar tudo. Você vai fazer um pequeno trabalho sobre o clima de Cachoeiras de Macacu, usando o Navegador, o Editor de texto, as Planilhas e as Apresentações. As informações vêm do Atlas Macacu: no Atlas impresso, o clima está nas páginas 68 e 69.</p>", "<p>Agora você vai fazer um trabalho inteiro sobre a chuva e o calor em Cachoeiras de Macacu, usando tudo o que aprendeu.</p>") },
+      { t: "txt", trilha: ["jovens", "prof"], x: T("<p><b>Como fazer bem o desafio.</b> Planeje antes: que informação você vai buscar, onde (uma fonte confiável, como o Atlas), que arquivos vai criar e com que nomes. Salve tudo numa pasta só, com nomes claros. Confira os números duas vezes e indique a fonte em cada arquivo.</p>", "") },
       { t: "sim", id: "sim-final", missao: "final", titulo: "Desafio final", xp: 40 },
       { t: "nota", tipo: "prof", x: "<p>O desafio final pode virar um trabalho de verdade: a turma faz a mesma coisa nos aplicativos reais e apresenta para a escola. Cada grupo pode escolher outro tema do Atlas (rios, patrimônios, população).</p>" },
       { t: "conf", id: "conf-m10-final", x: "Fiz o mesmo trabalho nos aplicativos de verdade (documento, planilha e apresentação)", xp: 20 }

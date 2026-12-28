@@ -298,7 +298,7 @@ requestAnimationFrame(laco);`]) } },
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l10", titulo: "O relevo de verdade", minutos: 45,
+  { id: "u5-l10", titulo: "O relevo de verdade", minutos: 40,
     resumo: { aluno: "Transforme uma lista de altitudes no relevo 3D de Cachoeiras de Macacu.", prof: "Modelo digital de elevação (MDE) como grade de alturas, PlaneGeometry segmentada, atributos de vértice, textura e exagero vertical." },
     objetivos: { aluno: ["Entender como um mapa guarda as altitudes", "Levantar cada ponto de uma folha até a altitude certa", "Exagerar o relevo para ver melhor"],
                  prof: ["Relacionar um modelo digital de elevação a uma malha de vértices", "Alterar atributos de geometria e recalcular normais", "Discutir escala e exagero vertical em representações do relevo"] },
@@ -363,7 +363,7 @@ cam.lookAt(0, 0, 0);`, JS_TERRENO_SOL, JS_LACO3("terreno.rotation.y += dt * 0.08
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l11", titulo: "Andar sobre o relevo", minutos: 45,
+  { id: "u5-l11", titulo: "Andar sobre o relevo", minutos: 40,
     resumo: { aluno: "Faça a Lontrilha andar pelas serras e vales, com a câmera atrás dela.", prof: "Amostragem de altura na grade, câmera em terceira pessoa com seno e cosseno, movimento relativo à câmera." },
     objetivos: { aluno: ["Descobrir a altura do chão em qualquer lugar", "Fazer a personagem subir e descer com o relevo", "Colocar a câmera atrás da personagem e girá-la"],
                  prof: ["Converter coordenadas do mundo em índices da grade de elevação", "Posicionar uma câmera em órbita com seno e cosseno", "Mover a personagem em relação à direção da câmera"] },
@@ -403,7 +403,7 @@ function atualizarCamera() {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l12", titulo: "As gotas da Hidrosfera", minutos: 50,
+  { id: "u5-l12", titulo: "As gotas da Hidrosfera", minutos: 35,
     resumo: { aluno: "Espalhe as gotas da Expedição pelo relevo e faça uma pergunta quando a Lontrilha encontrar cada uma.", prof: "Objetos 3D posicionados sobre o terreno, proximidade no plano, interface HTML sobre WebGL e perguntas com alternativas embaralhadas." },
     objetivos: { aluno: ["Colocar objetos em cima do relevo", "Perceber quando a personagem chega perto de uma gota", "Fazer a pergunta com as alternativas embaralhadas"],
                  prof: ["Posicionar objetos com a função de altura do terreno", "Combinar estados do jogo, distância e interface", "Embaralhar alternativas mantendo a referência da resposta certa"] },

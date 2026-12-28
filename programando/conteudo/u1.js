@@ -27,7 +27,7 @@ CURSO.unidades.push({
   licoes: [
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l1", titulo: "O esqueleto de uma página", minutos: 25,
+  { id: "u1-l1", titulo: "O esqueleto de uma página", minutos: 40,
     resumo: { aluno: "Toda página HTML tem a mesma estrutura básica. Monte a sua.", prof: "Estrutura do documento: doctype, html, head e body." },
     objetivos: { aluno: ["Conhecer as partes de toda página HTML", "Saber o que vai no head e o que vai no body", "Montar uma página do zero"],
                  prof: ["Reconhecer a estrutura mínima de um documento HTML", "Distinguir metadados (head) de conteúdo visível (body)", "Compreender o aninhamento de elementos"] },
@@ -83,7 +83,7 @@ CURSO.unidades.push({
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l2", titulo: "Títulos e textos", minutos: 25,
+  { id: "u1-l2", titulo: "Títulos e textos", minutos: 35,
     resumo: { aluno: "Títulos de vários tamanhos, parágrafos, negrito e itálico.", prof: "Hierarquia de títulos (h1 a h6), parágrafos e ênfase." },
     objetivos: { aluno: ["Usar títulos do maior ao menor", "Escrever parágrafos", "Destacar palavras com negrito e itálico"],
                  prof: ["Organizar o conteúdo com a hierarquia de títulos", "Usar parágrafos, strong e em com sentido", "Relacionar a hierarquia do texto à acessibilidade"] },
@@ -126,7 +126,7 @@ CURSO.unidades.push({
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l3", titulo: "Links e imagens", minutos: 30,
+  { id: "u1-l3", titulo: "Links e imagens", minutos: 35,
     resumo: { aluno: "Leve o visitante para outros lugares e mostre fotos do Atlas.", prof: "Âncoras, caminhos de arquivo, imagens e texto alternativo." },
     objetivos: { aluno: ["Criar links para outros sites e para partes da página", "Colocar imagens", "Escrever uma boa descrição para cada imagem"],
                  prof: ["Usar o elemento a com endereços absolutos e relativos", "Inserir imagens com caminhos relativos", "Compreender o atributo alt e sua função de acessibilidade"] },
@@ -180,7 +180,7 @@ CURSO.unidades.push({
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l4", titulo: "Listas e organização da página", minutos: 30,
+  { id: "u1-l4", titulo: "Listas e organização da página", minutos: 40,
     resumo: { aluno: "Listas, menu, cabeçalho, conteúdo e rodapé: as partes de um site.", prof: "Listas e elementos de seção (header, nav, main, section, footer)." },
     objetivos: { aluno: ["Fazer listas", "Dividir a página em partes: cabeçalho, menu, conteúdo, rodapé", "Montar um menu como o do site do Atlas"],
                  prof: ["Usar listas ordenadas e não ordenadas", "Estruturar a página com elementos de seção", "Usar div e o atributo class como ganchos para o CSS"] },
@@ -269,7 +269,7 @@ CURSO.unidades.push({
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l5", titulo: "CSS: cores e letras", minutos: 30,
+  { id: "u1-l5", titulo: "CSS: cores e letras", minutos: 35,
     resumo: { aluno: "Dê cor e personalidade ao texto, com as cores do Atlas.", prof: "Sintaxe das regras, seletores e propriedades de cor e tipografia." },
     objetivos: { aluno: ["Escrever regras de CSS", "Escolher a quem cada regra vale", "Mudar cores, fontes e tamanhos"],
                  prof: ["Compreender a sintaxe seletor { propriedade: valor; }", "Usar seletores de etiqueta, classe e id", "Aplicar propriedades de cor e tipografia"] },
@@ -346,7 +346,7 @@ h1 {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l6", titulo: "CSS: caixas, bordas e espaços", minutos: 30,
+  { id: "u1-l6", titulo: "CSS: caixas, bordas e espaços", minutos: 35,
     resumo: { aluno: "Todo elemento é uma caixa. Arrume o espaço dentro e fora dela.", prof: "O modelo de caixa: content, padding, border e margin." },
     objetivos: { aluno: ["Entender que tudo na página é uma caixa", "Usar espaço de dentro (padding) e de fora (margin)", "Fazer bordas e cantos arredondados"],
                  prof: ["Compreender o modelo de caixa", "Distinguir padding e margin", "Controlar largura com width e max-width"] },
@@ -399,7 +399,7 @@ h1 {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l7", titulo: "CSS: organizar lado a lado", minutos: 35,
+  { id: "u1-l7", titulo: "CSS: organizar lado a lado", minutos: 40,
     resumo: { aluno: "Menu em linha e cartões em colunas, com flex e grid.", prof: "Layout com flexbox (uma dimensão) e grid (duas dimensões)." },
     objetivos: { aluno: ["Colocar o menu em uma linha", "Distribuir cartões em colunas", "Fazer as colunas se ajustarem ao tamanho da tela"],
                  prof: ["Usar display: flex, gap e justify-content", "Usar display: grid com repeat, auto-fill e minmax", "Escolher entre flex e grid"] },
@@ -479,7 +479,7 @@ nav a { color: #1d1d1b; font-weight: 700; text-decoration: none; }
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l8", titulo: "Cores com nome e telas de celular", minutos: 30,
+  { id: "u1-l8", titulo: "Cores com nome e telas de celular", minutos: 40,
     resumo: { aluno: "Guarde as cores num lugar só e faça a página caber no celular.", prof: "Propriedades personalizadas (variáveis CSS), viewport e consultas de mídia." },
     objetivos: { aluno: ["Dar nome às cores do Atlas", "Mudar a cor do site inteiro trocando uma linha", "Fazer a página se ajustar ao celular"],
                  prof: ["Declarar e usar variáveis CSS (custom properties)", "Compreender a meta viewport", "Escrever consultas de mídia (@media)"] },
@@ -704,7 +704,7 @@ footer { padding: 12px 20px; border-top: 3px solid var(--principal); }` } },
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u1-l10", titulo: "Publique de graça na internet", minutos: 45,
+  { id: "u1-l10", titulo: "Publique de graça na internet", minutos: 30,
     resumo: { aluno: "Coloque a sua página no ar com o GitHub Pages, como o site do Atlas.", prof: "Publicação gratuita no GitHub Pages, passo a passo, sem instalar programas." },
     objetivos: { aluno: ["Criar uma conta no GitHub", "Criar uma pasta (repositório) e colocar seus arquivos", "Ligar o GitHub Pages e ganhar um endereço"],
                  prof: ["Criar repositório público e adicionar arquivos pelo navegador", "Ativar o GitHub Pages a partir da branch main", "Atualizar o site e orientar sobre segurança e privacidade"] },

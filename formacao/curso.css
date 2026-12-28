@@ -436,3 +436,17 @@ pre code{background:none;padding:0;border-radius:0;font-size:inherit;overflow-wr
 .jf-topo p{margin:0 0 8px}
 .jf-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
 @media (max-width:640px){.jf-topo{grid-template-columns:1fr}}
+.tempo-l{margin:8px 0 0;font-size:15px;color:var(--ink2,#4b5a51)}
+.leitura-f{border:2px solid var(--linha);border-left:8px solid var(--c,var(--azul));padding:12px 16px;margin:18px 0;background:var(--bg)}
+.leitura-f h4{margin:0 0 6px;font-size:16px;text-transform:uppercase}
+.ref-f{font-size:14px;color:var(--ink2,#4b5a51)}
+.ativs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:6px}
+.ativ{border:2px solid var(--linha);background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ativ h3{margin:0;font-size:17px}
+.ativ .perg{margin:0;font-style:italic;color:var(--ink2,#4b5a51)}
+.ativ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px}
+.ativ dt{font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.04em;padding-top:2px;color:var(--c)}
+.ativ dd{margin:0}
+.ativ .tags{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:4px}
+.ativ .tags span{font-size:12px;font-weight:700;border:1px solid var(--linha);border-radius:999px;padding:2px 8px;background:#fff}
+.ativ .ativ-meta{margin:0;font-size:13px;color:var(--ink2,#4b5a51)}

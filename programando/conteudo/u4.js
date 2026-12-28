@@ -291,7 +291,7 @@ CURSO.unidades.push({
   licoes: [
 
   /* ------------------------------------------------------------------ */
-  { id: "u4-l1", titulo: "Pintar na tela: o canvas", minutos: 35,
+  { id: "u4-l1", titulo: "Pintar na tela: o canvas", minutos: 40,
     resumo: { aluno: "Pinte o cenário de um jogo com retângulos, círculos, formas e textos.", prof: "Canvas 2D: fillStyle, fillRect, arc, caminhos (moveTo, lineTo), fillText e drawImage." },
     objetivos: { aluno: ["Pintar formas no canvas com JavaScript", "Desenhar céu, chão, sol, montanha e personagem", "Escrever textos na tela"],
                  prof: ["Usar o contexto 2D do canvas para desenhar primitivas", "Compreender a ordem de pintura (o que vem depois cobre o que veio antes)", "Comparar o canvas (pintura) com o SVG (objetos)"] },
@@ -453,7 +453,7 @@ function atualizar(dt) {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u4-l3", titulo: "Pular: gravidade", minutos: 40,
+  { id: "u4-l3", titulo: "Pular: gravidade", minutos: 35,
     resumo: { aluno: "Faça a personagem pular e cair de volta, puxada pela gravidade.", prof: "Velocidade vertical, aceleração constante, colisão com o chão e controles por teclado e toque." },
     objetivos: { aluno: ["Entender por que as coisas sobem e caem", "Fazer a personagem pular com a barra de espaço", "Impedir o pulo no ar"],
                  prof: ["Modelar aceleração constante (velocidade += gravidade × dt; posição += velocidade × dt)", "Tratar o contato com o chão", "Ligar ações a eventos de teclado e de toque"] },
@@ -523,7 +523,7 @@ function desenhar() {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u4-l4", titulo: "Obstáculos no caminho", minutos: 40,
+  { id: "u4-l4", titulo: "Obstáculos no caminho", minutos: 70,
     resumo: { aluno: "Faça obstáculos aparecerem pela direita, com distâncias sorteadas.", prof: "Listas de objetos dinâmicas, geração procedural, filter e o mundo que se move em relação à personagem." },
     objetivos: { aluno: ["Mover vários obstáculos de uma vez", "Criar obstáculos novos em distâncias sorteadas", "Apagar os que já saíram da tela"],
                  prof: ["Simular deslocamento movendo o mundo em vez da personagem", "Gerar conteúdo de forma procedural com distâncias aleatórias", "Gerenciar uma lista dinâmica (push e filter)"] },
@@ -627,7 +627,7 @@ function desenhar() {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u4-l5", titulo: "Bateu! Colisões e vidas", minutos: 40,
+  { id: "u4-l5", titulo: "Bateu! Colisões e vidas", minutos: 65,
     resumo: { aluno: "Descubra quando a personagem bate num obstáculo e tire uma vida.", prof: "Detecção de colisão entre retângulos (AABB), invencibilidade temporária e condição de fim de jogo." },
     objetivos: { aluno: ["Saber quando dois retângulos se encostam", "Tirar uma vida a cada batida", "Dar um tempinho de proteção depois da batida"],
                  prof: ["Implementar o teste de sobreposição de caixas alinhadas aos eixos", "Usar um temporizador de invencibilidade para evitar perdas múltiplas", "Definir a condição de fim de jogo"] },
@@ -765,7 +765,7 @@ requestAnimationFrame(laco);
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u4-l6", titulo: "Pontos, itens e placar", minutos: 40,
+  { id: "u4-l6", titulo: "Pontos, itens e placar", minutos: 65,
     resumo: { aluno: "Colete goiabas, ganhe pontos pela distância e mostre o placar na tela.", prof: "Reuso da detecção de colisão para coleta, pontuação contínua e discreta, HUD em canvas." },
     objetivos: { aluno: ["Coletar itens usando a mesma ideia da batida", "Ganhar pontos pela distância percorrida", "Escrever os pontos e as vidas na tela"],
                  prof: ["Reaproveitar uma função (bate) para outra finalidade (coleta)", "Combinar pontuação contínua (distância) e discreta (itens)", "Desenhar a interface (HUD) sobre o jogo"] },
@@ -913,7 +913,7 @@ requestAnimationFrame(laco);
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u4-l7", titulo: "Fases e postos de controle", minutos: 45,
+  { id: "u4-l7", titulo: "Fases e postos de controle", minutos: 70,
     resumo: { aluno: "Divida a corrida em fases e faça uma pergunta no fim de cada uma.", prof: "Dados de fases, máquina de estados (correndo, pergunta, fim), interface HTML sobre o canvas." },
     objetivos: { aluno: ["Guardar as fases numa lista", "Parar a corrida e fazer uma pergunta no fim da fase", "Passar para a próxima fase ou terminar a travessia"],
                  prof: ["Organizar o jogo como máquina de estados", "Descrever fases como dados (configuração separada da lógica)", "Combinar canvas e elementos HTML na mesma interface"] },

@@ -1,74 +1,72 @@
-/* Formação · Módulo 1 · Informática para a sala de aula (8 h) */
+/* Formação · Módulo 1 · O Atlas na prática: livro, site e jogos (7 h) */
 (function () {
-const F = window.FORMACAO, A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const F = window.FORMACAO, S = F.site, A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 CURSO.unidades.push({
-  id: "f1", num: 1, cor: "laranja", tipo: "8 horas", carga: "8 h", titulo: "Informática para a sala de aula",
-  medalha: { nome: "Pronto(a) para o laboratório", sigla: "F1" },
-  resumo: "O essencial da Informática básica, uma aula no laboratório e com os tablets, e o cuidado com contas e dados dos estudantes.",
-  apresentacao: "<p>Ninguém deve ficar de fora da formação por não dominar o computador ou o tablet. Neste módulo, você faz o essencial do curso <b>Informática básica</b>, aprende a organizar uma aula no laboratório e com os tablets da escola e combina com a turma o cuidado com contas e dados. E começa a folhear o <b>Atlas impresso</b> com um olhar de quem vai planejar.</p>",
+  id: "f1", num: 1, cor: "laranja", tipo: "7 horas", carga: "7 h", titulo: "O Atlas na prática: livro, site e jogos",
+  medalha: { nome: "Explorador(a) do Atlas", sigla: "F1" },
+  resumo: "Encontro de abertura e mão na massa: conhecer o Atlas impresso por dentro, usar o site e preparar os jogos nos aparelhos da sua escola.",
+  apresentacao: "<p>Este módulo é prático. Você vai abrir o Atlas impresso e entender como ele foi organizado, usar cada parte do site e testar os jogos nos computadores, tablets e no projetor da sua escola. No fim, terá tudo pronto para usar o Atlas com a turma, com ou sem internet.</p><p><b>Precisa de ajuda com o computador ou o tablet?</b> Antes de seguir, faça a " + A(F.informatica, "Informática básica") + ", curso gratuito do Atlas. Os módulos 1 a 6 cobrem tudo o que esta formação usa.</p>",
   fechamento: {
-    pontos: ["A Informática básica, na trilha Professor, cobre do mouse à cidadania digital, com o Computador do Atlas para treinar sem medo.", "No laboratório: duplas, roteiro curto no quadro, combinados de início e fim e um plano B sem internet.", "Com os tablets: carregados e com os aplicativos instalados antes da aula, usados deitados, e com saída da conta no fim.", "Dados de estudantes: peça só o necessário, use apelidos e siga as regras da escola para imagens.", "O Atlas impresso traz, na abertura de cada capítulo, os códigos da BNCC e um QR Code com vídeos."],
-    cola: [["atlasmacacu.com.br/informatica", "curso Informática básica"], ["Trilha Professor", "dicas de uso em aula"], ["Duplas", "um aparelho para dois"], ["Plano B", "a mesma atividade com o Atlas impresso"], ["Apelido", "em vez do nome completo"], ["Sair da conta", "no fim de toda aula"]]
+    pontos: ["O Atlas impresso é a base: cada capítulo abre com os temas, os mapas e as habilidades da BNCC que dialogam com ele.", "O site amplia o livro: mapas em alta resolução, capítulos em PDF, patrimônios com fotos e os jogos.", "Os jogos funcionam no navegador do computador, do tablet e do celular, com a conta do Atlas.", "Antes de levar para a turma, teste nos aparelhos da escola e tenha um plano sem internet."],
+    cola: [["Atlas impresso", "capítulos, mapas, tabela da BNCC, QR Codes"], ["Site", "atlasmacacu.com.br"], ["Conta", "tela Quem está jogando?"], ["Jogar na turma", "Conquista de Macacu"], ["Sem internet", "PDFs baixados + Conquista no modo Treinar"]]
   },
   licoes: [
-  { id: "f1-l1", titulo: "Boas-vindas: o Atlas e a formação", minutos: 60,
-    resumo: "O que é o Atlas Macacu, o que tem no site e como a formação está organizada.",
-    objetivos: ["Conhecer a proposta da formação", "Reconhecer o Atlas impresso e o site", "Planejar o seu percurso"],
+  { id: "f1-l1", titulo: "Encontro de abertura", estudo: 10, tarefa: 180, presencial: true, tarefaTxt: "mini oficina presencial, com a equipe do Atlas",
+    resumo: "O percurso da formação e a mini oficina presencial: o Atlas impresso, o site e um circuito com os jogos.",
+    objetivos: ["Conhecer o percurso, as entregas e o certificado", "Participar da mini oficina de abertura", "Fazer o diagnóstico do seu uso do computador e do tablet"],
     blocos: [
-      { t: "txt", x: "<p>O <b>Atlas Macacu</b> apresenta os aspectos históricos, geográficos e socioeconômicos de Cachoeiras de Macacu na escala do município. Nas palavras da apresentação do próprio livro, é fonte de consulta para os professores desenvolverem os seus planos de aula e para os alunos conhecerem o município onde nasceram e moram. O livro está nas escolas da rede; o site " + A(F.site, "atlasmacacu.com.br") + " reúne os mapas, os capítulos em PDF, os patrimônios, os jogos e os cursos.</p>" },
-      { t: "txt", x: "<p>Esta formação tem um objetivo central: que professoras e professores de <b>todos os segmentos e disciplinas</b> usem o Atlas, os jogos e as ferramentas e, principalmente, levem o conhecimento sobre Cachoeiras de Macacu para as suas aulas.</p>" },
-      { t: "tab", cab: ["Módulo", "O que você faz", "Horas"], linhas: [["1. Informática para a sala de aula", "Informática básica, laboratório, tablets, dados", "8 h"], ["2. Cachoeiras de Macacu pelo Atlas", "O município pelos capítulos e mapas do livro", "8 h"], ["3. Os jogos e as ferramentas do Atlas", "Jogar como estudante e pensar como professor", "6 h"], ["4. Planejar com o Atlas", "Sequências por segmento e disciplina; entrega do plano de aula", "8 h"], ["5. Aplicar e compartilhar", "Aplicar com a turma; entrega do relato; encontro final", "10 h"]] },
-      { t: "nota", tipo: "dica", x: "<p>A formação começa com o <b>encontro presencial de abertura</b>, a mini oficina em que a equipe apresenta o site, os jogos e os cursos. Se você não pôde ir, assista ao que a equipe disponibilizar e siga daqui.</p>" },
-      { t: "quiz", q: "Qual é o objetivo central desta formação?", ops: ["Levar Cachoeiras de Macacu para as aulas, com o Atlas, os jogos e as ferramentas", "Ensinar os professores a programar jogos", "Substituir o livro didático pelo Atlas"], certa: 0, exp: "O Atlas complementa o currículo com o lugar onde os estudantes vivem. Programar é o assunto de outro curso, o Programando com o Atlas." },
-      { t: "conf", id: "conf-f1-site", x: "Abri o site do Atlas e encontrei os mapas, os capítulos em PDF e os jogos", xp: 10 }
+      { t: "txt", x: "<p>A formação tem 40 horas, em cinco módulos. O percurso segue quatro movimentos: <b>conhecer</b> o Atlas e o município (módulos 1 e 2), <b>experimentar</b> os jogos como estudante e como professor (módulo 3), <b>planejar</b> uma sequência para a sua turma (módulo 4) e <b>aplicar, avaliar e compartilhar</b> (módulo 5). Cada lição tem um tempo de estudo on-line e um tempo de tarefa: ler o Atlas, jogar, investigar, planejar ou aplicar.</p>" },
+      { t: "tab", cab: ["Módulo", "O que você produz", "Horas"], linhas: [["1. O Atlas na prática", "O mapa do Atlas para a sua turma e o teste dos jogos na escola", "7 h"], ["2. Cachoeiras de Macacu pelo Atlas", "O caderno de investigação dos temas e a ficha da localidade da escola", "9 h"], ["3. Jogos e aprendizagem", "As fichas de análise dos jogos e a ficha de uso do jogo escolhido", "6 h"], ["4. Planejar com o Atlas", "Entrega 1: o plano de aula", "8 h"], ["5. Aplicar, avaliar e compartilhar", "Entrega 2: o relato de prática", "10 h"]] },
+      { t: "txt", x: "<p><b>O Caderno da formação.</b> Todas as tarefas são registradas num único documento seu, o " + (F.modeloCaderno && F.modeloCaderno.startsWith("http") ? A(F.modeloCaderno, "Caderno da formação") : "Caderno da formação") + ". Faça uma cópia agora (Arquivo › Fazer uma cópia). Ele vira a memória do seu percurso e a base do plano e do relato.</p>" },
+      { t: "h3", x: "A mini oficina de abertura (presencial, 3 horas)" },
+      { t: "txt", x: "<p>No encontro, a equipe apresenta o Atlas impresso e o site, e você joga em um circuito de estações, com tempo livre e uma partida coletiva do Conquista de Macacu. A roda final, \"O que dá para ensinar com isso?\", junta as ideias do grupo. Leve o celular carregado e, se tiver, um Atlas impresso da sua escola.</p>" },
+      { t: "nota", tipo: "atencao", titulo: "Diagnóstico digital", x: "<p>Você consegue, sem ajuda: abrir o navegador e digitar um endereço; baixar um arquivo e encontrá-lo; entrar com uma conta Google; projetar a tela do computador? Se respondeu não a alguma, faça antes os módulos correspondentes da " + A(F.informatica, "Informática básica") + ". Não conta para a carga horária desta formação, mas faz toda a diferença.</p>" },
+      { t: "conf", id: "conf-f1-abertura", x: "Participei do encontro de abertura (ou fiz a mini oficina com a equipe da minha escola) e fiz a cópia do Caderno da formação", xp: 20 }
     ] },
-  { id: "f1-l2", titulo: "O essencial da Informática básica", minutos: 180,
-    resumo: "Os módulos 1 a 6 da Informática básica, na trilha Professor, no seu ritmo.",
-    objetivos: ["Fazer os módulos da Informática básica de que você precisa", "Conhecer o Computador do Atlas", "Ver como o curso pode ser usado com a turma"],
+  { id: "f1-l2", titulo: "O Atlas impresso por dentro", estudo: 10, tarefa: 75, tarefaTxt: "folhear o Atlas e montar o mapa do Atlas para a sua turma",
+    resumo: "Como o livro foi organizado: eixos, capítulos, mapas, a tabela da BNCC e os QR Codes.",
+    objetivos: ["Reconhecer a organização do Atlas", "Ler a tabela de habilidades da BNCC na abertura dos capítulos", "Escolher os capítulos e mapas mais úteis para a sua turma"],
     blocos: [
-      { t: "txt", x: "<p>Abra o curso " + A(F.informatica, "Informática básica") + " e escolha a trilha <b>Professor na sala de informática</b>: as lições passam a mostrar dicas para usar com a turma. Faça os módulos que você ainda não domina. Se já se sente à vontade, passe rápido pelas missões, só para conhecer o que os estudantes vão ver.</p>" },
-      { t: "tab", cab: ["Módulos da Informática básica", "Faça se…"], linhas: [["1 e 2: computador, área de trabalho e janelas", "ainda tem dúvidas com mouse, janelas ou o Windows da escola"], ["3: teclado", "quer ensinar acentos, atalhos ou ajudar quem só usa celular"], ["4: arquivos e pastas", "perde arquivos ou quer organizar fotos e trabalhos da turma"], ["5: navegador e internet", "quer pesquisar melhor e baixar os PDFs e mapas do Atlas"], ["6: contas, senhas e segurança", "vai usar contas, e-mail ou plataformas com a turma (recomendado para todos)"]] },
-      { t: "nota", tipo: "dica", x: "<p>O <b>Computador do Atlas</b>, o computador de mentira do curso, também é ótimo para a turma: nas escolas só com tablets, ele ensina como o computador funciona, com mouse e teclado virtuais.</p>" },
-      { t: "conf", id: "conf-f1-ib14", x: "Fiz (ou revisei) os módulos 1 a 4 da Informática básica", xp: 20 },
-      { t: "conf", id: "conf-f1-ib56", x: "Fiz os módulos 5 e 6 da Informática básica", xp: 20 }
+      { t: "txt", x: "<p>O Atlas Macacu foi escrito para a escola. Ele reúne, na escala do município, aspectos históricos, geográficos e socioeconômicos de Cachoeiras de Macacu, com mapas, fotos, gráficos e textos curtos. Três características ajudam muito o professor:</p><ul><li><b>Capítulos curtos e independentes</b>: cada um pode ser usado sozinho, numa ou duas aulas.</li><li><b>A tabela da BNCC</b>: no alto da primeira página de cada capítulo estão os códigos das habilidades com que o tema dialoga, por segmento e componente. É um ponto de partida para o planejamento, não uma lista fechada.</li><li><b>Os QR Codes</b>: levam do livro para o site, onde há mapas em alta resolução e materiais extras.</li></ul>" },
+      { t: "txt", x: "<p>O livro vai da localização e da organização do território (localidades, distrito único, rural e urbano) à história e aos caminhos, aos patrimônios, à geodiversidade (relevo, rochas, águas, clima), à Mata Atlântica e às unidades de conservação, à população, à economia e aos serviços, como educação e saneamento.</p>" },
+      { t: "img", src: "img/localidades.webp", alt: "Mapa das localidades de Cachoeiras de Macacu, do Atlas Macacu", leg: "Mapa de localidades (Atlas Macacu, p. 23): um dos mapas mais usados em sala." },
+      { t: "nota", tipo: "dica", titulo: "Tarefa: o mapa do Atlas para a sua turma (75 min)", x: "<p>Com o livro em mãos, folheie todos os capítulos e preencha no Caderno uma tabela com três colunas: <b>capítulo</b>, <b>o que serve para a minha turma</b> (um mapa, um gráfico, uma foto, um texto) e <b>em que momento do ano eu usaria</b>. Marque os dois capítulos que você mais quer usar: eles vão guiar os módulos seguintes.</p>" },
+      { t: "quiz", q: "Onde o Atlas indica as habilidades da BNCC com que cada tema dialoga?", ops: ["No alto da primeira página de cada capítulo", "Num anexo separado, no fim do livro", "Só no site, nunca no livro impresso"], certa: 0, exp: "Cada capítulo abre com a tabela de códigos, por segmento e componente." },
+      { t: "conf", id: "conf-f1-mapa-atlas", x: "Preenchi no Caderno o mapa do Atlas para a minha turma e escolhi dois capítulos", xp: 20 }
     ] },
-  { id: "f1-l3", titulo: "Uma aula no laboratório de informática", minutos: 60,
-    resumo: "Como organizar o tempo, as duplas e os combinados no laboratório.",
-    objetivos: ["Organizar uma aula no laboratório", "Combinar o início e o fim da aula", "Ter um plano B"],
+  { id: "f1-l3", titulo: "O site do Atlas", estudo: 10, tarefa: 50, tarefaTxt: "explorar o site, baixar um mapa e um capítulo",
+    resumo: "Mapas em alta resolução, capítulos em PDF, Patrimônios no mapa, jogos e cursos.",
+    objetivos: ["Encontrar e baixar mapas e capítulos", "Usar a página Patrimônios no mapa", "Saber o que o site oferece para a aula"],
     blocos: [
-      { t: "passos", itens: [
-        { h: "Antes", x: "<p>Teste o site no laboratório, com a internet da escola. Deixe os endereços escritos no quadro (ou um atalho na área de trabalho). Tenha o <b>Atlas impresso</b> na sala.</p>" },
-        { h: "Começo (5 a 10 min)", x: "<p>Explique o objetivo em uma frase e mostre a tarefa no projetor ou no quadro, em três passos no máximo. Combine as duplas: quem usa o mouse troca na metade do tempo.</p>" },
-        { h: "Meio", x: "<p>Circule pela sala. Faça perguntas em vez de pegar o mouse. Peça que uma dupla que terminou ajude outra.</p>" },
-        { h: "Fim (10 min)", x: "<p>Volte ao livro e ao quadro: o que aprendemos sobre o município? Peça para salvar, sair das contas e desligar do jeito certo.</p>" }] },
-      { t: "nota", tipo: "atencao", x: "<p><b>Plano B:</b> a internet da escola pode falhar. Toda atividade com o site pode ter uma versão com o Atlas impresso: o mesmo mapa, as mesmas perguntas. Alguns jogos funcionam depois de carregados, e o modo treino do Conquista roda sem internet.</p>" },
-      { t: "quiz", q: "Uma dupla não consegue fazer a tarefa. Qual é a melhor atitude?", ops: ["Fazer perguntas que ajudem a dupla a achar o caminho", "Pegar o mouse e fazer por ela", "Mandar a dupla esperar a próxima aula"], certa: 0, exp: "Perguntar mantém a dupla no comando e ensina o caminho, não só a resposta." }
+      { t: "tab", cab: ["Parte do site", "Para que serve na aula"], linhas: [
+        [A(S + "#mapas", "Mapas"), "Projetar um mapa em alta resolução e aproximar detalhes que o impresso não mostra; imprimir para grupos"],
+        [A(S, "Capítulos em PDF"), "Ler no tablet ou no celular; imprimir um capítulo para a turma; levar para casa"],
+        [A(S + "patrimonios/", "Patrimônios no mapa"), "Ver fotos, histórias e como chegar a cachoeiras, igrejas, ruínas, praças e engenhos; enviar fotos com crédito"],
+        [A(S + "#jogos", "Jogos"), "Jogar no navegador, sem instalar nada, em qualquer aparelho"],
+        [A(S + "informatica/", "Cursos"), "Informática básica para a turma e Programando com o Atlas para quem quer criar"]] },
+      { t: "img", src: "img/patr-jogo.jpg", alt: "A página Patrimônios no mapa do site do Atlas", leg: "Patrimônios no mapa: fotos enviadas pela comunidade, com crédito." },
+      { t: "nota", tipo: "dica", titulo: "Tarefa (50 min)", x: "<p>1. Baixe um mapa e um capítulo dos dois que você escolheu na lição anterior e guarde numa pasta \"Atlas\" no computador da escola ou no Drive. 2. Na página Patrimônios, encontre um patrimônio perto da sua escola e anote no Caderno o que o site informa. 3. Se tiver uma boa foto de um lugar do município, envie pela página.</p>" },
+      { t: "conf", id: "conf-f1-site", x: "Baixei um mapa e um capítulo e registrei um patrimônio perto da escola", xp: 15 }
     ] },
-  { id: "f1-l4", titulo: "Uma aula com os tablets", minutos: 60,
-    resumo: "Os Galaxy Tab da rede: preparo, uso em aula e fim de aula.",
-    objetivos: ["Preparar os tablets antes da aula", "Usar os tablets com a turma", "Encerrar sem perder dados nem deixar contas abertas"],
+  { id: "f1-l4", titulo: "Os jogos nos aparelhos da sua escola", estudo: 10, tarefa: 60, tarefaTxt: "testar os jogos no laboratório, nos tablets e no projetor",
+    resumo: "A conta do Atlas, os modos de jogo, o Conquista no projetor e o teste nos aparelhos reais.",
+    objetivos: ["Entrar com a conta e cadastrar jogadores", "Criar uma sala do Conquista no modo Jogar na turma", "Testar os jogos nos aparelhos da escola"],
     blocos: [
-      { t: "txt", x: "<p>Os tablets da rede são <b>Samsung Galaxy Tab A7 Lite</b>, sem teclado físico, guardados na escola e com permissão para instalar aplicativos. Os jogos e os cursos do Atlas abrem no navegador (Chrome) e podem ser adicionados à tela inicial, como um aplicativo.</p>" },
-      { t: "tab", cab: ["Quando", "O que fazer"], linhas: [["Na véspera", "Carregar todos; abrir os sites que vai usar; baixar a voz em português, se for usar a narração"], ["No começo", "Tablets deitados; brilho e volume combinados; um tablet por dupla quando não houver para todos"], ["No fim", "Sair das contas; fechar os aplicativos; conferir e guardar carregando"]] },
-      { t: "nota", tipo: "dica", x: "<p>O progresso dos cursos fica guardado em cada aparelho. Combine com a turma usar sempre o mesmo tablet (numere os aparelhos) ou entrar com a conta do site, quando houver.</p>" },
-      { t: "quiz", q: "O que garante que o próximo grupo não entre na conta de um estudante?", ops: ["Sair da conta e fechar o navegador no fim da aula", "Desligar só a tela do tablet", "Apagar o histórico uma vez por mês"], certa: 0, exp: "Sair da conta é o único jeito seguro. É uma das lições do módulo 6 da Informática básica." },
-      { t: "conf", id: "conf-f1-tablet", x: "Abri um jogo do Atlas num tablet da escola e o adicionei à tela inicial", xp: 10 }
+      { t: "txt", x: "<p>Os jogos funcionam no navegador. Com a tela <b>Quem está jogando?</b>, uma conta Google guarda vários jogadores, cada um com um nome e uma senha curta de 4 números. Assim, num tablet compartilhado, cada estudante escolhe o próprio nome e tem os pontos e o progresso guardados. Crianças e adolescentes jogam com a conta de um adulto responsável, como a da escola.</p><p>O <b>Conquista de Macacu</b> tem o modo <b>Jogar na turma</b>: o aparelho que cria a sala vira o telão, no projetor, e as equipes entram pelos tablets com um código. Sem internet, o modo <b>Treinar</b> joga contra equipes do computador.</p>" },
+      { t: "img", src: "img/conq-jogo.jpg", alt: "A mesa do Conquista de Macacu", leg: "Conquista de Macacu: o telão mostra o mapa das 61 localidades." },
+      { t: "tab", cab: ["Teste", "Aparelho", "Funcionou?"], linhas: [["Abrir o site e entrar com a conta", "Computador e tablet", "☐"], ["Jogar uma rodada do Onde fica?", "Tablet", "☐"], ["Abrir a Expedição Macacu (3D)", "Computador e tablet", "☐"], ["Criar sala do Conquista no projetor e entrar por dois tablets", "Projetor + tablets", "☐"], ["Abrir um capítulo em PDF", "Tablet", "☐"]] },
+      { t: "nota", tipo: "dica", titulo: "Tarefa (60 min)", x: "<p>Faça os testes da tabela na sua escola e anote no Caderno o que funcionou e o que não funcionou (modelo do aparelho, internet). Avise a equipe do Atlas sobre os problemas pelo atlasmacacu@gmail.com.</p>" },
+      { t: "conf", id: "conf-f1-teste", x: "Testei os jogos nos aparelhos da minha escola e registrei o resultado", xp: 20 }
     ] },
-  { id: "f1-l5", titulo: "Contas e dados dos estudantes", minutos: 60,
-    resumo: "Privacidade, apelidos, contas e imagens de estudantes.",
-    objetivos: ["Pedir só os dados necessários", "Saber como os jogos do Atlas tratam as contas", "Cuidar das imagens dos estudantes"],
+  { id: "f1-l5", titulo: "Organizar a aula: laboratório, tablets e sem internet", estudo: 10, tarefa: 30, tarefaTxt: "escrever o plano B da sua escola",
+    resumo: "Rotina, duplas, cuidado com contas e dados dos estudantes e o plano para quando a internet cair.",
+    objetivos: ["Planejar a rotina de uma aula com aparelhos", "Cuidar das contas e dos dados dos estudantes", "Ter um plano sem internet"],
     blocos: [
-      { t: "txt", x: "<p>A Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018) dá proteção especial aos dados de crianças e adolescentes. Na prática da sala de aula:</p><ul><li>peça <b>só o necessário</b>: um apelido e a turma bastam para um ranking;</li><li>nada de endereço, telefone ou documentos em atividades on-line;</li><li>fotos de estudantes, só com a autorização dos responsáveis e seguindo as regras da escola; prefira fotos das produções, das mãos, do grupo de costas.</li></ul>" },
-      { t: "txt", x: "<p>Nos jogos do Atlas, o login \"Quem está jogando?\" usa uma conta Google para guardar pontos e progresso. Ela guarda só o apelido, o personagem e, se a pessoa quiser, o nome do grupo. <b>Crianças e adolescentes entram com a conta de um adulto responsável.</b> Em aparelho usado por várias pessoas, entra-se com a conta uma vez e, em cada partida, cada pessoa escolhe o próprio nome.</p>" },
-      { t: "quiz", q: "Para o ranking de uma atividade, que dados dos estudantes você pede?", ops: ["Apelido e turma", "Nome completo e telefone", "Nome completo e endereço"], certa: 0, exp: "O mínimo necessário. É o que a LGPD pede, e protege a turma." }
-    ] },
-  { id: "f1-l6", titulo: "Com o Atlas impresso: conhecer o livro", minutos: 60,
-    resumo: "Folhear o Atlas como quem vai planejar: eixos, capítulos, códigos da BNCC e QR Codes.",
-    objetivos: ["Reconhecer como o Atlas está organizado", "Encontrar os códigos da BNCC e os QR Codes", "Escolher capítulos ligados à sua disciplina"],
-    blocos: [
-      { t: "txt", x: "<p>Pegue um exemplar do Atlas impresso na sua escola (ou o PDF no site). Repare:</p><ul><li>os capítulos estão em <b>cinco eixos</b>: Apresentação, História, Patrimônios Municipais, Formação Sócio-espacial e Considerações Finais;</li><li>a primeira página de cada unidade tem, no alto à direita, uma tabela com <b>códigos da BNCC</b> das disciplinas que dialogam com o tema;</li><li>há <b>QR Codes</b> com vídeos gravados pelos autores.</li></ul>" },
-      { t: "nota", tipo: "dica", titulo: "Atividade com o livro em mãos", x: "<p>Escolha <b>dois capítulos</b> que conversem com a sua disciplina ou com a sua turma. Para cada um, anote: o título, as páginas, os códigos da BNCC indicados e uma pergunta que a sua turma poderia investigar. Guarde: você vai usar no módulo 4.</p>" },
-      { t: "conf", id: "conf-f1-atlas", x: "Escolhi dois capítulos do Atlas e anotei páginas, códigos da BNCC e uma pergunta para a turma", xp: 20 }
+      { t: "tab", cab: ["Momento", "No laboratório", "Com tablets"], linhas: [["Antes", "Ligar e testar as máquinas; endereço no quadro", "Carregar na véspera; conferir o Wi-Fi"], ["Começo", "Combinar a tarefa e o tempo, com o Atlas aberto", "Distribuir por número; telas para baixo enquanto explica"], ["Durante", "Circular, observar, anotar", "Duplas com papéis: quem toca, quem consulta o livro"], ["Fim", "Sair das contas e fechar as abas", "Sair das contas e recolher"]] },
+      { t: "txt", x: "<p><b>Contas e dados.</b> A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) pede cuidado especial com dados de crianças e adolescentes. Nos jogos do Atlas, os estudantes usam só um nome de jogador; quem entra com a conta Google é um adulto responsável. Em aparelhos compartilhados, sempre sair da conta no fim.</p><p><b>Sem internet.</b> Toda aula com o Atlas pode acontecer com o livro: tenha os capítulos em PDF baixados, mapas impressos e, para jogar, o Conquista no modo Treinar ou uma versão do jogo no quadro (o Palavras do Atlas e o Onde fica? funcionam bem assim).</p>" },
+      { t: "nota", tipo: "dica", titulo: "Tarefa (30 min)", x: "<p>Escreva no Caderno o plano B da sua escola: o que você faz se a internet cair no meio da aula com os jogos.</p>" },
+      { t: "quiz", q: "Num tablet compartilhado, o que garante que cada estudante tenha o próprio progresso sem dar dados pessoais?", ops: ["Os jogadores da tela Quem está jogando?, com nome e senha de 4 números na conta de um adulto", "Uma conta de e-mail criada para cada estudante da turma", "Anotar os pontos de cada estudante numa folha no fim da aula"], certa: 0, exp: "Vários jogadores cabem numa conta da escola, sem dados pessoais dos estudantes." },
+      { t: "conf", id: "conf-f1-planob", x: "Escrevi no Caderno o plano B da minha escola", xp: 10 }
     ] }
   ]
 });

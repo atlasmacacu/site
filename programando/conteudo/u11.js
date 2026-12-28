@@ -78,7 +78,7 @@ const REGRA = `function regraChat(novo, antigo, quem) {
 }`;
 
 CURSO.unidades.push({
-  id: "u11", num: 11, cor: "vinho", parte: 2, tipo: "Mais jogos · On-line", titulo: "Jogar junto on-line",
+  id: "u11", num: 11, cor: "vinho", tipo: "Mais jogos · On-line", titulo: "Jogar junto on-line",
   medalha: { nome: "Mestre das salas", sigla: "U11" },
   resumo: { aluno: "Entenda como o Conquista de Macacu e o Quem está poluindo? põem várias pessoas no mesmo jogo: banco em tempo real, salas com código, turnos, anfitrião e regras de segurança.", prof: "Banco de dados em tempo real (modelo de árvore JSON, escrita e assinatura), programação orientada a eventos distribuída, salas e presença, autoridade do anfitrião, validação no servidor (regras), migração para o Firebase." },
   apresentacao: {
@@ -91,7 +91,7 @@ CURSO.unidades.push({
   },
   licoes: [
   /* ------------------------------------------------------------ */
-  { id: "u11-l1", titulo: "Jogar e observar: jogos on-line do Atlas", minutos: 25,
+  { id: "u11-l1", titulo: "Jogar e observar: jogos on-line do Atlas", minutos: 15,
     resumo: { aluno: "Jogue em dupla e descubra o que viaja de um tablet para o outro.", prof: "Análise dos jogos de referência: estado compartilhado, salas, anfitrião e regras." },
     objetivos: { aluno: ["Jogar o Conquista de Macacu em equipe", "Descobrir o que viaja entre os aparelhos", "Relembrar o que você vai usar"] },
     blocos: [
@@ -110,7 +110,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "No Conquista, uma equipe conquista uma localidade. Como os outros tablets ficam sabendo?", ops: ["O tablet grava a jogada no banco, e o banco avisa os outros", "Os tablets conversam direto pelo Bluetooth", "Cada tablet adivinha a jogada dos outros"], certa: 0, exp: "Todos ficam ligados ao mesmo banco de dados na internet, que avisa cada mudança na hora." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u11-l2", titulo: "O banco em tempo real", minutos: 30,
+  { id: "u11-l2", titulo: "O banco em tempo real", minutos: 35,
     resumo: { aluno: "Grave um recado num tablet e veja aparecer no outro.", prof: "Modelo de árvore JSON com caminhos; escrita com set; assinatura com onValue; latência." },
     objetivos: { aluno: ["Entender o banco como uma árvore de caminhos", "Gravar com set", "Ouvir mudanças com onValue"] },
     blocos: [
@@ -172,7 +172,7 @@ ligar(bia, "#bia");
       { t: "quiz", q: "Por que o próprio tablet da Ana também mostra o recado que ela mandou?", ops: ["Porque ele também ouve o caminho \"recado\" com onValue", "Porque set escreve direto na tela", "Porque o recado volta pelo Bluetooth"], certa: 0, exp: "Todos os tablets se inscrevem no mesmo caminho. Quando o banco muda, todos são avisados, inclusive quem gravou." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u11-l3", titulo: "O chat da sala", minutos: 30,
+  { id: "u11-l3", titulo: "O chat da sala", minutos: 35,
     resumo: { aluno: "Faça um chat: cada mensagem entra numa lista que todos veem, na ordem certa.", prof: "push com chaves ordenadas por tempo; percorrer filhos com forEach; validação no cliente (vazio, tamanho)." },
     objetivos: { aluno: ["Acrescentar mensagens com push", "Mostrar a lista com forEach", "Não mandar mensagem vazia nem gigante"] },
     blocos: [
@@ -249,7 +249,7 @@ ligar(bia, "#bia");
       { t: "quiz", q: "Qual é a diferença entre <code>set</code> e <code>push</code>?", ops: ["set grava num caminho (e troca o que havia); push acrescenta um item novo com chave própria", "set é para números e push é para textos", "Não há diferença: são dois nomes para o mesmo comando"], certa: 0, exp: "Num chat, push guarda todas as mensagens; com set, cada uma apagaria a anterior." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u11-l4", titulo: "Salas com código", minutos: 30,
+  { id: "u11-l4", titulo: "Salas com código", minutos: 35,
     resumo: { aluno: "Crie salas com um código de 4 letras e deixe outras pessoas entrarem.", prof: "Geração de identificadores; leitura única com get; verificação de existência; estrutura de dados de uma sala." },
     objetivos: { aluno: ["Gerar um código de sala", "Criar a sala com o anfitrião", "Entrar só em sala que existe"] },
     blocos: [
@@ -504,7 +504,7 @@ const bancos = {};
       { t: "quiz", q: "Por que todos os tablets chegam ao mesmo novo anfitrião, sem combinar entre si?", ops: ["Porque todos aplicam a mesma regra (o mais antigo) aos mesmos dados", "Porque o banco sorteia e avisa cada um", "Porque o tablet mais rápido grava primeiro"], certa: 0, exp: "Mesma regra + mesmos dados = mesma resposta em todos os aparelhos." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u11-l7", titulo: "Regras de segurança", minutos: 30,
+  { id: "u11-l7", titulo: "Regras de segurança", minutos: 35,
     resumo: { aluno: "Impeça trapaças: uma regra no servidor decide quem pode escrever o quê.", prof: "Validação no servidor; modelo de regras por caminho com curingas; autenticação; comparação com database.rules.json do Firebase." },
     objetivos: { aluno: ["Entender por que o código do tablet não basta", "Escrever uma regra para o chat", "Ler uma regra de verdade dos jogos do Atlas"] },
     blocos: [

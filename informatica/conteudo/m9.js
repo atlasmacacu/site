@@ -23,11 +23,12 @@ CURSO.unidades.push({
       { t: "nota", tipo: "atencao", x: "<p>Não capture nem espalhe conversas, fotos ou perfis de colegas sem permissão. Uma captura sai do lugar original e pode circular para sempre.</p>" },
       { t: "quiz", q: "Você quer só o mapa que está na tela, sem o resto. Qual atalho usa no Windows?", ops: ["Windows + Shift + S, e arrasta em volta do mapa", "Ctrl + Z, para desfazer o resto da tela", "Alt + F4, para fechar o que não interessa"], certa: 0, exp: "Windows + Shift + S deixa escolher a área. Alt + F4 fecha o programa!" }
     ] },
-  { id: "m9-l2", titulo: "Slides com imagem", minutos: 25,
+  { id: "m9-l2", titulo: "Slides com imagem", minutos: 20,
     resumo: T("Montar e apresentar slides claros e bonitos.", "Monte slides com fotos."),
     objetivos: ["Criar uma apresentação com título e vários slides", "Inserir imagens nos slides", "Apresentar em tela cheia"],
     blocos: [
       { t: "txt", x: T("<p>Os <b>slides</b> ajudam quem está ouvindo; eles não são o texto para ler em voz alta. Algumas regras de ouro:</p><ul><li><b>uma ideia por slide</b>, com um título que diz qual é;</li><li><b>pouco texto</b>: frases curtas ou tópicos;</li><li><b>imagem grande</b>, que explique alguma coisa;</li><li><b>letra grande e contraste</b>: texto claro em fundo escuro, ou o contrário;</li><li>no fim, um slide com as <b>fontes</b>.</li></ul>", "<p>Slide bom tem pouca coisa escrita e uma foto grande. Cada slide fala de uma coisa só.</p>") },
+      { t: "txt", trilha: ["jovens", "prof"], x: T("<p><b>Uma boa apresentação</b> tem pouco texto em cada slide (palavras-chave, não frases longas), imagens grandes e legíveis, contraste entre o texto e o fundo, e a fonte de cada imagem e dado. Quem apresenta fala; o slide apoia. Uma regra prática: no máximo seis linhas por slide.</p>", "") },
       { t: "sim", id: "sim-slides", missao: "slides", titulo: "Missão: uma apresentação com imagem", xp: 25 },
       { t: "txt", so: "tablet", x: T("<p>No tablet, use o aplicativo <b>Apresentações</b>. O + no alto cria um slide; o botão de Apresentar (um triângulo) mostra em tela cheia. O tablet pode ser ligado na TV da escola por cabo ou espelhamento, se a escola tiver.</p>", "<p>No tablet, o aplicativo Apresentações monta slides. O triângulo mostra em tela cheia.</p>") },
       { t: "nota", tipo: "prof", x: "<p>Uma boa sequência: a turma planeja no papel (um quadrinho por slide), depois monta. Combine um limite, como \"no máximo 15 palavras por slide\". Apresentar em dupla, cada um falando de alguns slides, ajuda os mais tímidos.</p>" },
@@ -38,6 +39,7 @@ CURSO.unidades.push({
     objetivos: ["Capturar um mapa do site do Atlas", "Colocar o mapa num slide", "Citar a fonte e explicar a legenda"],
     blocos: [
       { t: "txt", x: T("<p>O site do Atlas Macacu tem uma página de <b>Mapas</b>, com downloads, e o <b>Atlas impresso</b> está na sua escola. Para usar um mapa num trabalho:</p><ul><li>capture o mapa do site (ou fotografe a página do livro com a câmera do tablet, de cima, sem sombra);</li><li>coloque no slide com um título que diga o que o mapa mostra;</li><li>explique a <b>legenda</b>: o que cada cor quer dizer;</li><li>escreva a fonte: <b>Fonte: Atlas Macacu</b>.</li></ul>", "<p>Os mapas do Atlas podem ir para os slides. Não esqueça de escrever: Fonte: Atlas Macacu.</p>") },
+      { t: "txt", trilha: ["jovens", "prof"], x: T("<p><b>Mapas na apresentação.</b> Um mapa precisa estar legível: use a versão em alta resolução do site do Atlas, recorte a área que interessa e mantenha a legenda e a escala visíveis. Indique sempre a fonte: Atlas Macacu, com a página.</p>", "") },
       { t: "sim", id: "sim-mapas", missao: "mapas", titulo: "Missão: um mapa do Atlas no slide", xp: 30 },
       { t: "nota", tipo: "prof", x: "<p>Atividade com o Atlas impresso: cada grupo escolhe um mapa do livro (relevo, hidrografia, uso do solo, localidades) e prepara três slides: o mapa com a fonte, o que a legenda mostra, e o que o mapa ensina sobre o lugar onde a turma mora. Os grupos podem comparar o mapa impresso com a versão do site.</p>" },
       { t: "quiz", q: "Você usou um mapa do Atlas Macacu no slide. O que não pode faltar?", ops: ["A fonte: Atlas Macacu", "Um efeito de animação no mapa", "O mapa repetido em todos os slides"], certa: 0, exp: "A fonte mostra de onde veio o mapa e dá crédito a quem fez." },

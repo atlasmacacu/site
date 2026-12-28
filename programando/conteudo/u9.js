@@ -142,7 +142,7 @@ document.querySelector("#mais").addEventListener("click", () => {
 });`;
 
 CURSO.unidades.push({
-  id: "u9", num: 9, cor: "ambar", parte: 2, tipo: "Mais jogos · Dados", titulo: "Fases feitas de dados",
+  id: "u9", num: 9, cor: "ambar", tipo: "Mais jogos · Dados", titulo: "Fases feitas de dados",
   medalha: { nome: "Construtor(a) de fases", sigla: "U9" },
   resumo: { aluno: "Reconstrua o Corre, Lontrilha! com a pista guardada como texto, crie um editor de fases e salve as suas fases no navegador.", prof: "Dados como texto (lista de strings), renderização a partir de dados, colisão por consulta à grade, editor de dados, serialização com JSON, persistência em localStorage e validação de entrada." },
   apresentacao: {
@@ -155,7 +155,7 @@ CURSO.unidades.push({
   },
   licoes: [
   /* ------------------------------------------------------------ */
-  { id: "u9-l1", titulo: "Jogar e observar: Corre, Lontrilha!", minutos: 25,
+  { id: "u9-l1", titulo: "Jogar e observar: Corre, Lontrilha!", minutos: 15,
     resumo: { aluno: "Jogue a corrida do Atlas e descubra como a pista é montada.", prof: "Análise do jogo de referência; a pista como sequência de fileiras de dados." },
     objetivos: { aluno: ["Jogar o Corre, Lontrilha!", "Descobrir que a pista é feita de fileiras", "Relembrar o que você vai usar"] },
     blocos: [
@@ -182,7 +182,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "Por que guardar a fase como texto, e não escrever cada obstáculo no código do jogo?", ops: ["Para mudar a fase sem mexer no código do jogo", "Porque o canvas só entende texto", "Porque texto deixa o jogo mais rápido de baixar"], certa: 0, exp: "Separar dados e código deixa criar fases novas, até com um editor, sem tocar no jogo." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u9-l2", titulo: "A fase é um texto", minutos: 30,
+  { id: "u9-l2", titulo: "A fase é um texto", minutos: 35,
     resumo: { aluno: "Leia a fase letra por letra: conte goiabas e desenhe um mapa da fase.", prof: "Percorrer lista de strings; acesso por índice duplo; criação de elementos a partir de dados." },
     objetivos: { aluno: ["Ler uma letra com FASE[k][t]", "Contar símbolos com dois laços", "Montar um mapa da fase a partir dos dados"] },
     blocos: [
@@ -255,7 +255,7 @@ document.querySelector("#info").textContent = "Goiabas: " + contar("G") + " · O
 console.log(L[2], L.length);`, ops: ["X 3", "G 3", "X 2"], certa: 0, exp: "As posições começam em 0: L[0] é \".\", L[1] é \"G\" e L[2] é \"X\". O texto tem 3 letras." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u9-l3", titulo: "A pista no canvas", minutos: 30,
+  { id: "u9-l3", titulo: "A pista no canvas", minutos: 40,
     resumo: { aluno: "Desenhe a pista a partir dos dados: cada linha numa altura que depende da distância.", prof: "Renderização orientada a dados; transformação de coordenadas mundo → tela; recorte do que está fora da tela." },
     objetivos: { aluno: ["Transformar a fase numa grade com split", "Calcular a altura de cada linha na tela", "Desenhar só o que aparece"] },
     blocos: [
@@ -388,7 +388,7 @@ requestAnimationFrame(quadro);
       { t: "quiz", leitura: true, q: "Quanto vale <code>trilho</code> depois desta linha, se ele valia 2?", cod: `trilho = Math.max(0, Math.min(2, trilho + 1));`, ops: ["2", "3", "0"], certa: 0, exp: "2 + 1 = 3; Math.min(2, 3) = 2; Math.max(0, 2) = 2. A Lontrilha não sai da pista." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u9-l5", titulo: "Bateu ou pegou?", minutos: 30,
+  { id: "u9-l5", titulo: "Bateu ou pegou?", minutos: 35,
     resumo: { aluno: "Descubra o que está embaixo da Lontrilha olhando a grade: obstáculo, goiaba ou nada.", prof: "Colisão por consulta à estrutura de dados (tile lookup) em vez de interseção de retângulos; estados de fim de jogo." },
     objetivos: { aluno: ["Descobrir a linha embaixo da Lontrilha", "Tratar obstáculo, goiaba e chegada", "Mostrar o placar e a mensagem de fim"] },
     blocos: [
@@ -487,7 +487,7 @@ montar();
       { t: "quiz", leitura: true, q: "Se <code>fase[0][1]</code> é <code>\"G\"</code>, o que vira depois de um toque?", cod: `fase[k][t] = SIMB[(SIMB.indexOf(fase[k][t]) + 1) % 3];   // SIMB = [".", "X", "G"]`, ops: ["\".\"", "\"X\"", "\"G\""], certa: 0, exp: "\"G\" está na posição 2; 2 + 1 = 3; 3 % 3 = 0; SIMB[0] é \".\"." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u9-l7", titulo: "Salvar, carregar e conferir", minutos: 30,
+  { id: "u9-l7", titulo: "Salvar, carregar e conferir", minutos: 35,
     resumo: { aluno: "Guarde a fase no navegador e confira se uma fase que veio de fora está certa antes de usar.", prof: "Serialização JSON; localStorage; validação de entrada com every/includes; tratamento de exceção com try/catch; valores padrão." },
     objetivos: { aluno: ["Guardar a fase com JSON e localStorage", "Conferir se uma fase é válida", "Usar try/catch para não quebrar o jogo"] },
     blocos: [

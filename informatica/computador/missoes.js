@@ -403,6 +403,25 @@ const abaAtual = a => { const j = a.nav(); return j ? (j.abas[j.atualA] || {}).u
 const cfg = a => a.cfg ? a.cfg() : {};
 const pc = (pc, tablet) => ({ pc, tablet });
 Object.assign(window.MISSOES, {
+  "hardware": {
+    titulo: "Hardware e software deste computador",
+    intro: "Quanto de memória este computador tem? E quanto espaço para guardar arquivos? Vamos descobrir.",
+    preparar: S => { S.atalho("config", "Configurações"); },
+    passos: [
+      { t: "Abra as Configurações e entre em Sobre, no fim da lista.", ok: a => L(a, "config-secao", l => l.secao === "sobre") },
+      { t: "Abra o Bloco de notas (menu Iniciar) e escreva quanto de memória RAM e quanto de armazenamento este computador tem. Por exemplo: RAM 8 GB, armazenamento 128 GB.", ok: a => { const t = a.textoNotas().toLowerCase().replace(/\s/g, ""); return t.includes("8gb") && t.includes("128"); } },
+      { t: "Escreva também, no Bloco de notas, o nome do sistema operacional.", ok: a => has(a.textoNotas(), "windows") }
+    ]
+  },
+  "tipos": {
+    titulo: "Cada arquivo no seu lugar",
+    intro: "A pasta Downloads está bagunçada. Pelo tipo de cada arquivo, leve tudo para o lugar certo.",
+    passos: [
+      { t: "Abra o Explorador de arquivos e entre em Downloads.", ok: a => L(a, "abriu-pasta", l => l.pasta === "down") },
+      { t: "Leve as três fotos (arquivos .webp) para a pasta Imagens.", ok: a => ["Cachoeira de São Joaquim.webp", "Lagoa Azul.webp", "Cachoeira Sete Quedas.webp"].every(n => a.noLugar(n, "imgs")) },
+      { t: "Leve o PDF (Mapa das localidades.pdf) para a pasta Documentos.", ok: a => a.noLugar("Mapa das localidades.pdf", "docs") }
+    ]
+  },
   "config-basico": {
     titulo: "Ajustar o computador",
     intro: "O computador da sala está sem internet, com o som baixo e a tela escura. Vamos arrumar tudo pelas Configurações.",

@@ -16,7 +16,7 @@ CURSO.unidades.push({
   licoes: [
 
   /* ------------------------------------------------------------------ */
-  { id: "u0-l1", titulo: "O que é programar", minutos: 25,
+  { id: "u0-l1", titulo: "O que é programar", minutos: 15,
     resumo: { aluno: "Escreva instruções para guiar a Lontrilha pelo mapa.", prof: "Algoritmo, sequência e precisão, com uma atividade de orientação." },
     objetivos: { aluno: ["Entender que programar é escrever instruções", "Guiar a Lontrilha usando os pontos cardeais", "Descobrir por que o computador é tão exigente"],
                  prof: ["Compreender programa como sequência de instruções (algoritmo)", "Relacionar precisão das instruções com o comportamento do computador", "Articular o conceito com orientação espacial (pontos cardeais)"] },
@@ -50,7 +50,7 @@ CURSO.unidades.push({
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u0-l2", titulo: "Como um site chega até você", minutos: 20,
+  { id: "u0-l2", titulo: "Como um site chega até você", minutos: 15,
     resumo: { aluno: "Um site é uma pasta de arquivos. Veja o caminho até a sua tela.", prof: "Arquivos, servidor, endereço e navegador, com o site do Atlas como exemplo." },
     objetivos: { aluno: ["Descobrir que um site é uma pasta de arquivos", "Entender o caminho até a sua tela", "Ver o código de verdade do site do Atlas"],
                  prof: ["Compreender a relação entre arquivos, hospedagem, endereço (URL) e navegador", "Identificar onde ficam os projetos do Atlas", "Usar a visualização do código-fonte como recurso de aula"] },
@@ -81,7 +81,7 @@ CURSO.unidades.push({
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u0-l3", titulo: "As três linguagens", minutos: 20,
+  { id: "u0-l3", titulo: "As três linguagens", minutos: 15,
     resumo: { aluno: "HTML, CSS e JavaScript: ligue e desligue cada uma e veja o que muda.", prof: "Estrutura, apresentação e comportamento, demonstrados por camadas." },
     objetivos: { aluno: ["Conhecer HTML, CSS e JavaScript", "Ver o que cada uma faz, ligando e desligando", "Achar cada uma nos arquivos do Atlas"],
                  prof: ["Distinguir as funções de HTML (estrutura), CSS (apresentação) e JavaScript (comportamento)", "Relacionar cada linguagem a uma extensão de arquivo", "Usar a analogia da casa como apoio"] },
@@ -119,7 +119,7 @@ button{background:#1d1d1b;color:#fff;border:0;padding:10px 16px;font-weight:800;
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u0-l4", titulo: "Seu primeiro código", minutos: 25,
+  { id: "u0-l4", titulo: "Seu primeiro código", minutos: 30,
     resumo: { aluno: "Mude um cartão do Atlas e veja o resultado na hora.", prof: "Primeira edição de HTML: conteúdo de etiquetas, salvamento automático e verificação." },
     objetivos: { aluno: ["Usar a área de prática", "Mudar textos dentro de etiquetas", "Vencer o seu primeiro desafio"],
                  prof: ["Familiarizar-se com o editor e a visualização ao vivo", "Editar o conteúdo de elementos HTML sem alterar as etiquetas", "Conhecer o funcionamento dos desafios verificados"] },
@@ -166,7 +166,7 @@ h1 { font-size: 40px; font-weight: 900; color: #de824c; text-transform: uppercas
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u0-l5", titulo: "Errar faz parte", minutos: 25,
+  { id: "u0-l5", titulo: "Errar faz parte", minutos: 35,
     resumo: { aluno: "Aprenda a ler mensagens de erro e conserte um código quebrado.", prof: "Depuração: leitura de mensagens, Console do navegador e estratégia de correção." },
     objetivos: { aluno: ["Ler uma mensagem de erro sem susto", "Usar o roteiro do detetive", "Consertar um código com dois erros"],
                  prof: ["Interpretar mensagens de erro (arquivo, linha, tipo)", "Conhecer o Console das ferramentas do navegador", "Adotar uma estratégia de correção: um ajuste por vez"] },

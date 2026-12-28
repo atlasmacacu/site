@@ -1,81 +1,64 @@
-/* Formação · Módulo 3 · Os jogos e as ferramentas do Atlas (6 h) */
+/* Formação · Módulo 3 · Jogos e aprendizagem (6 h) */
 (function () {
-const F = window.FORMACAO, A = (u, t) => `<a href="${F.site}${u}" target="_blank" rel="noopener">${t}</a>`;
+const F = window.FORMACAO, S = F.site, A = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 CURSO.unidades.push({
-  id: "f3", num: 3, cor: "azul", tipo: "6 horas", carga: "6 h", titulo: "Os jogos e as ferramentas do Atlas",
+  id: "f3", num: 3, cor: "azul", tipo: "6 horas", carga: "6 h", titulo: "Jogos e aprendizagem",
   medalha: { nome: "Jogador(a) do Atlas", sigla: "F3" },
-  resumo: "Jogar cada jogo como estudante, descobrir o que ele ensina e como acompanhar a turma.",
-  apresentacao: "<p>Os jogos do Atlas foram feitos para a escola: cada um parte do conteúdo do livro. Neste módulo, você joga como estudante e pensa como professor: o que o jogo ensina, para que turma serve, quanto tempo leva e como ligá-lo ao <b>Atlas impresso</b>.</p>",
+  resumo: "O que os jogos ensinam, o papel da mediação, jogar e analisar cada jogo, jogos em grupo, avaliação e a escolha do jogo para a sua turma.",
+  apresentacao: "<p>Os jogos do Atlas foram feitos a partir do livro, mas não ensinam sozinhos: quem transforma a partida em aprendizagem é a mediação do professor. Neste módulo você estuda por que e como usar jogos na escola, joga todos os jogos com uma ficha de análise, aprende a conduzir os jogos em grupo, a avaliar com eles e, no fim, escolhe e adapta o jogo do seu plano.</p><p>Consulte sempre a página <a href=\"#jogos\">Os jogos na sala de aula</a>: ela tem, para cada jogo, atividades que juntam o Atlas impresso, o site e o jogo, com as disciplinas que cada uma mobiliza.</p>",
   fechamento: {
-    pontos: ["Jogo é ponto de partida: a aprendizagem acontece na conversa antes, durante e depois.", "Cada jogo tem um foco: localizar, ler o relevo, ligar causas e consequências, raciocinar, cooperar.", "O Conquista de Macacu pode ser jogado com o Atlas impresso ou digital, on-line, na turma com projetor ou no treino, sem internet.", "O login \"Quem está jogando?\" guarda pontos e rankings; crianças e adolescentes entram com a conta de um adulto responsável.", "O site também tem ferramentas: patrimônios no mapa, mapas, capítulos em PDF e os cursos."],
-    cola: [["Antes", "pergunta disparadora com o Atlas"], ["Durante", "observar e anotar"], ["Depois", "voltar ao livro e registrar"], ["Conquista › Jogar na turma", "telão + tablets"], ["Conquista › Treinar", "sem internet"], ["Quem está poluindo? › Modo treino", "sozinho, sem sabotador"]]
+    pontos: ["Jogo é linguagem e é experiência: envolve, dá retorno imediato e deixa errar sem medo.", "Sem mediação, o jogo vira passatempo; com mediação, vira investigação.", "Toda aula com jogo tem antes, durante e depois, e o Atlas impresso aparece nos três.", "Jogos em grupo pedem regras de convivência e papéis claros.", "Avaliar com jogos é observar e registrar evidências; o ranking celebra, não classifica."],
+    cola: [["Antes", "pergunta com o Atlas aberto"], ["Durante", "observar e anotar"], ["Depois", "voltar ao livro e registrar"], ["Ficha de análise", "o que ensina, Atlas, dificuldades, adaptação"], ["Ficha de uso", "turma, objetivo, tempo, mediação, plano B"]]
   },
   licoes: [
-  { id: "f3-l1", titulo: "Por que jogar na escola?", minutos: 45,
-    resumo: "O jogo como ponto de partida e o papel do professor.",
-    objetivos: ["Entender o jogo como recurso pedagógico", "Planejar o antes, o durante e o depois", "Evitar o jogo pelo jogo"],
+  { id: "f3-l1", titulo: "O que um jogo ensina", estudo: 15, tarefa: 20, tarefaTxt: "registrar a sua experiência com jogos",
+    resumo: "Jogo, brincadeira e aprendizagem; o jogo educativo; o papel do professor como mediador.",
+    objetivos: ["Compreender o jogo como recurso e como experiência", "Reconhecer os limites do jogo educativo", "Planejar a mediação: antes, durante e depois"],
     blocos: [
-      { t: "txt", x: "<p>Um jogo prende a atenção, dá retorno imediato e deixa errar sem medo. Mas, sozinho, ele não garante aprendizagem: quem transforma a partida em conhecimento é a mediação do professor.</p>" },
-      { t: "tab", cab: ["Momento", "O que fazer", "Exemplo com o Onde fica?"], linhas: [["Antes", "Uma pergunta que o jogo ajuda a responder, com o Atlas aberto", "Quais localidades ficam na serra?"], ["Durante", "Observar, anotar dúvidas e acertos, deixar a turma conversar", "Quais lugares a turma mais erra?"], ["Depois", "Voltar ao livro, discutir, registrar", "Conferir no mapa de localidades e no de relevo"]] },
-      { t: "nota", tipo: "dica", titulo: "Para consultar sempre", x: "<p>A página <a href=\"#jogos\">Os jogos na sala de aula</a> tem uma ficha de cada jogo e ferramenta do Atlas, com atividades para várias disciplinas que juntam o Atlas impresso, o site e o jogo. Use durante todo o módulo e no seu planejamento.</p>" },
-      { t: "quiz", q: "Qual é o papel do professor numa aula com jogo?", ops: ["Mediar: propor a pergunta, observar e conduzir a conversa depois", "Só ligar os aparelhos e deixar jogar", "Proibir que os estudantes conversem durante a partida"], certa: 0, exp: "A conversa antes e depois é o que liga o jogo ao conteúdo." }
+      { t: "txt", x: "<p>Os estudos sobre jogo e educação, como os reunidos por Tizuko Kishimoto, mostram que o jogo tem duas faces na escola: a <b>lúdica</b> (o prazer, a liberdade, o envolvimento) e a <b>educativa</b> (o conteúdo que se quer ensinar). Quando só a educativa aparece, o jogo vira exercício disfarçado e perde a graça; quando só a lúdica aparece, vira passatempo. O desafio do professor é manter as duas.</p><p>Os jogos digitais acrescentam três coisas: retorno imediato (a pessoa sabe na hora se acertou), progressão (fases que ficam mais difíceis) e repetição sem constrangimento (errar no jogo não expõe ninguém). Eles também têm limites: o jogo não explica o porquê, não discute, não conecta com a vida. Isso é trabalho da aula.</p>" },
+      { t: "tab", cab: ["Momento", "O que o professor faz", "Com o Atlas impresso"], linhas: [["Antes", "Propõe uma pergunta que o jogo ajuda a responder e combina as regras", "Abrir a página do tema e levantar o que a turma já sabe"], ["Durante", "Circula, observa, anota acertos, erros e falas; não dá as respostas", "Deixar o livro na mesa para consulta"], ["Depois", "Conduz a conversa: o que descobrimos? o que erramos? por quê?", "Conferir no livro, comparar, registrar no caderno"]] },
+      { t: "nota", tipo: "dica", titulo: "Tarefa (20 min)", x: "<p>No Caderno: lembre de um jogo (de tabuleiro, de rua ou digital) com que você aprendeu algo. O que fez você aprender? Isso acontece nas suas aulas?</p>" },
+      { t: "quiz", q: "Numa aula com o Onde fica?, a turma erra muito as localidades da serra. O que faz a mediação?", ops: ["Para o jogo, abre o mapa do Atlas e investiga com a turma por que essas localidades confundem", "Deixa jogar mais vezes até acertarem, sem comentar os erros", "Troca de jogo, porque esse está difícil demais para a turma"], certa: 0, exp: "O erro é um dado: a mediação transforma o erro em pergunta e volta ao livro." },
+      { t: "txt", x: "<p class=\"ref-f\"><b>Para aprofundar:</b> KISHIMOTO, Tizuko Morchida (org.). <i>Jogo, brinquedo, brincadeira e a educação</i>. São Paulo: Cortez, 1996.</p>" },
+      { t: "conf", id: "conf-f3-jogo", x: "Registrei no Caderno a minha experiência com jogos", xp: 10 }
     ] },
-  { id: "f3-l2", titulo: "Jogos para localizar e conhecer", minutos: 75,
-    resumo: "Onde fica?, Palavras do Atlas, Olhares de Macacu, Trilha das Esferas e Não me Toque!",
-    objetivos: ["Jogar os jogos curtos do Atlas", "Identificar o que cada um ensina", "Escolher um para a sua turma"],
+  { id: "f3-l2", titulo: "Jogar como estudante, pensar como professor", estudo: 10, tarefa: 170, tarefaTxt: "jogar todos os jogos com a ficha de análise",
+    resumo: "Jogar cada jogo do Atlas e preencher a ficha de análise.",
+    objetivos: ["Jogar todos os jogos do Atlas", "Analisar o que cada jogo ensina e o que ele não ensina", "Relacionar cada jogo com as páginas do Atlas"],
     blocos: [
-      { t: "tab", cab: ["Jogo", "O que se faz", "O que ensina", "Ligação com o Atlas impresso"], linhas: [
-        [A("ondefica/", "Onde fica?"), "Encontrar no mapa um lugar a partir do nome e de uma dica; 10 rodadas, em quatro escalas", "Localização e escalas: localidades, municípios do RJ, estados, países", "Mapa de localidades (p. 23) e de localização (p. 14)"],
-        [A("palavras/", "Palavras do Atlas"), "Descobrir a palavra secreta do dia", "Vocabulário do município: localidades, rios, rochas, patrimônios", "Cada palavra tem um cartão com a página para ler"],
-        [A("olhares/", "Olhares de Macacu"), "Montar quebra-cabeças com fotos dos patrimônios", "Patrimônio e paisagem; localizar no mapa", "Patrimônios municipais (p. 46 a 50)"],
-        [A("trilhadasesferas/", "Trilha das Esferas"), "Combinar peças iguais e avançar da baixada aos Três Picos", "Esferas da Terra (água, rochas, vida...) com cartões do Atlas", "Geodiversidade (p. 51 a 86)"],
-        [A("naometoque/", "Não me Toque!"), "Quebra-cabeça de lógica, com desafio do dia", "Raciocínio lógico e dedução", "Bom para Matemática; os personagens são as esferas do Atlas"]] },
-      { t: "nota", tipo: "dica", x: "<p>Esses jogos cabem em 10 a 20 minutos: servem para abrir uma aula, revisar ou como atividade para quem termina antes.</p>" },
-      { t: "conf", id: "conf-f3-curtos", x: "Joguei pelo menos três destes jogos e anotei qual combina com a minha turma", xp: 20 }
+      { t: "txt", x: "<p>Jogue cada jogo por pelo menos 10 minutos (a Expedição e o Conquista pedem mais). Primeiro jogue como estudante, sem pensar na aula. Depois preencha a ficha de análise no Caderno.</p>" },
+      { t: "tab", cab: ["Ficha de análise", "Perguntas"], linhas: [["O que o jogo pede", "O que a pessoa precisa saber ou fazer para avançar?"], ["O que ensina", "Que conceitos, informações e habilidades aparecem?"], ["O que não ensina", "O que fica de fora e precisa da aula?"], ["Ligação com o Atlas", "Que páginas do livro ajudam a jogar melhor?"], ["Dificuldades", "Onde a turma vai travar? Leitura, mouse, regras?"], ["Adaptação", "Como usar com uma turma mais nova, ou com um estudante com deficiência?"]] },
+      { t: "tab", cab: ["Jogo", "Tempo para conhecer"], linhas: [[A(S + "ondefica/", "Onde fica?"), "10 min"], [A(S + "palavras/", "Palavras do Atlas"), "10 min"], [A(S + "olhares/", "Olhares de Macacu"), "10 min"], [A(S + "trilhadasesferas/", "Trilha das Esferas"), "10 min"], [A(S + "naometoque/", "Não me Toque!"), "10 min"], [A(S + "travessia/", "Travessia de Macacu"), "15 min"], [A(S + "corre/", "Corre, Lontrilha!"), "10 min"], [A(S + "expedicao/", "Expedição Macacu"), "20 min"], [A(S + "conquista/", "Conquista de Macacu"), "15 min, no modo Treinar"], [A(S + "quemestapoluindo/", "Quem está poluindo?"), "10 min, no modo treino"]] },
+      { t: "conf", id: "conf-f3-fichas", x: "Joguei todos os jogos e preenchi as fichas de análise no Caderno", xp: 40 }
     ] },
-  { id: "f3-l3", titulo: "Jogos de exploração e de corrida", minutos: 60,
-    resumo: "Travessia de Macacu, Expedição Macacu e Corre, Lontrilha!",
-    objetivos: ["Conhecer os jogos mais longos", "Relacionar fases e capítulos do Atlas", "Pensar no tempo de aula"],
+  { id: "f3-l3", titulo: "Jogos em grupo: Conquista e Quem está poluindo?", estudo: 10, tarefa: 45, tarefaTxt: "jogar uma partida em grupo e planejar a mediação",
+    resumo: "Organizar equipes, papéis, regras de convivência, o chat e o relatório do professor.",
+    objetivos: ["Organizar uma partida em grupo", "Definir papéis e regras de convivência", "Usar o relatório e o Atlas impresso na partida"],
     blocos: [
-      { t: "tab", cab: ["Jogo", "O que se faz", "O que ensina"], linhas: [
-        [A("travessia/", "Travessia de Macacu"), "Atravessar o município fase a fase, da baixada à serra, respondendo às perguntas dos postos", "Leitura do Atlas para responder; o perfil do relevo"],
-        [A("expedicao/", "Expedição Macacu"), "Explorar o relevo em 3D com a Lontrilha e cumprir desafios da Hidrosfera, da Atmosfera, da Litosfera e da Pirosfera", "Relevo, águas, clima e fogo; relações entre as esferas"],
-        [A("corre/", "Corre, Lontrilha!"), "Fugir da tromba d'água pelos trilhos da antiga Leopoldina, pegando goiabas e fichas do Atlas", "História dos caminhos e da ferrovia; fichas com informações do Atlas"]] },
-      { t: "img", src: "img/corre-jogo.jpg", alt: "O Corre, Lontrilha!: a Lontrilha corre nos trilhos", leg: "Corre, Lontrilha!: o trilho lembra a antiga Estrada de Ferro de Cantagalo (Atlas, Os caminhos de Macacu, p. 39 a 45)." },
-      { t: "nota", tipo: "dica", x: "<p>A Expedição é em 3D e pede aparelhos com mais memória: teste antes nos computadores e tablets da sua escola.</p>" },
-      { t: "conf", id: "conf-f3-longos", x: "Joguei a Travessia ou a Expedição até o fim de uma fase", xp: 15 }
+      { t: "txt", x: "<p><b>Conquista de Macacu:</b> equipes disputam as 61 localidades respondendo a desafios com o Atlas, impresso ou digital, cuidando juntas do equilíbrio do município. No modo <b>Jogar na turma</b>, o projetor mostra o mapa e as equipes entram pelos tablets; no fim, há um relatório para o professor, com os temas que mais erraram.</p><p><b>Quem está poluindo?:</b> jogo de dedução social no mapa 3D do município. Os Guardiões fazem tarefas ambientais em lugares reais e tentam descobrir o Sabotador. Em salas privadas, quem cria decide se o chat livre fica ligado.</p>" },
+      { t: "tab", cab: ["Papel na equipe", "O que faz"], linhas: [["Navegador(a)", "Toca no tablet"], ["Consultor(a)", "Procura a resposta no Atlas impresso"], ["Relator(a)", "Anota as respostas e as dúvidas da equipe"], ["Porta-voz", "Fala pela equipe na conversa final"]] },
+      { t: "nota", tipo: "atencao", x: "<p>Combine as regras de convivência antes: como falar com as outras equipes, como lidar com a derrota, o que pode e o que não pode no chat. No Quem está poluindo?, converse depois sobre acusar sem provas.</p>" },
+      { t: "nota", tipo: "dica", titulo: "Tarefa (45 min)", x: "<p>Jogue uma partida do Conquista com colegas (ou no modo Treinar) e escreva no Caderno como você organizaria a sua turma: quantas equipes, que papéis, onde fica o Atlas, o que fazer com o relatório.</p>" },
+      { t: "conf", id: "conf-f3-grupo", x: "Joguei uma partida em grupo e planejei a mediação no Caderno", xp: 20 }
     ] },
-  { id: "f3-l4", titulo: "Jogos em grupo", minutos: 60,
-    resumo: "Conquista de Macacu e Quem está poluindo?",
-    objetivos: ["Conhecer os modos de jogo em grupo", "Organizar uma partida com a turma", "Usar o Atlas impresso dentro do jogo"],
+  { id: "f3-l4", titulo: "Avaliar com jogos", estudo: 10, tarefa: 25, tarefaTxt: "montar uma ficha de observação",
+    resumo: "Observação, evidências, rubricas simples e o uso cuidadoso de rankings.",
+    objetivos: ["Observar e registrar evidências durante o jogo", "Montar uma rubrica simples", "Usar rankings sem expor ninguém"],
     blocos: [
-      { t: "img", src: "img/conq-jogo.jpg", alt: "A mesa do Conquista de Macacu", leg: "Conquista de Macacu: jogar on-line, na turma ou treinar." },
-      { t: "txt", x: "<p><b>" + A("conquista/", "Conquista de Macacu") + ":</b> equipes disputam as 61 localidades respondendo a desafios com o Atlas, <b>impresso ou digital</b>, cuidando juntas do equilíbrio do município. Modos: <b>Jogar on-line</b> (salas com código), <b>Jogar na turma</b> (o aparelho que cria a sala vira o telão, no projetor, e as equipes entram pelos tablets) e <b>Treinar</b> (contra equipes do computador, sem internet). Ao fim, há um relatório para o professor.</p><p><b>" + A("quemestapoluindo/", "Quem está poluindo?") + ":</b> jogo de dedução social no mapa 3D do município. Os Guardiões fazem tarefas ambientais em lugares reais e tentam descobrir o Sabotador, que polui e provoca crises. Salas privadas com código (o chat livre só existe se quem criou ativar), jogo com o computador e modo treino.</p>" },
-      { t: "nota", tipo: "atencao", x: "<p>Em jogos com chat, combine as regras de convivência antes. No Quem está poluindo?, você decide se o chat livre fica ligado na sua sala.</p>" },
-      { t: "nota", tipo: "dica", titulo: "Com o livro em mãos", x: "<p>No Conquista, dê um Atlas impresso a cada equipe: os desafios ficam mais ricos quando a turma procura a resposta no livro.</p>" },
-      { t: "conf", id: "conf-f3-grupo", x: "Joguei uma partida do Conquista (on-line, na turma ou no treino)", xp: 20 }
+      { t: "txt", x: "<p>A avaliação com jogos é, antes de tudo, <b>observação</b>. Durante a partida, a turma mostra o que sabe e o que não sabe: as perguntas que faz, os erros que repete, as estratégias que inventa, o uso que faz do livro. Na perspectiva da avaliação mediadora, defendida por Jussara Hoffmann, esse registro serve para replanejar, não para classificar.</p>" },
+      { t: "tab", cab: ["O que observar", "Evidência", "Registro"], linhas: [["Localiza no mapa", "Acerta as localidades no Onde fica? e explica como achou", "Lista de nomes com sinais"], ["Usa o Atlas para resolver", "Consulta o livro durante o Conquista", "Anotação do relator"], ["Explica relações", "Na conversa final, relaciona serra, chuva e rio", "Frases da turma no caderno"], ["Coopera", "Divide tarefas na equipe", "Observação do professor"]] },
+      { t: "txt", x: "<p><b>Rankings.</b> Celebre o progresso da turma e compare cada um consigo mesmo. Expor quem ficou por último afasta justamente quem mais precisa.</p>" },
+      { t: "nota", tipo: "dica", titulo: "Tarefa (25 min)", x: "<p>Monte no Caderno uma ficha de observação com três critérios para o jogo que você pensa usar.</p>" },
+      { t: "txt", x: "<p class=\"ref-f\"><b>Para aprofundar:</b> HOFFMANN, Jussara. <i>Avaliação mediadora: uma prática em construção da pré-escola à universidade</i>. Porto Alegre: Mediação, 1993.</p>" },
+      { t: "conf", id: "conf-f3-avaliar", x: "Montei uma ficha de observação para um jogo", xp: 15 }
     ] },
-  { id: "f3-l5", titulo: "As ferramentas do site", minutos: 60,
-    resumo: "Patrimônios no mapa, mapas, capítulos em PDF e os cursos.",
-    objetivos: ["Conhecer as ferramentas do site", "Saber onde baixar mapas e capítulos", "Conhecer os cursos para estudantes"],
+  { id: "f3-l5", titulo: "Escolher e adaptar o jogo da sua turma", estudo: 10, tarefa: 50, tarefaTxt: "escrever a ficha de uso do jogo escolhido",
+    resumo: "Usar a página Os jogos na sala de aula para escolher, adaptar e preparar o jogo do seu plano.",
+    objetivos: ["Escolher o jogo do seu plano", "Adaptar a atividade para a sua turma", "Escrever a ficha de uso"],
     blocos: [
-      { t: "tab", cab: ["Ferramenta", "Para que serve"], linhas: [
-        [A("patrimonios/", "Patrimônios no mapa"), "Cachoeiras, picos, igrejas, ruínas, praças e engenhos, com foto, história e como chegar; dá para enviar fotos"],
-        [A("#mapas", "Mapas do Atlas"), "Os mapas do livro em alta resolução, para projetar ou imprimir"],
-        [A("", "Capítulos em PDF"), "Cada capítulo do Atlas em PDF, para ler no aparelho ou imprimir"],
-        [A("informatica/", "Informática básica"), "Curso para estudantes e professores, com o Computador do Atlas"],
-        [A("programando/", "Programando com o Atlas"), "Curso para quem quer aprender a programar ferramentas como as do Atlas"]] },
-      { t: "img", src: "img/patr-jogo.jpg", alt: "Patrimônios no mapa", leg: "Patrimônios no mapa: botões por tipo, busca e pontos no mapa do município." },
-      { t: "conf", id: "conf-f3-ferr", x: "Baixei um mapa ou um capítulo do Atlas para usar com a turma", xp: 10 }
-    ] },
-  { id: "f3-l6", titulo: "Acompanhar a turma", minutos: 60,
-    resumo: "Contas, rankings, relatórios e o que observar.",
-    objetivos: ["Usar o login e os rankings com cuidado", "Registrar o que a turma aprende jogando", "Escolher o jogo do seu plano de aula"],
-    blocos: [
-      { t: "txt", x: "<p>Com o login \"Quem está jogando?\", os pontos vão para os rankings e o progresso fica guardado. O Conquista tem a Liga das turmas e um relatório para o professor. Use os rankings para celebrar, não para expor: compare a turma com ela mesma.</p><p>Mais do que os pontos, observe: que perguntas a turma faz? Onde erra? Que lugares reconhece? Essas anotações viram evidências para o relato do módulo 5.</p>" },
-      { t: "nota", tipo: "dica", x: "<p>Escolha agora o jogo ou a ferramenta que vai entrar no seu plano de aula. Anote o nome, o tempo previsto e como ele se liga ao Atlas impresso. As fichas de <a href=\"#jogos\">Os jogos na sala de aula</a> trazem atividades prontas por disciplina.</p>" },
-      { t: "quiz", q: "Qual é o melhor uso do ranking com a turma?", ops: ["Celebrar o progresso da turma, sem expor quem foi mal", "Dar nota pela posição no ranking", "Mostrar no telão quem ficou em último"], certa: 0, exp: "O ranking motiva quando celebra. Expor quem foi mal afasta justamente quem mais precisa." },
-      { t: "conf", id: "conf-f3-escolha", x: "Escolhi o jogo ou a ferramenta do meu plano de aula", xp: 10 }
+      { t: "txt", x: "<p>Abra <a href=\"#jogos\">Os jogos na sala de aula</a>. Cada jogo tem atividades que juntam o Atlas impresso, o site e o jogo, com as disciplinas que mobilizam, os segmentos, o tempo e o que a turma produz. Escolha uma atividade e adapte para a sua turma.</p>" },
+      { t: "tab", cab: ["Ficha de uso", ""], linhas: [["Turma e tempo", "Para quem e em quantas aulas"], ["Objetivo", "O que a turma vai aprender"], ["Antes", "A pergunta e as páginas do Atlas"], ["Durante", "Como a turma joga: duplas, equipes, papéis"], ["Depois", "A conversa e o registro"], ["Evidência", "O que você vai observar"], ["Plano B", "O que fazer sem internet"]] },
+      { t: "conf", id: "conf-f3-escolha", x: "Escrevi no Caderno a ficha de uso do jogo do meu plano", xp: 20 }
     ] }
   ]
 });

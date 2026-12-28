@@ -1,5 +1,14 @@
 /* Glossário da Informática básica */
 window.GLOSSARIO = [
+  { termo: "Hardware", unidade: 1, def: "As peças do computador, que dá para tocar: processador, memória, armazenamento, tela, teclado, mouse." },
+  { termo: "Software", unidade: 1, def: "Os programas: o sistema operacional (como o Windows) e os aplicativos. Não dá para tocar, mas é o que faz as peças trabalharem." },
+  { termo: "Processador", unidade: 1, def: "A peça que faz as contas e executa os programas. Quanto mais núcleos e gigahertz (GHz), mais rápido ele trabalha." },
+  { termo: "Memória RAM", unidade: 1, aliases: ["RAM"], def: "A mesa de trabalho do computador: guarda o que está aberto agora. Apaga quando o computador desliga." },
+  { termo: "Armazenamento", unidade: 1, aliases: ["SSD", "HD"], def: "O armário do computador (SSD ou HD): guarda os arquivos e os programas, mesmo desligado." },
+  { termo: "Sistema operacional", unidade: 1, def: "O programa principal, que liga as peças aos aplicativos: Windows, Android, iOS, Linux." },
+  { termo: "Extensão", unidade: 4, aliases: [".pdf", ".docx"], semLink: true, def: "As letras depois do ponto no nome do arquivo (.pdf, .docx, .jpg, .webp). Dizem o tipo do arquivo e qual programa abre." },
+  { termo: "Megabyte", unidade: 4, aliases: ["MB", "KB", "GB"], semLink: true, def: "Unidade de tamanho de arquivo. 1.000 KB são 1 MB; 1.000 MB são 1 GB. Um texto tem poucos KB; uma foto, alguns MB; um vídeo, centenas de MB." },
+  { termo: "Vírus", unidade: 6, aliases: ["malware", "programa malicioso"], def: "Programa feito para causar dano, roubar dados ou espionar. Chega por anexos, links e programas baixados de lugares desconhecidos." },
   { termo: "Configurações", unidade: 2, aliases: ["configurações"], semLink: true, def: "O lugar onde ficam os ajustes do computador ou do celular: Wi-Fi, som, brilho, papel de parede, atualizações." },
   { termo: "Wi-Fi", unidade: 2, def: "Internet sem fio. As redes com cadeado pedem senha; as abertas não são seguras para digitar senhas." },
   { termo: "Acessibilidade", unidade: 2, def: "Recursos que permitem a todas as pessoas usar o computador: texto maior, lupa, alto contraste, narrador." },

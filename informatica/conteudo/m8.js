@@ -13,7 +13,7 @@ CURSO.unidades.push({
     cola: [["B3", "coluna B, linha 3"], ["=SOMA(B2:B13)", "soma de B2 até B13"], ["=MÉDIA(B2:B13)", "média"], ["=MÁXIMO(B2:B13)", "o maior valor"], ["=MÍNIMO(B2:B13)", "o menor valor"], ["Enter", "confirma e desce uma célula"], ["Inserir › Gráfico", "criar um gráfico"], ["Σ", "soma rápida da coluna"]]
   },
   licoes: [
-  { id: "m8-l1", titulo: "Células, linhas e colunas", minutos: 25,
+  { id: "m8-l1", titulo: "Células, linhas e colunas", minutos: 20,
     resumo: T("O endereço das células e como digitar dados.", "Os quadradinhos da planilha."),
     objetivos: ["Reconhecer linhas, colunas e células", "Encontrar uma célula pelo endereço", "Digitar dados e deixar os títulos em negrito"],
     blocos: [
@@ -26,7 +26,7 @@ CURSO.unidades.push({
       { t: "nota", tipo: "curio", x: "<p>Um milímetro de chuva quer dizer que, num metro quadrado de chão, caiu 1 litro de água. Os 200 mm de fevereiro são 200 litros em cada metro quadrado!</p>" },
       { t: "quiz", q: "Na planilha das chuvas, a célula A5 fica em que coluna e em que linha?", ops: ["Coluna A, linha 5", "Coluna 5, linha A", "Na quinta célula de cima para baixo da coluna B"], certa: 0, exp: "Primeiro a letra da coluna, depois o número da linha." }
     ] },
-  { id: "m8-l2", titulo: "Soma, média e máximo", minutos: 25,
+  { id: "m8-l2", titulo: "Soma, média e máximo", minutos: 20,
     resumo: T("Fórmulas que calculam sozinhas.", "A planilha faz as contas."),
     objetivos: ["Escrever uma fórmula começando com =", "Usar um intervalo de células", "Calcular soma, média e maior valor"],
     blocos: [

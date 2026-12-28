@@ -84,7 +84,7 @@ const INICIO = `let lista = [];
 const FONTE = "Dados: aba Patrimônios do Atlas Macacu (atlasmacacu.com.br/patrimonios), com fotos cedidas ao Atlas.";
 
 CURSO.unidades.push({
-  id: "u10", num: 10, cor: "indigo", parte: 2, tipo: "Mais jogos · Dados", titulo: "Dados do município",
+  id: "u10", num: 10, cor: "indigo", tipo: "Mais jogos · Dados", titulo: "Dados do município",
   medalha: { nome: "Cartógrafo(a) de dados", sigla: "U10" },
   resumo: { aluno: "Reconstrua o mapa de Patrimônios do Atlas: leia uma planilha da internet, filtre, mostre cartões, faça um gráfico e coloque os lugares no mapa.", prof: "CSV, fetch com async/await e tratamento de erro, filter/map/join, contagem com objetos, gráfico com elementos, conversão de coordenadas geográficas em coordenadas de tela." },
   apresentacao: {
@@ -97,7 +97,7 @@ CURSO.unidades.push({
   },
   licoes: [
   /* ------------------------------------------------------------ */
-  { id: "u10-l1", titulo: "Jogar e observar: Patrimônios no mapa", minutos: 25,
+  { id: "u10-l1", titulo: "Jogar e observar: Patrimônios no mapa", minutos: 15,
     resumo: { aluno: "Explore o mapa de patrimônios do Atlas e descubra de onde vêm os dados.", prof: "Análise da ferramenta de referência: dados, filtros, cartões e mapa." },
     objetivos: { aluno: ["Explorar a página de patrimônios", "Separar dados e apresentação", "Relembrar o que você vai usar"] },
     blocos: [
@@ -115,7 +115,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "Na página de patrimônios, de onde vêm os nomes, as fotos e as posições dos lugares?", ops: ["De uma planilha de dados que o programa lê", "Estão escritos um por um no HTML da página", "O mapa descobre sozinho pelas fotos"], certa: 0, exp: "Os dados ficam separados do código. Para pôr um lugar novo, a equipe só acrescenta uma linha na planilha." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u10-l2", titulo: "CSV: a planilha em texto", minutos: 30,
+  { id: "u10-l2", titulo: "CSV: a planilha em texto", minutos: 35,
     resumo: { aluno: "Transforme as linhas de uma planilha em objetos que o programa entende.", prof: "Formato CSV; split em linhas e colunas; cabeçalho como chaves; criação de objetos." },
     objetivos: { aluno: ["Entender o formato CSV", "Separar linhas e colunas com split", "Transformar cada linha num objeto"] },
     blocos: [
@@ -174,7 +174,7 @@ document.querySelector("#tab").innerHTML = lista.map(p => \`<tr><td>\${p.nome}</
       { t: "quiz", leitura: true, q: "O que <code>r[0].b</code> vale?", cod: `const r = lerCSV("a,b,c\\n1,2,3");`, ops: ["\"2\"", "2", "\"b\""], certa: 0, exp: "O cabeçalho dá as chaves a, b, c; a linha dá os valores. Tudo que vem do CSV é texto: \"2\", com aspas." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u10-l3", titulo: "Buscar os dados com fetch", minutos: 30,
+  { id: "u10-l3", titulo: "Buscar os dados com fetch", minutos: 35,
     resumo: { aluno: "Busque o arquivo de patrimônios pela internet, espere a resposta e avise se der errado.", prof: "fetch, Promise, async/await, resp.ok, try/catch, feedback de carregamento." },
     objetivos: { aluno: ["Buscar um arquivo com fetch", "Esperar com async e await", "Avisar quando a internet falha"] },
     blocos: [
@@ -326,7 +326,7 @@ ${INICIO}
 const r = L.filter(n => n > 3);`, ops: ["3", "2", "5"], certa: 0, exp: "Passam no teste 8, 9 e 4: três itens." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u10-l5", titulo: "Cartões com foto", minutos: 30,
+  { id: "u10-l5", titulo: "Cartões com foto", minutos: 35,
     resumo: { aluno: "Monte um cartão para cada lugar, com foto, localidade, tipo e crédito da foto.", prof: "Template strings com expressões condicionais; map + join para gerar HTML; crédito de imagens." },
     objetivos: { aluno: ["Montar o HTML de um cartão com template string", "Mostrar a foto só quando existir", "Dar o crédito da foto"] },
     blocos: [
@@ -380,7 +380,7 @@ ${INICIO}
       { t: "quiz", leitura: true, q: "O que <code>t</code> vale se <code>p.foto</code> é <code>\"\"</code> (texto vazio)?", cod: `const t = p.foto ? "tem foto" : "sem foto";`, ops: ["\"sem foto\"", "\"tem foto\"", "\"\""], certa: 0, exp: "Texto vazio conta como falso no teste do ? :. Então vale o que vem depois dos dois-pontos." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u10-l6", titulo: "Contar e fazer um gráfico", minutos: 30,
+  { id: "u10-l6", titulo: "Contar e fazer um gráfico", minutos: 35,
     resumo: { aluno: "Conte quantos lugares há de cada tipo e desenhe um gráfico de barras.", prof: "Agregação com objeto contador; máximo; barras proporcionais com largura em porcentagem." },
     objetivos: { aluno: ["Contar por categoria com um objeto", "Achar o maior valor", "Desenhar barras proporcionais"] },
     blocos: [

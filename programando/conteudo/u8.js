@@ -53,7 +53,7 @@ const ENCOSTA = `function encosta(marcas, l, c) {
   return false;
 }`;
 CURSO.unidades.push({
-  id: "u8", num: 8, cor: "rosa", parte: 2, tipo: "Mais jogos · Lógica", titulo: "Lógica e grades",
+  id: "u8", num: 8, cor: "rosa", tipo: "Mais jogos · Lógica", titulo: "Lógica e grades",
   medalha: { nome: "Mestre das regras", sigla: "U8" },
   resumo: { aluno: "Reconstrua o Não me Toque!: tabuleiro em grade, regras de linha, coluna e região, e um conferidor que sabe quando você venceu.", prof: "Matrizes (listas de listas), percorrer linhas e colunas, vizinhança de 8 casas com limites, validação de solução, noção de recursão com retrocesso (backtracking)." },
   apresentacao: {
@@ -66,7 +66,7 @@ CURSO.unidades.push({
   },
   licoes: [
   /* ------------------------------------------------------------ */
-  { id: "u8-l1", titulo: "Jogar e observar: Não me Toque!", minutos: 25,
+  { id: "u8-l1", titulo: "Jogar e observar: Não me Toque!", minutos: 15,
     resumo: { aluno: "Jogue o desafio de lógica do Atlas e descubra as regras por trás.", prof: "Análise do jogo de referência; regras como condições testáveis." },
     objetivos: { aluno: ["Jogar o Não me Toque!", "Escrever as regras com as suas palavras", "Relembrar o que você vai usar"] },
     blocos: [
@@ -86,7 +86,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "Dois personagens nas casas (linha 2, coluna 3) e (linha 3, coluna 4). Pode?", ops: ["Não: eles se encostam na diagonal", "Pode: estão em linhas diferentes", "Pode: estão em colunas diferentes"], certa: 0, exp: "Linha e coluna mudam só 1: são vizinhos na diagonal, e a regra proíbe." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u8-l2", titulo: "A grade: uma lista de listas", minutos: 30,
+  { id: "u8-l2", titulo: "A grade: uma lista de listas", minutos: 35,
     resumo: { aluno: "Guarde o tabuleiro numa grade e desenhe as casas coloridas.", prof: "Matriz como array de arrays, indexação grade[l][c], laços aninhados, CSS grid." },
     objetivos: { aluno: ["Criar uma lista de listas", "Ler uma casa com grade[l][c]", "Desenhar o tabuleiro com dois laços"] },
     blocos: [
@@ -140,7 +140,7 @@ for (let l = 0; l < N; l++) {
       { t: "nota", tipo: "curio", x: "<p>No jogo real, as regiões têm formas diferentes a cada fase, e cada uma ganha uma cor e um tema (personagens dos geossistemas do Atlas, a Lontrilha, os patrimônios).</p>" }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u8-l3", titulo: "Clicar e guardar o estado", minutos: 30,
+  { id: "u8-l3", titulo: "Clicar e guardar o estado", minutos: 35,
     resumo: { aluno: "Cada toque muda a casa: vazia, ×, personagem. E o programa lembra de tudo.", prof: "Estado em matriz paralela, ciclo com operador resto, renderização a partir do estado." },
     objetivos: { aluno: ["Criar uma grade de estado", "Mudar o estado com um clique", "Desenhar a casa conforme o estado"] },
     blocos: [
@@ -201,7 +201,7 @@ tab.addEventListener("click", (e) => {
       { t: "quiz", leitura: true, q: "Se <code>m</code> vale 2, quanto vale <code>(m + 1) % 3</code>?", cod: `(m + 1) % 3`, ops: ["0", "3", "1"], certa: 0, exp: "2 + 1 = 3, e o resto de 3 dividido por 3 é 0. É assim que o ciclo volta ao começo." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u8-l4", titulo: "Linha, coluna e região", minutos: 30,
+  { id: "u8-l4", titulo: "Linha, coluna e região", minutos: 35,
     resumo: { aluno: "Conte quantos personagens há numa linha, numa coluna e numa cor.", prof: "Funções de contagem com laços simples e aninhados; funções puras testáveis." },
     objetivos: { aluno: ["Contar numa linha", "Contar numa coluna", "Contar numa região"] },
     blocos: [

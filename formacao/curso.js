@@ -766,6 +766,13 @@ function paginaProgresso() {
   </div></section>`;
 }
 
+function hm(m) { m = Math.round(m || 0); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h ${r} min` : `${h} h`) : `${r} min`; }
+function tempoLicao(l) { const e = l.estudo || 0, t = l.tarefa || 0; return (e || t) ? e + t : (l.minutos || 20); }
+function tempoTxt(l) {
+  const e = l.estudo || 0, t = l.tarefa || 0;
+  if (!e && !t) return `${l.minutos || 20} min`;
+  return [e ? `${hm(e)} de estudo` : "", t ? `${hm(t)} de ${l.presencial ? "encontro presencial" : "tarefa"}` : ""].filter(Boolean).join(" + ");
+}
 function paginaUnidade(u) {
   definirCor(corDe(u));
   const breve = !u.licoes || !u.licoes.length;
@@ -778,7 +785,7 @@ function paginaUnidade(u) {
   <section class="band"><div class="miolo leitura">
     ${breve ? `<div class="nota curio"><b>Em construção</b><div class="txt">${pf(u.planejado)}</div></div>` : `
     <h2 style="font-size:20px;text-transform:uppercase">As lições</h2>
-    <ol class="licoes">${u.licoes.map((l, k) => `<li><a href="#${l.id}" class="${S.licoes[l.id] ? "feita" : ""}"><span class="n">${S.licoes[l.id] ? "✓" : k + 1}</span><span><b>${esc(l.titulo)}</b><span class="r">${esc(pf(l.resumo))}</span></span><span class="xpl">${l.minutos || 20} min</span></a></li>`).join("")}</ol>
+    <ol class="licoes">${u.licoes.map((l, k) => `<li><a href="#${l.id}" class="${S.licoes[l.id] ? "feita" : ""}"><span class="n">${S.licoes[l.id] ? "✓" : k + 1}</span><span><b>${esc(l.titulo)}</b><span class="r">${esc(pf(l.resumo))}</span></span><span class="xpl">${hm(tempoLicao(l))}</span></a></li>`).join("")}</ol>
     ${u.fechamento ? `<div class="cx resumo-un" style="margin-top:22px"><h2>Resumo da unidade</h2><div class="corpo"><ul>${u.fechamento.pontos.map(p => `<li>${p}</li>`).join("")}</ul>${u.fechamento.cola ? `<p style="margin:10px 0 0"><a class="bt sec" href="#cola-${u.id}">Abrir a folha de consulta</a></p>` : ""}</div></div>` : ""}
     <div class="cx" style="margin-top:22px"><h2>Medalha da unidade</h2><div class="corpo" style="display:flex;gap:14px;align-items:center"><div class="medalha ${S.medalhas[u.id] ? "ganha" : ""}" style="--mc:${corDe(u)}"><div class="disco">${esc(u.medalha.sigla)}</div></div><p style="margin:0"><b>${esc(u.medalha.nome)}</b><br><span class="mut">Conclua todas as lições desta unidade.</span></p></div></div>`}
   </div></section>`;
@@ -791,6 +798,7 @@ function paginaLicao(u, l) {
   return `<section class="band lic-cab"><div class="miolo leitura">
     <p class="migalha"><a href="#inicio">Início</a> / <a href="#${u.id}">Módulo ${u.num} · ${esc(u.titulo)}</a> / Lição ${k + 1}</p>
     <h1 class="ttl" style="font-size:clamp(28px,4.4vw,44px)">${esc(l.titulo)}</h1>
+    <p class="tempo-l"><b>Tempo:</b> ${tempoTxt(l)}${l.tarefaTxt ? ` · <span>${esc(l.tarefaTxt)}</span>` : ""}</p>
     ${l.blocos.some(b => b.t === "pratica" || b.t === "sim" || b.so) ? seletorAparelho() : ""}
     ${l.objetivos ? `<div class="objetivos"><b>Nesta lição você vai</b><ul>${pf(l.objetivos).map ? pf(l.objetivos).map(o => `<li>${o}</li>`).join("") : ""}</ul></div>` : ""}
   </div></section>
@@ -932,11 +940,17 @@ function paginaJogos() {
       <div class="jf-topo">${j.img ? `<img src="${esc(j.img)}" alt="Tela do ${esc(j.nome)}" loading="lazy">` : ""}<div>
         <h2>${esc(j.nome)}</h2>
         <p>${j.sobre}</p>
-        <p class="jf-meta"><span><b>Ensina:</b> ${esc(j.ensina)}</span><span><b>Tempo:</b> ${esc(j.tempo)}</span><span><b>Para:</b> ${esc(j.seg)}</span></p>
+        <p class="jf-meta"><span><b>Ensina:</b> ${esc(j.ensina)}</span><span><b>Tempo:</b> ${esc(j.tempo)}</span></p>
         <p class="jf-meta"><span><b>No Atlas impresso:</b> ${esc(j.atlas)}</span></p>
         <p><a class="bt sec" href="${esc(j.url)}" target="_blank" rel="noopener">Abrir ${esc(j.nome.replace(/ \(ferramenta\)/, ""))} ↗</a></p>
       </div></div>
-      <div class="scroll"><table class="tab"><thead><tr><th>Disciplina</th><th>Atividade com o Atlas impresso, o site e o jogo</th></tr></thead><tbody>${j.ativ.map(a => `<tr><td><b>${esc(a[0])}</b></td><td>${a[1]}</td></tr>`).join("")}</tbody></table></div>
+      <div class="ativs">${j.ativ.map(a => `<div class="ativ">
+        <h3>${esc(a.titulo)}</h3>
+        <p class="perg">${esc(a.pergunta)}</p>
+        <dl>${[["Livro", a.livro], ["Site", a.site], ["Jogo", a.jogo], ["Produto", a.depois]].filter(x => x[1] && x[1] !== "—").map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>
+        <p class="tags">${a.comp.map(c => `<span>${esc(c)}</span>`).join("")}</p>
+        <p class="ativ-meta">${esc(a.seg)} · ${esc(a.tempo)}</p>
+      </div>`).join("")}</div>
     </article>`).join("")}
     <div class="nota dica" style="margin-top:26px"><b>Tem uma ideia nova?</b><div class="txt"><p>Conte para a equipe pelo e-mail atlasmacacu@gmail.com. As melhores atividades entram nesta página, com o seu nome.</p></div></div>
   </div></section>`;

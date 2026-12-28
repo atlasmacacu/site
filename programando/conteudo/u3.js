@@ -299,7 +299,7 @@ CURSO.unidades.push({
   licoes: [
 
   /* ------------------------------------------------------------------ */
-  { id: "u3-l1", titulo: "Desenhar com números: o SVG", minutos: 35,
+  { id: "u3-l1", titulo: "Desenhar com números: o SVG", minutos: 40,
     resumo: { aluno: "Descubra como o computador desenha um mapa usando só números.", prof: "SVG: sistema de coordenadas, viewBox, rect, circle, line e text." },
     objetivos: { aluno: ["Entender as coordenadas x e y da tela", "Desenhar retângulos, círculos, linhas e textos", "Usar o viewBox para dar zoom"],
                  prof: ["Compreender o sistema de coordenadas do SVG (y cresce para baixo)", "Usar elementos básicos de desenho vetorial", "Relacionar o viewBox à escala e ao zoom de um mapa"] },
@@ -356,7 +356,7 @@ CURSO.unidades.push({
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u3-l2", titulo: "Formas livres: o path", minutos: 35,
+  { id: "u3-l2", titulo: "Formas livres: o path", minutos: 40,
     resumo: { aluno: "Desenhe qualquer forma ligando pontos, como as localidades do mapa.", prof: "O elemento path e os comandos M, L e Z; classes CSS em SVG." },
     objetivos: { aluno: ["Desenhar formas com o path", "Entender os comandos M, L e Z", "Pintar as formas com CSS"],
                  prof: ["Descrever polígonos com o atributo d (M, L, Z)", "Relacionar polígonos às feições de um mapa vetorial", "Estilizar elementos SVG com classes e as propriedades fill e stroke"] },
@@ -411,7 +411,7 @@ text { font-weight: 700; font-size: 16px; }` } },
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u3-l3", titulo: "Dos dados ao mapa", minutos: 40,
+  { id: "u3-l3", titulo: "Dos dados ao mapa", minutos: 45,
     resumo: { aluno: "Desenhe as 61 localidades de verdade a partir de uma lista de dados.", prof: "Dados geográficos em objetos e listas; createElementNS; for...of; atributos data-." },
     objetivos: { aluno: ["Ler os dados do mapa: nome, id e forma", "Criar formas SVG com JavaScript", "Desenhar as 61 localidades e os rios com um laço"],
                  prof: ["Interpretar uma estrutura de dados geográficos (lista de objetos)", "Criar elementos SVG com createElementNS e setAttribute", "Associar dados aos elementos com data-atributos"] },
@@ -490,7 +490,7 @@ for (const rio of MAPA.rios) {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u3-l4", titulo: "Clicar no mapa", minutos: 35,
+  { id: "u3-l4", titulo: "Clicar no mapa", minutos: 40,
     resumo: { aluno: "Faça o mapa responder quando alguém clica numa localidade.", prof: "Delegação de eventos, event.target e closest, classList, :hover em SVG." },
     objetivos: { aluno: ["Descobrir qual localidade foi clicada", "Mostrar o nome dela na tela", "Destacar a forma com uma classe e com o mouse em cima"],
                  prof: ["Usar um único ouvinte de eventos no elemento pai (delegação)", "Identificar o alvo do clique com event.target e closest", "Alterar o estado visual com classList e a pseudo-classe :hover"] },
@@ -550,7 +550,7 @@ svg.addEventListener("click", function (evento) {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u3-l5", titulo: "Sortear sem repetir", minutos: 35,
+  { id: "u3-l5", titulo: "Sortear sem repetir", minutos: 40,
     resumo: { aluno: "Embaralhe as localidades como um baralho e pegue as 10 primeiras.", prof: "Algoritmo de Fisher-Yates, cópia de listas, map e slice." },
     objetivos: { aluno: ["Embaralhar uma lista como um baralho", "Pegar só uma parte da lista", "Sortear 10 localidades sem repetir"],
                  prof: ["Implementar o embaralhamento de Fisher-Yates", "Copiar listas com o operador de espalhamento", "Transformar e recortar listas com map e slice"] },
@@ -610,7 +610,7 @@ for (const nome of dez) {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u3-l6", titulo: "A rodada: acertou ou errou?", minutos: 45,
+  { id: "u3-l6", titulo: "A rodada: acertou ou errou?", minutos: 40,
     resumo: { aluno: "Junte tudo: pergunte uma localidade, confira o clique e conte os acertos.", prof: "Estado do jogo, funções com responsabilidades separadas, setTimeout e bloqueio de cliques." },
     objetivos: { aluno: ["Guardar o estado do jogo: rodada, acertos e fila", "Conferir se o clique foi no lugar certo", "Mostrar o acerto e o erro no mapa"],
                  prof: ["Representar o estado do jogo com variáveis", "Separar responsabilidades em funções (proxima, responder)", "Controlar o tempo entre rodadas com setTimeout e evitar cliques duplos"] },

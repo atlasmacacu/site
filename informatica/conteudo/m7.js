@@ -12,7 +12,7 @@ CURSO.unidades.push({
     cola: [["Ctrl + P", "imprimir"], ["Texto normal ▾", "escolher Título ou Subtítulo"], ["N / I / S", "negrito, itálico, sublinhado"], ["Ctrl + B (Google) ou Ctrl + N (Word)", "negrito pelo teclado"], ["Centralizar", "título no meio da página"], ["Inserir › Imagem", "colocar uma foto"], ["Inserir › Tabela", "linhas e colunas"], ["Compartilhar", "dar acesso a outra pessoa"], ["Arquivo › Fazer download › PDF", "guardar uma cópia em PDF"]]
   },
   licoes: [
-  { id: "m7-l1", titulo: "Digitar e formatar", minutos: 25,
+  { id: "m7-l1", titulo: "Digitar e formatar", minutos: 20,
     resumo: T("Estilos, negrito, alinhamento e listas.", "Título grande e palavras em destaque."),
     objetivos: ["Abrir um documento na nuvem", "Usar estilos de Título e Texto normal", "Destacar com negrito e centralizar"],
     blocos: [
@@ -23,17 +23,18 @@ CURSO.unidades.push({
       { t: "txt", so: "tablet", x: T("<p>No tablet, use o aplicativo <b>Documentos</b>. Toque no lápis para editar. O botão <b>A</b> com linhas, no alto, abre as opções de texto (negrito, estilo) e de parágrafo (alinhamento, lista).</p>", "<p>No tablet, abra o aplicativo Documentos e toque no lápis para escrever.</p>") },
       { t: "quiz", q: "Qual é o jeito certo de deixar o título no meio da página?", ops: ["Selecionar o título e tocar em Centralizar", "Apertar a barra de espaço até ele chegar ao meio", "Escrever o título em letras maiúsculas"], certa: 0, exp: "O botão Centralizar põe o título no meio certinho, em qualquer tamanho de tela." }
     ] },
-  { id: "m7-l2", titulo: "Imagem e tabela", minutos: 25,
+  { id: "m7-l2", titulo: "Imagem e tabela", minutos: 20,
     resumo: T("Colocar uma foto e organizar informações numa tabela.", "Ponha uma foto e uma tabela."),
     objetivos: ["Inserir uma imagem no documento", "Criar e preencher uma tabela", "Escrever a fonte da imagem"],
     blocos: [
       { t: "txt", x: T("<p>Uma <b>imagem</b> ajuda a explicar; uma <b>tabela</b> organiza informações em linhas e colunas, como uma ficha. Para inserir, coloque o cursor onde ela deve ficar e use <b>Inserir › Imagem</b> ou <b>Inserir › Tabela</b>. Na tabela, você escolhe quantas linhas e colunas quer e depois digita em cada célula.</p>", "<p>Coloque o cursor onde quer a foto e use o botão Imagem. A tabela é uma grade com quadradinhos para escrever.</p>") },
+      { t: "txt", trilha: ["jovens", "prof"], x: T("<p><b>Imagem e tabela no texto.</b> Uma imagem ajuda a explicar, mas precisa de legenda e crédito (quem fez a foto e de onde ela veio). Uma tabela organiza informações em linhas e colunas, como os meses e as chuvas do Atlas; a primeira linha costuma trazer os títulos das colunas. Não use espaços para alinhar números: a tabela faz isso.</p>", "") },
       { t: "sim", id: "sim-doc-imagem", missao: "doc-imagem", titulo: "Missão: imagem e tabela", xp: 25 },
       { t: "nota", tipo: "dica", x: "<p>Embaixo de toda imagem, escreva de onde ela veio: \"Foto: acervo do Atlas Macacu\". No módulo 10, você vai ver por que isso é importante.</p>" },
       { t: "nota", tipo: "prof", x: "<p>Atividade com o Atlas impresso: cada dupla escolhe um patrimônio do capítulo de patrimônios do Atlas e monta uma ficha no editor: título, foto, uma tabela com Nome, Localidade e Tipo, e um parágrafo com as próprias palavras. A ficha pode virar um mural ou um catálogo da turma.</p>" },
       { t: "quiz", q: "Você quer comparar três patrimônios: nome, localidade e tipo. O que usa?", ops: ["Uma tabela com três colunas", "Três parágrafos bem compridos", "Uma lista com marcadores só com os nomes"], certa: 0, exp: "A tabela põe cada informação na sua coluna. Fica fácil comparar." }
     ] },
-  { id: "m7-l3", titulo: "Nome, compartilhar e PDF", minutos: 20,
+  { id: "m7-l3", titulo: "Nome, compartilhar e PDF", minutos: 25,
     resumo: T("Salvar na nuvem, dar um bom nome, compartilhar e baixar em PDF.", "Mande o texto para a professora."),
     objetivos: ["Renomear um documento", "Compartilhar com a permissão certa", "Baixar uma cópia em PDF"],
     blocos: [
@@ -48,6 +49,7 @@ CURSO.unidades.push({
     objetivos: ["Abrir a janela de impressão", "Escolher impressora, cópias e cor", "Economizar papel e tinta"],
     blocos: [
       { t: "txt", x: T("<p>Para imprimir, use <b>Arquivo › Imprimir</b> (no computador, o atalho é <b>Ctrl + P</b>). Antes de confirmar, confira: <b>qual impressora</b> (a escola pode ter mais de uma), <b>quantas cópias</b>, <b>quais páginas</b> e se é <b>colorido ou preto e branco</b>. Imprimir só o necessário, em preto e branco e frente e verso economiza papel e tinta.</p>", "<p>Para mandar o texto para o papel, use Arquivo e depois Imprimir. Escolha quantas cópias quer.</p>") },
+      { t: "txt", trilha: ["jovens", "prof"], x: T("<p><b>Antes de imprimir, visualize.</b> A prévia mostra como o documento vai sair no papel: margens, quebras de página, imagens cortadas. Use \"páginas personalizadas\" para imprimir só o que precisa (por exemplo, 1-2 ou 3).</p>", "") },
       { t: "sim", id: "sim-imprimir", missao: "imprimir", titulo: "Missão: imprimir o bilhete", xp: 20 },
       { t: "nota", tipo: "dica", so: "tablet", x: "<p>No tablet, a impressão fica no menu ⋮ do aplicativo, em Compartilhar e exportar › Imprimir. O tablet precisa estar na mesma rede Wi-Fi que a impressora.</p>" },
       { t: "nota", tipo: "prof", x: "<p>Antes de imprimir para a turma toda, imprima uma cópia e confira. Um erro em 30 cópias gasta 30 folhas.</p>" },

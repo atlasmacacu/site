@@ -12,7 +12,7 @@ CURSO.unidades.push({
     cola: [["nome@escola.exemplo", "formato de um endereço de e-mail"], ["Anexo (📎)", "arquivo que vai junto com o e-mail"], ["Responder", "responde só para quem mandou"], ["12+ caracteres", "tamanho mínimo de uma senha forte"], ["Duas etapas", "senha + código no celular"], ["Sair da conta", "sempre, em aparelho da escola"], ["Windows + L", "bloquear o computador"], ["Botão de energia", "bloquear o tablet"]]
   },
   licoes: [
-  { id: "m6-l1", titulo: "E-mail e conta", minutos: 25,
+  { id: "m6-l1", titulo: "E-mail e conta", minutos: 20,
     resumo: T("O que é uma conta, as partes de um e-mail e como responder com anexo.", "Leia e responda uma mensagem."),
     objetivos: ["Entender o que é uma conta", "Reconhecer as partes de um e-mail", "Responder uma mensagem com um arquivo anexado"],
     blocos: [
@@ -35,7 +35,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "Qual destas é a senha mais forte?", ops: ["Arara-azul-come-banana-na-serra", "joao2012", "12345678"], certa: 0, exp: "Uma frase longa, com várias palavras, é forte e fácil de lembrar. As outras são adivinhadas em segundos." },
       { t: "quiz", q: "Por que não usar a mesma senha em todas as contas?", ops: ["Se uma conta vazar, as outras ficam seguras", "Porque os sites não aceitam senhas repetidas", "Porque a senha perde a validade se for repetida"], certa: 0, exp: "Senhas vazam. Com senhas diferentes, o estrago fica numa conta só." }
     ] },
-  { id: "m6-l3", titulo: "Golpes e links falsos", minutos: 25,
+  { id: "m6-l3", titulo: "Golpes e links falsos", minutos: 20,
     resumo: T("Os sinais de um golpe e o que fazer quando desconfiar.", "Descubra as mensagens de golpe."),
     objetivos: ["Reconhecer os sinais de um golpe", "Conferir para onde um link leva", "Saber o que fazer diante de uma mensagem suspeita"],
     blocos: [
@@ -60,6 +60,17 @@ CURSO.unidades.push({
       { t: "quiz", q: "Você terminou de usar o e-mail no computador da escola. O que faz?", ops: ["Sai da conta e fecha o navegador", "Só fecha a janela, a conta sai sozinha", "Deixa aberto para o próximo usar"], certa: 0, exp: "Fechar a janela nem sempre sai da conta. Use o botão Sair." },
       { t: "quiz", q: "Um aplicativo de lanterna pede acesso aos seus contatos. O que pensar?", ops: ["Lanterna não precisa de contatos: é melhor negar", "Todo aplicativo precisa dos contatos para funcionar", "Se pediu, é porque é seguro"], certa: 0, exp: "Desconfie de permissões que não têm a ver com o que o aplicativo faz." },
       { t: "conf", id: "conf-m6-sair", x: "Saí da minha conta e bloqueei o aparelho da escola ao terminar", xp: 10 }
+    ] },
+  { id: "m6-virus", titulo: "Vírus e programas maliciosos", minutos: 10,
+    resumo: T("O que são vírus e outros programas maliciosos, como chegam e como se proteger.", "Programas do mal e como fugir deles."),
+    objetivos: ["Entender o que é um programa malicioso", "Reconhecer como eles chegam", "Proteger o computador e o celular"],
+    blocos: [
+      { t: "txt", x: T("<p><b>Programas maliciosos</b> (em inglês, <i>malware</i>) são softwares feitos para causar dano: apagar ou sequestrar arquivos, roubar senhas, espionar ou usar o aparelho sem que o dono saiba. O mais conhecido é o <b>vírus</b>, mas há outros: o <b>ransomware</b> tranca os arquivos e pede dinheiro para liberar; o <b>spyware</b> espiona o que você digita; os <b>aplicativos falsos</b> imitam apps conhecidos.</p>", "<p>Existem programas do mal que estragam o computador ou roubam senhas. Eles se escondem em links e arquivos estranhos.</p>") },
+      { t: "tab", cab: ["Como chegam", "Como se proteger"], linhas: [["Anexos e links em e-mails e mensagens", "Não abra o que você não esperava, mesmo que pareça vir de um conhecido"], ["Downloads de sites desconhecidos", "Baixe programas e apps só de lojas oficiais e sites dos fabricantes"], ["Pen drives de outras pessoas", "Não abra programas (.exe) de pen drives; use antivírus"], ["Programas \"piratas\" e jogos de graça duvidosos", "Prefira versões gratuitas oficiais"], ["Sistema desatualizado", "Instale as atualizações (Windows Update e atualizações do Android)"]] },
+      { t: "txt", x: T("<p>O Windows já vem com um antivírus, a <b>Segurança do Windows</b>, que fica ligado o tempo todo. Mantenha o sistema atualizado e faça <b>cópias de segurança</b> (backup) dos arquivos importantes na nuvem ou num pen drive: se algo der errado, eles não se perdem.</p>", "<p>Mantenha o computador atualizado e só baixe aplicativos da loja oficial.</p>") },
+      { t: "nota", tipo: "prof", x: "<p>Ligue esta lição às de golpes e de senha forte: quase todo ataque começa com alguém clicando num link ou abrindo um anexo. Um bom exercício é analisar com a turma mensagens suspeitas reais (sem clicar), apontando os sinais.</p>" },
+      { t: "quiz", q: "Um colega mandou um arquivo <i>jogo-gratis.exe</i> por mensagem. O que fazer?", ops: ["Não abrir e perguntar ao colega se foi ele mesmo que mandou", "Abrir logo, porque veio de um colega conhecido", "Abrir só se o computador estiver desligado da internet"], certa: 0, exp: "Arquivos .exe são programas e podem esconder vírus. Contas de conhecidos também podem ser invadidas." },
+      { t: "quiz", q: "Qual destas atitudes mais protege os seus arquivos de um ransomware?", ops: ["Ter cópias de segurança na nuvem ou num pen drive", "Deixar o computador sempre ligado na tomada", "Usar a mesma senha em todos os sites"], certa: 0, exp: "Com uma cópia de segurança, mesmo que os arquivos sejam trancados, você não perde o que é importante." }
     ] }
   ]
 });

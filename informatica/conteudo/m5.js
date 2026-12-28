@@ -12,7 +12,7 @@ CURSO.unidades.push({
     cola: [["Barra de endereço", "onde vai o endereço do site"], ["+ ao lado das abas", "abrir uma nova aba"], ["✕ na aba", "fechar só aquela aba"], ["←", "voltar à página anterior"], ["☆", "guardar nos Favoritos"], ["⤓ ou Ctrl + J", "ver os downloads"], ["Patrocinado", "anúncio: alguém pagou para aparecer"], [".gov.br", "site do governo"]]
   },
   licoes: [
-  { id: "m5-l1", titulo: "O que é a internet", minutos: 20,
+  { id: "m5-l1", titulo: "O que é a internet", minutos: 25,
     resumo: T("Internet, sites, servidores e o navegador.", "O que é a internet e o navegador."),
     objetivos: ["Explicar o que é a internet", "Diferenciar internet, site e navegador", "Abrir um site pelo endereço"],
     blocos: [
@@ -53,7 +53,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "Qual pesquisa tem mais chance de achar a altura da Pedra do Colégio?", ops: ["altitude Pedra do Colégio Cachoeiras de Macacu", "qual é a altura daquela pedra grande que tem perto da escola", "pedra"], certa: 0, exp: "Poucas palavras certeiras, com o nome completo do lugar." },
       { t: "conf", id: "conf-m5-pesquisa", x: "Pesquisei um dado de Cachoeiras de Macacu na internet e anotei a fonte e o ano", xp: 10 }
     ] },
-  { id: "m5-l4", titulo: "Baixar e encontrar o que baixou", minutos: 20,
+  { id: "m5-l4", titulo: "Baixar e encontrar o que baixou", minutos: 25,
     resumo: T("Downloads, PDF e onde encontrar o arquivo.", "Baixe um mapa e ache ele no computador."),
     objetivos: ["Baixar um arquivo", "Encontrar o arquivo na pasta Downloads", "Abrir um PDF e levar o arquivo para a pasta certa"],
     blocos: [

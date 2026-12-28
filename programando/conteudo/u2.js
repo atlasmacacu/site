@@ -181,7 +181,7 @@ CURSO.unidades.push({
   licoes: [
 
   /* ------------------------------------------------------------------ */
-  { id: "u2-l1", titulo: "Variáveis: as caixas do jogo", minutos: 30,
+  { id: "u2-l1", titulo: "Variáveis: as caixas do jogo", minutos: 35,
     resumo: { aluno: "Guarde a palavra secreta e o número de tentativas em caixas com nome.", prof: "Variáveis (const e let), textos, números, concatenação e .length." },
     objetivos: { aluno: ["Criar variáveis com const e let", "Juntar textos com o sinal +", "Descobrir quantas letras tem uma palavra"],
                  prof: ["Declarar variáveis com const e let", "Distinguir texto (string) e número", "Concatenar textos e usar a propriedade length"] },
@@ -236,7 +236,7 @@ escreva("Tema: " + tema);
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u2-l2", titulo: "Listas: o banco de palavras", minutos: 30,
+  { id: "u2-l2", titulo: "Listas: o banco de palavras", minutos: 35,
     resumo: { aluno: "Guarde várias palavras numa lista e sorteie uma.", prof: "Arrays: criação, índice a partir de zero, length e sorteio com Math.random." },
     objetivos: { aluno: ["Criar uma lista de palavras", "Pegar uma palavra pela posição (começando do zero!)", "Sortear uma palavra"],
                  prof: ["Criar e acessar arrays", "Compreender a indexação a partir de zero", "Gerar um índice aleatório com Math.random e Math.floor"] },
@@ -338,7 +338,7 @@ for (let i = 0; i < TENTATIVAS * secreta.length; i++) {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u2-l4", titulo: "Eventos: ler o palpite", minutos: 35,
+  { id: "u2-l4", titulo: "Eventos: ler o palpite", minutos: 40,
     resumo: { aluno: "Faça o jogo reagir quando o jogador envia uma palavra.", prof: "Formulários, addEventListener, preventDefault, value, if/else." },
     objetivos: { aluno: ["Fazer o jogo reagir a um clique ou ao Enter", "Ler o que o jogador digitou", "Decidir o que fazer com if e else"],
                  prof: ["Associar uma função ao evento submit", "Ler e tratar o valor de um campo (trim, toUpperCase)", "Usar condicionais e escrever na página com textContent"] },
@@ -412,7 +412,7 @@ document.querySelector("#formulario").addEventListener("submit", function (event
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u2-l5", titulo: "Funções: as cores das letras", minutos: 40,
+  { id: "u2-l5", titulo: "Funções: as cores das letras", minutos: 30,
     resumo: { aluno: "Escreva a função que decide se cada letra fica verde, amarela ou cinza.", prof: "Funções com parâmetro e retorno; o algoritmo de duas passadas." },
     objetivos: { aluno: ["Criar uma função que recebe uma palavra e devolve as cores", "Entender as duas olhadas do jogo", "Resolver o caso das letras repetidas"],
                  prof: ["Definir funções com parâmetros e valor de retorno", "Implementar o algoritmo de avaliação em duas passadas", "Testar casos-limite (letras repetidas)"] },
@@ -490,7 +490,7 @@ ${JS_AVALIAR}` } },
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u2-l6", titulo: "Juntar tudo: a primeira partida", minutos: 45,
+  { id: "u2-l6", titulo: "Juntar tudo: a primeira partida", minutos: 30,
     resumo: { aluno: "Junte o tabuleiro, o palpite e as cores: o jogo funciona!", prof: "Integração das partes; estado da partida (linha, fim) e condições de vitória e derrota." },
     objetivos: { aluno: ["Juntar as peças das lições anteriores", "Pintar a linha certa do tabuleiro", "Saber quando o jogo acabou"],
                  prof: ["Integrar módulos (tabuleiro, avaliação, eventos)", "Manter o estado da partida com variáveis let", "Calcular a posição no tabuleiro: linha × tamanho + coluna"] },
@@ -627,7 +627,7 @@ function palavraDoDia(hoje) {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u2-l8", titulo: "Objetos: o cartão do Atlas", minutos: 40,
+  { id: "u2-l8", titulo: "Objetos: o cartão do Atlas", minutos: 35,
     resumo: { aluno: "Transforme cada palavra numa ficha completa e mostre o cartão no fim.", prof: "Objetos (pares nome: valor), acesso a propriedades e criação do cartão final." },
     objetivos: { aluno: ["Guardar várias informações numa ficha", "Mostrar o cartão do Atlas no fim da partida", "Ter o jogo completo funcionando"],
                  prof: ["Criar objetos e arrays de objetos", "Acessar propriedades com ponto", "Montar elementos de interface a partir de dados"] },

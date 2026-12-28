@@ -28,7 +28,7 @@ document.addEventListener("pointermove", (e) => {
 });`;
 // eventos de ponteiro usados nos testes (cada teste tem a sua cópia, porque roda sozinho dentro da página)
 CURSO.unidades.push({
-  id: "u7", num: 7, cor: "teal", parte: 2, tipo: "Mais jogos · Arrastar", titulo: "Arrastar e encaixar",
+  id: "u7", num: 7, cor: "teal", tipo: "Mais jogos · Arrastar", titulo: "Arrastar e encaixar",
   medalha: { nome: "Olhar de Macacu", sigla: "U7" },
   resumo: { aluno: "Reconstrua o quebra-cabeça Olhares de Macacu: arrastar com o dedo ou o mouse, encaixar no lugar certo e cortar uma foto em peças.", prof: "Eventos de ponteiro (pointerdown, pointermove, pointerup), posicionamento absoluto, distância e tolerância, background-position, embaralhamento de Fisher-Yates." },
   apresentacao: {
@@ -41,7 +41,7 @@ CURSO.unidades.push({
   },
   licoes: [
   /* ------------------------------------------------------------ */
-  { id: "u7-l1", titulo: "Jogar e observar: Olhares de Macacu", minutos: 25,
+  { id: "u7-l1", titulo: "Jogar e observar: Olhares de Macacu", minutos: 15,
     resumo: { aluno: "Jogue o quebra-cabeça do Atlas e descubra o que ele faz por dentro.", prof: "Análise do jogo de referência e decomposição em problemas menores." },
     objetivos: { aluno: ["Jogar o Olhares de Macacu", "Dividir o jogo em partes menores", "Relembrar o que você já sabe e vai usar"] },
     blocos: [
@@ -61,7 +61,7 @@ CURSO.unidades.push({
       { t: "quiz", q: "Qual destas partes do jogo precisa <b>comparar a posição da peça com a do lugar certo</b>?", ops: ["A peça se encaixar sozinha", "As peças começarem bagunçadas", "Cada peça mostrar um pedaço da foto"], certa: 0, exp: "Para encaixar, o jogo mede a distância entre a peça e o lugar dela. Bagunçar é sortear; mostrar o pedaço é posicionar o fundo da peça." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u7-l2", titulo: "Posição na tela: left e top", minutos: 25,
+  { id: "u7-l2", titulo: "Posição na tela: left e top", minutos: 35,
     resumo: { aluno: "Coloque uma peça exatamente onde você quiser.", prof: "position: relative/absolute, left/top em pixels, style via JavaScript, offsetLeft/offsetTop." },
     objetivos: { aluno: ["Entender position: absolute", "Mudar left e top pelo JavaScript", "Criar a função mover"] },
     blocos: [
@@ -108,7 +108,7 @@ mover(peca, 200, 100);
 mover(peca, peca.offsetLeft + 30, peca.offsetTop);`, ops: ["x 80 e y 20", "x 30 e y 20", "x 50 e y 50"], certa: 0, exp: "A segunda linha lê a posição atual (50) e soma 30. O top continua 20." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u7-l3", titulo: "Eventos do ponteiro: dedo, mouse ou caneta", minutos: 25,
+  { id: "u7-l3", titulo: "Eventos do ponteiro: dedo, mouse ou caneta", minutos: 35,
     resumo: { aluno: "Descubra onde está o dedo (ou o mouse) e quando ele encosta e sai da tela.", prof: "pointerdown, pointermove, pointerup; coordenadas clientX/clientY e offsetX/offsetY; por que pointer e não mouse/touch." },
     objetivos: { aluno: ["Usar pointerdown, pointermove e pointerup", "Ler a posição do ponteiro", "Contar toques"] },
     blocos: [
@@ -168,7 +168,7 @@ area.addEventListener("pointerup", () => {
       { t: "quiz", q: "Qual evento acontece quando o dedo sai da tela?", ops: ["pointerup", "pointerdown", "pointermove"], certa: 0, exp: "up = para cima: o dedo (ou o botão do mouse) subiu." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u7-l4", titulo: "Arrastar uma peça", minutos: 30,
+  { id: "u7-l4", titulo: "Arrastar uma peça", minutos: 35,
     resumo: { aluno: "Junte posição e eventos: a peça acompanha o dedo.", prof: "Estado de arrasto (flag), deslocamento inicial (dx, dy), escuta no document para movimentos rápidos." },
     objetivos: { aluno: ["Guardar se a peça está sendo arrastada", "Manter a distância entre o dedo e a peça", "Parar de arrastar quando o dedo sai"] },
     blocos: [
@@ -235,7 +235,7 @@ document.addEventListener("pointerup", () => {
 mover(peca, e.clientX - dx, ...);     // no pointermove`, ops: ["left 170", "left 200", "left 130"], certa: 0, exp: "dx = 130 - 100 = 30. Depois, 200 - 30 = 170. A peça andou os mesmos 70 pixels do dedo." }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u7-l5", titulo: "Encaixar no lugar certo", minutos: 30,
+  { id: "u7-l5", titulo: "Encaixar no lugar certo", minutos: 40,
     resumo: { aluno: "Quando a peça chega perto do lugar dela, ela se encaixa sozinha.", prof: "Comparação com tolerância usando Math.abs, ajuste para a posição exata, bloqueio da peça encaixada." },
     objetivos: { aluno: ["Medir a distância com Math.abs", "Encaixar com uma folga (tolerância)", "Travar a peça encaixada"] },
     blocos: [
@@ -328,7 +328,7 @@ document.addEventListener("pointerup", () => {
       { t: "nota", tipo: "dica", x: "<p>Teste mudando o TOL. Com 5, fica difícil; com 80, a peça encaixa de qualquer jeito. Os jogos bons escolhem a folga com cuidado: nem frustrante, nem fácil demais.</p>" }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u7-l6", titulo: "Cortar a foto em peças", minutos: 30,
+  { id: "u7-l6", titulo: "Cortar a foto em peças", minutos: 35,
     resumo: { aluno: "Mostre só um pedaço da foto em cada peça, usando laços dentro de laços.", prof: "background-image, background-size, background-position negativos; laços aninhados para linhas e colunas; dataset." },
     objetivos: { aluno: ["Mostrar um pedaço da foto com background-position", "Criar várias peças com dois laços", "Guardar a linha e a coluna de cada peça"] },
     blocos: [
@@ -397,7 +397,7 @@ criarPecas(3, 4);
       { t: "nota", tipo: "curio", x: "<p>A Pedra do Faraó fica em Santa Fé. No Atlas impresso, os patrimônios aparecem numa página com mapa e fotos. No site, a aba Patrimônios recebe fotos da comunidade, e cada foto aprovada vira automaticamente um quebra-cabeça novo no Olhares de Macacu.</p>" }
     ] },
   /* ------------------------------------------------------------ */
-  { id: "u7-l7", titulo: "Embaralhar e espalhar", minutos: 25,
+  { id: "u7-l7", titulo: "Embaralhar e espalhar", minutos: 35,
     resumo: { aluno: "Bagunce a ordem das peças de um jeito justo.", prof: "Algoritmo de Fisher-Yates (embaralhamento uniforme), troca por desestruturação, Math.random e Math.floor." },
     objetivos: { aluno: ["Trocar dois itens de lugar numa lista", "Embaralhar uma lista inteira", "Espalhar as peças pela bandeja"] },
     blocos: [

@@ -366,7 +366,7 @@ CURSO.unidades.push({
   licoes: [
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l1", titulo: "Andar para todo lado", minutos: 35,
+  { id: "u5-l1", titulo: "Andar para todo lado", minutos: 40,
     resumo: { aluno: "Faça a personagem andar nas quatro direções com as setas, sem sair da tela.", prof: "Estado do teclado com keydown e keyup, vetor de direção, normalização na diagonal e limites com Math.max e Math.min." },
     objetivos: { aluno: ["Saber quais teclas estão apertadas", "Andar nas quatro direções e na diagonal", "Não deixar a personagem sair da tela"],
                  prof: ["Manter o estado de entrada contínua num objeto (teclas)", "Combinar direções num vetor e normalizá-lo na diagonal", "Restringir valores a um intervalo (clamp)"] },
@@ -420,7 +420,7 @@ function desenhar() {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l2", titulo: "Um mundo maior que a tela", minutos: 40,
+  { id: "u5-l2", titulo: "Um mundo maior que a tela", minutos: 70,
     resumo: { aluno: "Crie uma câmera que acompanha a personagem por um mapa enorme.", prof: "Coordenadas do mundo e da tela, câmera centrada com limites, ctx.translate, save e restore." },
     objetivos: { aluno: ["Entender a diferença entre o lugar no mundo e o lugar na tela", "Fazer a câmera seguir a personagem", "Não mostrar o que fica fora do mapa"],
                  prof: ["Distinguir coordenadas do mundo e da tela", "Implementar uma câmera centrada no jogador com limites", "Usar transformações do contexto (translate, save, restore)"] },
@@ -496,7 +496,7 @@ function atualizarCamera() {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l3", titulo: "Rios e serras: o mapa em blocos", minutos: 40,
+  { id: "u5-l3", titulo: "Rios e serras: o mapa em blocos", minutos: 70,
     resumo: { aluno: "Descubra em que bloco do mapa a personagem está e impeça que ela atravesse rios e serras.", prof: "Mapas em grade (tilemaps), conversão de coordenadas em linha e coluna, colisão com o cenário por eixo." },
     objetivos: { aluno: ["Ler um mapa escrito com letras", "Descobrir o bloco de um ponto do mundo", "Impedir a passagem pela água e pela serra"],
                  prof: ["Representar o cenário como matriz de caracteres", "Converter coordenadas em índices de linha e coluna com divisão inteira", "Resolver colisões com o cenário separando os eixos"] },
@@ -589,7 +589,7 @@ function livre(x, y) {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l4", titulo: "A mochila: coletar itens", minutos: 35,
+  { id: "u5-l4", titulo: "A mochila: coletar itens", minutos: 65,
     resumo: { aluno: "Espalhe gotas, pedrinhas e folhas pelo mundo e guarde na mochila o que a personagem pegar.", prof: "Distância euclidiana (Math.hypot), colisão entre círculos, inventário como objeto e contagem por tipo." },
     objetivos: { aluno: ["Medir a distância entre dois pontos", "Pegar os itens que estão perto", "Contar os itens por tipo na mochila"],
                  prof: ["Calcular distâncias com o teorema de Pitágoras (Math.hypot)", "Usar distância para colisão entre círculos", "Representar um inventário como objeto com contadores por chave"] },
@@ -665,7 +665,7 @@ function desenharMochila() {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l5", titulo: "Conversar com os personagens", minutos: 45,
+  { id: "u5-l5", titulo: "Conversar com os personagens", minutos: 65,
     resumo: { aluno: "Encontre a Hidrosfera, a Litosfera e a Atmosfera e converse com elas.", prof: "Personagens não jogáveis (NPCs), proximidade, diálogos sequenciais e estado de conversa." },
     objetivos: { aluno: ["Saber quando a personagem está perto de alguém", "Mostrar as falas uma de cada vez", "Parar de andar durante a conversa"],
                  prof: ["Selecionar o elemento mais próximo de uma lista", "Percorrer uma sequência de falas com um índice", "Alternar estados do jogo (explorando e conversa)"] },
@@ -757,7 +757,7 @@ function acao() {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l6", titulo: "Missões", minutos: 40,
+  { id: "u5-l6", titulo: "Missões", minutos: 65,
     resumo: { aluno: "Os personagens pedem ajuda: traga itens para cumprir as missões.", prof: "Objetivos condicionais, falas que dependem do estado do jogo e atualização do inventário." },
     objetivos: { aluno: ["Dar uma missão a um personagem", "Mudar a conversa conforme o que há na mochila", "Marcar a missão como cumprida"],
                  prof: ["Modelar objetivos como dados (o quê, quanto, situação)", "Escrever uma função cujo resultado depende do estado do jogo", "Atualizar o inventário ao concluir um objetivo"] },
@@ -837,7 +837,7 @@ function falasDe(n) {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: "u5-l7", titulo: "Salvar a expedição", minutos: 40,
+  { id: "u5-l7", titulo: "Salvar a expedição", minutos: 65,
     resumo: { aluno: "Guarde o jogo para continuar de onde parou, mesmo fechando a página.", prof: "Serialização do estado do jogo com JSON, localStorage, restauração e salvamento automático." },
     objetivos: { aluno: ["Escolher o que precisa ser guardado", "Salvar e carregar o jogo", "Salvar sozinho de tempos em tempos"],
                  prof: ["Identificar o estado mínimo necessário para restaurar um jogo", "Serializar e desserializar objetos com JSON", "Agendar salvamentos com setInterval"] },
