@@ -102,6 +102,13 @@ function atualizarObjetos() {
   for (const [k, o] of cena) if (!vivos.has(k)) { R.cena.remove(o); cena.delete(k); } else { o.position.y = chao(o.position.x, o.position.z); const m = o.getObjectByName("marca"); if (m) m.position.y = 1.5 + Math.sin(performance.now() / 300 + o.position.x) * 0.12; }
 }
 // o que está perto para interagir (tecla E)
+export function todosPerto() {
+  const px = G.eu.x, pz = G.eu.z, l = [], d = (X, Z) => Math.hypot(X - px, Z - pz);
+  for (const o of LIXO) if (!removidos.lx.has(o.id) && d(o.X, o.Z) < 2.8) l.push({ fonte: "des", tipo: "lixo", o, X: o.X, Z: o.Z, d: d(o.X, o.Z), txt: tem("saco_lixo") ? "E: recolher o lixo" : "Lixo na margem (precisa de saco de lixo)" });
+  for (const o of FOCOS) if (!removidos.mq.has(o.id) && d(o.X, o.Z) < 2.8) l.push({ fonte: "des", tipo: "foco", o, X: o.X, Z: o.Z, d: d(o.X, o.Z), txt: "E: esvaziar a água parada" });
+  for (const o of armadilhasPerto(px, pz, 6)) if (!removidos.ar.has(o.id) && d(o.X, o.Z) < 2.8) l.push({ fonte: "des", tipo: "armadilha", o, X: o.X, Z: o.Z, d: d(o.X, o.Z), txt: o.gaiola ? "E: soltar o passarinho da gaiola" : "E: desarmar a armadilha" });
+  return l;
+}
 export function perto() {
   const px = G.eu.x, pz = G.eu.z, d = (X, Z) => Math.hypot(X - px, Z - pz);
   for (const l of LIXO) if (!removidos.lx.has(l.id) && d(l.X, l.Z) < 2.6) return { tipo: "lixo", o: l, txt: tem("saco_lixo") ? "E: recolher o lixo" : "Lixo na margem (precisa de saco de lixo)" };
@@ -109,8 +116,8 @@ export function perto() {
   for (const a of armadilhasPerto(px, pz, 6)) if (!removidos.ar.has(a.id) && d(a.X, a.Z) < 2.6) return { tipo: "armadilha", o: a, txt: a.gaiola ? "E: soltar o passarinho da gaiola" : "E: desarmar a armadilha" };
   return null;
 }
-export function interagir() {
-  const p = perto(); if (!p) return false;
+export function interagir(pp) {
+  const p = pp || perto(); if (!p) return false;
   if (p.tipo === "lixo") { if (!tem("saco_lixo")) { aviso("Faça um saco de lixo (2 palhas, nas mãos) ou compre na feira.", "", 3); return true; }
     mundoSet(`lx/${p.o.id}`, 1); removido("lx", p.o.id, 1); dar("lixo", 1, localidadeMaisProxima(p.o.X, p.o.Z).nome); G.cont.lixo = (G.cont.lixo || 0) + 1; som("pegar");
     const resta = LIXO.filter(l => !removidos.lx.has(l.id) && Math.abs(l.X - p.o.X) < 40 && Math.abs(l.Z - p.o.Z) < 40).length;

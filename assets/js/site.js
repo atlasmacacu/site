@@ -211,9 +211,25 @@ function renderGaleria() {
   $('#galeria').innerHTML = S.lista.map(cartaoMapa).join('') || '<p class="vazio">Nenhum mapa com esse filtro.</p>';
 }
 
+// ordem dos jogos: do mais jogado para o menos jogado (contagem anônima em assets/js/jogadas.js; o número não aparece).
+// Sem a contagem (sem internet, ainda sem dados), fica a ordem da planilha.
+const idJogo = j => String(j.url || '').replace(/^\.?\//, '').split('/')[0].toLowerCase();
+function ordemJogos(l) {
+  let c = {}; try { c = JSON.parse(localStorage.getItem('atlas_ordem_jogos') || '{}'); } catch (e) {}
+  if (!Object.keys(c).length) return l;
+  const base = l.map((j, i) => ({j, i, n: c[idJogo(j)] || 0}));
+  return base.sort((a, b) => b.n - a.n || a.i - b.i).map(x => x.j);
+}
+async function atualizarOrdemJogos() {
+  if (!window.AtlasJogadas) return;
+  const c = await window.AtlasJogadas.ler(); if (!Object.keys(c).length) return;
+  const antes = localStorage.getItem('atlas_ordem_jogos');
+  try { localStorage.setItem('atlas_ordem_jogos', JSON.stringify(c)); } catch (e) {}
+  if (antes !== JSON.stringify(c)) renderJogos();
+}
 function renderJogos() {
   const cor = {azul: 'var(--azul)', verde: 'var(--verde)', laranja: 'var(--laranja)', ouro: 'var(--ouro)', lima: 'var(--lima)'};
-  $('#listaJogos').innerHTML = S.jogos.map(j => `<a class="jogo" href="${esc(j.url)}" target="_blank" rel="noopener" style="--c:${cor[j.cor] || 'var(--verde)'}">
+  $('#listaJogos').innerHTML = ordemJogos(S.jogos).map(j => `<a class="jogo" href="${esc(j.url)}" target="_blank" rel="noopener" style="--c:${cor[j.cor] || 'var(--verde)'}">
     <img src="${esc(img(j.imagem))}" alt="Tela do jogo ${esc(j.titulo)}" loading="lazy" width="1200" height="800">
     <div><small>${esc(j.tags)}</small><h2>${esc(j.titulo)}</h2><p>${esc(j.descricao)}</p><span class="bt">Jogar</span></div></a>`).join('');
   // convite para instalar os jogos como aplicativo (página jogar/)
@@ -411,7 +427,7 @@ async function iniciar() {
   renderInicio(); 
   renderSumario(); 
   renderGaleria(); 
-  renderJogos(); 
+  renderJogos(); atualizarOrdemJogos();
   renderAtividades();
   renderHistoricos();
   renderEquipe(); 

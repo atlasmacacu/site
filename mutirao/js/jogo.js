@@ -12,6 +12,7 @@ import * as VIVO from "./vivo.js";
 import * as DES from "./desafios.js";
 import * as NPC from "./npcs.js";
 import * as MIS from "./missoes.js";
+import * as INT from "./interacao.js";
 import { escolherResidencia, construirCasaInicial } from "./residencia.js";
 import { carregarMonumentos, monumentoEm } from "./monumentos.js";
 import { registrar } from "./album.js";
@@ -83,7 +84,7 @@ async function iniciar() {
   $("#carregando").hidden = true; $("#menu").hidden = false;
   requestAnimationFrame(quadro);
   if (Q.has("jogar")) entrarSolo();
-  window.__mm = { G, W, R, chao, usar: () => usar(), quebrarJa, mira: () => mira(), dar, idEm, DES, MIS, NPC, VIVO };
+  window.__mm = { G, W, R, chao, usar: () => usar(), raioAgua: () => raioAgua(), quebrarJa, mira: () => mira(), dar, idEm, DES, MIS, NPC, VIVO };
 }
 function pontoInicial() { const [px, pz] = latlon(-22.4836, -42.6648); return [Math.floor(px) + 0.5, Math.floor(pz) + 0.5]; }
 async function telaCheia() {
@@ -341,9 +342,9 @@ export function usar(soInteragir = false) {
   if (G.pausa || UI.aberto() || performance.now() - ultUso < 180) return; ultUso = performance.now();
   const id = itemSel(), it = id ? ITENS[id] : null, h = mira();
   MAO.golpe = 1; G.eu.agir = 1;
-  if (NPC.interagir(d => UI.abrirCartaExt(d))) return;
-  if (DES.interagir()) return;
-  if (VIVO.mexerEspecial(h)) return;
+  // com balde ou garrafinha mirando a água, a ferramenta manda (as placas e o lixo da margem não atrapalham)
+  const naAgua = (id === "balde" || id === "garrafinha") && raioAgua();
+  if (!naAgua && INT.executar(INT.escolher(), d => UI.abrirCartaExt(d))) return;
   if (h && h.nome && BLOCOS[h.nome] && BLOCOS[h.nome].fruta && (soInteragir || !it || it.t !== "comida")) return colherFruta(h);
   if (id !== "binoculo" && G.binoculo) G.binoculo = false;
   if (h && h.obj && INTERATIVOS.has(h.obj.m)) return interagir(h);
@@ -380,7 +381,12 @@ export function usar(soInteragir = false) {
   if (bl || (it && it.t === "obj")) return colocar(id, h);
   if (it) aviso(`${it.n}: ${it.d}`, "", 3);
 }
-function raioAgua() { const o = R.cam.position.clone(), d = new THREE.Vector3(); R.cam.getWorldDirection(d); const h = raio(o, d, 5.5, true); return h && h.nome === "agua" ? h : null; }
+// mira na água: com a câmera atrás do personagem, o raio sai dos olhos dele (antes saía da câmera, longe demais, e falhava)
+function raioAgua() { const o = R.cam.position.clone(), d = new THREE.Vector3(); R.cam.getWorldDirection(d);
+  if (G.cam3) { const olho = new THREE.Vector3(G.eu.x, G.eu.y + OLHO, G.eu.z); const t = o.clone().sub(olho).dot(d); o.addScaledVector(d, Math.max(0, -t)); }
+  const h = raio(o, d, 6.5, true); if (h && h.nome === "agua") return h;
+  // olhando para a margem: procura água logo à frente, um pouco abaixo da mira
+  const d2 = d.clone(); d2.y -= 0.35; d2.normalize(); const h2 = raio(o, d2, 6.5, true); return h2 && h2.nome === "agua" ? h2 : null; }
 function interagir(h) {
   const b = h.obj, m = b.m, k = `${h.x},${h.y},${h.z}`;
   if (m === "bancada") G.flags.bancada = 1;

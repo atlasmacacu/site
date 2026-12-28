@@ -5,6 +5,7 @@ import { ITENS, RECEITAS, NOME_ESTACAO, PLANTAS, FEIRA, FAUNA, CAUSOS, ESFERAS }
 import { MISSOES, CAPS, progresso, atual as missaoAtual } from "./missoes.js";
 import * as DES from "./desafios.js";
 import * as NPC from "./npcs.js";
+import * as INT from "./interacao.js";
 import { abrirAlbum, resumo } from "./album.js";
 import { desenharMapa } from "./mapa2d.js";
 import { fichaHTML, dicaObra } from "./obra.js";
@@ -150,9 +151,10 @@ export function hud() {
   const loc = localidadeMaisProxima(G.eu.x, G.eu.z), m = Math.round(altitude(G.eu.x, G.eu.z));
   const r = G.rio ? `<em class="rio ${G.rio.tipo}">${esc(G.rio.nome)} · ${G.rio.tipo === "principal" ? "rio principal" : G.rio.tipo === "afluente" ? "afluente do " + esc(G.rio.desagua) : "córrego"}</em>` : "";
   $("#lugar").innerHTML = `<b>${esc(loc.nome)}</b>${m.toLocaleString("pt-BR")} m · ${esc(NOMES.rel[rel(G.eu.x, G.eu.z) - 1] || "")}${r}`;
-  for (const k of ["agua", "mata", "solo"]) { const v = T.ind[k], el = document.querySelector(`#bacia-mini [data-b=${k}] i`); el.style.width = v + "%"; el.style.background = v >= 60 ? "#5cbf6a" : v >= 40 ? "#f0c23b" : "#e8642a"; }
+  baciaMini();
   // o que está na mira ou por perto
-  const p = G.dirigindo ? null : NPC.perto() || DES.perto() || pertoInteresse(); let t = p ? p.txt : "";
+  const sel = itemSel(), naAgua = (sel === "balde" || sel === "garrafinha") && H.raioAgua && H.raioAgua();
+  const p = G.dirigindo || naAgua ? null : INT.escolher(); let t = p ? p.txt : "";
   if (!t) { const a = mira(); if (a) t = (a.n && dicaObra(a.x + a.n[0], a.y + a.n[1], a.z + a.n[2])) || descAlvo(a); if (!t || !a) { const w = H.raioAgua && H.raioAgua(); if (w) { const q = DES.qualidadeAgua(w.x, w.z, T.ind.agua); DES.viuAgua(w.x, w.z, q); t = `Água <b class="q-${q.rot === "poluída" ? "pol" : q.rot}">${q.rot}</b> · ${esc(q.motivo)}`; } } }
   $("#alvo-txt").innerHTML = tecla(t);
   const n = G.outros.size; $("#sala-info").innerHTML = G.rede && G.rede.tipo !== "local" ? `Servidor <b>${esc(G.info && G.info.nome)}</b> · código <b>${G.cod}</b> · ${n + 1} no mutirão` : "";
@@ -312,6 +314,24 @@ function abaCaderno(C) {
     if (FAUNA[k]) return abrirCarta({ tipo: "texto", tit: FAUNA[k].n, sub: "Bicho fotografado", txt: FAUNA[k].txt });
     if (CAUSOS[k]) return abrirCarta({ tipo: "texto", tit: CAUSOS[k].n, sub: "Causo da tradição oral", txt: CAUSOS[k].txt + " " + CAUSOS[k].regra });
   }; });
+}
+// selo da bacia: três bolinhas (água, mata, solo) que mudam de cor; quando um índice muda de faixa
+// ou anda 5 pontos, o selo pulsa e mostra a mudança por alguns segundos
+const NOME_IND = { agua: "Água", mata: "Mata", solo: "Solo" }, ultInd = {}; let t0Ind = 0;
+function baciaMini() {
+  const el = document.getElementById("bacia-mini"); if (!el) return;
+  const faixa = v => v >= 60 ? "bom" : v >= 40 ? "medio" : "ruim";
+  for (const k of ["agua", "mata", "solo"]) {
+    const v = Math.round(T.ind[k] ?? 0), b = el.querySelector(`[data-b=${k}]`); if (!b) continue;
+    b.className = faixa(v); b.title = `${NOME_IND[k]}: ${v}`;
+    if (!t0Ind) t0Ind = performance.now();
+    const u = ultInd[k];
+    if (u == null || performance.now() - t0Ind < 12000) { ultInd[k] = v; continue; }   // no começo os índices ainda estão sendo calculados
+    if (faixa(u) !== faixa(v) || Math.abs(v - u) >= 5) {
+      ultInd[k] = v; el.classList.remove("pulsa"); void el.offsetWidth; el.classList.add("pulsa");
+      const sobe = v > u; toast(`${NOME_IND[k]} da bacia ${sobe ? "melhorou" : "piorou"}: <b>${v}</b> (${sobe ? "+" : ""}${v - u})`);
+    }
+  }
 }
 function abaBacia(C) {
   const I = indicesBacia(temRio), cor = v => v >= 60 ? "#5cbf6a" : v >= 40 ? "#f0c23b" : "#e8642a";

@@ -95,9 +95,28 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
 // altura natural (inteira, em blocos) da superfície: relevo do Atlas + um pouco de ondulação nos morros
 export function alturaNat(x, z) {
   const c = casaEm(x, z); if (c) return c.piso;
+  const rv = rodoviaEm(x, z); if (rv && rv.d < rv.r.hw + 0.6) return Math.round(rv.h);
+  const q = casaEm(x, z, 1); if (q) { const c = classe(x, z); if (c !== 5 && c !== 13) return q.piso; }   // quintalzinho de 1 bloco em volta da casa, no nível do piso
+  return alturaBase(x, z);
+}
+// altura do terreno sem as casas (relevo + aterro e corte das rodovias)
+export function alturaBase(x, z) {
   const rv = rodoviaEm(x, z); if (rv) { const hr = Math.round(rv.h); if (rv.d < rv.r.hw + 0.6) return hr;
     const t = Math.min(1, (rv.d - rv.r.hw - 0.6) / 6); return Math.round(hr * (1 - t) + alturaSuave(x, z) * t); }   // aterro e corte suaves na beira da pista
   return alturaSuave(x, z);
+}
+// piso da casa: no nível do chão em frente à porta (antes era o meio do terreno, e em encosta ou na beira de
+// rodovia a porta ficava enterrada). A porta dá para o quintal, que fica no mesmo nível.
+export function pisoDe(o) {
+  const fx = o.rot === 1 ? 1 : o.rot === 3 ? -1 : 0, fz = o.rot === 0 ? -1 : o.rot === 2 ? 1 : 0;
+  const mx = Math.round((o.x0 + o.x1) / 2), mz = Math.round((o.z0 + o.z1) / 2);
+  const px = fz ? mx : (fx === 1 ? o.x1 + 2 : o.x0 - 2), pz = fx ? mz : (fz === 1 ? o.z1 + 2 : o.z0 - 2);
+  let h = alturaBase(px, pz);
+  if (temRio(px, pz)) h = Math.max(h, alturaSuave(o.x, o.z));   // porta virada para a água: usa o meio do terreno
+  // em encosta forte, a casa sobe 1 bloco (um degrau na porta, que o personagem sobe sozinho) para não ficar num buraco
+  let topo = -1e9; for (const x of [o.x0 - 2, mx, o.x1 + 2]) for (const z of [o.z0 - 2, mz, o.z1 + 2]) if (x !== mx || z !== mz) topo = Math.max(topo, alturaBase(x, z));
+  if (topo - h >= 4) h += 1;
+  return h;
 }
 export function alturaSuave(x, z) {
   const m = altitude(x, z), r = rel(x, z);
@@ -209,10 +228,10 @@ export function tirarCasasEm(areas) {
 }
 export function casaEm(x, z, margem = 0) {
   const l = CASAS_IDX.get(Math.floor(x / 64) + "," + Math.floor(z / 64)); if (!l) return null;
-  for (const o of l) if (x >= o.x0 - margem && x <= o.x1 + margem && z >= o.z0 - margem && z <= o.z1 + margem) { if (o.piso === null) o.piso = alturaSuave(o.x, o.z); return o; }
+  for (const o of l) if (x >= o.x0 - margem && x <= o.x1 + margem && z >= o.z0 - margem && z <= o.z1 + margem) { if (o.piso === null) o.piso = pisoDe(o); return o; }
   return null;
 }
-export function casasPerto(x0, z0, x1, z1) { const s = new Set(); for (let a = Math.floor(x0 / 64); a <= Math.floor(x1 / 64); a++) for (let b = Math.floor(z0 / 64); b <= Math.floor(z1 / 64); b++) for (const o of CASAS_IDX.get(a + "," + b) || []) { if (o.piso === null) o.piso = alturaSuave(o.x, o.z); s.add(o); } return [...s]; }
+export function casasPerto(x0, z0, x1, z1) { const s = new Set(); for (let a = Math.floor(x0 / 64); a <= Math.floor(x1 / 64); a++) for (let b = Math.floor(z0 / 64); b <= Math.floor(z1 / 64); b++) for (const o of CASAS_IDX.get(a + "," + b) || []) { if (o.piso === null) o.piso = pisoDe(o); s.add(o); } return [...s]; }
 
 // ---------- nomes de lugar ----------
 export function localidadeMaisProxima(x, z) {

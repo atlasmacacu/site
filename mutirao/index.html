@@ -26,6 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script src="../assets/js/instalar.js?v=6" data-jogo="mutirao" defer></script>
 <!-- /App do jogo -->
+<script src="../assets/js/jogadas.js" defer></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -132,7 +133,7 @@
     <div id="direita-hud"><div id="relogio"><b id="rel-hora">7:00</b><span id="rel-est">Primavera · dia 1</span><span id="rel-tempo"></span></div><div id="missao-hud" title="Missões"></div><div id="toast" class="some"></div></div>
   </div>
   <div id="lugar"></div>
-  <div id="bacia-mini" title="Equilíbrio da bacia"><div data-b="agua"><i></i><span>Água</span></div><div data-b="mata"><i></i><span>Mata</span></div><div data-b="solo"><i></i><span>Solo</span></div></div>
+  <button id="bacia-mini" title="Saúde da bacia: água, mata e solo (toque para ver)" aria-label="Saúde da bacia"><b>Bacia</b><span data-b="agua"><svg viewBox="0 0 16 16"><path d="M8 1.5C6 5 3.5 7.4 3.5 10.2a4.5 4.5 0 0 0 9 0C12.5 7.4 10 5 8 1.5z"/></svg></span><span data-b="mata"><svg viewBox="0 0 16 16"><path d="M13.5 2.5C7 2.5 3 5.5 3 10.5c0 1 .2 1.9.6 2.6L2 14.6l.9.9 1.5-1.5c.8.5 1.7.7 2.6.7 5 0 7-4.5 6.5-12.2zM6 12c1.2-2.6 3-4.4 5.5-5.8C9.4 8 7.8 9.6 6.8 12.6z"/></svg></span><span data-b="solo"><svg viewBox="0 0 16 16"><path d="M1 6h14v3H1zM1 10.5h14V14H1zM4 2.5l2 2.5H2zM11 2.5l2.5 2.5h-5z"/></svg></span></button>
   <div id="mira"></div>
   <div id="alvo-txt"></div>
   <div id="registro"></div>

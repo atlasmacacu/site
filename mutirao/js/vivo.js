@@ -125,6 +125,13 @@ function atualizarMarcas() {
   for (const [id, o] of marcas) if (!ativos.has(id)) { R.cena.remove(o); marcas.delete(id); } else o.position.y = chao(o.position.x, o.position.z) - 0.05;
 }
 function maisPerto(lista, raio) { let b = null, bd = raio * raio; for (const p of lista) { const d = (p.X - G.eu.x) ** 2 + (p.Z - G.eu.z) ** 2; if (d < bd) { bd = d; b = p; } } return b; }
+export function todosInteresse() {
+  const l = [], d = p => Math.hypot(p.X - G.eu.x, p.Z - G.eu.z);
+  for (const o of PLACAS) if (d(o) < 3.5) l.push({ fonte: "vivo", tipo: "placa", o, X: o.X, Z: o.Z, d: d(o), txt: "E: ler a placa do Atlas" });
+  for (const o of PATS) if (d(o) < 3.5) l.push({ fonte: "vivo", tipo: "pat", o, X: o.X, Z: o.Z, d: d(o), txt: "E: conhecer o patrimônio" });
+  for (const o of FEIRAS) if (d(o) < 4.5) l.push({ fonte: "vivo", tipo: "feira", o, X: o.X, Z: o.Z, d: d(o), txt: "E: " + o.nome + (o.horto ? " e horto de mudas" : "") });
+  return l;
+}
 export function pertoInteresse() {
   const pl = maisPerto(PLACAS, 3.5); if (pl) return { tipo: "placa", o: pl, txt: "E: ler a placa do Atlas" };
   const pt = maisPerto(PATS, 3.5); if (pt) return { tipo: "pat", o: pt, txt: "E: conhecer o patrimônio" };
@@ -348,8 +355,8 @@ export function usarEspecial(id, alv) {
   if (id === "peneira") { const s = encantados.find(e => e.tipo === "saci" && Math.hypot(e.x - G.eu.x, e.z - G.eu.z) < 3.5); if (s) { if (s.item) dar(s.item, 1); s.item = null; s.vida = 0; G.desc.causo.saci = 2; som("mag"); aviso("Você pegou o Saci na peneira! Ele devolveu o que levou e deixou o gorro vermelho de lembrança.", "causo", 5); return true; } aviso("Use a peneira num redemoinho do Saci.", "", 2); return true; }
   return false;
 }
-export function mexerEspecial(alv) {
-  const p = pertoInteresse(); if (!p) return false;
+export function mexerEspecial(alv, pp) {
+  const p = pp || pertoInteresse(); if (!p) return false;
   if (p.tipo === "placa") { leuPlaca(p.o); window.dispatchEvent(new CustomEvent("mm-carta", { detail: { tipo: "placa", o: p.o } })); return true; }
   if (p.tipo === "pat") { viuPat(p.o); window.dispatchEvent(new CustomEvent("mm-carta", { detail: { tipo: "pat", o: p.o } })); return true; }
   if (p.tipo === "feira") { window.dispatchEvent(new CustomEvent("mm-feira", { detail: p.o })); return true; }

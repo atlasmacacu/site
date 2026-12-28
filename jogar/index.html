@@ -61,6 +61,7 @@ main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px)}
 footer{text-align:center;color:var(--ink2);font-size:14px;padding:30px 16px 40px}
 @media (prefers-color-scheme:dark){body{background:#0f1913;color:#e8efe9}.topo,.app{background:#16241c;border-color:#2a3a30}.topo a.volta{color:#e8efe9;border-color:#2a3a30}.app .cab small,.app details,footer{color:#a9b8ae}.app details .url,.app summary{color:#e8efe9}.bt{background:transparent;color:#e8efe9;border-color:#e8efe9}.bt.pri{background:#9ccf73;color:#14231b;border-color:#9ccf73}.como>div{background:#16241c}.nota{background:#16241c}.app details img{background:#fff;border-radius:8px}.app .copiar{color:#e8efe9;border-color:#2a3a30}.topo .claro{display:none}.topo .escuro{display:block!important}a{color:#bfe39a}}
 </style>
+<script src="../assets/js/jogadas.js"></script>
 </head>
 <body>
 <header class="topo">
@@ -100,7 +101,10 @@ footer{text-align:center;color:var(--ink2);font-size:14px;padding:30px 16px 40px
   if (equipe) document.getElementById('equipe').classList.add('on');
   let apps = [];
   try { apps = await (await fetch('../data/apps.json')).json(); } catch (e) {}
-  const lista = apps.filter(a => equipe || !/^n/i.test(String(a.divulgar)));
+  // do mais jogado para o menos jogado (contagem anônima; o número não aparece). Sem dados, fica a ordem do arquivo.
+  let cont = {}; try { cont = JSON.parse(localStorage.getItem('atlas_ordem_jogos') || '{}'); } catch (e) {}
+  try { if (window.AtlasJogadas) { const c = await Promise.race([window.AtlasJogadas.ler(), new Promise(r => setTimeout(() => r({}), 2500))]); if (Object.keys(c).length) { cont = c; localStorage.setItem('atlas_ordem_jogos', JSON.stringify(c)); } } } catch (e) {}
+  const lista = apps.filter(a => equipe || !/^n/i.test(String(a.divulgar))).map((a, i) => ({ a, i })).sort((x, y) => (cont[y.a.id] || 0) - (cont[x.a.id] || 0) || x.i - y.i).map(x => x.a);
   const base = 'https://www.atlasmacacu.com.br/';
   document.getElementById('lista').innerHTML = lista.map(a => `
     <article class="app" id="${esc(a.id)}">

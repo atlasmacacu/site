@@ -133,6 +133,9 @@ export function passoNpcs(dt, t) {
       v.o.rotation.y = v.dir || 0; animarAvatar(v.o, t, vel, 0, false); }
     v.o.position.set(v.x, chao(v.x, v.z), v.z); }
 }
+const rotNPC = v => v.tipo === "npc" ? `E: conversar com ${v.n.nome}` : v.tipo === "placaLoc" ? `E: ler a placa de ${v.loc}` : v.tipo === "onibus" ? "E: ponto de ônibus (viajar ou dirigir o verdinho)" : v.tipo === "placaRio" ? "E: ler a placa do rio" : "";
+// todos os que estão ao alcance (para escolher o que a pessoa está olhando)
+export function todosPerto() { const l = []; for (const v of vivos.values()) { const txt = rotNPC(v); if (!txt) continue; const d = Math.hypot(v.x - G.eu.x, v.z - G.eu.z); if (d < 3) l.push({ fonte: "npc", tipo: v.tipo, o: v, txt, X: v.x, Z: v.z, d }); } return l; }
 export function perto() {
   let best = null, bd = 9;
   for (const v of vivos.values()) { const d = (v.x - G.eu.x) ** 2 + (v.z - G.eu.z) ** 2; if (d < bd) { bd = d; best = v; } }
@@ -147,8 +150,8 @@ export const npcMaisPerto = () => { let b = null, bd = 1e18; for (const v of viv
 export const placaDaLoc = n => posLoc(n);
 // ---------------- conversas ----------------
 let carta = null;
-export function interagir(abrirCarta) {
-  carta = abrirCarta; const p = perto(); if (!p) return false;
+export function interagir(abrirCarta, pp) {
+  carta = abrirCarta; const p = pp || perto(); if (!p) return false;
   if (p.tipo === "npc") conversar(p.o.n);
   if (p.tipo === "placaLoc") lerPlaca(p.o.loc);
   if (p.tipo === "onibus") onibus(p.o.loc);
