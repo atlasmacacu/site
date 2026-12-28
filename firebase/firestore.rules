@@ -504,7 +504,8 @@ service cloud.firestore {
         allow delete: if equipe();
       }
     }
-    match /pm_demandas/{id} { allow read: if true; allow write: if equipe(); }
+    // demandas são acompanhamento interno da equipe do Atlas: não aparecem para o público
+    match /pm_demandas/{id} { allow read, write: if equipe(); }
     match /pm_contatos/{id} { allow read, write: if equipe(); }
   }
 }

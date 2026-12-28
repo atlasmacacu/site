@@ -178,23 +178,8 @@ async function tempo(r) {
   const el = $('#fTempo'); if (!el) return;
   const passos = [{t: 'Registrado', d: quando(r.criado), feito: true}];
   passos.push({t: r.status === 'publicado' ? 'Publicado pela equipe do Atlas' : (STATUS[r.status] || 'Aguardando a equipe'), feito: r.status === 'publicado', agora: r.status !== 'publicado'});
-  let dev = '';
-  if (r.demanda) {
-    try {
-      const {fs, db} = await fb();
-      const s = await fs.getDoc(fs.doc(db, 'pm_demandas', r.demanda));
-      if (s.exists()) {
-        const d = s.data(); const st = d.status || 'nova';
-        const ordem = ['nova', 'encaminhada', 'aguardando', 'respondida', 'andamento', 'resolvida'];
-        const i = ordem.indexOf(st);
-        passos.push({t: 'Virou demanda', d: d.titulo ? esc(d.titulo) : '', feito: true});
-        passos.push({t: d.orgao ? `Encaminhada a ${esc(d.orgao)}` : 'Encaminhamento', d: d.encaminhadoEm ? quando(d.encaminhadoEm) : '', feito: i >= 1, agora: st === 'nova'});
-        if (['respondida', 'andamento', 'resolvida', 'nao', 'semresposta'].includes(st)) passos.push({t: DEMANDA[st], feito: st === 'resolvida', agora: st !== 'resolvida'});
-        else if (i >= 1) passos.push({t: 'Aguardando resposta', d: d.prazo ? 'prazo: ' + quando(d.prazo) : '', agora: true});
-        if (d.devolutiva) dev = `<div class="devolutiva"><b>Devolutiva</b><br>${esc(d.devolutiva)}</div>`;
-      }
-    } catch (e) {}
-  } else if (r.status === 'publicado' && r.polo === '-') passos.push({t: 'A equipe vai avaliar o encaminhamento', agora: true});
+  if (r.status === 'publicado' && r.demanda) passos.push({t: 'Reunido pela equipe com registros parecidos', feito: true});
+  const dev = r.status === 'publicado' ? `<p class="meta" style="margin-top:8px">O registro fica no mapa para a reflexão de quem vive e estuda o município. Para saber quem responde por este assunto e como você mesmo pode encaminhá-lo, veja <b>Saber mais</b>.</p>` : '';
   el.innerHTML = `<h3 style="font-size:15px;margin-top:16px">Andamento</h3><ol class="tempo">${passos.map(p => `<li class="${p.feito ? 'feito' : ''} ${p.agora ? 'agora' : ''}"><b>${p.t}</b>${p.d ? `<span class="meta">${p.d}</span>` : ''}</li>`).join('')}</ol>${dev}`;
 }
 function abreEscola(e) {
@@ -524,7 +509,7 @@ function saibaMais(cat, polo) {
   const c = S.d.cat[cat]; if (!c) return '';
   return `<div class="caixa saiba"><div class="saiba-topo"><span class="bolinha" style="background:${c.cor}">${ico(c.id)}</span><div><small>Saber mais</small><h3>${esc(c.nome)}: ${polo === '-' ? 'quem resolve?' : 'quem cuida disso?'}</h3></div></div>
     <dl><dt>De quem é a responsabilidade</dt><dd>${esc(c.responsabilidade)}</dd><dt>Quem responde</dt><dd>${esc(c.quem)}</dd>
-    ${polo === '-' ? `<dt>Como encaminhar</dt><dd>${esc(c.encaminhamento)}</dd>` : ''}<dt>O que a comunidade pode fazer</dt><dd>${esc(c.comunidade)}</dd></dl>
+    <dt>Como encaminhar</dt><dd>${esc(c.encaminhamento)}</dd><dt>O que a comunidade pode fazer</dt><dd>${esc(c.comunidade)}</dd></dl>
     ${htmlLinks(c.links)}
     <button class="bt bt-leve" type="button" id="rSaber" style="margin-top:10px">${ico('info')}Ver todas as categorias</button></div>`;
 }
@@ -563,7 +548,7 @@ async function mostraMeus() {
   $$('#mLista [data-id]').forEach(b => b.onclick = () => abreRegistro(b.dataset.id));
   const mt = $('#mTenta'); mt && (mt.onclick = async () => { await esvaziaFila(); mostraMeus(); });
   const mr = $('#mReg'); mr && (mr.onclick = abreRegistrar);
-  $('#mConta').innerHTML = (!u || u.isAnonymous) ? `<div class="caixa"><h3>Acompanhar de outro aparelho</h3><p class="meta">Sem conta, seus registros ficam ligados a este aparelho. Entrando com uma conta Google você acompanha de qualquer lugar e recebe o andamento. No mapa continua aparecendo só o apelido.</p><button class="bt" type="button" id="mEntra">Entrar com Google</button><p class="erro" id="mErro"></p></div>`
+  $('#mConta').innerHTML = (!u || u.isAnonymous) ? `<div class="caixa"><h3>Acompanhar de outro aparelho</h3><p class="meta">Sem conta, seus registros ficam ligados a este aparelho. Entrando com uma conta Google você vê os seus registros de qualquer lugar. No mapa continua aparecendo só o apelido.</p><button class="bt" type="button" id="mEntra">Entrar com Google</button><p class="erro" id="mErro"></p></div>`
     : `<div class="caixa"><p class="meta">Conectado como ${esc(u.email || u.displayName || '')}.</p><button class="bt bt-leve" type="button" id="mSai">Sair</button></div>`;
   const me = $('#mEntra'); me && (me.onclick = async () => { try { await entrarGoogle(); mostraMeus(); } catch (e) { $('#mErro').textContent = msgErro(e); } });
   const ms = $('#mSai'); ms && (ms.onclick = async () => { await sair(); mostraMeus(); });
@@ -687,13 +672,13 @@ const htmlLinks = l => `<div class="links">${porEsfera(l).map(x => `<a href="${e
 async function mostraMais(aba = 'resolve', abrir) {
   const v = $('#vMais'); v.dataset.ok = '1';
   const abas = [['resolve', 'Quem resolve o quê'], ['como', 'Como funciona'], ['numeros', 'Números'], ['rede', 'Rede de professores']];
-  v.innerHTML = `<div><h1 class="tela-tit" id="tMais">Saber mais</h1><p class="tela-sub">Participação, responsabilidades e o que já aconteceu com os registros.</p>
+  v.innerHTML = `<div><h1 class="tela-tit" id="tMais">Saber mais</h1><p class="tela-sub">Participação, responsabilidades e o retrato que os registros formam.</p>
     <div class="abas" role="tablist">${abas.map(([k, t]) => `<button type="button" role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('')}</div><div id="maisCorpo"></div></div>`;
   $$('#vMais [data-aba]').forEach(b => b.onclick = () => mostraMais(b.dataset.aba));
   const el = $('#maisCorpo'), d = S.d;
   if (aba === 'resolve') {
     const porEsf = l => ['federal', 'estadual', 'municipal'].map(e => l.filter(x => x.esfera === e)).flat();
-    el.innerHTML = `<p class="meta" style="margin-bottom:12px">Nem tudo é da Prefeitura. Saber quem responde por cada assunto ajuda a encaminhar para o lugar certo.</p>` +
+    el.innerHTML = `<p class="meta" style="margin-bottom:12px">Nem tudo é da Prefeitura. Saber quem responde por cada assunto ajuda a entender o município e a procurar o canal certo quando você quiser encaminhar uma questão.</p>` +
       d.categorias.map(c => `<details class="resp" id="resp-${c.id}" ${abrir === c.id ? 'open' : ''}><summary><span class="bolinha" style="background:${c.cor}">${ico(c.id)}</span>${esc(c.nome)}</summary>
       <div class="resp-corpo"><dl><dt>De quem é a responsabilidade</dt><dd>${esc(c.responsabilidade)}</dd><dt>Quem responde</dt><dd>${esc(c.quem)}</dd>
       <dt>Como encaminhar</dt><dd>${esc(c.encaminhamento)}</dd><dt>O que a comunidade pode fazer</dt><dd>${esc(c.comunidade)}</dd></dl>
@@ -707,22 +692,21 @@ async function mostraMais(aba = 'resolve', abrir) {
       <li><b>Registrar.</b> Qualquer pessoa, de qualquer idade, registra com foto, ponto no mapa, categoria, se é positivo ou precisa melhorar, e o que sentiu.</li>
       <li><b>Conferir.</b> No trabalho de campo, o professor revisa. A equipe do Atlas Macacu confere tudo antes de publicar no mapa.</li>
       <li><b>Apoiar.</b> Quem também viu o mesmo problema toca em <b>Eu também vi</b>. Registros apoiados ganham destaque.</li>
-      <li><b>Encaminhar.</b> A equipe junta registros parecidos numa demanda e envia ao órgão responsável, com protocolo.</li>
-      <li><b>Acompanhar.</b> O andamento e a resposta aparecem no próprio registro. Sem resposta no prazo, a demanda vai para o conselho municipal.</li></ol></div>
-      <div class="caixa"><h3>Regras simples</h3><ul style="margin:0;padding-left:20px"><li>Registre lugares, não pessoas: sem rostos, placas de carro ou acusações.</li><li>Não é preciso criar conta nem dar o nome.</li><li>No mapa aparece só a turma e a escola, ou o apelido que você escolher.</li><li>A soma dos registros é dado aberto, para escolas, pesquisas e para o próprio município.</li></ul></div>
-      <div class="caixa"><h3>Projeto</h3><p class="meta">O Participa, Macacu! é uma iniciativa do Atlas Macacu de participação e gestão democrática do município, a partir da educação territorializada: o território como conteúdo, problema e lugar de ação de estudantes, professores e moradores.</p></div>`;
+      <li><b>Refletir.</b> Os registros formam um retrato coletivo do município: o que as pessoas valorizam, o que preocupa, onde os problemas se repetem. Na escola, viram ponto de partida para discutir o território.</li>
+      <li><b>Saber quem responde.</b> Para cada assunto, o Participa mostra de quem é a responsabilidade e os canais oficiais, para quem quiser encaminhar por conta própria.</li></ol></div>
+      <div class="caixa"><h3>O que o Participa não é</h3><p class="meta">O Participa, Macacu! não é um canal oficial de reclamações nem substitui a Ouvidoria ou os órgãos públicos. A equipe do Atlas pode reunir registros e, quando achar oportuno, levá-los a quem cuida do assunto, mas não há compromisso de resposta ou de solução para cada registro. Para pedir um serviço ou fazer uma denúncia, use os canais oficiais em <b>Saber mais</b>.</p></div>
+      <div class="caixa"><h3>Regras simples</h3><ul style="margin:0;padding-left:20px"><li>Registre lugares, não pessoas: sem rostos, placas de carro ou acusações.</li><li>Não é preciso criar conta nem dar o nome.</li><li>No mapa aparece só a turma e a escola, ou o apelido que você escolher.</li><li>A soma dos registros é dado aberto, para escolas, pesquisas e para o próprio município.</li><li>Em emergência, não registre aqui: ligue para a Defesa Civil (199), os Bombeiros (193) ou o SAMU (192).</li></ul></div>
+      <div class="caixa"><h3>Projeto</h3><p class="meta">O Participa, Macacu! é uma iniciativa do Atlas Macacu de participação cidadã e de reflexão sobre o município, a partir da educação territorializada: o território como conteúdo, problema e lugar de ação de estudantes, professores e moradores.</p></div>`;
   }
   if (aba === 'numeros') {
     el.innerHTML = '<p class="vazio">Carregando…</p>';
     const {fs, db} = await fb();
-    let dem = [];
-    try { const s = await fs.getDocs(fs.query(fs.collection(db, 'pm_demandas'), fs.limit(1000))); dem = s.docs.map(x => x.data()); } catch (e) {}
-    const r = S.regs, nd = st => dem.filter(x => st.includes(x.status)).length;
+    const r = S.regs;
     const top = r.filter(x => x.apoios).sort((a, b) => b.apoios - a.apoios).slice(0, 5);
     const porCat = d.categorias.map(c => [c, r.filter(x => x.cat === c.id).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
     const max = Math.max(1, ...porCat.map(x => x[1]));
     el.innerHTML = `<div class="numeros"><div class="num"><b>${r.length}</b><span>registros no mapa</span></div><div class="num"><b>${new Set(r.filter(x => x.escola).map(x => x.escola)).size}</b><span>escolas participando</span></div>
-      <div class="num"><b>${nd(['encaminhada', 'aguardando', 'respondida', 'andamento', 'resolvida', 'nao', 'semresposta'])}</b><span>demandas encaminhadas</span></div><div class="num"><b>${nd(['resolvida'])}</b><span>resolvidas</span></div></div>
+      <div class="num"><b>${r.filter(x => x.polo === '+').length}</b><span>coisas boas registradas</span></div><div class="num"><b>${r.reduce((a, x) => a + (x.apoios || 0), 0)}</b><span>apoios</span></div></div>
       ${porCat.length ? `<div class="caixa" style="margin-top:12px"><h3>Registros por categoria</h3>${porCat.map(([c, n]) => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:130px;font-size:13px;font-weight:700">${esc(c.nome)}</span><span style="flex:1;background:#eef2ee;border-radius:6px;height:16px"><span style="display:block;height:16px;border-radius:6px;width:${Math.round(n / max * 100)}%;background:${c.cor}"></span></span><b style="width:28px;text-align:right">${n}</b></div>`).join('')}</div>` : ''}
       <div class="caixa"><h3>Mais apoiados</h3>${top.length ? top.map(x => { const c = d.cat[x.cat] || d.cat.outro; return `<button type="button" class="item" data-id="${x.id}"><span class="item-mini" style="background:${c.cor}">${ico(c.id)}</span><span class="item-corpo"><b>${esc(c.nome)}</b><span>${esc((x.texto || '').slice(0, 70))}</span></span><span class="chip-st">${x.apoios} apoio${x.apoios > 1 ? 's' : ''}</span></button>`; }).join('') : '<p class="meta">Ainda não há apoios.</p>'}</div>`;
     $$('#maisCorpo [data-id]').forEach(b => b.onclick = () => abreRegistro(b.dataset.id));
