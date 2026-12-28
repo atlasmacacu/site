@@ -94,7 +94,7 @@ details.est textarea{margin-top:10px;min-height:64px}
         <option value="">Escolha um jogo…</option>
         <option>Onde fica?</option><option>Palavras do Atlas</option><option>Olhares de Macacu</option>
         <option>Travessia de Macacu</option><option>Expedição Macacu</option><option>Corre, Lontrilha!</option>
-        <option>Não me Toque!</option><option>Trilha das Esferas</option><option>Quem está poluindo?</option>
+        <option>Não me Toque!</option><option>Trilha das Esferas</option><option>Quem está poluindo?</option><option>Brincando e Aprendendo em Macacu</option><option>Mutirão Macacu</option>
         <option>Conquista de Macacu</option><option>Patrimônios no mapa</option><option>Mapas do Atlas</option>
         <option>Ainda não sei</option>
       </select>
@@ -119,6 +119,7 @@ details.est textarea{margin-top:10px;min-height:64px}
       <details class="est"><summary>Estação 2 · Explorar: Travessia, Expedição, Corre, Lontrilha!</summary><textarea name="est2" maxlength="600" aria-label="Estação 2"></textarea></details>
       <details class="est"><summary>Estação 3 · Pensar: Não me Toque!, Trilha das Esferas</summary><textarea name="est3" maxlength="600" aria-label="Estação 3"></textarea></details>
       <details class="est"><summary>Estação 4 · Em grupo: Quem está poluindo?</summary><textarea name="est4" maxlength="600" aria-label="Estação 4"></textarea></details>
+      <details class="est"><summary>Estação 5 · Brincar e construir: Brincando e Aprendendo em Macacu, Mutirão Macacu</summary><textarea name="est5" maxlength="600" aria-label="Estação 5"></textarea></details>
     </fieldset></div>
 
     <div class="envio"><button class="bt-of" id="enviar" type="submit">Enviar avaliação</button><span class="erro" id="erro" role="alert"></span></div>
@@ -211,11 +212,18 @@ $('#form').addEventListener('submit', async e => {
     facil: t('facil').slice(0, 600), aprender: t('aprender').slice(0, 600),
     inscrever: t('inscrever'),
     est1: t('est1').slice(0, 600), est2: t('est2').slice(0, 600), est3: t('est3').slice(0, 600), est4: t('est4').slice(0, 600),
+    ...(t('est5') ? { est5: t('est5').slice(0, 600) } : {}),
     criado: F.serverTimestamp()
   };
   $('#enviar').disabled = true; $('#erro').textContent = '';
   try {
-    await F.addDoc(F.collection(db, 'oficina_respostas'), dados);
+    try { await F.addDoc(F.collection(db, 'oficina_respostas'), dados); }
+    catch (e1) {
+      if (!dados.est5) throw e1;
+      const { est5, ...resto } = dados;
+      resto.est4 = ((resto.est4 ? resto.est4 + ' | ' : '') + '[Estação 5] ' + est5).slice(0, 600);
+      await F.addDoc(F.collection(db, 'oficina_respostas'), resto);
+    }
     try { localStorage.setItem(ENVIADO(oficina.id), '1'); } catch (e) {}
     $('#form').hidden = true; $('#fim').hidden = false; scrollTo(0, 0);
   } catch (err) {

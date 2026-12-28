@@ -384,8 +384,8 @@ function ofMostra(c) {
     : '<tr><td colspan="7">Nenhuma resposta ainda.</td></tr>';
   $('#ofCsv').onclick = () => {
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const cab = ['Data e hora', 'Escola', 'Segmento', 'Disciplina', 'Ajudou a conhecer o Atlas (1-5)', 'Ajudou a conhecer os jogos e o site (1-5)', 'Jogo que pretende usar', 'Para ensinar o quê', 'O que foi fácil, onde travou', 'O que quer aprender', 'Vai se inscrever', 'Estação 1', 'Estação 2', 'Estação 3', 'Estação 4'];
-    const linhas = [cab.map(q).join(';'), ...l.map(x => [x.criado ? new Date(x.criado.seconds * 1000).toLocaleString('pt-BR') : '', x.escola, x.segmento, x.disciplina, x.nota_atlas, x.nota_jogos, x.jogo, x.ensinar, x.facil, x.aprender, ins[x.inscrever] || '', x.est1, x.est2, x.est3, x.est4].map(q).join(';'))];
+    const cab = ['Data e hora', 'Escola', 'Segmento', 'Disciplina', 'Ajudou a conhecer o Atlas (1-5)', 'Ajudou a conhecer os jogos e o site (1-5)', 'Jogo que pretende usar', 'Para ensinar o quê', 'O que foi fácil, onde travou', 'O que quer aprender', 'Vai se inscrever', 'Estação 1', 'Estação 2', 'Estação 3', 'Estação 4', 'Estação 5'];
+    const linhas = [cab.map(q).join(';'), ...l.map(x => [x.criado ? new Date(x.criado.seconds * 1000).toLocaleString('pt-BR') : '', x.escola, x.segmento, x.disciplina, x.nota_atlas, x.nota_jogos, x.jogo, x.ensinar, x.facil, x.aprender, ins[x.inscrever] || '', x.est1, x.est2, x.est3, x.est4, x.est5].map(q).join(';'))];
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.join('\n')], {type: 'text/csv'})); a.download = 'oficina-' + c + '-respostas.csv'; a.click();
   };
 }
