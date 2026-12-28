@@ -96,7 +96,7 @@ service cloud.firestore {
         && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 200
         && request.resource.data.venceu is bool
         && request.resource.data.modo in ['online','turma','treino']
-        && request.resource.data.equipes is int && request.resource.data.equipes >= 1 && request.resource.data.equipes <= 5
+        && request.resource.data.equipes is int && request.resource.data.equipes >= 1 && request.resource.data.equipes <= 6
         && request.resource.data.acertos is int && request.resource.data.acertos >= 0 && request.resource.data.acertos <= 99
         && request.resource.data.temporada is string && request.resource.data.temporada.size() <= 10
         && request.resource.data.data == request.time;
