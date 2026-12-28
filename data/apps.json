@@ -118,5 +118,15 @@
     "cor": "#14231b",
     "divulgar": "nao",
     "orientacao": "portrait"
+  },
+  {
+    "id": "brincando",
+    "titulo": "Brincando e Aprendendo em Macacu",
+    "curto": "Brincando Macacu",
+    "descricao": "Jogos para a Educação Infantil e os Anos Iniciais: feira da roça, sons dos bichos e das pessoas, o tempo de hoje, memória, pintar e desenhar os patrimônios de Cachoeiras de Macacu, com figurinhas e folhas para imprimir.",
+    "chamada": "Jogos para os pequenos conhecerem Cachoeiras de Macacu brincando.",
+    "cor": "#ffb84d",
+    "divulgar": "sim",
+    "orientacao": "any"
   }
 ]

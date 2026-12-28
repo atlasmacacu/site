@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desenha Macacu | Brincando e Aprendendo em Macacu</title>
+<meta name="claude:search" content="Jogo infantil do Atlas Macacu, com narração, botões grandes e personagens fofos: Desenha Macacu | Brincando e Aprendendo em Macacu. Parte da coleção Brincando e Aprendendo em Macacu para crianças de 3 a 5 anos.">
+<meta name="description" content="Desenhe Cachoeiras de Macacu do seu jeito e envie para a galeria do Atlas Macacu. Jogo para a Educação Infantil e os Anos Iniciais.">
+<meta name="theme-color" content="#fff7e8">
+<link rel="stylesheet" href="css/brincando.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../assets/app/jogos/brincando-favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/jogos/brincando-apple.png">
+</head>
+<body class="desenha">
+<main class="palco desenha" id="palco">
+  <div class="tema" id="tema"></div>
+  <div class="area">
+    <div class="tela-desenho"><canvas id="tela" width="1200" height="900" aria-label="Folha para desenhar"></canvas></div>
+    <div class="ferramentas" id="ferr" aria-label="Ferramentas"></div>
+  </div>
+  <div class="acoes">
+    <button class="grande-btn claro" id="desfaz" type="button">Desfazer</button>
+    <button class="grande-btn claro" id="limpa" type="button">Folha nova</button>
+    <button class="grande-btn claro" id="salva" type="button">Guardar</button>
+    <button class="grande-btn" id="envia" type="button">Mandar para a galeria</button>
+  </div>
+</main>
+<div class="premio oculto" id="form-envio" role="dialog" aria-label="Mandar desenho para a galeria">
+  <form class="cartao envio" id="f-envio">
+    <h2>Mandar para a galeria</h2>
+    <p>A equipe do Atlas olha cada desenho antes de colocar na galeria do site.</p>
+    <label>Primeiro nome de quem desenhou<input id="e-nome" maxlength="20" autocomplete="off" required></label>
+    <label>Escola ou turma (se quiser)<input id="e-escola" maxlength="40" autocomplete="off"></label>
+    <label class="ck"><input type="checkbox" id="e-ok" required> Um adulto (professor ou responsável) autorizou mostrar este desenho no site.</label>
+    <p class="msg" id="e-msg" aria-live="polite"></p>
+    <div class="acoes"><button class="grande-btn claro" type="button" id="e-cancela">Voltar</button><button class="grande-btn" type="submit" id="e-manda">Mandar</button></div>
+  </form>
+</div>
+<script type="module" src="js/desenha.js?v=1"></script>
+</body>
+</html>
