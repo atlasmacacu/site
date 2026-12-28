@@ -42,7 +42,13 @@ export const EVENTOS = [
   { id: "rodovia", titulo: "Movimento na RJ-116", pag: 44, txt: "A produção e as pessoas circulam pela rodovia. Localidades com área urbana rendem +1 energia." },
   { id: "nascentes", titulo: "Águas subterrâneas", pag: 78, txt: "As nascentes são surgências de água subterrânea. Localidades com 20 ou mais nascentes rendem +1 água." },
   { id: "apa", titulo: "Fiscalização da APA", pag: 91, txt: "A APA protege as margens dos rios. Na próxima rodada, extrair tira o dobro do Equilíbrio." },
-  { id: "chuvaforte", titulo: "Chuva forte na Serra dos Órgãos", pag: 82, txt: "Chuvas concentradas no verão já causaram grandes desastres na serra. Uma crise começa agora." }
+  { id: "chuvaforte", titulo: "Chuva forte na Serra dos Órgãos", pag: 82, txt: "Chuvas concentradas no verão já causaram grandes desastres na serra. Uma crise começa agora." },
+  { id: "aguamineral", titulo: "Indústria da água mineral", pag: 94, txt: "Cachoeiras de Macacu é o maior produtor de água mineral do estado. Localidades de água rendem +1 energia." },
+  { id: "icms", titulo: "ICMS Ecológico", pag: 94, txt: "O município é o primeiro do estado no ranking do ICMS Ecológico. Cada localidade cuidada rende +1 energia (até 3 por equipe)." },
+  { id: "regua", titulo: "Reflorestamento no Guapiaçu", pag: 91, txt: "A REGUA restaura a Mata Atlântica na bacia do rio Guapiaçu. Localidades dessa bacia rendem +1 vida." },
+  { id: "ceasa", titulo: "Caminhões rumo à Ceasa", pag: 35, txt: "A produção das lavouras segue para a Ceasa, no Rio de Janeiro. Localidades com mais agropasto rendem +1 energia." },
+  { id: "assoreamento", titulo: "Rios assoreados", pag: 80, txt: "Sem mata ciliar, a terra das encostas desce para os rios. Cada localidade com inundação alta sem cuidado tira 2 do Equilíbrio, até 8." },
+  { id: "especulacao", titulo: "Desmatamento para lotes", pag: 87, txt: "A especulação imobiliária ainda ameaça a mata. O Equilíbrio cai 4, mas cai só 1 se metade das localidades conquistadas estiver cuidada." }
 ];
 // missões secretas
 export const MISSOES = {
@@ -293,6 +299,12 @@ export class Anfitriao {
     else if (ev.id === "rodovia") ganha(l => l.usos.urbano > 0.05, "energia");
     else if (ev.id === "nascentes") ganha(l => l.nascentes >= 20, "agua");
     else if (ev.id === "apa") { E.mod.apaAte = E.rod + 1; E.equil = Math.min(100, E.equil + 3); }
+    else if (ev.id === "aguamineral") ganha(l => l.recursos[0] === "agua", "energia");
+    else if (ev.id === "icms") { const n = {}; for (const i of Object.keys(E.dono)) if (E.cuid[i]) { const e = dono(i); if ((n[e] = (n[e] || 0) + 1) <= 3) E.eq[e].rec.energia = Math.min(9, E.eq[e].rec.energia + 1); } }
+    else if (ev.id === "regua") ganha(l => l.bacia === "Guapiaçu", "vida");
+    else if (ev.id === "ceasa") ganha(l => l.uso === "Agropasto", "energia");
+    else if (ev.id === "assoreamento") { const n = Object.keys(E.dono).filter(i => LOC()[i].riscos.inundacao === "alto" && !E.cuid[i]).length; E.equil = Math.max(0, E.equil - Math.min(8, 2 * n)); }
+    else if (ev.id === "especulacao") { const t = Object.keys(E.dono).length, c = Object.keys(E.cuid).filter(i => E.dono[i]).length; E.equil = Math.max(0, E.equil - (t && c * 2 >= t ? 1 : 4)); }
     else if (ev.id === "chuvaforte") { this.forcarCrise = true; this.proxCrise = this.r() < 0.5 ? "deslizamento" : "enchente"; }
     E.ev = ev; E.fase = "evento"; E.prazo = this.agora() + 7000; this.publicar();
   }

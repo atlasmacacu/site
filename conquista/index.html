@@ -99,7 +99,7 @@
   <div class="estandartes" id="estandartes"></div>
   <aside class="sala-cfg" id="sala-cfg">
     <h4>Partida</h4>
-    <label>Rodadas <select id="cfg-rodadas"><option value="6">6 (rápida)</option><option value="8">8</option><option value="10" selected>10</option><option value="12">12 (longa)</option></select></label>
+    <label>Rodadas <select id="cfg-rodadas"><option value="6">6 (rápida)</option><option value="8">8</option><option value="10" selected>10</option><option value="12">12</option><option value="15">15 (longa)</option><option value="20">20 (muito longa)</option></select></label>
     <label>Tempo para planejar <select id="cfg-tplano"><option value="40">40 s</option><option value="50" selected>50 s</option><option value="70">70 s</option><option value="90">90 s</option></select></label>
     <label>Tempo dos desafios <select id="cfg-tdes"><option value="25">25 s</option><option value="35" selected>35 s</option><option value="50">50 s</option></select></label>
     <div class="cfg-atlas" id="cfg-atlas" role="group" aria-label="Atlas"><span>Atlas</span><button type="button" data-a="impresso">Impresso</button><button type="button" data-a="digital">Digital</button></div>
@@ -154,7 +154,7 @@
 <script type="module">
   const p = new URLSearchParams(location.search);
   if (!p.has("teste")) { try { await import("../assets/js/conta.js"); } catch (e) { console.warn("conta", e); } }
-  await import("./js/jogo.js?v=3");
+  await import("./js/jogo.js?v=4");
 </script>
 </body>
 </html>
