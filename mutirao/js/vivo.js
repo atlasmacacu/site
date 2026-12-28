@@ -10,6 +10,7 @@ import { G, $, esc, aviso, fala, som, dar, tirar, tem, mundoSet, indicesBacia, s
 import { BICHOS_MOD, ESFERA_MOD, lontrilhaVoxel, animarBicho, animarPersonagem } from "./modelos.js";
 import { ferir, fotografouPerigo } from "./desafios.js";
 import { cumprir } from "./missoes.js";
+import { LETREIROS, lugarLivre } from "./monumentos.js";
 import { registrar } from "./album.js";
 
 const SOL = new URLSearchParams(location.search).has("sol"); // só para fotos e testes
@@ -117,12 +118,32 @@ function modeloFeira(horto) {
   g.traverse(o => o.castShadow = true); return g;
 }
 function atualizarMarcas() {
+  atualizarLetreiros();
   const px = G.eu.x, pz = G.eu.z, R2 = 160 * 160, ativos = new Set();
   const usar = (id, X, Z, fab) => { if ((X - px) ** 2 + (Z - pz) ** 2 > R2) return; ativos.add(id); if (!marcas.has(id)) { const o = fab(); o.position.set(X, chao(X, Z) - 0.05, Z); o.rotation.y = hash(X | 0, Z | 0) * 6.28; R.cena.add(o); marcas.set(id, o); } };
-  PLACAS.forEach((p, i) => usar("pl" + i, p.X, p.Z, modeloPlaca));
-  PATS.forEach(p => usar("pt" + p.id, p.X, p.Z, modeloPat));
+  PLACAS.forEach((p, i) => { if (!p.livre && (p.X - px) ** 2 + (p.Z - pz) ** 2 < R2) { [p.X, p.Z] = lugarLivre(p.X, p.Z); p.livre = true; } usar("pl" + i, p.X, p.Z, modeloPlaca); });
+  PATS.forEach(p => { if (!p.livre && (p.X - px) ** 2 + (p.Z - pz) ** 2 < R2) { [p.X, p.Z] = lugarLivre(p.X, p.Z); p.livre = true; } usar("pt" + p.id, p.X, p.Z, modeloPat); });   // o totem fica no chão, ao lado da construção
   FEIRAS.forEach((f, i) => usar("fe" + i, f.X, f.Z, () => modeloFeira(f.horto)));
   for (const [id, o] of marcas) if (!ativos.has(id)) { R.cena.remove(o); marcas.delete(id); } else o.position.y = chao(o.position.x, o.position.z) - 0.05;
+}
+// letreiros com texto dos patrimônios (o do Portal da Cidade), criados quando o jogador chega perto
+const letreiros = new Map();
+function texLetreiro(txt) {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 100; const x = c.getContext("2d");
+  x.fillStyle = "#2a52d8"; x.fillRect(0, 0, 1024, 100); x.fillStyle = "#8fb0ff"; x.fillRect(0, 4, 1024, 5); x.fillRect(0, 91, 1024, 5);
+  x.fillStyle = "#ffffff"; x.textAlign = "center"; x.textBaseline = "middle"; let f = 64; x.font = `900 ${f}px Montserrat, Nunito, sans-serif`;
+  while (x.measureText(txt).width > 980 && f > 20) { f -= 2; x.font = `900 ${f}px Montserrat, Nunito, sans-serif`; }
+  x.shadowColor = "#bcd4ff"; x.shadowBlur = 12; x.fillText(txt, 512, 53);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function atualizarLetreiros() {
+  const px = G.eu.x, pz = G.eu.z;
+  LETREIROS.forEach((l, i) => { const perto = (l.x - px) ** 2 + (l.z - pz) ** 2 < 140 * 140;
+    if (perto && !letreiros.has(i)) {
+      const txt = new THREE.MeshBasicMaterial({ map: texLetreiro(l.texto) }), azul = new THREE.MeshBasicMaterial({ color: 0x2a52d8 });
+      const m = new THREE.Mesh(new THREE.BoxGeometry(l.larg, l.alt, l.prof), [azul, azul, azul, azul, txt, txt]);   // texto nas faces ±z (de frente para a pista)
+      m.position.set(l.x, l.y, l.z); m.rotation.y = Math.atan2(-Math.sin(l.ang), Math.cos(l.ang)); R.cena.add(m); letreiros.set(i, m); }
+    else if (!perto && letreiros.has(i)) { const m = letreiros.get(i); R.cena.remove(m); m.geometry.dispose(); for (const q of m.material) { q.map?.dispose(); q.dispose(); } letreiros.delete(i); } });
 }
 function maisPerto(lista, raio) { let b = null, bd = raio * raio; for (const p of lista) { const d = (p.X - G.eu.x) ** 2 + (p.Z - G.eu.z) ** 2; if (d < bd) { bd = d; b = p; } } return b; }
 export function todosInteresse() {

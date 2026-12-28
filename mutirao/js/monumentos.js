@@ -2,10 +2,12 @@
 // Os patrimônios do banco do Atlas Macacu (aba Patrimônios do site) que são construções ganham uma versão
 // em blocos no lugar certo (coordenadas do banco). São versões inspiradas, não plantas fiéis.
 // Patrimônios naturais (cachoeiras, árvores notáveis, grutas) também ganham destaque no terreno.
-import { alturaSuave, hash, rioVetor, rodoviaEm, tirarCasasEm } from "./mapa.js";
+import { alturaSuave, hash, rioVetor, rodoviaEm, pontoRodovia, tirarCasasEm, casaEm, classe } from "./mapa.js";
 import { ID } from "./blocos.js";
 
 export const ESTR = [];
+// letreiros com texto (malhas, não blocos): o do Portal da Cidade
+export const LETREIROS = [];
 const IDX = new Map(); // grade de 64 em 64
 const TIPOS = [
   [/sant[ií]ssima trindade/i, "trindade"], [/tenda esp/i, "tenda"], [/ru[ií]na[s]? da igreja/i, "ruina"], [/igreja matriz/i, "matriz"], [/igreja de santana/i, "igreja"], [/capela/i, "capela"],
@@ -21,21 +23,38 @@ const TAM = { ruina: [6, 8, 18], matriz: [9, 12, 15], igreja: [5, 9, 13], capela
   portal: [8, 3, 10], exposicoes: [9, 7, 10], engenho: [9, 6, 7], predio: [6, 5, 9], postinho: [4, 4, 6], cachoeira: [4, 7, 12], jequitiba: [7, 7, 22], sapucaieira: [5, 5, 15], templo: [5, 5, 7], tenda: [6, 7, 8], trindade: [7, 8, 16], sede: [6, 6, 7],
   gruta: [5, 5, 7], rampa: [3, 6, 4], praca: [8, 8, 6], balneario: [7, 7, 5], poco: [5, 5, 4], pedra: [8, 8, 17], marco: [3, 3, 7], lagoa: [9, 7, 3], pista: [11, 7, 3] };
 export function carregarMonumentos(pats) {
-  ESTR.length = 0; IDX.clear();
+  ESTR.length = 0; IDX.clear(); LETREIROS.length = 0;
   for (const p of pats) {
     const t = TIPOS.find(([re]) => re.test(p.nome)); if (!t) continue;
     const tipo = t[1], [rx, rz, h] = TAM[tipo]; let x = Math.round(p.x), z = Math.round(p.z);
-    // na escala do jogo, alguns patrimônios caíam dentro do rio: procura o chão firme mais perto (até ~40 blocos)
-    // e também não podem ficar no meio da rodovia (o pórtico da cidade é o único que fica por cima da RJ-116)
-    // estrito: longe de qualquer rua; senão, pelo menos fora das rodovias (nos bairros cheios de ruas pode não haver lugar livre)
-    const naPista = (cx, cz, estrito) => { if (tipo === "portal") return false; const rv = rodoviaEm(cx, cz); return !!rv && (estrito || rv.r.rod) && rv.d < rv.r.hw + 1.5; };
-    if (tipo !== "cachoeira" && tipo !== "gruta") { const livre = (cx, cz, est) => { for (let a = -rx - 2; a <= rx + 2; a += 2) for (let b = -rz - 2; b <= rz + 2; b += 2) if (rioVetor(cx + a, cz + b, 1.5) || naPista(cx + a, cz + b, est)) return false; return true; };
-      if (!livre(x, z, true)) { let ok = null; for (const est of [true, false]) for (let r = 2; r <= 60 && !ok; r += 2) for (let k = 0; k < 24 && !ok; k++) { const a = k / 24 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (livre(cx, cz, est)) ok = [cx, cz]; } if (ok) { [x, z] = ok; p.x = x; p.z = z; } } }
-    // patrimônios muito juntos (na escala do jogo): o segundo vai para o lado, em vez de sumir
-    const bateu = (cx, cz) => ESTR.some(e => Math.abs(e.x - cx) < e.rx + rx + 2 && Math.abs(e.z - cz) < e.rz + rz + 2) || (tipo !== "cachoeira" && tipo !== "gruta" && tipo !== "poco" && rioVetor(cx, cz, rx)) || naPista(cx, cz);
-    if (ESTR.some(e => Math.abs(e.x - x) < e.rx + rx + 2 && Math.abs(e.z - z) < e.rz + rz + 2)) { let ok = null; for (let r = 6; r <= 44 && !ok; r += 3) for (let k = 0; k < 20 && !ok; k++) { const a = k / 20 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (!bateu(cx, cz)) ok = [cx, cz]; }
-      if (!ok) continue; [x, z] = ok; p.x = x; p.z = z; }
+    // Fica no ponto do banco (convertido com o ajuste afim de mapa.js). Só sai do lugar se cair dentro do leito do rio
+    // ou em cima de uma rodovia estadual (o Portal da Cidade é o único que fica sobre a RJ-116), e mesmo assim vai
+    // para o chão livre mais perto (até 24 blocos ≈ 190 m). Ruas de bairro não empurram: a construção ocupa o lugar.
+    // Patrimônios de água (poços, balneários, prainhas, lagoas, cachoeiras) ficam onde estão, na beira do rio.
+    const agua = ["cachoeira", "gruta", "poco", "balneario", "lagoa"].includes(tipo);
+    const naPista = (cx, cz) => { if (tipo === "portal") return false; const rv = rodoviaEm(cx, cz); return !!rv && rv.r.rod && rv.d < rv.r.hw + 1.5; };
+    const ocupado = (cx, cz) => ESTR.some(e => Math.abs(e.x - cx) < e.rx + rx + 2 && Math.abs(e.z - cz) < e.rz + rz + 2);
+    const livre = (cx, cz) => { if (ocupado(cx, cz)) return false; if (agua) return true;
+      for (let a = -rx; a <= rx; a += 2) for (let b = -rz; b <= rz; b += 2) if (rioVetor(cx + a, cz + b, 1) || naPista(cx + a, cz + b)) return false; return true; };
+    if (!livre(x, z)) { let ok = null; for (let r = 2; r <= 24 && !ok; r += 2) for (let k = 0; k < 24 && !ok; k++) { const a = k / 24 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (livre(cx, cz)) ok = [cx, cz]; }
+      // sem lugar livre perto: só não pode ficar em cima de outro patrimônio (vai para o lado, até 44 blocos)
+      if (!ok) for (let r = 4; r <= 44 && !ok; r += 2) for (let k = 0; k < 24 && !ok; k++) { const a = k / 24 * Math.PI * 2, cx = Math.round(x + Math.cos(a) * r), cz = Math.round(z + Math.sin(a) * r); if (!ocupado(cx, cz)) ok = [cx, cz]; }
+      if (ocupado(x, z) && !ok) continue;
+      if (ok) { [x, z] = ok; p.x = x; p.z = z; } }
     const e = { id: p.id, nome: p.nome, tipo, x, z, rx, rz, h, base: null, arvore: /s[aã]o jos[eé]/i.test(p.nome) };
+    if (tipo === "portal") {
+      // o pórtico atravessa a RJ-116 no ponto da pista mais perto do banco, de través (perpendicular à pista)
+      const q = pontoRodovia(x, z, "RJ-116", 80);
+      if (q) { const P = q.r.p, a = P[Math.max(0, q.i - 3)], b = P[Math.min(P.length - 1, q.i + 3)];
+        let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;   // direção da viga
+        const passo = Math.PI / 2, perto = Math.round(ang / passo) * passo; if (Math.abs(ang - perto) < 0.21) ang = perto;   // quase reta no eixo: fica reto
+        e.x = x = Math.round(q.x); e.z = z = Math.round(q.z); e.ang = ang; e.rx = e.rz = 8;
+        const rv = rodoviaEm(x, z); e.base = rv ? Math.round(rv.h) : null;
+        const cb = Math.cos(ang), sb = Math.sin(ang); p.x = x + cb * 9; p.z = z + sb * 9;   // o totem fica na calçada, ao lado do pilar
+        // letreiro com o texto dos dois lados (uma caixa com textura, desenhada em vivo.js)
+        LETREIROS.push({ texto: "CIDADE DAS ÁGUAS CRISTALINAS", x: x + 0.5, y: baseDe(e) + 7.5, z: z + 0.5, ang, larg: 9.4, alt: 1, prof: 3.1 });
+      }
+    }
     ESTR.push(e);
     for (let a = Math.floor((x - rx - 2) / 64); a <= Math.floor((x + rx + 2) / 64); a++) for (let b = Math.floor((z - rz - 2) / 64); b <= Math.floor((z + rz + 2) / 64); b++) { const k = a + "," + b; if (!IDX.has(k)) IDX.set(k, []); IDX.get(k).push(e); }
   }
@@ -53,15 +72,50 @@ export function estruturasPerto(x0, z0, x1, z1) {
   return [...s];
 }
 export const alturaEstrutura = e => baseDe(e) + e.h + 2;
+// ponto de chão livre mais perto (fora de casas, patrimônios construídos, rio e pista), para placas, pontos de
+// ônibus, totens e moradores: antes eles ficavam no telhado das casas, porque o chão é o bloco sólido mais alto
+const LIVRE = new Map();
+export function lugarLivre(x, z) {
+  const k = Math.round(x * 2) + "," + Math.round(z * 2); if (LIVRE.has(k)) return LIVRE.get(k);
+  const ok = (cx, cz) => !casaEm(cx, cz, 1) && !monumentoEm(cx, cz, 1) && classe(cx, cz) !== 5 && !rioVetor(cx, cz, 0.6) && !((rv => rv && rv.d < rv.r.hw + 0.6)(rodoviaEm(cx, cz)));
+  let out = [x, z];
+  if (!ok(x, z)) { let achou = null; for (let r = 1; r <= 24 && !achou; r += 1) for (let i = 0; i < 16 && !achou; i++) { const a = i / 16 * Math.PI * 2, cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r; if (ok(cx, cz)) achou = [cx, cz]; } if (achou) out = achou; }
+  if (LIVRE.size > 20000) LIVRE.clear(); LIVRE.set(k, out); return out;
+}
 
 // ---------------- construção ----------------
+// Portal da Cidade (foto enviada ao Atlas): pórtico branco sobre a RJ-116, na chegada à Sede, letreiro azul iluminado
+// "Cidade das Águas Cristalinas" dos dois lados, pilar com faixa de luz amarela e uma onda branca por cima.
+// O modelo é desenhado em coordenadas próprias (u ao longo da viga, v ao longo da pista) e rasterizado em blocos
+// no ângulo da rodovia; o letreiro é uma caixa com textura (vivo.js), então a faixa do meio fica vazia.
+function construirPortal(put, X, B, Z, ang) {
+  const cb = Math.cos(ang), sb = Math.sin(ang);
+  const onda = new Map([[-2, [9]], [-1, [9]], [0, [10]], [1, [10]], [2, [11]], [3, [11]], [4, [12]], [5, [12]], [6, [11]], [7, [10, 9]]]);
+  const forma = (u, v, y) => {
+    const pilar = (u >= 5 && u <= 6) || (u <= -5 && u >= -6);
+    if (pilar && Math.abs(v) <= 1 && y >= -4 && y <= 6) return u === 5 && v === 1 && y > 0 ? ID.luz_amarela : ID.b_caiado;
+    if (pilar && Math.abs(v) === 2 && y === 0) return ID.calcada;
+    if (Math.abs(u) <= 6 && Math.abs(v) <= 1 && (y === 6 || y === 8)) return ID.b_caiado;
+    if (Math.abs(u) <= 6 && Math.abs(v) <= 1 && y === 7) return Math.abs(u) <= 4 ? 0 : ID.b_caiado;
+    if (v === 0 && onda.has(u) && onda.get(u).includes(y)) return ID.b_caiado;
+    return null;
+  };
+  for (let dx = -10; dx <= 10; dx++) for (let dz = -10; dz <= 10; dz++) {
+    const fu = dx * cb + dz * sb, fv = -dx * sb + dz * cb; if (Math.abs(fu) > 7.6 || Math.abs(fv) > 2.6) continue;
+    const u = Math.round(fu), v = Math.abs(fv) <= 1.5 ? Math.sign(Math.round(fv)) * (Math.abs(fv) > 0.5 ? 1 : 0) : Math.sign(fv) * 2;
+    const rv = rodoviaEm(X + dx, Z + dz), y0 = rv && rv.d < rv.r.hw + 0.6 ? Math.round(rv.h) - B + 1 : 1;   // a pista sobe e desce: não corta o asfalto
+    for (let y = Math.max(1, y0); y <= 13; y++) put(X + dx, B + y, Z + dz, 0);
+    for (let y = -4; y <= 12; y++) { const id = forma(u, v, y); if (id !== null && !(y < 0 && !(Math.abs(u) >= 5))) put(X + dx, B + y, Z + dz, id); }
+  }
+}
 export function construirEstrutura(put, e) {
-  const B = baseDe(e), X = e.x, Z = e.z, nat = ["cachoeira", "jequitiba", "sapucaieira", "gruta", "rampa", "poco", "pedra", "marco", "lagoa"].includes(e.tipo);
+  const B = baseDe(e), X = e.x, Z = e.z, nat = e.tipo === "portal" || ["cachoeira", "jequitiba", "sapucaieira", "gruta", "rampa", "poco", "pedra", "marco", "lagoa"].includes(e.tipo);
   // terraplenagem (nas construções) ou só limpeza do topo (nos naturais)
   if (!nat) for (let dx = -e.rx; dx <= e.rx; dx++) for (let dz = -e.rz; dz <= e.rz; dz++) {
     const x = X + dx, z = Z + dz; for (let y = B - 5; y < B; y++) put(x, y, z, ID.terra); put(x, B, z, ID.grama);
     for (let y = B + 1; y <= B + e.h + 4; y++) put(x, y, z, 0);
   }
+  if (e.tipo === "portal") { construirPortal(put, X, B, Z, e.ang || 0); return; }
   const F = CONSTR[e.tipo]; if (F) F(put, X, B, Z, e);
 }
 const caixa = (put, x0, y0, z0, x1, y1, z1, id) => { for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) put(x, y, z, id); };
@@ -196,17 +250,6 @@ const CONSTR = {
     for (const a of [-3, 3]) for (let y = B + 1; y <= B + 6; y++) put(X + a, y, Z + 8, ID.b_pedra); for (let x = X - 3; x <= X + 3; x++) { put(x, B + 7, Z + 8, ID.b_pedra); put(x, B + 8, Z + 8, ID.telha_marrom); }
     for (let x = X - 8; x <= X + 8; x++) for (let z = Z - 7; z <= Z + 7; z++) if (Math.abs(x - X) > 2 && hash(x, z) < 0.18) put(x, B + 1, z, hash(z, x) < 0.5 ? ID.folhas_flor : ID.folhas);
     caixa(put, X - 3, B + 1, Z - 8, X + 3, B + 1, Z - 4, ID.b_piso); paredes(put, X - 3, B + 2, Z - 8, X + 3, B + 3, Z - 4, ID.tabua_escura, (x, y, z) => z === Z - 4 && Math.abs(x - X) <= 1); },
-  portal: (put, X, B, Z) => {
-    // Portal da Cidade (foto enviada ao Atlas): pórtico branco sobre a RJ-116, letreiro azul iluminado
-    // "Cidade das Águas Cristalinas", pilar direito com faixas de luz amarela e uma onda branca por cima.
-    for (let x = X - 7; x <= X + 7; x++) for (let z = Z - 3; z <= Z + 3; z++) put(x, B, z, Math.abs(x - X) <= 4 ? ID.asfalto ?? ID.calcada : ID.calcada);
-    for (let y = B + 1; y <= B + 7; y++) for (const z of [Z - 1, Z, Z + 1]) { put(X - 6, y, z, ID.b_caiado); put(X - 5, y, z, ID.b_caiado); put(X + 5, y, z, z === Z + 1 ? ID.luz_amarela : ID.b_caiado); put(X + 6, y, z, ID.b_caiado); }
-    for (let x = X - 6; x <= X + 6; x++) { put(x, B + 8, Z, ID.b_caiado); put(x, B + 7, Z + 1, Math.abs(x) >= 0 && x > X - 5 && x < X + 5 ? ID.letreiro_azul : ID.b_caiado); put(x, B + 8, Z + 1, ID.b_caiado); }
-    for (let x = X - 4; x <= X + 4; x++) put(x, B + 7, Z - 1, ID.letreiro_azul);
-    // a onda: sobe no meio, desce e se enrola sobre o pilar direito
-    const onda = [[-2, 9], [-1, 9], [0, 10], [1, 10], [2, 11], [3, 11], [4, 12], [5, 12], [6, 11], [7, 10], [7, 9]];
-    for (const [dx, y] of onda) put(X + dx, B + y, Z, ID.b_caiado);
-  },
   exposicoes: (put, X, B, Z) => {
     // Parque de Exposições (foto enviada ao Atlas): palco de shows com treliças, telões dos lados,
     // refletores azuis no alto e a plateia na frente, num gramado amplo.

@@ -56,10 +56,12 @@ export async function carregarMapa(progresso = () => {}) {
   return M;
 }
 
-// lat/lon (graus) → coordenadas de jogo. Ajustado pela Pedra do Colégio e pelo Pico do André do mapa do Expedição.
+// lat/lon (graus) → coordenadas de jogo. Ajuste afim com os rios e as rodovias da base do Atlas Macacu
+// (patrimonios/dados/base.json) contra o mapa do Expedição: erro mediano de 0,1 unidade (≈ 4 m). A conversão
+// antiga, por uma projeção aproximada, deslocava os patrimônios em até 7 unidades (≈ 35 blocos) em relação
+// às rodovias, aos rios e às ruas do jogo.
 export function latlon(lat, lon) {
-  const U = 1000 / M.mPorUn, c = Math.cos(-22.52 * Math.PI / 180);
-  return [(lon + 42.9346) * c * 111.32 * U * S, (-22.3396 - lat) * 110.57 * U * S];
+  return [(2530.167648 * lon + 0.327067 * lat + 108640.344558) * S, (0.511665 * lon - 2741.405114 * lat - 61229.514351) * S];
 }
 
 // ---------- amostragem (coordenadas de jogo) ----------

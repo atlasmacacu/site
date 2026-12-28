@@ -3,6 +3,7 @@
 import { M, S, NOMES, altitude, rel, solo, bacia, hash, latlon, localidadeMaisProxima, rioAqui, rioMaisProximo, classe, pontesPerto } from "./mapa.js";
 import { THREE, R, chao, idEm } from "./motor.js";
 import { ID } from "./blocos.js";
+import { lugarLivre } from "./monumentos.js";
 import { CAUSOS } from "./itens.js";
 import { G, $, esc, aviso, fala, som, dar, tem, salvarEu } from "./estado.js";
 import { montarAvatar, animarAvatar } from "./avatar.js";
@@ -108,8 +109,8 @@ function placaNome(txt, sub) { const c = document.createElement("canvas"); c.wid
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(1.9, 0.48, 1); s.position.y = 2.35; s.renderOrder = 10; return s; }
 function atualizar() {
   const px = G.eu.x, pz = G.eu.z, quero = new Set();
-  const usar = (k, X, Z, fab, extra) => { if ((X - px) ** 2 + (Z - pz) ** 2 > 110 * 110) return; quero.add(k); if (!vivos.has(k)) { const o = fab(); o.position.set(X, chao(X, Z), Z); R.cena.add(o); vivos.set(k, { o, X, Z, x: X, z: Z, dir: hash(X | 0, Z | 0) * 6, t: 0, ...extra }); } };
-  for (const l of M.D.locs) { const [x, z] = posLoc(l.n); usar("pl_" + l.n, x, z, () => modeloPlacaLoc(l.n), { tipo: "placaLoc", loc: l.n }); usar("on_" + l.n, x + 4, z, modeloOnibus, { tipo: "onibus", loc: l.n }); const pr = pontoRodoviaDe(l.n); if (pr && Math.hypot(pr.abrigo[0] - G.eu.x, pr.abrigo[1] - G.eu.z) < 160) usar("onr_" + l.n, pr.abrigo[0], pr.abrigo[1], modeloOnibus, { tipo: "onibus", loc: l.n });
+  const usar = (k, X, Z, fab, extra) => { if ((X - px) ** 2 + (Z - pz) ** 2 > 110 * 110) return; quero.add(k); if (!vivos.has(k)) { if (!extra || extra.tipo !== "npc" || !extra.n.rota) [X, Z] = lugarLivre(X, Z); const o = fab(); o.position.set(X, chao(X, Z), Z); R.cena.add(o); vivos.set(k, { o, X, Z, x: X, z: Z, dir: hash(X | 0, Z | 0) * 6, t: 0, ...extra }); } };
+  for (const l of M.D.locs) { const [x, z] = posLoc(l.n); usar("pl_" + l.n, x, z, () => modeloPlacaLoc(l.n), { tipo: "placaLoc", loc: l.n }); const pr = pontoRodoviaDe(l.n); if (pr) { if (Math.hypot(pr.abrigo[0] - G.eu.x, pr.abrigo[1] - G.eu.z) < 160) usar("onr_" + l.n, pr.abrigo[0], pr.abrigo[1], modeloOnibus, { tipo: "onibus", loc: l.n }); } else usar("on_" + l.n, x + 4, z, modeloOnibus, { tipo: "onibus", loc: l.n });   // um ponto só por localidade: na beira da estrada
     if ((l.x * S - px) ** 2 + (l.y * S - pz) ** 2 < 110 * 110) for (const m of moradoresDe(l.n)) usar(m.id, m.pos[0], m.pos[1], () => { const g = montarAvatar(m.av); g.add(placaNome(m.nome)); return g; }, { tipo: "npc", n: m }); }
   // nascentes e fozes dos afluentes com nome
   AFL().forEach((a, i) => {
