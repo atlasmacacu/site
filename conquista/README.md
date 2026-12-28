@@ -1,6 +1,6 @@
 # Conquista de Macacu
 
-Jogo de estratégia por equipes do Atlas Macacu: as equipes conquistam as 61 localidades de Cachoeiras de Macacu
+Jogo de estratégia por equipes do Atlas Macacu: até 6 equipes (lideradas por Lontrilha, Hidrosfera, Atmosfera, Litosfera, Pirosfera e Biosfera), de 6 a 20 rodadas, conquistam as 61 localidades de Cachoeiras de Macacu
 resolvendo desafios tirados do Atlas, cuidando do Equilíbrio do Município e enfrentando crises juntas.
 
 Endereço: atlasmacacu.com.br/conquista/
@@ -13,7 +13,8 @@ Endereço: atlasmacacu.com.br/conquista/
 ## Arquivos
 - `js/localidades.js` – polígonos do mapa de localidades (p. 23) e fichas calculadas a partir dos mapas do Atlas
   usados na Expedição (relevo p. 64, clima p. 69, bacias p. 76, hidrografia p. 77, uso do solo p. 81, riscos p. 83). RASCUNHO para conferência.
-- `js/tematicos.js` – perguntas temáticas do Atlas (Expedição + Quem está poluindo?), usadas nas crises.
+- `js/tematicos.js` – perguntas temáticas do Atlas (Expedição + Quem está poluindo? + resíduos e saneamento), usadas nas crises (enchente, deslizamento, queimada, falta d'água e lixo no rio).
+- `../palavras/js/palavras.js` – os cartões do Palavras do Atlas viram desafios ("De qual palavra o Atlas está falando?") e curiosidades na tela de espera.
 - `js/desafios.js` – gerador de desafios por localidade (limites, bacia, relevo, uso, riscos, rios, dicas, altitude, clima, direção, contagem, toque no mapa).
 - `js/regras.js` – regras (o aparelho anfitrião é o juiz): rodadas, ações, recursos, Equilíbrio, crises, acontecimentos, missões secretas, pontos e equipes do computador.
 - `js/tabuleiro.js` – maquete 3D (relevo da Expedição) que ganha cor como aquarela; a mesma maquete gira no menu.

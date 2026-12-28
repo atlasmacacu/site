@@ -34,9 +34,10 @@ const P = {
   enchente: '<path d="M2.6 16.6c1.6-1.2 3-1.2 4.6 0s3 1.2 4.6 0 3-1.2 4.6 0 3 1.2 4.6 0"/><path d="M2.6 20.4c1.6-1.2 3-1.2 4.6 0s3 1.2 4.6 0 3-1.2 4.6 0 3 1.2 4.6 0"/><path d="M6 13V8.6L12 4l6 4.6V13"/>',
   deslizamento: '<path d="M2.6 20.4h18.8L9.4 5.4z"/><circle cx="16.4" cy="9" r="1.6"/><circle cx="19" cy="13.4" r="1.2"/><path d="M8.4 12.6l2.4 1.6M11 16.2l2.6.6"/>',
   fogo: '<path d="M12.6 2.5c.8 4.2 5.4 5.6 5.4 10.9a6 6 0 0 1-12 0c0-3.3 2-4.6 2.4-7.4 1.3 1.1 2.1 2.4 2.6 4 .9-2.3.6-5 1.6-7.5z"/>',
-  seca: '<circle cx="12" cy="8.6" r="3.6"/><path d="M12 1.8v1.4M5.4 8.6H4M20 8.6h-1.4M7.4 4l1 1M16.6 4l-1 1"/><path d="M3 20.4l3.4-3 2.6 2 3-3.4 2.6 2.4 2.8-2.2 3.6 4.2z"/>'
+  seca: '<circle cx="12" cy="8.6" r="3.6"/><path d="M12 1.8v1.4M5.4 8.6H4M20 8.6h-1.4M7.4 4l1 1M16.6 4l-1 1"/><path d="M3 20.4l3.4-3 2.6 2 3-3.4 2.6 2.4 2.8-2.2 3.6 4.2z"/>',
+  lixo: '<path d="M5 7h14l-1.3 13a1.6 1.6 0 0 1-1.6 1.4H7.9a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M3.5 7h17"/><path d="M9.5 7V4.4h5V7"/><path d="M10 11v6.6M14 11v6.6"/>',
 };
-export const SIMBOLO_LIDER = { lontrilha: "vida", hidrosfera: "agua", atmosfera: "ar", litosfera: "montanha", pirosfera: "energia" };
+export const SIMBOLO_LIDER = { lontrilha: "bussola", hidrosfera: "agua", atmosfera: "ar", litosfera: "montanha", pirosfera: "energia", biosfera: "vida" };
 export const SIMBOLO_REC = { agua: "agua", solo: "solo", ar: "ar", energia: "energia", vida: "vida" };
 export function icone(nome, cls = "", larg = 2) {
   return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${larg}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[nome] || P.mapa}</svg>`;
