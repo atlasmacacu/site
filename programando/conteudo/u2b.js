@@ -177,7 +177,7 @@ if (palpite === secreta) {
 } else {
   escreva("Errou...");
 }
-`, "ajuda.js": AJUDA, "index.html": "<h1>Palavra do Atlas</h1>" },
+`, "ajuda.js": AJUDA, "index.html": "<h1>Palavras do Atlas</h1>" },
       edit: ["jogo.js"], ordemJS: ["ajuda.js", "jogo.js"], cssExtra: CSS_SIMPLES,
       desafio: { x: "<p>1. Use o <code>console.log</code> pelo menos duas vezes: para ver o palpite entre colchetes e para ver o tamanho dele.<br>2. Conserte a comparação com <code>trim()</code> (tira os espaços das pontas) e <code>toUpperCase()</code> (passa para maiúsculas).<br>3. A página mostra <b>Acertou!</b>, e a variável <code>palpite</code> continua igual.</p>",
         testes: [

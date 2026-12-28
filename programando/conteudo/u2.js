@@ -1,4 +1,4 @@
-/* Unidade 2 · Jogo 1: Palavra do Atlas — JavaScript do zero, construindo um jogo de palavras */
+/* Unidade 2 · Jogo 1: Palavras do Atlas — JavaScript do zero, construindo um jogo de palavras */
 window.CURSO = window.CURSO || { unidades: [] };
 {
 /* ---------- peças de código reaproveitadas entre as lições ---------- */
@@ -24,7 +24,7 @@ button { font-size: 16px; font-weight: 800; padding: 10px 16px; background: #1d1
 #cartao .tema { background: #89ad52; color: #fff; font-size: 12px; font-weight: 800; text-transform: uppercase; padding: 3px 10px; }
 #cartao h2 { color: #89ad52; font-size: 30px; margin: 8px 0 4px; }`;
 
-const HTML_JOGO = `<h1>Palavra do Atlas</h1>
+const HTML_JOGO = `<h1>Palavras do Atlas</h1>
 <p>Descubra a palavra em 6 tentativas.</p>
 <div id="tabuleiro"></div>
 <form id="formulario">
@@ -171,12 +171,12 @@ ${JS_JOGAR}
 ${JS_TERMINAR}`;
 
 CURSO.unidades.push({
-  id: "u2", num: 2, cor: "verde", tipo: "Jogo 1 · o mais simples", titulo: "Palavra do Atlas",
+  id: "u2", num: 2, cor: "verde", tipo: "Jogo 1 · o mais simples", titulo: "Palavras do Atlas",
   medalha: { nome: "Mestre das palavras", sigla: "U2" },
-  resumo: { aluno: "Construa do zero um jogo de adivinhar a palavra do dia, como a Palavra do Atlas.", prof: "JavaScript do zero, construindo um jogo de palavras completo com conteúdo do Atlas." },
+  resumo: { aluno: "Construa do zero um jogo de adivinhar a palavra do dia, como o Palavras do Atlas.", prof: "JavaScript do zero, construindo um jogo de palavras completo com conteúdo do Atlas." },
   apresentacao: {
-    aluno: "<p>Agora começam os jogos! Nesta unidade, você vai aprender <b>JavaScript</b>, a linguagem que faz as coisas acontecerem, construindo um jogo parecido com a Palavra do Atlas. Cada lição acrescenta uma peça: as variáveis, a lista de palavras, o tabuleiro, o palpite, as cores, a palavra do dia e o cartão do Atlas. No fim, o jogo é seu, com as suas palavras.</p>",
-    prof: "<p>A unidade introduz JavaScript pela construção incremental de um jogo de adivinhação de palavras inspirado na Palavra do Atlas (atlasmacacu.github.io/palavras). Conceitos: variáveis e tipos, listas, repetição, manipulação do DOM, eventos, funções, condicionais, datas e objetos. Cada lição parte do código da anterior. As fichas usam textos reais do jogo do Atlas. Duração sugerida: 10 a 12 aulas de 50 minutos.</p>"
+    aluno: "<p>Agora começam os jogos! Nesta unidade, você vai aprender <b>JavaScript</b>, a linguagem que faz as coisas acontecerem, construindo um jogo parecido com o Palavras do Atlas. Cada lição acrescenta uma peça: as variáveis, a lista de palavras, o tabuleiro, o palpite, as cores, a palavra do dia e o cartão do Atlas. No fim, o jogo é seu, com as suas palavras.</p>",
+    prof: "<p>A unidade introduz JavaScript pela construção incremental de um jogo de adivinhação de palavras inspirado no Palavras do Atlas (atlasmacacu.github.io/palavras). Conceitos: variáveis e tipos, listas, repetição, manipulação do DOM, eventos, funções, condicionais, datas e objetos. Cada lição parte do código da anterior. As fichas usam textos reais do jogo do Atlas. Duração sugerida: 10 a 12 aulas de 50 minutos.</p>"
   },
   licoes: [
 
@@ -188,7 +188,7 @@ CURSO.unidades.push({
     blocos: [
       { t: "h", x: "O que o jogo precisa lembrar" },
       { t: "txt",
-        aluno: "<p>Pense na Palavra do Atlas. Enquanto você joga, o jogo precisa <b>lembrar</b> de várias coisas: qual é a palavra secreta, quantas tentativas você tem, em qual linha você está. Para guardar cada informação, o JavaScript usa uma <b>variável</b>: uma caixa com um nome escrito na etiqueta.</p>",
+        aluno: "<p>Pense no Palavras do Atlas. Enquanto você joga, o jogo precisa <b>lembrar</b> de várias coisas: qual é a palavra secreta, quantas tentativas você tem, em qual linha você está. Para guardar cada informação, o JavaScript usa uma <b>variável</b>: uma caixa com um nome escrito na etiqueta.</p>",
         prof: "<p>Um programa precisa manter informações durante a execução: o <b>estado</b>. No jogo de palavras, o estado inclui a palavra secreta, o número de tentativas e a linha atual. Variáveis são nomes associados a valores. Em JavaScript moderno, são declaradas com <code>const</code> (valor que não será reatribuído) ou <code>let</code> (valor que pode mudar).</p>" },
       { t: "cod", rot: "jogo.js", lang: "js", x: `const secreta = "SERRA";     // um texto: vai entre aspas
 const tentativas = 6;         // um número: sem aspas
@@ -213,7 +213,7 @@ linha = linha + 1;            // agora linha vale 1` },
         arqs: { "jogo.js": `const secreta = "SERRA";
 
 escreva("A palavra tem " + secreta.length + " letras.");
-`, "ajuda.js": AJUDA_ESCREVA, "index.html": `<h1>Palavra do Atlas</h1>` },
+`, "ajuda.js": AJUDA_ESCREVA, "index.html": `<h1>Palavras do Atlas</h1>` },
         edit: ["jogo.js"], ordemJS: ["ajuda.js", "jogo.js"], cssExtra: "h1{color:#89ad52;text-transform:uppercase}p{font-size:18px}",
         desafio: { x: "<p>1. Crie uma variável <code>tentativas</code> com o número 6.<br>2. Crie uma variável <code>tema</code> com o texto <b>Geologia e relevo</b>.<br>3. Escreva na página: <b>Você tem 6 tentativas.</b> usando a variável (não escreva o 6 direto na frase!).<br>4. Escreva na página: <b>Tema: Geologia e relevo</b> usando a variável.</p>",
           testes: [
@@ -232,7 +232,7 @@ escreva("Você tem " + tentativas + " tentativas.");
 escreva("Tema: " + tema);
 ` } },
       { t: "quiz", q: "Qual destas variáveis vai mudar durante o jogo e por isso usa let?", ops: ["A palavra secreta", "A linha em que o jogador está", "O nome do jogo"], certa: 1, exp: "A linha muda a cada palpite. A palavra secreta e o nome do jogo ficam iguais a partida toda." },
-      { t: "nota", tipo: "curio", titulo: "No jogo de verdade", x: "<p>No arquivo <code>js/jogo.js</code> da Palavra do Atlas, as tentativas vêm da configuração: <code>const MAX = CFG.tentativas || 6;</code>. Quer dizer: use o número da configuração, ou 6 se não tiver nenhum.</p>" }
+      { t: "nota", tipo: "curio", titulo: "No jogo de verdade", x: "<p>No arquivo <code>js/jogo.js</code> do Palavras do Atlas, as tentativas vêm da configuração: <code>const MAX = CFG.tentativas || 6;</code>. Quer dizer: use o número da configuração, ou 6 se não tiver nenhum.</p>" }
     ] },
 
   /* ------------------------------------------------------------------ */
@@ -313,7 +313,7 @@ const TENTATIVAS = 6;
 const tabuleiro = document.querySelector("#tabuleiro");
 
 // escreva o laço aqui
-`, "index.html": `<h1>Palavra do Atlas</h1>
+`, "index.html": `<h1>Palavras do Atlas</h1>
 <div id="tabuleiro"></div>`, "estilo.css": CSS_JOGO },
         edit: ["jogo.js"],
         desafio: { x: "<p>Use um laço <code>for</code> para criar as casinhas: <b>TENTATIVAS × secreta.length</b> (que dá 30). Em cada volta, crie um <code>div</code>, dê a classe <code>letra</code> e coloque no tabuleiro.</p>",
@@ -334,7 +334,7 @@ for (let i = 0; i < TENTATIVAS * secreta.length; i++) {
 }
 ` } },
       { t: "nota", tipo: "dica", titulo: "Experimente", x: "<p>Mude <code>TENTATIVAS</code> para 8. O tabuleiro cresce sozinho! Essa é a vantagem de usar variáveis em vez de escrever números direto.</p>" },
-      { t: "nota", tipo: "curio", titulo: "No jogo de verdade", x: "<p>A Palavra do Atlas monta o tabuleiro do mesmo jeito, com dois laços: um para as linhas e outro, dentro dele, para as letras. Assim ela consegue deixar um espaço vazio quando a palavra tem duas partes, como SERRA DO MAR.</p>" }
+      { t: "nota", tipo: "curio", titulo: "No jogo de verdade", x: "<p>O Palavras do Atlas monta o tabuleiro do mesmo jeito, com dois laços: um para as linhas e outro, dentro dele, para as letras. Assim ela consegue deixar um espaço vazio quando a palavra tem duas partes, como SERRA DO MAR.</p>" }
     ] },
 
   /* ------------------------------------------------------------------ */
@@ -378,7 +378,7 @@ const campo = document.querySelector("#palpite");
 const mensagem = document.querySelector("#mensagem");
 
 // escreva aqui o que acontece quando o formulário for enviado
-`, "index.html": `<h1>Palavra do Atlas</h1>
+`, "index.html": `<h1>Palavras do Atlas</h1>
 <form id="formulario">
   <input id="palpite" autocomplete="off">
   <button>Enviar</button>
@@ -486,7 +486,7 @@ for (const palavra of casos) {
         solucao: { "jogo.js": `const secreta = "MACACU";
 
 ${JS_AVALIAR}` } },
-      { t: "nota", tipo: "curio", titulo: "No jogo de verdade", x: "<p>A função <code>avaliar</code> da Palavra do Atlas faz exatamente as duas olhadas, só que escrita de um jeito mais curto: em vez de uma lista de sobras, ela usa um objeto que conta quantas vezes cada letra sobrou.</p>" }
+      { t: "nota", tipo: "curio", titulo: "No jogo de verdade", x: "<p>A função <code>avaliar</code> do Palavras do Atlas faz exatamente as duas olhadas, só que escrita de um jeito mais curto: em vez de uma lista de sobras, ela usa um objeto que conta quantas vezes cada letra sobrou.</p>" }
     ] },
 
   /* ------------------------------------------------------------------ */
@@ -573,7 +573,7 @@ ${JS_JOGAR}` } },
     blocos: [
       { t: "h", x: "Uma palavra por dia, para todo mundo" },
       { t: "txt",
-        aluno: "<p>Na Palavra do Atlas, todo mundo recebe a mesma palavra no mesmo dia, e ninguém precisa trocar nada: o jogo faz uma conta. Ele conta <b>quantos dias se passaram</b> desde o primeiro dia do jogo e usa esse número para escolher a palavra da lista.</p>",
+        aluno: "<p>No Palavras do Atlas, todo mundo recebe a mesma palavra no mesmo dia, e ninguém precisa trocar nada: o jogo faz uma conta. Ele conta <b>quantos dias se passaram</b> desde o primeiro dia do jogo e usa esse número para escolher a palavra da lista.</p>",
         prof: "<p>A seleção determinística da palavra diária dispensa servidor: todos os jogadores calculam o mesmo índice a partir da data. O cálculo usa a diferença entre duas datas em milissegundos, convertida em dias, e o operador resto (<code>%</code>) para reiniciar a lista ao fim.</p>" },
       { t: "cod", lang: "js", x: `const INICIO = new Date(2026, 11, 1);   // 1º de dezembro de 2026
 const hoje = new Date();                 // agora
@@ -622,7 +622,7 @@ function palavraDoDia(hoje) {
   const n = PALAVRAS.length;
   return PALAVRAS[((dias % n) + n) % n];
 }` } },
-      { t: "nota", tipo: "curio", titulo: "No jogo de verdade", x: "<p>A Palavra do Atlas faz a mesma conta, com um cuidado a mais: ela usa sempre o horário de Brasília, para que a palavra mude à meia-noite para todo mundo, mesmo que o relógio do celular esteja em outro fuso.</p>" },
+      { t: "nota", tipo: "curio", titulo: "No jogo de verdade", x: "<p>O Palavras do Atlas faz a mesma conta, com um cuidado a mais: ela usa sempre o horário de Brasília, para que a palavra mude à meia-noite para todo mundo, mesmo que o relógio do celular esteja em outro fuso.</p>" },
       { t: "quiz", q: "Com 5 palavras na lista, no dia 12 (dias = 12), qual posição o jogo usa?", ops: ["12", "2", "0"], certa: 1, exp: "12 dividido por 5 dá 2 e sobra 2. O resto, 2, é a posição." }
     ] },
 
@@ -687,7 +687,7 @@ document.body.appendChild(dica);`, "index.html": HTML_JOGO, "estilo.css": CSS_JO
         aluno: "<p>Você construiu um jogo de palavras inteiro, peça por peça. Agora faça o seu! Escolha um tema (os rios do município, as localidades, a economia, a sua escola) e escreva as fichas. Pesquise no Atlas para que os cartões ensinem algo de verdade.</p>",
         prof: "<p>O projeto final pede que o estudante produza conteúdo (as fichas) e personalize o jogo. A pesquisa e a escrita dos cartões são o centro da atividade, e o tema pode vir de qualquer disciplina: vocabulário de Inglês ou de Português, termos de Ciências, personagens da História, conceitos de Matemática ou de Arte. O campo <code>pagina</code> pode indicar a página do livro didático. A verificação automática confere a estrutura; a qualidade do conteúdo deve ser avaliada pelo professor.</p>" },
       { t: "tab", cab: ["O seu jogo precisa ter", "Onde mexer"], linhas: [
-        ["Um nome novo (não Palavra do Atlas)", "index.html, no h1"], ["Pelo menos 7 fichas, todas com palavra, tema, página e cartão", "jogo.js, lista PALAVRAS"],
+        ["Um nome novo (não Palavras do Atlas)", "index.html, no h1"], ["Pelo menos 7 fichas, todas com palavra, tema, página e cartão", "jogo.js, lista PALAVRAS"],
         ["Palavras só com letras, sem acento nem espaço", "jogo.js"], ["Uma cor nova", "estilo.css (troque o #89ad52)"], ["O jogo funcionando: acertar mostra o cartão", "já está pronto!"]] },
       { t: "nota", tipo: "dica", titulo: "Palavras de tamanhos diferentes", x: "<p>O jogo funciona com palavras de qualquer tamanho, porque usa <code>secreta.length</code> em todo lugar. Só falta uma coisa: no CSS, o tabuleiro tem 5 colunas fixas. Desafio extra: no JavaScript, logo depois de criar o tabuleiro, escreva <code>tabuleiro.style.gridTemplateColumns = \"repeat(\" + secreta.length + \", 52px)\";</code></p>" },
       { t: "pratica", id: "u2-p9", titulo: "Projeto: minha Palavra", xp: 80,
@@ -696,7 +696,7 @@ document.body.appendChild(dica);`, "index.html": HTML_JOGO, "estilo.css": CSS_JO
         edit: ["jogo.js", "index.html", "estilo.css"],
         desafio: { x: "<p>Cumpra todos os itens da tabela acima e clique em <b>Verificar</b>.</p>",
           testes: [
-            ["O jogo tem um nome novo", d => { const h = d.querySelector("h1"); return h && h.textContent.trim().length > 2 && !/palavra do atlas/i.test(h.textContent); }],
+            ["O jogo tem um nome novo", d => { const h = d.querySelector("h1"); return h && h.textContent.trim().length > 2 && !/palavras? do atlas/i.test(h.textContent); }],
             ["Pelo menos 7 fichas", () => PALAVRAS.length >= 7],
             ["Todas as fichas têm palavra, tema, página e cartão", () => PALAVRAS.every(f => f.palavra && f.tema && f.pagina && f.cartao && f.cartao.length > 15)],
             ["Palavras só com letras maiúsculas, sem acento", () => PALAVRAS.every(f => /^[A-Z]{3,10}$/.test(f.palavra))],
@@ -710,12 +710,12 @@ document.body.appendChild(dica);`, "index.html": HTML_JOGO, "estilo.css": CSS_JO
     cartao: "Pesquisa que é a principal fonte de dados sobre a vida da população nos municípios e localidades." },
   { palavra: "BIOMA", tema: "Natureza", pagina: "87", imagem: null,
     cartao: "Conjunto de formações vegetais parecidas. O município fica na Mata Atlântica, que no início da colonização cobria todo o seu território." }
-];`)), "index.html": HTML_JOGO.replace("Palavra do Atlas", "Palavra da Turma 901"), "estilo.css": CSS_JOGO.replace(/#89ad52/g, "#6da7d3") } },
+];`)), "index.html": HTML_JOGO.replace("Palavras do Atlas", "Palavra da Turma 901"), "estilo.css": CSS_JOGO.replace(/#89ad52/g, "#6da7d3") } },
       { t: "h", x: "Publique o seu jogo" },
       { t: "txt", x: "<p>Siga o passo a passo da <a href=\"#u1-l10\">Unidade 1, lição 10</a>, com três arquivos: <code>index.html</code>, <code>estilo.css</code> e <code>jogo.js</code>. No <code>index.html</code> publicado, acrescente no fim do <code>&lt;head&gt;</code> a linha <code>&lt;link rel=\"stylesheet\" href=\"estilo.css\"&gt;</code> e, antes do <code>&lt;/body&gt;</code>, a linha <code>&lt;script src=\"jogo.js\"&gt;&lt;/script&gt;</code>. Se usar imagens, envie também a pasta <b>img</b>.</p>" },
       { t: "meucod", pid: "u2-p9", arqs: { "index.html": HTML_JOGO, "estilo.css": CSS_JOGO, "jogo.js": JOGO_COMPLETO } },
       { t: "conf", id: "u2-publicou", x: "Publiquei o meu jogo de palavras", xp: 40 },
-      { t: "nota", tipo: "curio", titulo: "O que o jogo do Atlas tem a mais", x: "<p>A Palavra do Atlas tem algumas coisas que o seu ainda não tem: o <b>teclado na tela</b> (para o celular), as <b>palavras com acento e espaço</b>, o jogo <b>salvo</b> quando você fecha a página e o <b>ranking</b> com o Firebase. Todas usam as mesmas ideias que você já aprendeu. Na próxima unidade, o Onde fica?, você vai aprender mapas, tempo e mais eventos.</p>" }
+      { t: "nota", tipo: "curio", titulo: "O que o jogo do Atlas tem a mais", x: "<p>O Palavras do Atlas tem algumas coisas que o seu ainda não tem: o <b>teclado na tela</b> (para o celular), as <b>palavras com acento e espaço</b>, o jogo <b>salvo</b> quando você fecha a página e o <b>ranking</b> com o Firebase. Todas usam as mesmas ideias que você já aprendeu. Na próxima unidade, o Onde fica?, você vai aprender mapas, tempo e mais eventos.</p>" }
     ] }
   ]
 });

@@ -1,4 +1,4 @@
-# Palavra do Atlas (Atlas Macacu)
+# Palavras do Atlas (Atlas Macacu)
 
 > As regras de `firestore.rules` desta pasta são uma cópia do arquivo completo `firebase/firestore.rules`, que vale para o site e para todos os jogos. Colar uma versão antiga ou parcial no Firebase apaga as regras dos outros jogos.
 
@@ -11,7 +11,7 @@ Jogo de palavras no estilo Letroso/Termo: uma palavra por dia sobre Cachoeiras d
 - `js/config.js`: nome do jogo, número de tentativas, dia em que a palavra nº 1 começa e o Firebase.
 - `js/mapa-loc.js`: mapinha das 61 localidades, usado nos cartões das localidades.
 - `img/`: imagens do Atlas usadas nos cartões.
-- `firestore.rules`: regras do Firebase para **os dois jogos** (Onde fica? e Palavra do Atlas).
+- `firestore.rules`: regras do Firebase para **os dois jogos** (Onde fica? e Palavras do Atlas).
 
 ## Publicar
 1. Crie um repositório novo no GitHub (por exemplo, `palavra-do-atlas`) e envie todos os arquivos, com as pastas `css`, `js` e `img`.

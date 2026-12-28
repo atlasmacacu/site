@@ -1,6 +1,6 @@
 // ===== CONFIGURAÇÃO DO JOGO DE PALAVRAS =====
 window.JOGO_CONFIG = {
-  nome: "Palavra do Atlas",
+  nome: "Palavras do Atlas",
   tentativas: 6,
   inicio: "2026-12-01",
   pdfAtlas: "../pdf/Atlas_Macacu_leve.pdf",

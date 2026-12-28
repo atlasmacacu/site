@@ -183,10 +183,10 @@ $("btn-copiar").onclick = async () => {
   const linhas = est.tentativas.map(p => avaliar(p).map(r => emo[r]).join("")).join("\n");
   const url = location.origin + location.pathname;
   const placar = est.acertou ? `${est.tentativas.length}/${MAXT} em ${fmt(est.tempo || 0)}` : `X/${MAXT}`;
-  const txt = `${CFG.nome || "Palavra do Atlas"} ${DIA.split("-").reverse().join("/")} – ${placar}\n${linhas}\nJogue também: ${url}`;
+  const txt = `${CFG.nome || "Palavras do Atlas"} ${DIA.split("-").reverse().join("/")} – ${placar}\n${linhas}\nJogue também: ${url}`;
   // no celular abre o compartilhar (WhatsApp etc.); no computador, copia
   if (navigator.share && matchMedia("(pointer:coarse)").matches) {
-    try { await navigator.share({ title: CFG.nome || "Palavra do Atlas", text: txt }); return; } catch (e) { if (e.name === "AbortError") return; }
+    try { await navigator.share({ title: CFG.nome || "Palavras do Atlas", text: txt }); return; } catch (e) { if (e.name === "AbortError") return; }
   }
   try { await navigator.clipboard.writeText(txt); aviso("Resultado copiado com o link do jogo!"); } catch { aviso("Não foi possível copiar."); }
 };
@@ -258,7 +258,7 @@ try {
 ["nome", "turma"].forEach(id => $(id).addEventListener("change", () => {
   try { localStorage.setItem("atlasmacacu_jogador", JSON.stringify({ nome: $("nome").value.trim(), turma: $("turma").value.trim() })); } catch {}
 }));
-$("titulo").innerHTML = esc(CFG.nome || "Palavra do Atlas").replace(/(\S+)$/, "<b>$1</b>");
+$("titulo").innerHTML = esc(CFG.nome || "Palavras do Atlas").replace(/(\S+)$/, "<b>$1</b>");
 $("n-tent").textContent = MAXT;
 $("dia-txt").textContent = `Palavra de ${DIA.split("-").reverse().join("/")}: ${NL} letras.`;
 montarTeclado(); desenharTabuleiro();
