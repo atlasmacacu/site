@@ -100,7 +100,7 @@
   "titulo": "Cursos",
   "link": "cursos/",
   "cor": "lima",
-  "mostrar": "nao",
+  "mostrar": "sim",
   "ordem": "7"
  }
 ]

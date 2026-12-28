@@ -104,7 +104,7 @@ export const STATUS = {
   ajuste: 'Precisa de ajuste', recusado: 'Não publicado', oculto: 'Ocultado pelo professor'
 };
 export const DEMANDA = {
-  nova: 'Em análise pela equipe', encaminhada: 'Encaminhada', aguardando: 'Aguardando resposta',
+  nova: 'Só acompanhamento interno', encaminhada: 'Encaminhada (por decisão da equipe)', aguardando: 'Aguardando resposta',
   respondida: 'Respondida', andamento: 'Em andamento', resolvida: 'Resolvida',
   nao: 'Não será feito', semresposta: 'Sem resposta no prazo'
 };

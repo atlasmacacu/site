@@ -44,7 +44,7 @@ async function relatorio(cod) {
     <div class="legenda">${regs.map(r => { const k = d.cat[r.cat] || d.cat.outro; return `<div><b>${r.n}.</b> ${esc(k.nome)} · ${r.polo === '+' ? 'positivo' : 'precisa melhorar'}${r.texto ? ' · ' + esc(r.texto.slice(0, 60)) : ''}</div>`; }).join('')}</div>${rod}</section>
   <section class="folhaA4 galeria">${cab(dir)}<h1 class="tit" style="font-size:22pt">Galeria dos registros</h1>
     <div class="g">${regs.map(r => { const k = d.cat[r.cat] || d.cat.outro, se = d.sen[r.sent]; return `<div class="card"><div class="semfoto" data-foto="${r.id}"></div><div><b>${r.n}. ${esc(k.nome)}</b> · ${r.polo === '+' ? 'positivo' : 'precisa melhorar'}${se ? ' · ' + esc(se.nome) : ''}${r.texto ? `<br>${esc(r.texto)}` : ''}${r.status === 'publicado' ? '<br><small>Publicado no mapa</small>' : ''}</div></div>`; }).join('')}</div>${rod}</section>
-  ${regs.some(r => r.demanda) ? `<section class="folhaA4 blocoA">${cab(dir)}<h1 class="tit" style="font-size:22pt">O que aconteceu depois</h1><div id="dems"></div>${rod}</section>` : ''}`;
+`;
   // mapa numerado
   const m = L.map('mapaP', {zoomControl: false, attributionControl: true});
   m.attributionControl.setPrefix(false);
@@ -53,13 +53,6 @@ async function relatorio(cod) {
   if (regs.length) m.fitBounds(L.latLngBounds(regs.map(r => [r.lat, r.lon])).pad(.15), {maxZoom: 18}); else m.setView([-22.52, -42.72], 11);
   // fotos
   await Promise.all(regs.map(async r => { try { const f = await fs.getDoc(fs.doc(db, 'pm_fotos', r.id)); const el = saida.querySelector(`[data-foto="${r.id}"]`); if (f.exists() && el) el.outerHTML = `<img src="${f.data().img}" alt="Foto do registro ${r.n}">`; } catch (e) {} }));
-  // demandas
-  const dems = [...new Set(regs.filter(r => r.demanda).map(r => r.demanda))];
-  if (dems.length) {
-    const h = [];
-    for (const id of dems) { try { const x = await fs.getDoc(fs.doc(db, 'pm_demandas', id)); if (x.exists()) { const v = x.data(); h.push(`<div style="border:2px solid #d9e0da;border-radius:4mm;padding:5mm;margin-bottom:4mm;font-size:12pt"><b style="font:800 14pt Montserrat">${esc(v.titulo || '')}</b><br>Registros: ${regs.filter(r => r.demanda === id).map(r => r.n).join(', ')}<br>Situação: <b>${DEMANDA[v.status] || v.status}</b>${v.orgao ? ' · encaminhada a ' + esc(v.orgao) : ''}${v.encaminhadoEm ? ' em ' + quando(v.encaminhadoEm) : ''}${v.devolutiva ? `<br><br><i>${esc(v.devolutiva)}</i>` : ''}</div>`); } } catch (e) {} }
-    $('#dems').innerHTML = h.join('');
-  }
   t.once('load', () => $('#btImp').disabled = false); setTimeout(() => $('#btImp').disabled = false, 4000);
 }
 
