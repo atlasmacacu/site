@@ -43,7 +43,7 @@ function atualizarComps() {
 function filtrar() {
   const q = sem($("#q").value).trim(), e = $("#f-etapa").value, ano = $("#f-ano").value, cp = $("#f-comp").value, doc = $("#f-doc").value, cap = $("#f-cap").value, jogo = $("#f-jogo").value, soAtlas = $("#f-atlas").checked;
   const termos = q.split(/\s+/).filter(Boolean);
-  const capsJogo = jogo ? (M.jogos.find(j => j.id === jogo) || {}).caps || [] : null;
+  const jogoSel = jogo ? M.jogos.find(j => j.id === jogo) || {} : null, capsJogo = jogoSel ? jogoSel.caps || [] : null, codsJogo = jogoSel ? jogoSel.cods || [] : [];
   const out = [];
   for (const x of D) {
     if (area && x.area !== area) continue;
@@ -52,9 +52,9 @@ function filtrar() {
     if (cp && x.comp !== cp) continue;
     if (doc === "rede") { if (!x.rede) continue; } else if (doc === "CM") { if (x.doc !== "CM" && !x.cm) continue; } else if (doc && x.doc !== doc) continue;
     const liga = [...(x.ind || []), ...(x.sug || [])];
-    if (soAtlas && !liga.length) continue;
+    if (soAtlas && !liga.length && !M.jogos.some(j => (j.cods || []).includes(x.c))) continue;
     if (cap && !liga.includes(cap)) continue;
-    if (capsJogo && !liga.some(c => capsJogo.includes(c))) continue;
+    if (capsJogo && !liga.some(c => capsJogo.includes(c)) && !codsJogo.includes(x.c)) continue;
     let pts = 0;
     if (termos.length) {
       const h = x._h || (x._h = sem([x.c, x.base, x.t, x.comp, x.ut, x.obj, ...(x.bmcc || []).map(b => b.t), ...(x.rede || []).map(r => r.s)].join(" ")));
@@ -83,7 +83,7 @@ function cartao(x) {
   const ind = (x.ind || []).map(id => { const k = capPorId(id); return k ? `<a class="ind" href="${esc(k.url)}" target="_blank" rel="noopener" title="Indicada pelo Atlas na abertura do capítulo">Atlas indica · ${esc(k.titulo)} <small>p. ${k.inicio}</small></a>` : ""; }).join("");
   const sug = (x.sug || []).filter(id => !(x.ind || []).includes(id)).map(id => { const k = capPorId(id); return k ? `<span title="Sugestão encontrada por palavras do texto: confira">Pode conversar com · ${esc(k.titulo)} <small>p. ${k.inicio}</small></span>` : ""; }).join("");
   const caps = [...(x.ind || []), ...(x.sug || [])];
-  const jogos = M.jogos.filter(j => j.caps.some(k => caps.includes(k))).map(j => `<a class="jogo" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.nome)}</a>`).join("");
+  const jogos = M.jogos.filter(j => j.caps.some(k => caps.includes(k)) || (j.cods || []).includes(x.c)).map(j => `<a class="jogo" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.nome)}</a>`).join("");
   const bm = (x.bmcc || []).filter(b => b.t).map(b => `<div class="hab-sub"><b>Como está na BMCC de Cachoeiras de Macacu</b>${realcar(b.t)}${b.bim && b.bim.length ? ` <span class="mut">· ${b.bim.map(n => n + "º bim.").join(", ")}</span>` : ""}</div>`).join("");
   const bimB = (x.bmcc || []).find(b => b.bim && b.bim.length && !b.t);
   const cm = (x.cm || []).map(c2 => { const y = D.find(z => ID(z) === c2); return y ? `<div class="hab-sub"><b>Desdobramento no currículo do município · ${esc(y.c)}</b>${realcar(y.t)}</div>` : ""; }).join("");
@@ -143,7 +143,7 @@ $("#f-etapa").onchange = () => { atualizarAnos(); atualizarComps(); buscar(); };
 for (const k of ["ano", "comp", "doc", "cap", "jogo", "atlas"]) $("#f-" + k).onchange = buscar;
 $("#limpar").onclick = () => { $("#q").value = ""; for (const k of ["etapa", "ano", "comp", "doc", "cap", "jogo"]) $("#f-" + k).value = ""; $("#f-atlas").checked = false; area = ""; document.querySelectorAll(".area").forEach(x => x.setAttribute("aria-pressed", "false")); atualizarAnos(); atualizarComps(); buscar(); };
 
-fetch("dados/curriculos.json?v=1").then(r => r.json()).then(j => {
+fetch("dados/curriculos.json?v=2").then(r => r.json()).then(j => {
   D = j.itens; M = j.meta;
   montarFiltros();
   const p = new URLSearchParams(location.search);

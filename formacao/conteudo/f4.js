@@ -75,13 +75,13 @@ CURSO.unidades.push({
         ["2", "Em duplas, procurar no mapa localidades com nomes de santos, de rios, de fazendas e de origem indígena. Jogo para fixar.", "Site: mapa em alta no projetor · Onde fica?, escala das localidades, com o professor"],
         ["3", "Entrevista com a família sobre o nome de um lugar. Painel \"Nomes que contam histórias\".", "Palavras do Atlas como abertura · registro no caderno"]
       ], "cada criança explica a origem de um nome de lugar, oralmente ou por escrito, e localiza o lugar no mapa."),
-      seq("Anos finais (6º ano): A água que sai da serra", "Pergunta: de onde vem a água que chega às torneiras do leste fluminense? · Mobiliza Geografia, Ciências e Matemática · Habilidades possíveis, a conferir na BNCC: EF06GE11, EF06MA24 · 4 aulas", [
+      seq("Anos finais (6º ano): A água que sai da serra", "Pergunta: de onde vem a água que chega às torneiras do leste fluminense? · Mobiliza Geografia, Ciências e Matemática · Habilidades possíveis, a conferir na BNCC: EF06GE04, EF06GE12, EF06MA33 · 4 aulas", [
         ["1", "Problematizar: de onde vem a água da escola? Levantar hipóteses.", "Atlas, p. 16 (a serra em ferradura)"],
         ["2", "Comparar os mapas de relevo, chuva e hidrografia; desenhar o caminho de uma gota da serra à Baía de Guanabara.", "Atlas, p. 64, 68 e 69, 76 e 77 · site: mapas ampliados"],
         ["3", "Montar e ler o gráfico de chuva mensal da sede; calcular o total e comparar meses.", "Atlas, p. 68 · planilha (curso Informática básica, módulo 8)"],
         ["4", "Explorar o capítulo da Hidrosfera e discutir: o que ameaça essa água?", "Expedição Macacu · Quem está poluindo? como fechamento"]
       ], "esquema do caminho da água com legenda e um parágrafo explicando a relação entre serra, chuva, floresta e abastecimento."),
-      seq("Ensino Médio ou EJA: A nossa escola é rural ou urbana?", "Pergunta: onde termina o campo e começa a cidade? · Mobiliza Geografia, Sociologia e Matemática · Habilidades possíveis, a conferir na BNCC: EM13CHS201, EM13CHS204 · 3 aulas", [
+      seq("Ensino Médio ou EJA: A nossa escola é rural ou urbana?", "Pergunta: onde termina o campo e começa a cidade? · Mobiliza Geografia, Sociologia e Matemática · Habilidades possíveis, a conferir na BNCC: EM13CHS204, EM13CHS206 · 3 aulas", [
         ["1", "Debate inicial: a escola é rural ou urbana? Por quê? Registrar os critérios que a turma usa.", "Atlas, p. 30 a 38"],
         ["2", "Aplicar os critérios do Atlas (lei, densidade, atividades, construções, modo de vida) à localidade da escola; levantar dados de população.", "Atlas, p. 92 · site: IBGE Cidades e patrimônios do entorno"],
         ["3", "Partida do Conquista com o Atlas nas equipes; relatório para retomar os erros; texto argumentativo.", "Conquista de Macacu, modo Jogar na turma"]
