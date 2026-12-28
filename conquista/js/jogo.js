@@ -56,7 +56,7 @@ function iniciarMaquete() {
     .catch(e => { console.error(e); $("carga-txt").textContent = "Não foi possível montar a maquete 3D neste aparelho."; });
   return carregando;
 }
-function posicionarLideresMaquete() { const lugares = ["Boca do Mato", "Japuíba", "Santo Amaro", "Papucaia", "Faraó de Cima"]; LIDERES.forEach((id, n) => TB.posicionarLider(id, L().findIndex(l => l.nome === lugares[n]), 3.4)); }
+function posicionarLideresMaquete() { const lugares = ["Boca do Mato", "Japuíba", "Santo Amaro", "Papucaia", "Faraó de Cima", "Guapiaçu"]; LIDERES.forEach((id, n) => TB.posicionarLider(id, L().findIndex(l => l.nome === lugares[n]), 3.4)); }
 async function prepararMesa() {
   desenharMapaPapel();
   $("nome").value = PREF.nome || ""; $("turma").value = PREF.turma || "";
@@ -89,7 +89,7 @@ function mostrarCaderno() {
     <div><h3>${icone("pessoa")} Quatro papéis</h3><ul><li><b>Cartógrafo:</b> escolhe para onde a equipe avança.</li><li><b>Pesquisador:</b> responde os desafios com o Atlas.</li><li><b>Guardião:</b> cuida das localidades e dos recursos.</li><li><b>Porta-voz:</b> negocia com as outras equipes.</li></ul><p>Os papéis trocam a cada rodada.</p></div>
     <div><h3>${icone("explorar")} As ações</h3><ul><li><b>Explorar:</b> revela a ficha da vizinha e facilita o desafio.</li><li><b>Conquistar:</b> desafio sobre a localidade. Custa 1 do recurso dela.</li><li><b>Disputar:</b> tomar de outra equipe. As duas respondem.</li><li><b>Cuidar:</b> um projeto contra o risco do lugar. Protege e rende mais.</li><li><b>Extrair:</b> +2 de recurso, mas o Equilíbrio cai.</li></ul></div>
     <div><h3>${icone("vida")} Recursos</h3><p>Água, solo, ar, energia e vida. Cada localidade rende o seu recurso principal a cada rodada; cuidada, rende também o segundo.</p></div>
-    <div><h3>${icone("alerta")} O Equilíbrio do Município</h3><p>Extrair e deixar localidades sem cuidado faz a barra cair. Abaixo da metade, estoura uma crise real do Atlas: enchente, deslizamento, queimada ou falta d'água. Só todas as equipes juntas conseguem conter.</p></div>
+    <div><h3>${icone("alerta")} O Equilíbrio do Município</h3><p>Extrair e deixar localidades sem cuidado faz a barra cair. Abaixo da metade, estoura uma crise real do Atlas: enchente, deslizamento, queimada, falta d'água ou lixo no rio. Só todas as equipes juntas conseguem conter.</p></div>
     <div><h3>${icone("missao")} Missão secreta e pontos</h3><p>Localidade vale 1 (cuidada, 2). Missão cumprida, 5. Ajudar a conter crise, 1. Se o Equilíbrio terminar em 60 ou mais, todo mundo ganha 3.</p></div>
     <div><h3>${icone("carimbo")} Passaporte</h3><p>Cada localidade que sua equipe conquista ganha um carimbo no seu passaporte. Complete bacias e degraus do relevo para ganhar títulos.</p></div>
   </div></div>`);
@@ -220,7 +220,7 @@ function trocarTela(t) {
 }
 function minhaEquipeLobby() { return S.jog[S.k]?.equipe || null; }
 function membros(e) { return Object.entries(S.jog).filter(([, j]) => j.equipe === e).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)); }
-const NOME_BOT = { e1: "Lontras do Rio", e2: "Gotas da Serra", e3: "Ventos do Norte", e4: "Rochas Firmes", e5: "Chamas da Mata" };
+const NOME_BOT = { e1: "Lontras do Rio", e2: "Gotas da Serra", e3: "Ventos do Norte", e4: "Rochas Firmes", e5: "Chamas da Mata", e6: "Brotos do Vale" };
 function nomeEquipe(e) { const m = membros(e)[0]; const inf = S.info?.equipes?.[e]; if (inf?.bot && !membros(e).length) return NOME_BOT[e]; return limpo(m?.[1]?.nomeEq) || NOME_BOT[e]; }
 function desenharSala() {
   if (S.tela !== "sala" || !S.info) return;
@@ -294,7 +294,7 @@ function aoEstado(ant, E) {
   if (TB.T.pronto) atualizarMapa(ant, E);
   desenharHud(); desenharPlacar(); desenharPapel(); desenharPlano(); desenharPainel();
   const f = E.fase, f0 = ant?.fase;
-  if (f === "plano" && f0 !== "plano") { for (const id of ["ov-desafio", "ov-resultado", "ov-evento", "ov-crise"]) fechar(id); $("aviso-toque").hidden = true; MUS.clima("jogo"); marcarAlcance(); }
+  if (f === "plano" && f0 !== "plano") { for (const id of ["ov-desafio", "ov-resultado", "ov-evento", "ov-crise"]) fechar(id); $("aviso-toque").hidden = true; MUS.clima("jogo"); marcarAlcance(); retaFinal(); }
   if (f === "desafio") { mostrarDesafios(); if (f0 !== "desafio") MUS.clima("disputa"); }
   else { $("aviso-toque").hidden = true; if (f0 === "desafio") fechar("ov-desafio"); }
   if (f === "resultado" && S.visto.res !== E.rod) { S.visto.res = E.rod; mostrarResultado(); }
@@ -344,9 +344,17 @@ function marcarAlcance() {
   if (e && E.fase === "plano") { const t = territorio(E, e); (t.length ? vizinhasDoTerritorio(E, e) : L().map((l, i) => i).filter(i => !E.dono[i])).forEach(i => alcance.add(i)); }
   TB.destacar({ marcados: alcance }); atualizarRotulos();
 }
+// reta final: aviso nas duas últimas rodadas e lembrete da missão secreta
+function retaFinal() {
+  const E = S.E, falta = E.N - E.rod; if (falta > 1 || S.visto.final === E.rod) return; S.visto.final = E.rod;
+  const temMissao = !!minhaEq() && !telao();
+  toast(falta === 1 ? `Penúltima rodada!${temMissao ? " Confira a sua missão secreta." : ""}` : `Última rodada!${temMissao ? " É a última chance para a missão secreta." : ""}`, 4500);
+  if (temMissao) $("b-missao").classList.add("marca");
+}
 function desenharHud() {
   const E = S.E, e = minhaEq();
-  $("h-rod").textContent = E.fase === "fim" ? "Fim" : `Rodada ${E.rod} de ${E.N}`; $("h-fase").textContent = FASES[E.fase] || E.fase;
+  $("h-rod").textContent = E.fase === "fim" ? "Fim" : E.rod === E.N ? `Última rodada · ${E.rod} de ${E.N}` : `Rodada ${E.rod} de ${E.N}`;
+  $("h-rod").parentElement.classList.toggle("final", E.fase !== "fim" && E.N - E.rod <= 1); $("h-fase").textContent = FASES[E.fase] || E.fase;
   $("h-equil").style.width = (100 - E.equil) + "%"; $("h-equil-n").textContent = E.equil; $("hud-equil").classList.toggle("baixo", E.equil < 50);
   const h = $("h-eq");
   if (!e) { h.innerHTML = telao() ? `<div class="nome">Telão da turma<small>Código ${esc(S.cod)}</small></div>` : `<div class="nome">Assistindo</div>`; h.style.setProperty("--c", "#9b7a52"); return; }
@@ -413,6 +421,12 @@ function desenharPainel() {
 }
 
 /* ------------------------------------------------ desafios */
+// curiosidade do Atlas (cartões do Palavras do Atlas) para a espera; a mesma durante a rodada
+function curiosidade() {
+  const E = S.E, l = (window.PALAVRAS || []).filter(c => c.cartao && c.tema !== "Localidades"); if (!l.length) return null;
+  if (!S.curio || S.curio.rod !== E.rod) { const c = l[Math.floor(Math.random() * l.length)]; S.curio = { rod: E.rod, c: { ...c, titulo: c.palavra.charAt(0) + c.palavra.slice(1).toLowerCase() } }; }
+  return S.curio.c;
+}
 function mostrarDesafios() {
   const E = S.E, e = minhaEq(), imp = S.info?.cfg?.atlas === "impresso";
   if (telao()) {
@@ -425,7 +439,10 @@ function mostrarDesafios() {
   const ds = (E.des?.[e] || []), d = ds.find(x => !x.respondeu);
   if (!d) {
     const outros = Object.keys(E.des || {}).length;
-    abrir("ov-desafio", `<div class="janela" style="width:min(460px,100%);text-align:center"><h2>${ds.length ? "Resposta enviada" : "Desafios em andamento"}</h2><p>${ds.length ? "Aguardando as outras equipes." : outros ? "Outras equipes estão respondendo." : "Ninguém tentou conquistar nesta rodada."}</p><p class="des-tempo" data-tempo></p></div>`).dataset.fixo = "1";
+    const cu = curiosidade();
+    const o = abrir("ov-desafio", `<div class="janela espera-j"><h2>${ds.length ? "Resposta enviada" : "Desafios em andamento"}</h2><p>${ds.length ? "Aguardando as outras equipes." : outros ? "Outras equipes estão respondendo." : "Ninguém tentou conquistar nesta rodada."}</p><p class="des-tempo" data-tempo></p>
+      ${cu ? `<div class="curio"><small>Enquanto isso, no Atlas</small><b>${esc(cu.titulo)}</b><p>${esc(cu.cartao)}</p>${paginaBtn(parseInt(cu.pagina) || 0, imp)}</div>` : ""}</div>`);
+    o.dataset.fixo = "1"; ligarPaginas(o);
     $("aviso-toque").hidden = true; return;
   }
   const pesq = meusPapeis().includes("pesq"), l = L()[d.alvo];
@@ -463,7 +480,7 @@ function mostrarEvento() {
 /* ------------------------------------------------ crise */
 function mostrarCrise() {
   const E = S.E, c = E.crise; if (!c) return; const e = minhaEq(), C = CRISES[c.tipo], imp = S.info?.cfg?.atlas === "impresso";
-  const cor = { enchente: "#2b6cb0", deslizamento: "#8b5a2b", fogo: "#d9480f", seca: "#c9a227" }[c.tipo];
+  const cor = { enchente: "#2b6cb0", deslizamento: "#8b5a2b", fogo: "#d9480f", seca: "#c9a227", lixo: "#6f6a2c" }[c.tipo];
   const foco = L()[c.foco], ps = meusPapeis(), guard = ps.includes("guard"), pesq = ps.includes("pesq");
   if (S.visto.crise !== E.rod) { S.visto.crise = E.rod; TB.focar(c.foco, 520); }
   const fim = E.fase === "crisefim";
@@ -506,6 +523,7 @@ function desenharNegociacao() {
   if ($("neg-env")) $("neg-env").onclick = () => { if (!Object.keys(rascunhoNeg.dar).some(r => rascunhoNeg.dar[r]) && !Object.keys(rascunhoNeg.pedir).some(r => rascunhoNeg.pedir[r]) && !rascunhoNeg.alianca) { toast("Monte a proposta primeiro."); return; } enviar({ tipo: "neg", ...rascunhoNeg }); rascunhoNeg = { para: rascunhoNeg.para, dar: {}, pedir: {}, alianca: false }; toast("Proposta enviada."); };
 }
 function mostrarMissao() {
+  $("b-missao").classList.remove("marca");
   const m = S.priv?.missao && MISSOES[S.priv.missao];
   if (!m) { abrir("ov-missao", `<div class="janela missao-j">${botaoFechar}<h2>Missão secreta</h2><p>${telao() ? "As missões são secretas: cada equipe vê a sua no tablet." : "Sua missão aparece quando a partida começa."}</p></div>`); return; }
   abrir("ov-missao", `<div class="janela missao-j">${botaoFechar}<div class="selo-lacre">${icone("missao")}</div><h2>${esc(m.titulo)}</h2><p>${esc(m.txt)}</p><p class="nota-papel">Vale 5 pontos no fim. Só a sua equipe sabe. Atlas, p. ${m.pag}.</p></div>`);
@@ -514,7 +532,7 @@ function mostrarMissao() {
 async function mostrarFim() {
   const E = S.E, F = E.fimInfo; if (!F) return; MUS.clima("menu");
   const e = minhaEq(), venceu = e && F.ranking[0]?.eq === e; MUS.vinheta?.(!!venceu);
-  const pod = F.ranking.slice(0, 5).map((r, n) => { const q = E.eq[r.eq]; return `<div class="pos" style="--c:${q.cor}">${estandarte(q.cor, SIMBOLO_LIDER[q.lider], 56)}<b>${esc(q.nome)}</b><em>${r.pts}</em><small>${MISSOES[F.missoes[r.eq].id].titulo}: ${F.missoes[r.eq].ok ? "cumprida" : "não cumprida"}</small><div class="degrau" style="height:${[70, 50, 36, 26, 20][n]}px">${n + 1}º</div></div>`; }).join("");
+  const pod = F.ranking.slice(0, 6).map((r, n) => { const q = E.eq[r.eq]; return `<div class="pos" style="--c:${q.cor}">${estandarte(q.cor, SIMBOLO_LIDER[q.lider], 56)}<b>${esc(q.nome)}</b><em>${r.pts}</em><small>${MISSOES[F.missoes[r.eq].id].titulo}: ${F.missoes[r.eq].ok ? "cumprida" : "não cumprida"}</small><div class="degrau" style="height:${[70, 52, 40, 30, 24, 22][n]}px">${n + 1}º</div></div>`; }).join("");
   const tab = `<table class="fim-tab"><tr><th>#</th><th>Equipe</th><th>Localidades</th><th>Cuidadas</th><th>Missão</th><th>Crises</th><th>Equilíbrio</th><th>Total</th></tr>${F.ranking.map((r, n) => `<tr><td>${n + 1}</td><td style="color:${E.eq[r.eq].cor}">${esc(E.eq[r.eq].nome)}</td><td>${r.loc}</td><td>+${r.cuid}</td><td>+${r.missao}</td><td>+${r.brig}</td><td>+${r.bonus}</td><td><b>${r.pts}</b></td></tr>`).join("")}</table>`;
   let novos = [];
   if (e) {

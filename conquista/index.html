@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Caveat:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/cq.css?v=1">
+<link rel="stylesheet" href="css/cq.css?v=2">
 
 <!-- App do jogo: instalar com ícone próprio e prévia do link (ver data/apps.json) -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -53,7 +53,7 @@
       <small class="pag-sobre">Atlas Macacu apresenta</small>
       <h1>Conquista<br><span>de Macacu</span></h1>
       <p class="pag-lema">Quem conhece o município, conquista o município.</p>
-      <p class="pag-meta" id="pag-meta">61 localidades · 5 equipes · 1 Equilíbrio</p>
+      <p class="pag-meta" id="pag-meta">61 localidades · 6 equipes · 1 Equilíbrio</p>
       <svg class="rosa" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#6b4a2c" stroke-width="1.4"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="24" stroke-dasharray="2 3"/></g><path d="M50 8l6 36-6 6-6-6z" fill="#6b4a2c"/><path d="M50 92l-6-36 6-6 6 6z" fill="#c9b48e" stroke="#6b4a2c"/><path d="M8 50l36-6 6 6-6 6z" fill="#c9b48e" stroke="#6b4a2c"/><path d="M92 50l-36 6-6-6 6-6z" fill="#c9b48e" stroke="#6b4a2c"/><text x="50" y="7" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="9" fill="#6b4a2c">N</text></svg>
     </div>
     <div class="pag dir"><svg id="mapa-papel" class="mapa-papel" viewBox="0 0 1000 980" aria-hidden="true"></svg></div>
@@ -72,7 +72,7 @@
     <div class="folha-sub" id="sub-treino" hidden>
       <h3>Treinar contra o computador</h3>
       <p>Sua equipe contra equipes do computador, neste aparelho.</p>
-      <div class="sub-escolha" id="treino-n"><button type="button" data-n="1">1 rival</button><button type="button" data-n="2" class="sel">2 rivais</button><button type="button" data-n="3">3 rivais</button><button type="button" data-n="4">4 rivais</button></div>
+      <div class="sub-escolha" id="treino-n"><button type="button" data-n="1">1 rival</button><button type="button" data-n="2" class="sel">2 rivais</button><button type="button" data-n="3">3 rivais</button><button type="button" data-n="4">4 rivais</button><button type="button" data-n="5">5 rivais</button></div>
       <button class="bt-tinta" id="b-treinar" type="button">Começar</button>
       <button class="bt-link" data-voltar type="button">Voltar</button>
     </div>
@@ -99,7 +99,7 @@
   <div class="estandartes" id="estandartes"></div>
   <aside class="sala-cfg" id="sala-cfg">
     <h4>Partida</h4>
-    <label>Rodadas <select id="cfg-rodadas"><option value="6">6 (rápida)</option><option value="8">8</option><option value="10" selected>10</option><option value="12">12 (longa)</option></select></label>
+    <label>Rodadas <select id="cfg-rodadas"><option value="6">6 (rápida)</option><option value="8">8</option><option value="10" selected>10</option><option value="12">12</option><option value="15">15 (longa)</option><option value="20">20 (muito longa)</option></select></label>
     <label>Tempo para planejar <select id="cfg-tplano"><option value="40">40 s</option><option value="50" selected>50 s</option><option value="70">70 s</option><option value="90">90 s</option></select></label>
     <label>Tempo dos desafios <select id="cfg-tdes"><option value="25">25 s</option><option value="35" selected>35 s</option><option value="50">50 s</option></select></label>
     <div class="cfg-atlas" id="cfg-atlas" role="group" aria-label="Atlas"><span>Atlas</span><button type="button" data-a="impresso">Impresso</button><button type="button" data-a="digital">Digital</button></div>
@@ -149,12 +149,13 @@
 
 <script src="js/config.js?v=1"></script>
 <script src="js/localidades.js?v=1"></script>
-<script src="js/tematicos.js?v=1"></script>
-<script src="js/desafios.js?v=1"></script>
+<script src="../palavras/js/palavras.js?v=2"></script>
+<script src="js/tematicos.js?v=2"></script>
+<script src="js/desafios.js?v=2"></script>
 <script type="module">
   const p = new URLSearchParams(location.search);
   if (!p.has("teste")) { try { await import("../assets/js/conta.js"); } catch (e) { console.warn("conta", e); } }
-  await import("./js/jogo.js?v=3");
+  await import("./js/jogo.js?v=4");
 </script>
 </body>
 </html>

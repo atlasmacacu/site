@@ -79,7 +79,7 @@ export async function iniciar(canvas, opcoes = {}, progresso = () => {}) {
   desenharLinhas(); pintarTudo({}, {});
   // líderes (personagens) em miniatura
   progresso(0.9, "chamando os personagens");
-  await Promise.all(["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera"].map(async id => {
+  await Promise.all(["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera", "biosfera"].map(async id => {
     try { const im = await carregarImg(BASE + `img/${id}_menu.webp`); const t = new THREE.Texture(im); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace; T.lideres[id] = { tex: t, asp: im.width / im.height, sprite: null }; } catch (e) {}
   }));
   ajustar(); addEventListener("resize", ajustar);
@@ -157,7 +157,7 @@ export function destacar({ selec = T.selec, marcados = T.marcados, crise = T.cri
   T.selec = selec; T.marcados = marcados; T.crise = crise; T.criseTipo = criseTipo;
   cxFx.clearRect(0, 0, TC, TH);
   if (crise && crise.length) {
-    const cor = { enchente: "#2b6cb0", deslizamento: "#8b5a2b", fogo: "#d9480f", seca: "#c9a227" }[criseTipo] || "#c0392b";
+    const cor = { enchente: "#2b6cb0", deslizamento: "#8b5a2b", fogo: "#d9480f", seca: "#c9a227", lixo: "#6f6a2c" }[criseTipo] || "#c0392b";
     for (const i of crise) { cxFx.save(); cxFx.clip(caminhos[i]); cxFx.fillStyle = cor + "a0"; cxFx.fillRect(0, 0, TC, TH); cxFx.restore(); cxFx.strokeStyle = cor; cxFx.lineWidth = 4; cxFx.stroke(caminhos[i]); }
   }
   cxFx.setLineDash([7, 5]); cxFx.lineWidth = 3; cxFx.strokeStyle = "rgba(255,250,235,0.95)";

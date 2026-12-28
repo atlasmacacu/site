@@ -5,11 +5,11 @@ const DES = () => window.CQ_DESAFIOS;
 export const LOC = () => window.CQ_LOC;
 export const RECURSOS = ["agua", "solo", "ar", "energia", "vida"];
 export const NOME_REC = { agua: "Água", solo: "Solo", ar: "Ar", energia: "Energia", vida: "Vida" };
-export const LIDERES = ["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera"];
-export const NOME_LIDER = { lontrilha: "Lontrilha", hidrosfera: "Hidrosfera", atmosfera: "Atmosfera", litosfera: "Litosfera", pirosfera: "Pirosfera" };
-export const COR_EQ = { e1: "#c0612b", e2: "#2f7fb8", e3: "#8a6bbf", e4: "#5f7d3a", e5: "#d23c3c" };
-export const EQUIPES = ["e1", "e2", "e3", "e4", "e5"];
-export const LIDER_EQ = { e1: "lontrilha", e2: "hidrosfera", e3: "atmosfera", e4: "litosfera", e5: "pirosfera" };
+export const LIDERES = ["lontrilha", "hidrosfera", "atmosfera", "litosfera", "pirosfera", "biosfera"];
+export const NOME_LIDER = { lontrilha: "Lontrilha", hidrosfera: "Hidrosfera", atmosfera: "Atmosfera", litosfera: "Litosfera", pirosfera: "Pirosfera", biosfera: "Biosfera" };
+export const COR_EQ = { e1: "#c0612b", e2: "#2f7fb8", e3: "#8a6bbf", e4: "#5f7d3a", e5: "#d23c3c", e6: "#2a9d74" };
+export const EQUIPES = ["e1", "e2", "e3", "e4", "e5", "e6"];
+export const LIDER_EQ = { e1: "lontrilha", e2: "hidrosfera", e3: "atmosfera", e4: "litosfera", e5: "pirosfera", e6: "biosfera" };
 export const PADRAO = { rodadas: 10, tPlano: 50, tDesafio: 35, tCrise: 40, atlas: "digital", turma: false };
 export const PAPEIS = ["cart", "pesq", "guard", "porta"];
 export const NOME_PAPEL = { cart: "Cartógrafo", pesq: "Pesquisador", guard: "Guardião", porta: "Porta-voz" };
@@ -27,6 +27,7 @@ export const CRISES = {
   enchente: { nome: "Enchente", verbo: "Enchente no", rec: ["vida", "energia"], grupo: "enchente", pag: 82, txt: "Os maiores riscos de inundação estão nas planícies da baixada, onde ficam os núcleos urbanos." },
   deslizamento: { nome: "Deslizamento", verbo: "Deslizamento em", rec: ["vida", "solo"], grupo: "deslizamento", pag: 82, txt: "Os movimentos de massa ocorrem nos domínios serranos e nas escarpas." },
   fogo: { nome: "Queimada", verbo: "Queimada em", rec: ["agua", "ar"], grupo: "fogo", pag: 87, txt: "Há muitas queimadas no município, principalmente em áreas de capoeira." },
+  lixo: { nome: "Lixo no rio", verbo: "Lixo acumulado em", rec: ["energia", "solo"], grupo: "lixo", pag: 104, txt: "Por muitos anos o lixo foi para lixões a céu aberto. Lixo e esgoto pioram as águas perto das cidades, nos médio e baixo cursos dos rios." },
   seca: { nome: "Falta d'água", verbo: "Falta d'água em", rec: ["agua", "vida"], grupo: "seca", pag: 78, txt: "As nascentes dependem das zonas de recarga das águas subterrâneas." }
 };
 // acontecimentos do município (com a página do Atlas)
@@ -42,7 +43,14 @@ export const EVENTOS = [
   { id: "rodovia", titulo: "Movimento na RJ-116", pag: 44, txt: "A produção e as pessoas circulam pela rodovia. Localidades com área urbana rendem +1 energia." },
   { id: "nascentes", titulo: "Águas subterrâneas", pag: 78, txt: "As nascentes são surgências de água subterrânea. Localidades com 20 ou mais nascentes rendem +1 água." },
   { id: "apa", titulo: "Fiscalização da APA", pag: 91, txt: "A APA protege as margens dos rios. Na próxima rodada, extrair tira o dobro do Equilíbrio." },
-  { id: "chuvaforte", titulo: "Chuva forte na Serra dos Órgãos", pag: 82, txt: "Chuvas concentradas no verão já causaram grandes desastres na serra. Uma crise começa agora." }
+  { id: "chuvaforte", titulo: "Chuva forte na Serra dos Órgãos", pag: 82, txt: "Chuvas concentradas no verão já causaram grandes desastres na serra. Uma crise começa agora." },
+  { id: "aguamineral", titulo: "Indústria da água mineral", pag: 94, txt: "Cachoeiras de Macacu é o maior produtor de água mineral do estado. Localidades de água rendem +1 energia." },
+  { id: "icms", titulo: "ICMS Ecológico", pag: 94, txt: "O município é o primeiro do estado no ranking do ICMS Ecológico. Cada localidade cuidada rende +1 energia (até 3 por equipe)." },
+  { id: "regua", titulo: "Reflorestamento no Guapiaçu", pag: 91, txt: "A REGUA restaura a Mata Atlântica na bacia do rio Guapiaçu. Localidades dessa bacia rendem +1 vida." },
+  { id: "ceasa", titulo: "Caminhões rumo à Ceasa", pag: 35, txt: "A produção das lavouras segue para a Ceasa, no Rio de Janeiro. Localidades com mais agropasto rendem +1 energia." },
+  { id: "assoreamento", titulo: "Rios assoreados", pag: 80, txt: "Sem mata ciliar, a terra das encostas desce para os rios. Cada localidade com inundação alta sem cuidado tira 2 do Equilíbrio, até 8." },
+  { id: "lixorio", titulo: "A chuva leva o lixo para o rio", pag: 75, txt: "Lixo e esgoto pioram as águas perto das cidades, nos médio e baixo cursos dos rios. O Equilíbrio cai 4 e o lixo pode virar crise." },
+  { id: "especulacao", titulo: "Desmatamento para lotes", pag: 87, txt: "A especulação imobiliária ainda ameaça a mata. O Equilíbrio cai 4, mas cai só 1 se metade das localidades conquistadas estiver cuidada." }
 ];
 // missões secretas
 export const MISSOES = {
@@ -293,6 +301,13 @@ export class Anfitriao {
     else if (ev.id === "rodovia") ganha(l => l.usos.urbano > 0.05, "energia");
     else if (ev.id === "nascentes") ganha(l => l.nascentes >= 20, "agua");
     else if (ev.id === "apa") { E.mod.apaAte = E.rod + 1; E.equil = Math.min(100, E.equil + 3); }
+    else if (ev.id === "aguamineral") ganha(l => l.recursos[0] === "agua", "energia");
+    else if (ev.id === "icms") { const n = {}; for (const i of Object.keys(E.dono)) if (E.cuid[i]) { const e = dono(i); if ((n[e] = (n[e] || 0) + 1) <= 3) E.eq[e].rec.energia = Math.min(9, E.eq[e].rec.energia + 1); } }
+    else if (ev.id === "regua") ganha(l => l.bacia === "Guapiaçu", "vida");
+    else if (ev.id === "ceasa") ganha(l => l.uso === "Agropasto", "energia");
+    else if (ev.id === "assoreamento") { const n = Object.keys(E.dono).filter(i => LOC()[i].riscos.inundacao === "alto" && !E.cuid[i]).length; E.equil = Math.max(0, E.equil - Math.min(8, 2 * n)); }
+    else if (ev.id === "lixorio") { E.equil = Math.max(0, E.equil - 4); this.proxCrise = "lixo"; }
+    else if (ev.id === "especulacao") { const t = Object.keys(E.dono).length, c = Object.keys(E.cuid).filter(i => E.dono[i]).length; E.equil = Math.max(0, E.equil - (t && c * 2 >= t ? 1 : 4)); }
     else if (ev.id === "chuvaforte") { this.forcarCrise = true; this.proxCrise = this.r() < 0.5 ? "deslizamento" : "enchente"; }
     E.ev = ev; E.fase = "evento"; E.prazo = this.agora() + 7000; this.publicar();
   }
@@ -302,13 +317,13 @@ export class Anfitriao {
     if (!(this.forcarCrise || (E.equil < limite && !recente))) return false;
     this.forcarCrise = false;
     const donos = Object.keys(E.dono).map(Number); if (!donos.length) return false;
-    const peso = { enchente: i => LOC()[i].riscos.inundacao === "alto" ? 3 : LOC()[i].riscos.inundacao === "médio" ? 1 : 0, deslizamento: i => LOC()[i].riscos.massa === "alto" ? 2 : 0, fogo: i => LOC()[i].borda ? 2 : 0, seca: i => LOC()[i].recursos[0] === "agua" ? 1 : 0 };
+    const peso = { enchente: i => LOC()[i].riscos.inundacao === "alto" ? 3 : LOC()[i].riscos.inundacao === "médio" ? 1 : 0, deslizamento: i => LOC()[i].riscos.massa === "alto" ? 2 : 0, fogo: i => LOC()[i].borda ? 2 : 0, seca: i => LOC()[i].recursos[0] === "agua" ? 1 : 0, lixo: i => LOC()[i].usos.urbano > 0.05 ? 3 : LOC()[i].usos.urbano > 0.01 ? 1 : 0 };
     let tipo = this.proxCrise && donos.some(i => peso[this.proxCrise](i) > 0) ? this.proxCrise : null; this.proxCrise = null;
     if (!tipo) { const tot = {}; for (const t in peso) tot[t] = donos.reduce((s, i) => s + peso[t](i) * (E.cuid[i] ? 0.3 : 1), 0); const soma = Object.values(tot).reduce((a, b) => a + b, 0); let x = this.r() * soma; tipo = "enchente"; for (const t in tot) { x -= tot[t]; if (x <= 0) { tipo = t; break; } } }
     const cand = donos.filter(i => peso[tipo](i) > 0).sort((a, b) => (E.cuid[a] ? 1 : 0) - (E.cuid[b] ? 1 : 0) || peso[tipo](b) - peso[tipo](a));
     const foco = cand.length ? cand[Math.floor(this.r() * Math.min(3, cand.length))] : donos[0];
     const L = LOC(), lf = L[foco];
-    let area = lf.vizinhas.map(idDe).filter(j => tipo === "enchente" ? (L[j].riscos.inundacao !== "baixo" && L[j].bacia === lf.bacia) : tipo === "deslizamento" ? L[j].riscos.massa === "alto" : tipo === "fogo" ? (L[j].mata || L[j].borda) : L[j].recursos[0] === "agua");
+    let area = lf.vizinhas.map(idDe).filter(j => tipo === "enchente" ? (L[j].riscos.inundacao !== "baixo" && L[j].bacia === lf.bacia) : tipo === "deslizamento" ? L[j].riscos.massa === "alto" : tipo === "fogo" ? (L[j].mata || L[j].borda) : tipo === "lixo" ? (L[j].bacia === lf.bacia && (L[j].usos.urbano > 0 || L[j].riscos.inundacao !== "baixo")) : L[j].recursos[0] === "agua");
     area = [foco, ...DES().embaralha(this.r, area).slice(0, tipo === "enchente" ? 3 : 2)];
     const n = Object.keys(E.eq).length, C = CRISES[tipo];
     const precisa = {}; for (const r of C.rec) precisa[r] = Math.max(2, n);

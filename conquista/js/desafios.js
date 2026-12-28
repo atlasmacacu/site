@@ -73,6 +73,21 @@
       const n = a.vizinhas.length, ops = [n, n + 1, n - 1, n + 2].map(String);
       return montar(r, String(n), ops.slice(1), { q: `No mapa de localidades, com quantas localidades ${a.nome} faz limite?`, ex: `${a.nome} faz limite com ${n}: ${a.vizinhas.join(", ")}.`, pag: PG().localidades, campo: true });
     } },
+    atlas: { nivel: 2, fator: 0.9, ok: () => cartoes().length > 20, f(r, a) {
+      // cartões do Palavras do Atlas: prefere os que falam da localidade; esconde a palavra no texto
+      const todos = cartoes(), daqui = todos.filter(c => semAc(c.cartao).includes(semAc(a.nome)));
+      let c, txt;
+      for (let k = 0; k < 8; k++) {   // evita cartões em que a palavra aparece de outro jeito (lixão/lixões)
+        c = pega(r, daqui.length && r() < 0.7 ? daqui : todos); txt = esconder(c.cartao, c.palavra);
+        const p1 = semAc(c.palavra).split(" ")[0], raiz = p1.slice(0, p1.length >= 6 ? 4 : 3);
+        if (raiz.length < 3 || !new RegExp("\\b" + raiz).test(semAc(txt))) break;
+      }
+      const certo = titulo(c.palavra);
+      const parecidas = todos.filter(x => x !== c && !semAc(c.cartao).includes(semAc(x.palavra)));
+      const mesmoTema = embaralha(r, parecidas.filter(x => x.tema === c.tema)), outras = embaralha(r, parecidas.filter(x => x.tema !== c.tema));
+      const errs = [...mesmoTema, ...outras].map(x => titulo(x.palavra)).filter(x => x !== certo);
+      return montar(r, certo, [...new Set(errs)], { q: `O Atlas diz: "${txt}" De qual palavra o Atlas está falando?`, ex: `${certo}: ${c.cartao}`, pag: parseInt(c.pagina) || PG().localidades });
+    } },
     direcao: { nivel: 3, ok: a => a.vizinhas.length >= 3, f(r, a) {
       const v = por(pega(r, a.vizinhas)), d = direcao(a, v);
       const outras = a.vizinhas.map(por).filter(x => direcao(a, x) !== d).map(x => x.nome);
@@ -81,6 +96,17 @@
       return montar(r, v.nome, embaralha(r, [...outras, ...longe]), { q: `Olhando o mapa de localidades, qual vizinha de ${a.nome} fica a ${d} dela?`, ex: `${v.nome} fica a ${d} de ${a.nome}.`, pag: PG().localidades, campo: true });
     } }
   };
+  // cartões do Palavras do Atlas (../palavras/js/palavras.js), sem os de localidade
+  const semAc = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const cartoes = () => (window.PALAVRAS || []).filter(c => c.tema !== "Localidades" && c.cartao && c.palavra);
+  const SIGLAS = ["REGUA", "CIEP", "CEASA", "ICMS"];
+  const titulo = w => w.toLowerCase().replace(/(^|\s)(\S)/g, (m, e, l) => e + l.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g, m => m.toLowerCase()).replace(/\S+/g, p => SIGLAS.includes(semAc(p).toUpperCase()) ? p.toUpperCase() : p);
+  function esconder(txt, palavra) {
+    const alvo = semAc(palavra).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), base = semAc(txt);
+    const re = new RegExp(alvo + "(s|es)?", "gi"); let out = "", i = 0, m;
+    while ((m = re.exec(base))) { out += txt.slice(i, m.index) + "____"; i = m.index + m[0].length; }
+    return out + txt.slice(i);
+  }
   const PESO = { 1: { 1: 4, 2: 2, 3: 0 }, 2: { 1: 2, 2: 4, 3: 1 }, 3: { 1: 1, 2: 3, 3: 3 } };
 
   // nível do desafio: sobe com a disputa e com a localidade protegida; explorar antes facilita
