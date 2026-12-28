@@ -1,5 +1,5 @@
 /* Participa, Macacu! — relatório da turma (?c=CÓDIGO) e ficha de encaminhamento (?d=ID) */
-import {fb, usuario, entrarGoogle, ehEquipe, msgErro, dados, $, esc, quando, STATUS, DEMANDA, carinha, logo} from './comum.js?v=2';
+import {fb, usuario, entrarGoogle, ehEquipe, msgErro, dados, $, esc, quando, STATUS, DEMANDA, carinha, logo} from './comum.js?v=3';
 
 const q = new URLSearchParams(location.search);
 const saida = $('#saida');

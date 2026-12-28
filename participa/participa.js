@@ -1,6 +1,6 @@
 /* Participa, Macacu! — app público (mapa, registrar, apoiar, meus registros, turma, saber mais) */
 import {fb, usuario, garanteUsuario, entrarGoogle, sair, msgErro, ehEquipe, dados, $, $$, esc, quando, distancia, STATUS, DEMANDA,
-  ico, carinha, logo, limite, dentro, reduzFoto, novoCodigo, PINO} from './comum.js?v=2';
+  ico, carinha, logo, limite, dentro, reduzFoto, novoCodigo, PINO} from './comum.js?v=3';
 
 const S = {d: null, regs: [], meus: [], campo: null, filtros: {origem: 'tudo', loc: '', cats: new Set(), polo: '', sens: new Set()}, cam: {fundo: 'satelite', rios: true, rodovias: true, ruas: false, nascentes: false, localidades: false, escolas: false}, escolasManual: false, base: null, demandas: {}};
 const centro = [-22.52, -42.72];
@@ -347,7 +347,7 @@ function saiTurma() { S.campo = null; localStorage.removeItem('pm_campo'); mostr
 let R = null;
 const PASSOS = ['foto', 'lugar', 'oque', 'sente'];
 function abreRegistrar() {
-  R = {passo: 0, foto: null, lat: null, lon: null, cat: '', polo: '', sent: '', texto: '', apelido: localStorage.getItem('pm_apelido') || ''};
+  R = {passo: 0, foto: null, lat: null, lon: null, cat: '', polo: '', sent: '', texto: '', apelido: localStorage.getItem('pm_apelido') || (window.AtlasConta && window.AtlasConta.jogador && window.AtlasConta.jogador() ? window.AtlasConta.jogador().apelido : '')};
   $('#reg').hidden = false; document.body.style.overflow = 'hidden';
   passo();
 }
@@ -483,7 +483,8 @@ async function enviar() {
 }
 async function gravar(item) {
   const {fs, db} = await fb();
-  const u = await garanteUsuario();
+  const u = await usuario();
+  if (!u || u.isAnonymous) throw Object.assign(new Error('login'), {code: 'precisa-login'});
   item.reg.uid = u.uid;
   const ref = fs.doc(fs.collection(db, 'pm_registros'));
   const lote = fs.writeBatch(db);
@@ -533,7 +534,7 @@ addEventListener('online', esvaziaFila);
 /* ---------- meus registros ---------- */
 async function mostraMeus() {
   const v = $('#vMeus');
-  v.innerHTML = `<div><h1 class="tela-tit" id="tMeus">Meus registros</h1><p class="tela-sub">O que você enviou deste aparelho e o andamento de cada um.</p><div id="mLista"><p class="vazio">Carregando…</p></div><div id="mConta"></div></div>`;
+  v.innerHTML = `<div><h1 class="tela-tit" id="tMeus">Meus registros</h1><p class="tela-sub">O que você enviou com a sua conta e a situação de cada um.</p><div id="mLista"><p class="vazio">Carregando…</p></div><div id="mConta"></div></div>`;
   const {fs, db} = await fb();
   const u = await usuario();
   const f = fila();
@@ -548,7 +549,7 @@ async function mostraMeus() {
   $$('#mLista [data-id]').forEach(b => b.onclick = () => abreRegistro(b.dataset.id));
   const mt = $('#mTenta'); mt && (mt.onclick = async () => { await esvaziaFila(); mostraMeus(); });
   const mr = $('#mReg'); mr && (mr.onclick = abreRegistrar);
-  $('#mConta').innerHTML = (!u || u.isAnonymous) ? `<div class="caixa"><h3>Acompanhar de outro aparelho</h3><p class="meta">Sem conta, seus registros ficam ligados a este aparelho. Entrando com uma conta Google você vê os seus registros de qualquer lugar. No mapa continua aparecendo só o apelido.</p><button class="bt" type="button" id="mEntra">Entrar com Google</button><p class="erro" id="mErro"></p></div>`
+  $('#mConta').innerHTML = (!u || u.isAnonymous) ? `<div class="caixa"><h3>Entre para ver os seus registros</h3><p class="meta">Os registros ficam ligados à conta do Atlas, a mesma dos jogos. No mapa aparece só o apelido.</p><button class="bt" type="button" id="mEntra">Entrar com Google</button><p class="erro" id="mErro"></p></div>`
     : `<div class="caixa"><p class="meta">Conectado como ${esc(u.email || u.displayName || '')}.</p><button class="bt bt-leve" type="button" id="mSai">Sair</button></div>`;
   const me = $('#mEntra'); me && (me.onclick = async () => { try { await entrarGoogle(); mostraMeus(); } catch (e) { $('#mErro').textContent = msgErro(e); } });
   const ms = $('#mSai'); ms && (ms.onclick = async () => { await sair(); mostraMeus(); });
@@ -695,7 +696,7 @@ async function mostraMais(aba = 'resolve', abrir) {
       <li><b>Refletir.</b> Os registros formam um retrato coletivo do município: o que as pessoas valorizam, o que preocupa, onde os problemas se repetem. Na escola, viram ponto de partida para discutir o território.</li>
       <li><b>Saber quem responde.</b> Para cada assunto, o Participa mostra de quem é a responsabilidade e os canais oficiais, para quem quiser encaminhar por conta própria.</li></ol></div>
       <div class="caixa"><h3>O que o Participa não é</h3><p class="meta">O Participa, Macacu! não é um canal oficial de reclamações nem substitui a Ouvidoria ou os órgãos públicos. Para pedir um serviço ou fazer uma denúncia, use os canais oficiais em <b>Saber mais</b>.</p></div>
-      <div class="caixa"><h3>Regras simples</h3><ul style="margin:0;padding-left:20px"><li>Registre lugares, não pessoas: sem rostos, placas de carro ou acusações.</li><li>Não é preciso criar conta nem dar o nome.</li><li>No mapa aparece só a turma e a escola, ou o apelido que você escolher.</li><li>A soma dos registros é dado aberto, para escolas, pesquisas e para o próprio município.</li><li>Em emergência, não registre aqui: ligue para a Defesa Civil (199), os Bombeiros (193) ou o SAMU (192).</li></ul></div>
+      <div class="caixa"><h3>Regras simples</h3><ul style="margin:0;padding-left:20px"><li>Registre lugares, não pessoas: sem rostos, placas de carro ou acusações.</li><li>Para registrar e apoiar, entre com a conta do Atlas, a mesma dos jogos (tela Quem está jogando?). No tablet da escola, cada estudante escolhe o próprio nome.</li><li>No mapa aparece só a turma e a escola, ou o apelido que você escolher.</li><li>A soma dos registros é dado aberto, para escolas, pesquisas e para o próprio município.</li><li>Em emergência, não registre aqui: ligue para a Defesa Civil (199), os Bombeiros (193) ou o SAMU (192).</li></ul></div>
       <div class="caixa"><h3>Projeto</h3><p class="meta">O Participa, Macacu! é uma iniciativa do Atlas Macacu de participação cidadã e de reflexão sobre o município, a partir da educação territorializada: o território como conteúdo, problema e lugar de ação de estudantes, professores e moradores.</p></div>`;
   }
   if (aba === 'numeros') {

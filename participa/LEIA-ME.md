@@ -9,5 +9,5 @@ Página escondida do menu (como o /programando): atlasmacacu.com.br/participa/
 - `dados/categorias.json` — categorias, responsabilidades e links oficiais (editar aqui).
 - `dados/escolas.json` — escolas de Cachoeiras de Macacu (INEP).
 
-Firebase: ativar o provedor **Anônimo** em Authentication e publicar `firebase/firestore.rules`.
+Firebase: sem login anônimo. Registrar e apoiar exigem a conta Google (a mesma da tela Quem está jogando?, que abre ao entrar na página). Publicar `firebase/firestore.rules`.
 Coleções: pm_registros (+ apoios), pm_fotos, pm_campos, pm_demandas, pm_contatos.

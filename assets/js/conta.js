@@ -161,8 +161,9 @@ const q = s => fundo.querySelector(s);
 
 /* 1. entrar */
 function telaEntrar(erro = '') {
-  tela('Entre para jogar', `
-    <p>Com a conta Google, seus pontos vão para o ranking e o seu progresso fica guardado.</p>
+  const dt = document.documentElement.dataset;   // páginas que não são jogos podem trocar o título e o texto
+  tela(dt.contaTitulo || 'Entre para jogar', `
+    <p>${esc(dt.contaTexto || 'Com a conta Google, seus pontos vão para o ranking e o seu progresso fica guardado.')}</p>
     <p class="ac-nota"><b>Aparelho usado por várias pessoas?</b> Entre com a conta dele uma vez. Na próxima tela, cada pessoa escolhe o próprio nome.</p>
     <button class="ac-bt" id="acEntrar" type="button">Entrar com Google</button>
     <p class="ac-erro">${esc(erro)}</p>

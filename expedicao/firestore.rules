@@ -438,7 +438,8 @@ service cloud.firestore {
       allow delete: if aprovador();
     }
     // ===== Participa, Macacu! =====
-    function pmLogado() { return request.auth != null; }
+    // só conta Google (sem login anônimo), a mesma da tela Quem está jogando?
+    function pmLogado() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function pmConta() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function pmProf(campo) { return campo != null && request.auth != null && exists(/databases/$(database)/documents/pm_campos/$(campo)) && get(/databases/$(database)/documents/pm_campos/$(campo)).data.uid == request.auth.uid; }
     function pmNovoOk(d) {
