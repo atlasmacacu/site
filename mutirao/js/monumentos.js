@@ -2,7 +2,7 @@
 // Os patrimônios do banco do Atlas Macacu (aba Patrimônios do site) que são construções ganham uma versão
 // em blocos no lugar certo (coordenadas do banco). São versões inspiradas, não plantas fiéis.
 // Patrimônios naturais (cachoeiras, árvores notáveis, grutas) também ganham destaque no terreno.
-import { alturaSuave, hash, rioVetor, rodoviaEm, pontoRodovia, tirarCasasEm, casaEm, classe } from "./mapa.js";
+import { alturaSuave, hash, rioVetor, rodoviaEm, pontoRodovia, tirarCasasEm, casaEm, classe, addTrilha, ROD } from "./mapa.js";
 import { ID } from "./blocos.js";
 
 export const ESTR = [];
@@ -20,7 +20,7 @@ const TIPOS = [
   [/^pico |mirante/i, "marco"], [/lagoa/i, "lagoa"], [/motocross/i, "pista"],
 ];
 const TAM = { ruina: [6, 8, 18], matriz: [9, 12, 15], igreja: [5, 9, 13], capela: [4, 5, 8], casarao: [8, 6, 13], estacao: [16, 6, 7], aqueduto: [12, 4, 10], represa: [9, 9, 6], terrasanta: [9, 8, 9],
-  portal: [8, 3, 10], exposicoes: [9, 7, 10], engenho: [9, 6, 7], predio: [6, 5, 9], postinho: [4, 4, 6], cachoeira: [4, 7, 12], jequitiba: [7, 7, 22], sapucaieira: [5, 5, 15], templo: [5, 5, 7], tenda: [6, 7, 8], trindade: [7, 8, 16], sede: [6, 6, 7],
+  portal: [8, 3, 10], exposicoes: [9, 7, 10], engenho: [9, 6, 7], predio: [6, 5, 9], postinho: [4, 4, 6], cachoeira: [7, 10, 20], jequitiba: [7, 7, 22], sapucaieira: [5, 5, 15], templo: [5, 5, 7], tenda: [6, 7, 8], trindade: [7, 8, 16], sede: [6, 6, 7],
   gruta: [5, 5, 7], rampa: [3, 6, 4], praca: [8, 8, 6], balneario: [7, 7, 5], poco: [5, 5, 4], pedra: [8, 8, 17], marco: [3, 3, 7], lagoa: [9, 7, 3], pista: [11, 7, 3] };
 export function carregarMonumentos(pats) {
   ESTR.length = 0; IDX.clear(); LETREIROS.length = 0;
@@ -77,6 +77,28 @@ export const alturaEstrutura = e => baseDe(e) + e.h + 2;
 const CLAR = new Map();
 export function addClareira(x, z, r) { for (let a = Math.floor((x - r) / 32); a <= Math.floor((x + r) / 32); a++) for (let b = Math.floor((z - r) / 32); b <= Math.floor((z + r) / 32); b++) { const k = a + "," + b; if (!CLAR.has(k)) CLAR.set(k, []); CLAR.get(k).push([x, z, r * r]); } }
 export function clareiraEm(x, z) { for (const [cx, cz, r2] of CLAR.get(Math.floor(x / 32) + "," + Math.floor(z / 32)) || []) if ((x - cx) ** 2 + (z - cz) ** 2 <= r2) return true; return false; }
+// mata mais rala em volta do centro das localidades rurais: no mapa de uso da terra, muitas aparecem cobertas de
+// mata, mas ali há casas, pastos e roças. Fator de 0,15 no centro a 1 na borda do raio.
+const RALO = new Map();
+export function addRalo(x, z, r) { for (let a = Math.floor((x - r) / 64); a <= Math.floor((x + r) / 64); a++) for (let b = Math.floor((z - r) / 64); b <= Math.floor((z + r) / 64); b++) { const k = a + "," + b; if (!RALO.has(k)) RALO.set(k, []); RALO.get(k).push([x, z, r]); } }
+export function raloEm(x, z) { let f = 1; for (const [cx, cz, r] of RALO.get(Math.floor(x / 64) + "," + Math.floor(z / 64)) || []) { const d = Math.hypot(x - cx, z - cz) / r; if (d < 1) f = Math.min(f, 0.15 + 0.85 * d * d); } return f; }
+// trilhas até os patrimônios naturais (cachoeiras, poços, pedras, picos, grutas, árvores notáveis) que ficam longe
+// das estradas: um caminho de terra a partir da via mais perto, com uma placa de madeira na entrada
+export const PLACAS_TRILHA = [];
+const NATURAIS = ["cachoeira", "poco", "balneario", "gruta", "pedra", "marco", "lagoa", "jequitiba", "sapucaieira", "rampa"];
+export function montarTrilhas() {
+  PLACAS_TRILHA.length = 0;
+  for (const e of ESTR) { if (!NATURAIS.includes(e.tipo)) continue;
+    let q = null, bd = 1e9;
+    for (const r of ROD.lista) { if (r.n === "trilha") continue; for (let i = 0; i < r.p.length; i += 2) { const d = Math.hypot(r.p[i][0] - e.x, r.p[i][1] - e.z); if (d < bd) { bd = d; q = { x: r.p[i][0], z: r.p[i][1] }; } } }
+    const raio = Math.max(e.rx, e.rz) + 2; if (!q || bd < raio + 6 || bd > 140) continue;
+    const ux = (e.x - q.x) / bd, uz = (e.z - q.z) / bd, L = bd - raio, pts = [];
+    let livre = true; for (let t = 0; t <= L; t += 2) { const x = q.x + ux * t, z = q.z + uz * t; if (casaEm(x, z, 1) || (t > 4 && monumentoEm(x, z, 0) && monumentoEm(x, z, 0) !== e)) { livre = false; break; } pts.push([x, z]); }
+    if (livre && pts.length >= 2) addTrilha("Trilha para " + e.nome, pts);
+    const nome = e.nome.length > 26 ? e.nome.slice(0, 25) + "…" : e.nome, m = Math.round(bd * 8 / 10) * 10;
+    PLACAS_TRILHA.push({ x: q.x + ux * 3 - uz * 2.6, z: q.z + uz * 3 + ux * 2.6, ang: Math.atan2(uz, ux), texto: nome, sub: livre ? `trilha · ${m} m` : `a ${m} m daqui` });
+  }
+}
 // ponto de chão livre mais perto (fora de casas, patrimônios construídos, rio e pista), para placas, pontos de
 // ônibus, totens e moradores: antes eles ficavam no telhado das casas, porque o chão é o bloco sólido mais alto
 const LIVRE = new Map();
@@ -294,12 +316,21 @@ const CONSTR = {
     for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-2, -1]]) for (let y = B + 1; y <= B + 3; y++) put(X + a, y, Z + b, ID.tronco_musgo);
     arvoreGrande(put, X, B + 1, Z, 17, 7, ID.folhas, ID.tronco_musgo, 2); },
   sapucaieira: (put, X, B, Z) => arvoreGrande(put, X, B + 1, Z, 9, 5, ID.folhas_sapucaia, ID.tronco, 1),
-  cachoeira: (put, X, B, Z) => {
-    for (let s = 0; s < 3; s++) { const y = B + 6 - s * 3, z = Z - 4 + s * 3;
-      for (let x = X - 4; x <= X + 4; x++) { for (let yy = B - 2; yy <= y; yy++) put(x, yy, z, Math.abs(x - X) <= 1 && yy >= y - 2 ? ID.agua : (hash(x, yy) < 0.5 ? ID.granito : ID.musgo));
-        for (let zz = z - 3; zz < z; zz++) for (let yy = B - 2; yy <= y; yy++) put(x, yy, zz, Math.abs(x - X) <= 1 && yy === y ? ID.agua : (hash(x + zz, yy) < 0.5 ? ID.granito : ID.musgo)); } }
-    for (let x = X - 3; x <= X + 3; x++) for (let z = Z + 3; z <= Z + 6; z++) { put(x, B - 1, z, ID.areia); put(x, B, z, ID.agua); }
-    for (const [a, b] of [[-4, 4], [4, 5], [-3, 7], [3, 7]]) put(X + a, B + 1, Z + b, ID.musgo); },
+  cachoeira: (put, X, B, Z, e) => {
+    // queda d'água num paredão de granito com musgo (altura de 10 a 16 blocos, conforme o nome), poço na base com
+    // areia, pedras redondas em volta e a água descendo em véu de 3 blocos de largura
+    const H = 10 + Math.floor(hash(e.x, e.z) * 7), W = 6;
+    for (let dx = -W - 1; dx <= W + 1; dx++) for (let dz = -10; dz <= -3; dz++) {
+      const borda = Math.abs(dx) > W - 2 ? (Math.abs(dx) - (W - 2)) * 2 : 0, alto = H - borda - Math.max(0, -dz - 7) * 0 + Math.round(hash(dx, dz) * 1.5);
+      for (let y = B - 2; y <= B + alto; y++) put(X + dx, y, Z + dz, hash(dx * 7 + y, dz) < 0.35 ? ID.musgo : ID.granito);
+    }
+    // o véu: água na face do paredão, do alto até o poço
+    for (let dx = -1; dx <= 1; dx++) { for (let y = B; y <= B + H; y++) { put(X + dx, y, Z - 3, ID.agua); put(X + dx, y, Z - 4, ID.agua); } put(X + dx, B + H + 1, Z - 5, ID.agua); }
+    // poço na base
+    for (let dx = -5; dx <= 5; dx++) for (let dz = -2; dz <= 7; dz++) { const d = Math.hypot(dx / 5, (dz - 2.5) / 4.5) + (hash(dx, dz) - 0.5) * 0.12;
+      if (d <= 1) { put(X + dx, B - 2, Z + dz, ID.areia); for (let y = B - 1; y <= B; y++) put(X + dx, y, Z + dz, ID.agua); for (let y = B + 1; y <= B + 4; y++) put(X + dx, y, Z + dz, 0); }
+      else if (d <= 1.25 && hash(dx * 3, dz * 5) < 0.5) put(X + dx, B + 1, Z + dz, hash(dz, dx) < 0.4 ? ID.musgo : ID.granito); }
+    for (const [a, b] of [[-6, 6], [5, 7], [-4, 9], [3, 9]]) put(X + a, B + 1, Z + b, ID.musgo); },
   gruta: (put, X, B, Z) => { for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) for (let dy = 0; dy <= 6; dy++) { const d = dx * dx + dz * dz + dy * dy * 1.3; if (d <= 30) put(X + dx, B + dy, Z + dz, hash(dx, dz + dy) < 0.3 ? ID.musgo : ID.pedra_nat); }
     for (let z = Z; z <= Z + 6; z++) for (let y = B + 1; y <= B + 3; y++) for (let x = X - 1; x <= X + 1; x++) put(x, y, z, 0); },
   // poço de rio: água funda e clara, cercada de pedras redondas

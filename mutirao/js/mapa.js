@@ -284,7 +284,7 @@ function addRodovia(nome, nomePop, pav, hw, pts, rod = false) {
   r.p.push(pts[pts.length - 1]);
   let h = r.p.map(([x, z]) => hSuave(x, z));
   if (rod) for (let pass = 0; pass < 3; pass++) h = h.map((_, i) => { let sm = 0, c = 0; for (let j = Math.max(0, i - 8); j <= Math.min(h.length - 1, i + 8); j++) { sm += h[j]; c++; } return sm / c; });
-  const rampa = rod ? 0.66 : 0.8;   // rua e estrada de terra podem ser um pouco mais íngremes que a rodovia
+  const rampa = rod ? 0.45 : nome === "trilha" ? 1.2 : 0.8;   // rodovia mais suave (degraus mais longos); trilha pode ser íngreme
   for (let i = 1; i < h.length; i++) h[i] = Math.max(Math.min(h[i], h[i - 1] + rampa), h[i - 1] - rampa);   // 2 unidades por ponto: até 1 bloco a cada 3
   for (let i = h.length - 2; i >= 0; i--) h[i] = Math.max(Math.min(h[i], h[i + 1] + rampa), h[i + 1] - rampa);
   r.h = h; const id = ROD.lista.push(r) - 1;
@@ -299,6 +299,9 @@ export function pontoRodovia(x, z, nome, raio = 1e9) {
   for (const r of ROD.lista) { if (nome && r.n !== nome) continue; for (let i = 0; i < r.p.length; i++) { const d = Math.hypot(r.p[i][0] - x, r.p[i][1] - z); if (d < raio && (!best || d < best.d)) best = { x: r.p[i][0], z: r.p[i][1], d, r, i }; } }
   return best;
 }
+// trilha de terra (patrimônios naturais longe das estradas): entra na malha de vias, então vira chão de terra batida,
+// aparece no GPS e no mapa. Chamada depois de montarRodovias, antes de o mundo começar a ser montado.
+export function addTrilha(nome, pts) { const r = addRodovia("trilha", nome, 0, 1.1, pts); rodCache.clear(); return r; }
 export function montarRodovias() {
   ROD.lista.length = 0; ROD.buckets.clear();
   for (const r of RODOVIAS) addRodovia(r.n, r.nome, r.pav, r.pav ? 3.6 : 2.6, r.p.map(([x, y]) => [x * S, y * S]), true);

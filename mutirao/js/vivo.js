@@ -10,7 +10,7 @@ import { G, $, esc, aviso, fala, som, dar, tirar, tem, mundoSet, indicesBacia, s
 import { BICHOS_MOD, ESFERA_MOD, lontrilhaVoxel, animarBicho, animarPersonagem } from "./modelos.js";
 import { ferir, fotografouPerigo } from "./desafios.js";
 import { cumprir } from "./missoes.js";
-import { LETREIROS, lugarLivre } from "./monumentos.js";
+import { LETREIROS, PLACAS_TRILHA, lugarLivre } from "./monumentos.js";
 import { registrar } from "./album.js";
 
 const SOL = new URLSearchParams(location.search).has("sol"); // só para fotos e testes
@@ -118,7 +118,7 @@ function modeloFeira(horto) {
   g.traverse(o => o.castShadow = true); return g;
 }
 function atualizarMarcas() {
-  atualizarLetreiros();
+  atualizarLetreiros(); atualizarPlacasTrilha();
   const px = G.eu.x, pz = G.eu.z, R2 = 160 * 160, ativos = new Set();
   const usar = (id, X, Z, fab) => { if ((X - px) ** 2 + (Z - pz) ** 2 > R2) return; ativos.add(id); if (!marcas.has(id)) { const o = fab(); o.position.set(X, chao(X, Z) - 0.05, Z); o.rotation.y = hash(X | 0, Z | 0) * 6.28; R.cena.add(o); marcas.set(id, o); } };
   PLACAS.forEach((p, i) => { if (!p.livre && (p.X - px) ** 2 + (p.Z - pz) ** 2 < R2) { [p.X, p.Z] = lugarLivre(p.X, p.Z); p.livre = true; } usar("pl" + i, p.X, p.Z, modeloPlaca); });
@@ -135,6 +135,26 @@ function texLetreiro(txt) {
   while (x.measureText(txt).width > 980 && f > 20) { f -= 2; x.font = `900 ${f}px Montserrat, Nunito, sans-serif`; }
   x.shadowColor = "#bcd4ff"; x.shadowBlur = 12; x.fillText(txt, 512, 53);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function texTrilha(txt, sub) {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 200; const x = c.getContext("2d");
+  x.fillStyle = "#7a4f28"; x.fillRect(0, 0, 512, 200); x.fillStyle = "#93633a"; for (let i = 0; i < 5; i++) x.fillRect(0, i * 40 + 18, 512, 3);
+  x.strokeStyle = "#4a2f16"; x.lineWidth = 10; x.strokeRect(5, 5, 502, 190);
+  x.fillStyle = "#fff6dc"; x.textAlign = "center"; let f = 46; x.font = `900 ${f}px Montserrat, Nunito, sans-serif`;
+  while (x.measureText(txt).width > 470 && f > 20) { f -= 2; x.font = `900 ${f}px Montserrat, Nunito, sans-serif`; }
+  x.fillText(txt, 256, 92); x.font = "700 32px Nunito, sans-serif"; x.fillStyle = "#ffd88a"; x.fillText("↑ " + sub, 256, 152);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const placasTr = new Map();
+function atualizarPlacasTrilha() {
+  const px = G.eu.x, pz = G.eu.z;
+  PLACAS_TRILHA.forEach((l, i) => { const perto = (l.x - px) ** 2 + (l.z - pz) ** 2 < 120 * 120;
+    if (perto && !placasTr.has(i)) { const g = new THREE.Group(), mad = new THREE.MeshLambertMaterial({ color: 0x5e3c1e }), tx = new THREE.MeshLambertMaterial({ map: texTrilha(l.texto, l.sub) });
+      for (const s of [-0.9, 0.9]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.3, 0.16), mad); p.position.set(s, 1.15, -0.14); g.add(p); }   // postes atrás da tábua (não cobrem o texto)
+      const b = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.9, 0.1), [mad, mad, mad, mad, tx, tx]); b.position.y = 1.85; g.add(b);
+      g.position.set(l.x, chao(l.x, l.z), l.z); g.rotation.y = Math.atan2(-Math.cos(l.ang), -Math.sin(l.ang)); g.traverse(o => o.castShadow = true); R.cena.add(g); placasTr.set(i, g); }
+    else if (perto && placasTr.has(i)) placasTr.get(i).position.y = chao(l.x, l.z);
+    else if (!perto && placasTr.has(i)) { const g = placasTr.get(i); R.cena.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); placasTr.delete(i); } });
 }
 function atualizarLetreiros() {
   const px = G.eu.x, pz = G.eu.z;

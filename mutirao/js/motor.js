@@ -5,7 +5,7 @@ import * as THREE from "../../expedicao/mapa/three.module.min.js";
 import { M, S, K, MUNDO, classe, densidade, alturaNat, alturaSuave, rodoviaEm, casasPerto, casaEm, carregarTile, tileDe, geo, solo, altitude, alagavel, hash, dentro } from "./mapa.js";
 import { BLOCOS, ID, NOME_ID, FACE_UV, OPACO, SOLIDO, CORES_PAREDE, atlasTextura, uvTile } from "./blocos.js";
 import { ITENS, PLANTAS } from "./itens.js";
-import { estruturasPerto, construirEstrutura, alturaEstrutura, monumentoEm, clareiraEm } from "./monumentos.js";
+import { estruturasPerto, construirEstrutura, alturaEstrutura, monumentoEm, clareiraEm, raloEm } from "./monumentos.js";
 export { THREE };
 
 export const CH = 16;
@@ -70,6 +70,7 @@ function arvoreEm(i, j) {
   else if (c === 4) p = 0.035; else if (c === 10) p = d / 15 * 0.3; else if (c === 11) p = 0.05; else if (c === 3) p = 0.006;
   const quintal = (c === 2 || c === 3 || c === 4) && casaEm(x, z, 7);
   if (quintal) p = Math.max(p, 0.09);
+  if (!talhao && c !== 9) p *= raloEm(x, z);   // mata mais rala no centro das localidades rurais
   if (r >= p) return null;
   if (casaEm(x, z, 2) || monumentoEm(x, z, 5) || clareiraEm(x, z)) return null;   // clareira em volta dos patrimônios: as copas não cobrem a construção
   { const rv = rodoviaEm(x, z); if (rv && rv.d < rv.r.hw + 3) return null; }   // nada de árvore na pista nem no acostamento
