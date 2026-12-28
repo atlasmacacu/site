@@ -86,5 +86,13 @@
     "tags": "Construir e explorar · missões · online com a turma",
     "cor": "lima",
     "imagem": "assets/jogos/mutirao.webp"
+  },
+  {
+    "titulo": "Brincando e Aprendendo em Macacu",
+    "url": "brincando/",
+    "descricao": "Jogos para a Educação Infantil e os Anos Iniciais com a Lontrilha e as esferas: feira da roça, sons da mata e das pessoas, o tempo de hoje, memória dos bichos, onde mora, reciclagem, plantio, quebra-cabeça, pintar e desenhar os patrimônios. Com figurinhas, folhas para imprimir e guia do professor.",
+    "tags": "Educação Infantil · Anos Iniciais · BNCC",
+    "cor": "laranja",
+    "imagem": "assets/jogos/brincando.webp"
   }
 ]

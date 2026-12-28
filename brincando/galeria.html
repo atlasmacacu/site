@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galeria do Desenha Macacu | Atlas Macacu</title>
+<meta name="claude:search" content="Jogo infantil do Atlas Macacu, com narração, botões grandes e personagens fofos: Galeria do Desenha Macacu | Atlas Macacu. Parte da coleção Brincando e Aprendendo em Macacu para crianças de 3 a 5 anos.">
+<meta name="description" content="Desenhos de Cachoeiras de Macacu feitos por crianças no jogo Desenha Macacu, do Atlas Macacu.">
+<link rel="stylesheet" href="css/brincando.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+  .gal{max-width:1150px;margin:0 auto;padding:24px 16px 80px}
+  .gal header{text-align:center;margin-bottom:20px}
+  .gal .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+  .gal figure{margin:0;background:#fff;border-radius:22px;box-shadow:var(--sombra);overflow:hidden;cursor:zoom-in}
+  .gal figure img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#f4efe6;display:block}
+  .gal figcaption{padding:10px 14px 14px;font-size:17px}
+  .gal figcaption small{display:block;color:var(--suave);font-size:14px}
+  .gal .vazio{text-align:center;color:var(--suave);font-size:19px}
+  .zoom{position:fixed;inset:0;background:rgba(43,33,24,.85);display:grid;place-items:center;z-index:90;padding:16px}
+  .zoom img{max-width:100%;max-height:90vh;border-radius:16px;background:#fff}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../assets/app/jogos/brincando-favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/jogos/brincando-apple.png">
+</head>
+<body>
+<main class="gal">
+  <header>
+    <div class="marca"><a href="./">Brincando e Aprendendo em Macacu</a> · Atlas Macacu</div>
+    <h1 class="logo-b" style="font-size:clamp(34px,6vw,58px)">Galeria do <em>Desenha Macacu</em></h1>
+    <p>Desenhos de Cachoeiras de Macacu feitos pelas crianças. <a href="desenha.html">Faça o seu!</a></p>
+  </header>
+  <div class="grade" id="grade"><p class="vazio">Carregando os desenhos...</p></div>
+</main>
+<script type="module">
+import { indice, desenho } from "./js/galeria-fb.js?v=1";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const g = document.getElementById("grade");
+try {
+  const ix = await indice();
+  const l = Object.entries(ix).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.t || 0) - (a.t || 0));
+  if (!l.length) g.innerHTML = '<p class="vazio">Ainda não tem desenhos na galeria. Que tal ser o primeiro?</p>';
+  else {
+    g.innerHTML = l.map(d => `<figure data-id="${esc(d.id)}"><img alt="Desenho de ${esc(d.nome)}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><figcaption><b>${esc(d.nome)}</b>${d.escola ? `<small>${esc(d.escola)}</small>` : ""}${d.tema ? `<small>${esc(d.tema)}</small>` : ""}</figcaption></figure>`).join("");
+    // carrega as imagens aos poucos, conforme aparecem na tela
+    const io = new IntersectionObserver(es => es.forEach(async e => { if (!e.isIntersecting) return; io.unobserve(e.target); const d = await desenho(e.target.dataset.id).catch(() => null); if (d && /^data:image\/(jpeg|png);base64,/.test(d.img)) e.target.querySelector("img").src = d.img; }), { rootMargin: "300px" });
+    g.querySelectorAll("figure").forEach(f => io.observe(f));
+    g.onclick = e => { const f = e.target.closest("figure"); if (!f) return; const src = f.querySelector("img").src; const z = document.createElement("div"); z.className = "zoom"; z.innerHTML = `<img alt="">`; z.querySelector("img").src = src; z.onclick = () => z.remove(); document.body.append(z); };
+  }
+} catch (e) { g.innerHTML = '<p class="vazio">Não foi possível abrir a galeria agora. Tente de novo mais tarde.</p>'; }
+</script>
+</body>
+</html>

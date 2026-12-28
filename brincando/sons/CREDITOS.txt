@@ -1,0 +1,257 @@
+Sons e fotos do Brincando e Aprendendo em Macacu
+
+BICHOS: fotos de observadores do iNaturalist (CC0 ou CC BY). Sons: gravações do xeno-canto, do Animal Sound Archive
+(Museum für Naturkunde Berlin) e do iNaturalist, com licenças CC0, CC BY, CC BY-SA, CC BY-NC ou CC BY-NC-SA (uso educativo,
+sem fins comerciais, com crédito). Cada gravação foi conferida por classificadores automáticos de sons (BirdNET, para as aves;
+YAMNet, para os bichos domésticos, sapos e insetos) e revisada pela equipe do Atlas. Os recortes têm até 7 s, com redução de
+ruído de fundo e volume normalizado. Os bichos silvestres têm registros em Cachoeiras de Macacu (iNaturalist/GBIF).
+
+Cachorro (cachorro) · Canis familiaris
+   som: (c) Roman A. Lagazyuk (Роман А. Лагазюк), alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/190267237
+   foto: (c) Michelle W. （鍾偉瑋）, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/147356693
+Gato (gato) · Felis catus
+   som: Serge M. Appolonov (CC BY-NC), iNaturalist · https://www.inaturalist.org/observations/18709890
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/9267017
+Galinha (galinha) · Gallus gallus
+   som: Aku Kalliomäki (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC1153675
+   foto: (c) Sebastian Doak, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/57984002
+Pato (pato) · Anas platyrhynchos
+   som: (c) E. A., alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/143790162
+   foto: (c) Jon Sullivan, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/123196395
+Ganso (ganso) · Anser anser
+   som: zt90789 (CC BY-NC), iNaturalist research-grade observations · https://www.inaturalist.org/observations/394064901
+   foto: (c) Lucas Batinga, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/366127290
+Peru (peru) · Meleagris gallopavo
+   som: Francesco Sottile (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC702183
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/36884164
+Galinha-d'angola (galinha-dangola) · Numida meleagris
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/99774940
+   foto: (c) Felipe Augusto, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/209907527
+Porco (porco) · Sus scrofa
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Sus_scrofa_V_2123_32_2&autologin=true
+   foto: (c) Vincent Mia Edie Verheyen, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/311795899
+Vaca (boi) · Bos taurus
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Bos_taurus_f_taurus_V_2078_15_1&autologin=true
+   foto: (c) Ricard Busquets Reverte, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/153181257
+Cavalo (cavalo) · Equus caballus
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Equus_caballus_S_1375_5_2&autologin=true
+   foto: (c) Nelson Balcar, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/148694624
+Burro (burro) · Equus asinus
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Equus_asinus_f_asinus_S_1285_3_1&autologin=true
+   foto: (c) Lauu, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/164116269
+Cabra (cabra) · Capra hircus
+   som: (c) Sandy Wolkenberg, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/162042912
+   foto: (c) Donsky, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/379343770
+Ovelha (ovelha) · Ovis aries
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Ovis_aries_f_domestica_S_701_2_1&autologin=true
+   foto: (c) Gabriel Brachetti, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/262463934
+Pombo (pombo) · Columba livia
+   som: Ricardo José Mitidieri (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC689835
+   foto: (c) Nick Chirico, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/190759810
+Coelho (coelho) · Oryctolagus cuniculus
+   foto: (c) zebedeugalinha, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/253925693
+Sagui (sagui) · Callithrix
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Callithrix_jacchus_V_1937_13_1&autologin=true
+Mico-leão-dourado (mico-leao) · Leontopithecus rosalia
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Leontopithecus_rosalia_V_1770_7_1&autologin=true
+Macaco-prego (macaco-prego) · Sapajus nigritus
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Cebus_apella_S_1423_11_1&autologin=true
+Bugio (bugio) · Alouatta guariba
+Muriqui (muriqui) · Brachyteles arachnoides
+   som: (c) João Vitor Oliveira de Souza, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/127940964
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/220516105
+Capivara (capivara) · Hydrochoerus hydrochaeris
+   som: Gustavo Gonsioroski (CC BY-NC), iNaturalist research-grade observations · https://www.inaturalist.org/observations/197392277
+   foto: (ver mutirao/img/bichos/CREDITOS.txt)
+Anta (anta) · Tapirus terrestris
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Tapirus_terrestris_V_1760_19_2&autologin=true
+   foto: (ver mutirao/img/bichos/CREDITOS.txt)
+Preguiça (preguica) · Bradypus variegatus
+   som: Cameron Eckert (CC BY-NC), iNaturalist research-grade observations · https://www.inaturalist.org/observations/41804679
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/63474237
+Gambá (gamba) · Didelphis aurita
+   foto: (c) Diogo Luiz, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/138054279
+Caxinguelê (caxingue) · Guerlinguetus brasiliensis
+   foto: (c) Lucas Mantelo Cruz, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/311162819
+Ouriço-cacheiro (ourico) · Coendou spinosus
+   foto: (c) B. Phalan, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/5547309
+Tatu (tatu) · Dasypus novemcinctus
+   foto: (c) Bruno Henrique Aranda, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/306511056
+Tamanduá-mirim (tamandua) · Tamandua tetradactyla
+   foto: (c) Benjamin Hidalgo, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/388355642
+Onça-parda (onca) · Puma concolor
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Puma_concolor_V_2129_7_2&autologin=true
+   foto: (ver mutirao/img/bichos/CREDITOS.txt)
+Cachorro-do-mato (cachorro-do-mato) · Cerdocyon thous
+   foto: (c) Fábio Olmos, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/220571289
+Cutia (cutia) · Dasyprocta leporina
+   foto: (c) yongestation, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/372300558
+Morcego (morcego) · Artibeus lituratus
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/277016400
+Lontra (lontra) · Lontra longicaudis
+   foto: (ver mutirao/img/bichos/CREDITOS.txt)
+Bem-te-vi (bem-te-vi) · Pitangus sulphuratus
+   som: Cid Espínola (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC1096234
+Sabiá (sabia) · Turdus rufiventris
+Saíra-sete-cores (saira) · Tangara seledon
+Tiê-sangue (tie-sangue) · Ramphocelus bresilia
+   som: Fernando Igor de Godoy (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC422571
+Tucano (tucano) · Ramphastos vitellinus
+   som: Mateus Gonçalves Santos (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC1177287
+Beija-flor (beija-flor) · Thalurania glaucopis
+   som: Dante Buzzetti (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC534160
+   foto: (c) Laura Gaudette, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/412097170
+Araponga (araponga) · Procnias nudicollis
+Maritaca (maritaca) · Pionus maximiliani
+   som: Caio Brito (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC556506
+Jacu (jacu) · Penelope obscura
+Quero-quero (quero-quero) · Vanellus chilensis
+   som: JAYRSON ARAUJO DE OLIVEIRA (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC709833
+João-de-barro (joao-de-barro) · Furnarius rufus
+   som: Bobby Wilcox (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC834080
+Gavião (gaviao) · Rupornis magnirostris
+   som: JAYRSON ARAUJO DE OLIVEIRA (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC974195
+Anu-branco (anu-branco) · Guira guira
+   som: JAYRSON ARAUJO DE OLIVEIRA (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC626310
+Anu-preto (anu-preto) · Crotophaga ani
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/77064420
+   foto: (c) Jan Ebr &amp; Ivana Ebrová, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/197086970
+Urutau (urutau) · Nyctibius griseus
+Sanhaço (sanhaco) · Thraupis sayaca
+   som: Melissa Alves (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC935962
+Pica-pau (pica-pau) · Dryocopus lineatus
+   som: Jerome Fischer (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC596614
+Seriema (seriema) · Cariama cristata
+Gralha (gralha) · Cyanocorax cristatellus
+Corujinha-do-mato (coruja) · Megascops choliba
+Coruja-buraqueira (coruja-buraqueira) · Athene cunicularia
+   som: JAYRSON ARAUJO DE OLIVEIRA (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC725277
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/65275093
+Carcará (carcara) · Caracara plancus
+   som: Guilherme Melo (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC854908
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/65415183
+Urubu (urubu) · Coragyps atratus
+   foto: (c) Wendy McCrady, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/157630322
+Lavadeira (lavadeira) · Fluvicola nengeta
+   som: Dante Buzzetti (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC580171
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/40362659
+Canário-da-terra (canario) · Sicalis flaveola
+   som: Ricardo José Mitidieri (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC782932
+   foto: (c) Esteban Poveda, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/68381643
+Rolinha (rolinha) · Columbina talpacoti
+   som: Bernard BOUSQUET (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC491662
+   foto: (c) Diogo Luiz, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/34006714
+Araçari (aracari) · Pteroglossus aracari
+   som: GABRIEL LEITE (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC151938
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/132884749
+Tangará (tangara) · Chiroxiphia caudata
+   som: rudy gelis (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC912150
+   foto: (c) Lindolfo Souto, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/214686195
+Periquitão (periquito) · Psittacara leucophthalmus
+   som: Marcelo J Feliti (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC999790
+   foto: (c) Davidson Moreira, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/210086162
+Jacutinga (jacutinga) · Aburria jacutinga
+   som: Eduardo Patrial (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC268229
+   foto: (ver mutirao/img/bichos/CREDITOS.txt)
+Garça-branca (garca) · Ardea alba
+   som: Ricardo José Mitidieri (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC598700
+   foto: (ver mutirao/img/bichos/CREDITOS.txt)
+Garça-vaqueira (garca-vaqueira) · Bubulcus ibis
+   som: Jerome Fischer (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC274826
+   foto: (c) Rodrigo Paiva Lázaro, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/139270305
+Socó-boi (soco-boi) · Tigrisoma lineatum
+   som: Rodrigo Dela Rosa (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC593187
+   foto: (c) Donald Davesne, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/330775455
+Jaçanã (jacana) · Jacana jacana
+   som: JAYRSON ARAUJO DE OLIVEIRA (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC443388
+   foto: (c) Donald Davesne, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/351096968
+Galinha-d'água (galinha-dagua) · Gallinula galeata
+   som: domínio público (CC0) · https://www.inaturalist.org/observations/37747268
+   foto: (c) Davidson Moreira, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/234212159
+Martim-pescador (martim-pescador) · Megaceryle torquata
+   som: João Vitor Oliveira de Souza (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC744403
+   foto: (c) Jan Ebr &amp; Ivana Ebrová, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/197086976
+Pato-do-mato (pato-do-mato) · Cairina moschata
+   som: JAYRSON ARAUJO DE OLIVEIRA (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC619235
+   foto: (c) Helio Lourencini, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/68684725
+Biguá (bigua) · Nannopterum brasilianum
+   som: Ricardo José Mitidieri (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC597979
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/65204082
+Sapo-cururu (sapo-cururu) · Rhinella icterica
+   som: Cid Espínola (CC BY-NC-SA), GBIF · https://data.biodiversitydata.nl/xeno-canto/observation/XC1048315
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/162036815
+Sapo-ferreiro (sapo-ferreiro) · Boana faber
+Pererequinha (pererequinha) · Dendropsophus elegans
+Rã-manteiga (ra-manteiga) · Leptodactylus latrans
+   som: Franco Vushurovich (CC BY-NC-SA), GBIF · https://data.biodiversitydata.nl/xeno-canto/observation/XC927035
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/65416153
+Jacaré-do-papo-amarelo (jacare) · Caiman latirostris
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/65811831
+Cágado (cagado) · Hydromedusa tectifera
+   foto: (c) Alessandher Piva, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/105609229
+Cigarra (cigarra) · Cicadidae
+   som: José Gabriel Sodré (CC BY-NC), iNaturalist research-grade observations · https://www.inaturalist.org/observations/402292495
+Grilo (grilo) · Gryllidae
+Abelha jataí (abelha) · Tetragonisca angustula
+   foto: (c) Gabriel O. Keller, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/312783963
+Borboleta-88 (borboleta) · Diaethria clymena
+   foto: (c) yongestation, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/372064524
+Borboleta-azul (borboleta-azul) · Morpho helenor
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/98308358
+Libélula (libelula) · Erythemis vesiculosa
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/197550107
+Joaninha (joaninha) · Cycloneda sanguinea
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/146651799
+Teiú (teiu) · Salvator merianae
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/65113247
+Lagartixa (lagartixa) · Hemidactylus mabouia
+   foto: (c) Inacio Oliveira, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/416026564
+Jiboia (jiboia) · Boa constrictor
+   foto: (c) Patrick Delhalt, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/311559357
+Tiriba (tiriba) · Pyrrhura frontalis
+   som: William Zaca (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC127180
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/64219730
+Surucuá (surucua) · Trogon surrucura
+   som: Rodrigo Dela Rosa (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC1158234
+   foto: (c) Rodrigo Paiva Lázaro, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/185806876
+Juruva (juruva) · Baryphthengus ruficapillus
+   som: Marcelo Jordani Feliti (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC452480
+   foto: (c) Lindolfo Souto, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/213864496
+Araçari-poca (aracari-poca) · Selenidera maculirostris
+   som: Marcelo J Feliti (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC482969
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/179561884
+Juriti (juriti) · Leptotila verreauxi
+   som: Ricardo Gagliardi (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC837316
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/314893658
+Macuco (macuco) · Tinamus solitarius
+   som: Daniel Hinckley (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC795926
+   foto: (c) Marcelo Schmidt Roberti, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/250359058
+Uru (uru) · Odontophorus capueira
+   som: Rodrigo Dela Rosa (CC BY-NC-SA), xeno-canto · https://data.biodiversitydata.nl/xeno-canto/observation/XC1011464
+   foto: domínio público (CC0) · https://www.inaturalist.org/observations/151206922
+Quati (quati) · Nasua nasua
+   som: Tembrock, Günter (CC BY-NC-SA), Animal Sound Archive (Museum für Naturkunde Berlin) · http://www.tierstimmenarchiv.de/webinterface/contents/showdetails.php?edit=-1&unique_id=TSA:Nasua_nasua_V_1963_11_1&autologin=true
+   foto: (c) Rafael Bernhard, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/36866385
+Perereca-dormideira (dormideira) · Boana semilineata
+   som: Henry Miller Alexandre (CC BY-NC-SA), GBIF · https://data.biodiversitydata.nl/xeno-canto/observation/XC966142
+   foto: (c) Diogo Luiz, alguns direitos reservados (CC BY) · https://www.inaturalist.org/observations/277866250
+
+NATUREZA:
+chuva.mp3      "rain.wav" de sagetyrtle (CC0), Freesound, via ESC-50
+trovao.mp3     "EQCloseLightningBolts20August2007.mp3" de csengeri (CC BY 3.0), Freesound, via ESC-50
+fogueira.mp3   "Foc.WAV" de Everard (CC0), Freesound, via ESC-50
+vento.mp3      "Wind in small Forrest_01.wav" de TheSoundcatcher (CC-BY), Freesound (http://www.freesound.org/people/TheSoundcatcher/sounds/136608/), via ESC-50
+passarinho.mp3 sabiá-laranjeira, (c) Donald Davesne (CC BY) · https://www.inaturalist.org/observations/414894243
+rio.mp3        "Bubbling waterfall, small stream" de Peter Cusack (Public Domain Mark) · archive.org/details/aporee_56612_64760
+cachoeira.mp3  "forte cachoeira 60s" de alexsandro.sounds (CC0) · https://freesound.org/people/alexsandro.sounds/sounds/856683/
+Fotos de cachoeira e rio nas figuras: Cachoeira Sete Quedas (João Carlos, @guiademacacu) e Poço Samambaia (@guiademacacu e Jâmerson Carvalho), cedidas ao Atlas Macacu.
+
+SONS DAS PESSOAS (clipes do conjunto ESC-50, de gravações do Freesound):
+sino.mp3       Sino da igreja: "BRNO Petrov bells.mp3" de JAN69 (CC0) · http://www.freesound.org/people/JAN69/sounds/156827/
+trem.mp3       Trem: "Train departs from the station" de toam (CC-BY) · http://www.freesound.org/people/toam/sounds/198600/
+palmas.mp3     Palmas: "audience clapping 10 130525_13.wav" de klankbeeld (CC-BY) · http://www.freesound.org/people/klankbeeld/sounds/189838/
+passos.mp3     Passos: "01-21 Footsteps, sneakers on gravel and leaves.wav" de MentalSanityOff (CC0) · http://www.freesound.org/people/MentalSanityOff/sounds/218304/
+risada.mp3     Risada de criança: "Child Laughing (wav file)" de OBXJohn (CC-BY) · http://www.freesound.org/people/OBXJohn/sounds/242932/
+galo.mp3       Galo cantando: "rooster_crows_outside.aif" de jsbarrett (CC0) · http://www.freesound.org/people/jsbarrett/sounds/200339/
+motosserra.mp3 Motosserra: "CHAINSAW.wav" de JFBSAUVE (CC-BY) · http://www.freesound.org/people/JFBSAUVE/sounds/19898/
+fogos.mp3      Fogos de artifício: "Fireworks - explode and fizz.wav" de soundmary (CC0) · http://www.freesound.org/people/soundmary/sounds/117615/

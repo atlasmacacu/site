@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisar sons – Brincando</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f6f3ea;color:#233}
+  header{position:sticky;top:0;background:#2e6b4f;color:#fff;padding:10px 14px;z-index:2}
+  header h1{font-size:18px;margin:0 0 4px}
+  header p{margin:0;font-size:13px;opacity:.9}
+  .barra{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .barra button{border:0;border-radius:8px;padding:8px 12px;font-weight:700;background:#fff;color:#2e6b4f}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:12px}
+  .c{background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 3px #0002;border:3px solid transparent}
+  .c.ok{border-color:#3a9d5d}.c.errado{border-color:#d33}.c.ruim{border-color:#e9a400}
+  .c img,.c .arte{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+  .c .arte{padding:12%;box-sizing:border-box} .c .arte svg{width:100%;height:100%}
+  .novo{background:#e46a2b;color:#fff;border-radius:6px;padding:1px 5px;font-size:11px;vertical-align:middle}
+  .barra select{border:0;border-radius:8px;padding:8px;font-weight:700}
+  .barra span{align-self:center}
+  .c b{display:block;margin:6px 0 4px;font-size:15px}
+  .tocar{width:100%;border:0;border-radius:8px;padding:8px;background:#2e6b4f;color:#fff;font-size:15px;font-weight:700}
+  .tocar.on{background:#e46a2b}
+  .vot{display:flex;gap:4px;margin-top:6px}
+  .vot button{flex:1;border:1px solid #ccc;background:#fafafa;border-radius:6px;padding:6px 0;font-size:12px}
+  .c.ok .b-ok{background:#3a9d5d;color:#fff}.c.errado .b-errado{background:#d33;color:#fff}.c.ruim .b-ruim{background:#e9a400;color:#fff}
+  #saida{position:fixed;inset:auto 10px 10px 10px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 4px 20px #0004;display:none;z-index:3}
+  #saida textarea{width:100%;height:120px;font-size:13px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../assets/app/jogos/brincando-favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/jogos/brincando-apple.png">
+</head>
+<body>
+<header>
+  <a href="professor.html" style="color:#fff;font-size:13px">← Voltar ao guia do professor</a>
+  <h1>Revisar sons do Brincando</h1>
+  <p>Toque para ouvir e marque: <b>Certo</b>, <b>Errado</b> (é outro bicho) ou <b>Ruim</b> (bicho certo, mas barulhento ou fraco). As marcações ficam salvas neste aparelho.</p>
+  <div class="barra"><select id="filtro"><option value="novos">Só os sons novos e trocados</option><option value="todos">Todos os sons</option></select><span id="conta"></span><button id="gerar">Gerar lista para enviar</button><button id="limpar">Limpar marcações</button></div>
+</header>
+<main id="lista"></main>
+<div id="saida"><b>Copie e cole na conversa:</b><textarea id="txt" readonly></textarea><button id="copiar">Copiar</button> <button id="fechar">Fechar</button></div>
+<script type="module">
+import { BICHOS } from "./js/bichos.js";
+import { LUGAR } from "./js/lugar.js";
+import { TROCADOS } from "./js/revisao.js";
+const NATUREZA = [["chuva","Chuva"],["trovao","Trovão"],["vento","Vento"],["rio","Rio"],["cachoeira","Cachoeira"],["fogueira","Fogueira"],["passarinho","Passarinhos"]];
+const itens = [...BICHOS.filter(b => b.som).map(b => ({ id: b.id, nome: b.nome, foto: b.foto || `img/bichos/${b.id}.webp` })),
+  ...NATUREZA.map(([id, nome]) => ({ id, nome, foto: id === "rio" || id === "cachoeira" ? `img/bichos/_${id}.webp` : "" })),
+  ...LUGAR.map(s => ({ id: s.id, nome: s.nome, arte: s.arte, cor: s.cor }))];
+const soNovos = () => document.getElementById("filtro").value === "novos";
+const CH = "brincando_revisao_sons_v2";   // nova rodada: os sons trocados começam sem marcação
+let marcas = {}; try { marcas = JSON.parse(localStorage.getItem(CH) || "{}"); } catch (e) {}
+const salva = () => { try { localStorage.setItem(CH, JSON.stringify(marcas)); } catch (e) {} conta(); };
+const audio = new Audio(); let atual = null;
+const lista = document.getElementById("lista");
+for (const it of itens) {
+  const c = document.createElement("div"); c.className = "c " + (marcas[it.id] || "");
+  c.innerHTML = `${it.foto ? `<img src="${it.foto}" alt="">` : it.arte ? `<div class="arte" style="background:${it.cor}">${it.arte}</div>` : ""}<b>${it.nome}${TROCADOS.includes(it.id) ? ' <small class="novo">novo</small>' : ""}</b>
+    <button class="tocar">▶ Ouvir</button>
+    <div class="vot"><button class="b-ok">Certo</button><button class="b-errado">Errado</button><button class="b-ruim">Ruim</button></div>`;
+  const bt = c.querySelector(".tocar");
+  bt.onclick = () => {
+    document.querySelectorAll(".tocar.on").forEach(x => { x.classList.remove("on"); x.textContent = "▶ Ouvir"; });
+    if (atual === it.id && !audio.paused) { audio.pause(); atual = null; return; }
+    audio.src = `sons/${it.id}.mp3`; audio.play(); atual = it.id; bt.classList.add("on"); bt.textContent = "■ Parar";
+    audio.onended = () => { bt.classList.remove("on"); bt.textContent = "▶ Ouvir"; atual = null; };
+  };
+  for (const k of ["ok", "errado", "ruim"]) c.querySelector(".b-" + k).onclick = () => {
+    marcas[it.id] = marcas[it.id] === k ? undefined : k; c.className = "c " + (marcas[it.id] || ""); salva();
+  };
+  c.dataset.nome = it.nome; c.dataset.id = it.id; c.dataset.novo = TROCADOS.includes(it.id) ? "1" : "";
+  lista.appendChild(c);
+}
+function filtra() { document.querySelectorAll(".c").forEach(c => c.style.display = soNovos() && !c.dataset.novo ? "none" : ""); conta(); }
+document.getElementById("filtro").onchange = filtra;
+function conta() {
+  const vis = itens.filter(i => !soNovos() || TROCADOS.includes(i.id));
+  document.getElementById("conta").textContent = `${vis.filter(i => marcas[i.id]).length} de ${vis.length} revisados`;
+}
+filtra();
+document.getElementById("gerar").onclick = () => {
+  const vis = itens.filter(i => !soNovos() || TROCADOS.includes(i.id));
+  const g = k => vis.filter(i => marcas[i.id] === k).map(i => `${i.nome} (${i.id})`);
+  const sem = vis.filter(i => !marcas[i.id]).map(i => i.nome);
+  document.getElementById("txt").value =
+    `SONS ERRADOS: ${g("errado").join(", ") || "nenhum"}\nSONS RUINS: ${g("ruim").join(", ") || "nenhum"}\nCERTOS: ${g("ok").length}\nNÃO OUVIDOS: ${sem.length ? sem.join(", ") : "nenhum"}`;
+  document.getElementById("saida").style.display = "block";
+};
+document.getElementById("copiar").onclick = () => { const t = document.getElementById("txt"); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand("copy"); } };
+document.getElementById("fechar").onclick = () => document.getElementById("saida").style.display = "none";
+document.getElementById("limpar").onclick = () => { if (confirm("Apagar todas as marcações?")) { marcas = {}; salva(); document.querySelectorAll(".c").forEach(c => c.className = "c"); } };
+</script>
+</body>
+</html>
