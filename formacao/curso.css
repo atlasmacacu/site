@@ -450,3 +450,55 @@ pre code{background:none;padding:0;border-radius:0;font-size:inherit;overflow-wr
 .ativ .tags{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:4px}
 .ativ .tags span{font-size:12px;font-weight:700;border:1px solid var(--linha);border-radius:999px;padding:2px 8px;background:#fff}
 .ativ .ativ-meta{margin:0;font-size:13px;color:var(--ink2,#4b5a51)}
+
+/* ---------- tarefas com o Caderno digital ---------- */
+.tarefa{border:2px solid var(--linha);background:var(--bg);margin:6px 0}
+.tf-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--cor);color:#14231b;padding:10px 16px;font-size:15px}
+.tf-cab b{font-size:16px;text-transform:uppercase;letter-spacing:.04em}
+.tf-cab span{font-weight:800;font-size:13px;background:rgba(255,255,255,.7);padding:3px 9px}
+.tf-parte{padding:12px 16px;border-top:2px dashed color-mix(in srgb,var(--linha) 35%,transparent)}
+.tf-parte:first-of-type{border-top:0}
+.tf-parte h4{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tf-parte h4 small{font-weight:600;font-size:13px;color:var(--mut)}
+.tf-n{display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid var(--linha);font-weight:900;font-size:14px;background:var(--bg2)}
+.tf-parte ol{margin:0;padding-left:22px}
+.tf-parte li{margin:5px 0}
+.tf-resp{background:var(--bg2)}
+.tf-turma{background:var(--verde2)}
+.tf-q{display:block;margin:10px 0 14px}
+.tf-q>span{display:block;font-weight:700;margin-bottom:6px}
+.tf-q textarea{width:100%;border:2px solid var(--linha);background:var(--bg);padding:10px 12px;font:16px/1.5 Montserrat,system-ui,sans-serif;resize:vertical;min-height:70px}
+.tf-q textarea:focus{outline:3px solid var(--verde);outline-offset:1px}
+.tf-salvo{display:block;text-align:right;font-weight:800;font-size:12px;color:#4a7a2a;min-height:16px;text-transform:uppercase;letter-spacing:.05em}
+.tf-obs{margin:0;padding:10px 16px 14px;font-size:15px;color:var(--mut);border-top:2px dashed color-mix(in srgb,var(--linha) 35%,transparent)}
+/* tabelas com quadradinhos marcáveis */
+td.td-marca{text-align:center}
+.marca{display:inline-grid;place-items:center;cursor:pointer;min-width:40px;min-height:40px}
+.marca input{width:22px;height:22px;accent-color:var(--verde);cursor:pointer}
+/* ordem das lições */
+.falta{border:2px solid var(--vermelho);background:var(--err);padding:10px 14px;margin:10px 0;font-size:15px}
+.falta ul{margin:4px 0 0;padding-left:20px}
+#concluir:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.travada{opacity:.6}
+.falta:empty{display:none}
+.desab{opacity:.5;pointer-events:none}
+/* página do Caderno */
+.cad-mod{margin:26px 0}
+.cad-mod h2{font-size:22px;border-bottom:3px solid var(--cor);padding-bottom:6px;margin:0 0 12px}
+.cad-lic{border:2px solid var(--linha);padding:12px 16px;margin:12px 0;background:var(--bg)}
+.cad-lic h3{margin:0 0 6px;font-size:17px}
+.cad-lic h3 a{color:inherit}
+.cad-tf{margin:10px 0 4px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.cad-q{margin:8px 0 12px}
+.cad-q>b{display:block;font-size:15px}
+.cad-r{border-left:4px solid var(--verde);padding:6px 10px;margin-top:4px;background:var(--bg2);white-space:normal}
+.cad-cab-imp{display:none}
+@media print{
+  body{display:block;background:#fff;color:#000}
+  .nao-imprimir,.cab-un,.lateral,.painel,nav,header,footer{display:none!important}
+  .cad-cab-imp{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;font-size:13px}
+  .caderno-imp{max-width:none}
+  .cad-lic{break-inside:avoid;border:1px solid #000}
+  .cad-r{background:none;border-left:3px solid #000}
+  .cad-lic h3 a{text-decoration:none}
+}

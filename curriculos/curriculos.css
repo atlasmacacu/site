@@ -1,0 +1,79 @@
+:root{--laranja:#de824c;--azul:#6da7d3;--verde:#89ad52;--ouro:#c9b247;--mata:#14231b;--ink:#16211b;--ink2:#4b5a51;--linha:#d5ddd7;--bg2:#eef2ee;
+  --a-ling:#c8551b;--a-mat:#2f6fb0;--a-cn:#3f8a3a;--a-ch:#9a6a1f;--a-er:#7b4fa3;--a-co:#0f8a8a;--a-ei:#c23d7a}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.15;margin:0}
+a{color:#2f6b3f}
+.mut{color:var(--ink2);font-size:14px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);border-bottom:1px solid var(--linha);background:#fff;position:sticky;top:0;z-index:6}
+.topo img{height:40px;width:auto;display:block}
+.topo-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.topo-links a{font:700 14px Montserrat,sans-serif;text-decoration:none;color:var(--ink);padding:9px 12px;border-radius:8px}
+.topo-links a.volta{border:1px solid var(--linha)}
+.faixa4{height:6px;background:linear-gradient(90deg,var(--laranja) 0 25%,var(--azul) 0 50%,var(--verde) 0 75%,var(--ouro) 0)}
+.hero{background:var(--mata);color:#e8efe9;padding:clamp(26px,5vw,52px) max(5vw,16px)}
+.hero>div{max-width:1100px;margin:0 auto}
+.hero small{font:700 13px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#bfe39a}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:900;margin:8px 0 12px}
+.hero p{max-width:720px;margin:0;font-size:18px}
+main{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 120px}
+.critica{border:1px solid var(--linha);border-left:6px solid var(--ouro);border-radius:0 12px 12px 0;background:#fffdf4;margin-bottom:22px}
+.critica summary{cursor:pointer;padding:14px 18px;font-size:17px;list-style-position:inside}
+.critica-corpo{padding:0 18px 14px}
+.critica-corpo li{margin:6px 0}
+.busca{background:var(--bg2);border-radius:14px;padding:16px;box-shadow:0 6px 16px rgba(20,35,27,.06)}
+.campo-busca{display:flex;gap:8px}
+.campo-busca input{flex:1;min-height:52px;border:2px solid var(--mata);border-radius:10px;padding:0 14px;font:600 18px "Nunito Sans",sans-serif;background:#fff}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+.filtros label{display:flex;flex-direction:column;font:700 12px Montserrat,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);gap:3px}
+.filtros select{min-height:42px;border:1px solid var(--linha);border-radius:8px;background:#fff;font:600 15px "Nunito Sans",sans-serif;padding:0 8px;color:var(--ink)}
+.areas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.area{border:2px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:6px 12px;font:800 13px Montserrat,sans-serif;cursor:pointer}
+.area[aria-pressed="true"]{background:var(--c);color:#fff}
+.so-atlas{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;font-size:15px}
+.so-atlas input{width:20px;height:20px}
+.bt-sec,.bt-pri{min-height:44px;border-radius:10px;padding:0 14px;font:700 14px Montserrat,sans-serif;cursor:pointer;border:1px solid var(--mata);background:#fff;color:var(--mata)}
+.bt-pri{background:var(--mata);color:#fff}
+.contagem{margin:18px 2px 10px;font-weight:700;color:var(--ink2)}
+.lista{display:grid;gap:12px}
+.hab{border:1px solid var(--linha);border-left:7px solid var(--c);border-radius:0 12px 12px 0;padding:14px 16px;background:#fff}
+.hab-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.cod{font:800 16px Montserrat,sans-serif;color:var(--c);background:none;border:0;padding:0;cursor:copy}
+.chip{font:700 12px Montserrat,sans-serif;border-radius:6px;padding:3px 8px;background:var(--bg2);color:var(--ink)}
+.chip.ar{background:var(--c);color:#fff}
+.doc{display:inline-block;font:800 11px Montserrat,sans-serif;letter-spacing:.05em;border-radius:5px;padding:3px 7px;background:#e6e6e6;color:#222}
+.d-BNCC{background:#e3ecf7;color:#1f4f86}.d-CM{background:#14231b;color:#bfe39a}.d-RJ{background:#f3e4c6;color:#6b4a12}
+.hab-t{margin:4px 0 6px;font-size:17px}
+.hab-meta{font-size:14px;color:var(--ink2)}
+.hab-sub{margin-top:8px;padding:8px 10px;background:#f7f9f7;border-radius:8px;font-size:15px}
+.hab-sub b{font:800 12px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);display:block;margin-bottom:2px}
+.liga{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.liga a,.liga span{font:700 13px Montserrat,sans-serif;text-decoration:none;border-radius:8px;padding:5px 9px;border:1px solid var(--linha);color:var(--ink);background:#fff}
+.liga .ind{border-color:var(--verde);background:#f1f7e8}
+.liga .jogo{border-color:var(--azul);background:#eef5fb}
+.liga small{font-weight:600;color:var(--ink2)}
+.hab-bts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hab-bts button{min-height:38px;font-size:13px}
+.hab-bts .na-sel{background:var(--verde);border-color:var(--verde);color:#14231b}
+details.rede summary{cursor:pointer;font:700 14px Montserrat,sans-serif;color:var(--a-ei)}
+.mais-cx{text-align:center;margin:18px 0}
+.selecao{position:fixed;right:16px;bottom:16px;z-index:8;width:min(420px,calc(100vw - 32px));background:#fff;border:2px solid var(--mata);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.sel-cab{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.sel-cab b{font-family:Montserrat,sans-serif;flex:1}
+.sel-cab span{background:var(--mata);color:#fff;border-radius:999px;min-width:28px;text-align:center;font:800 13px Montserrat,sans-serif;padding:3px 8px}
+.sel-corpo{padding:0 12px 12px;max-height:55vh;overflow:auto}
+.sel-corpo ol{padding-left:20px;font-size:14px}
+.sel-corpo li{margin:4px 0}
+.sel-corpo li button{border:0;background:none;color:#b4412b;cursor:pointer;font-weight:700}
+.sel-bts{display:flex;gap:6px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--mata);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:9}
+.rodape{border-top:1px solid var(--linha);padding:20px max(4vw,16px);text-align:center;color:var(--ink2);font-size:14px}
+.vazio{padding:24px;text-align:center;background:var(--bg2);border-radius:12px}
+mark{background:#fff0a8;padding:0 1px}
+@media (max-width:640px){.busca{position:static}.campo-busca input{font-size:16px}.topo-links a:not(.volta){display:none}}
+@media print{
+  .topo,.faixa4,.hero,.busca,.critica,.mais-cx,.rodape,.hab-bts,#lista,.contagem{display:none!important}
+  .selecao{position:static;box-shadow:none;border:0;width:auto}
+  .sel-corpo{display:block!important;max-height:none}
+  .sel-bts,.sel-cab button,.sel-corpo li button,.sel-corpo .mut{display:none}
+}

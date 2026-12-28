@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atlas e os currículos · Atlas Macacu</title>
+<meta name="description" content="Busque habilidades, objetivos e competências da BNCC, do currículo do estado do Rio de Janeiro e do currículo de Cachoeiras de Macacu, e veja como dialogam com os capítulos e os jogos do Atlas Macacu.">
+<meta name="theme-color" content="#14231b">
+<link rel="icon" type="image/png" href="../assets/app/favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Atlas Macacu">
+<meta property="og:title" content="Atlas e os currículos">
+<meta property="og:description" content="BNCC, currículo do RJ e currículo de Cachoeiras de Macacu em uma busca, ligados aos capítulos e aos jogos do Atlas.">
+<meta property="og:url" content="https://www.atlasmacacu.com.br/curriculos/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="curriculos.css?v=1">
+</head>
+<body>
+<header class="topo">
+  <a href="../"><img src="../assets/img/logo-escuro.png" alt="Atlas Macacu"></a>
+  <nav class="topo-links"><a href="../formacao/">Formação</a><a href="../jogar/">Jogos</a><a class="volta" href="../">Voltar ao site</a></nav>
+</header>
+<div class="faixa4"></div>
+<section class="hero">
+  <div>
+    <small>Atlas Macacu · currículo e território</small>
+    <h1>Atlas e os currículos</h1>
+    <p>Encontre, numa só busca, as habilidades e os objetivos da BNCC, do currículo do estado do Rio de Janeiro e do currículo de Cachoeiras de Macacu, e veja como eles conversam com os capítulos e os jogos do Atlas.</p>
+  </div>
+</section>
+
+<main>
+  <details class="critica" id="critica">
+    <summary><b>Antes de buscar:</b> o currículo serve à aula, não o contrário</summary>
+    <div class="critica-corpo">
+      <p>Os códigos ajudam a registrar o planejamento, a conversar com a coordenação e a encontrar materiais. Mas eles não começam uma aula. Uma boa aula com o Atlas começa por uma <b>pergunta do lugar</b>: por que o rio enche em fevereiro, quem construiu aquela ruína, de onde vem a água da torneira. Só depois a habilidade aparece, para nomear o que a turma está aprendendo.</p>
+      <p>Esta página foi feita para facilitar esse trabalho, e também para provocar algumas perguntas:</p>
+      <ul>
+        <li><b>A BNCC é uma referência nacional, não um roteiro.</b> Ela convive com o currículo do estado e com o do município, que acrescentam o que é nosso. As habilidades com <span class="doc d-CM">CM</span> foram escritas para Cachoeiras de Macacu e são, muitas vezes, as que mais conversam com o Atlas.</li>
+        <li><b>Uma habilidade não cabe numa aula só.</b> Ela se constrói ao longo do tempo, em situações diferentes. Marcar um código no plano não garante que a turma aprendeu: o que mostra isso são as produções, as falas e os registros.</li>
+        <li><b>O que fica de fora também é currículo.</b> A memória das famílias, os saberes do campo, os conflitos pela terra e pela água, a cultura negra e indígena do município nem sempre aparecem com esse nome nas listas. Eles cabem na aula, e o Atlas ajuda a trazê-los.</li>
+        <li><b>Listas extensas pressionam para cumprir tudo.</b> Escolher poucas habilidades e trabalhá-las bem costuma ensinar mais do que citar muitas. Avaliações externas importam, mas não deveriam encolher o currículo ao que cai na prova.</li>
+        <li><b>As ligações com o Atlas são pontos de partida.</b> Algumas foram indicadas pelos autores do Atlas, na abertura de cada capítulo. Outras são sugestões encontradas por palavras do texto da habilidade, e você confere se fazem sentido para a sua turma.</li>
+      </ul>
+      <p class="mut">Fontes: Base Nacional Comum Curricular (MEC, 2018) e Computação na Educação Básica, complemento à BNCC (CNE, 2022), a partir dos dados abertos do projeto bncc.dev (CC BY 4.0); Base Municipal Comum Curricular de Cachoeiras de Macacu, anos iniciais e anos finais, com as habilidades do Rio de Janeiro (.RJ) e do município (CM); Referencial Curricular Municipal da Educação Infantil e tabela de objetivos de 4 e 5 anos (SME de Cachoeiras de Macacu). Confira sempre o texto no documento oficial da sua rede.</p>
+    </div>
+  </details>
+
+  <section class="busca" aria-label="Buscar no currículo">
+    <div class="campo-busca">
+      <input id="q" type="search" placeholder="Busque por palavra, tema ou código: rio, mapa, EF06GE11, patrimônio, lugar de vivência…" autocomplete="off" aria-label="Buscar">
+      <button id="limpar" type="button" class="bt-sec">Limpar</button>
+    </div>
+    <div class="filtros">
+      <label>Etapa<select id="f-etapa"><option value="">Todas</option><option value="EI">Educação Infantil</option><option value="EF1">Ensino Fundamental · anos iniciais</option><option value="EF2">Ensino Fundamental · anos finais</option><option value="EM">Ensino Médio</option></select></label>
+      <label>Ano ou grupo<select id="f-ano"><option value="">Todos</option></select></label>
+      <label>Componente ou campo<select id="f-comp"><option value="">Todos</option></select></label>
+      <label>Documento<select id="f-doc"><option value="">Todos</option><option value="BNCC">BNCC</option><option value="CM">Currículo de Cachoeiras de Macacu (CM)</option><option value="RJ">Currículo do Rio de Janeiro (RJ)</option><option value="rede">Com sugestões da rede (EI)</option></select></label>
+      <label>Capítulo do Atlas<select id="f-cap"><option value="">Qualquer</option></select></label>
+      <label>Jogo<select id="f-jogo"><option value="">Qualquer</option></select></label>
+    </div>
+    <div class="areas" id="areas" aria-label="Áreas"></div>
+    <label class="so-atlas"><input type="checkbox" id="f-atlas"> Mostrar só as que se ligam a um capítulo do Atlas</label>
+  </section>
+
+  <p class="contagem" id="contagem" aria-live="polite">Carregando os currículos…</p>
+  <div id="lista" class="lista"></div>
+  <p class="mais-cx"><button id="mais" class="bt-sec" hidden>Mostrar mais</button></p>
+
+  <aside class="selecao" id="selecao" aria-label="Minha seleção">
+    <div class="sel-cab"><b>Minha seleção</b><span id="sel-n">0</span><button id="sel-abrir" type="button" class="bt-sec">Ver</button></div>
+    <div class="sel-corpo" id="sel-corpo" hidden>
+      <p class="mut">Guarde aqui as habilidades da sua sequência. A seleção fica neste aparelho.</p>
+      <ol id="sel-lista"></ol>
+      <div class="sel-bts"><button id="sel-copiar" class="bt-pri" type="button">Copiar para o plano</button><button id="sel-imprimir" class="bt-sec" type="button">Imprimir</button><button id="sel-zerar" class="bt-sec" type="button">Esvaziar</button></div>
+    </div>
+  </aside>
+</main>
+<footer class="rodape"><p>Atlas Macacu · <a href="../formacao/">Formação O Atlas Macacu na sala de aula</a> · <a href="../">atlasmacacu.com.br</a></p></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="curriculos.js?v=1"></script>
+</body>
+</html>

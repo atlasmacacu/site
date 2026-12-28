@@ -8,9 +8,10 @@ const app = $("#app");
 
 /* ---------------- progresso (fica só neste navegador) ---------------- */
 let CHAVE = "fm_progresso_v1";
-let S = { apelido: "", xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, viuBoasVindas: false };
+let S = { apelido: "", xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, caderno: {}, marcas: {}, viuBoasVindas: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) {}
 S.trilha = "prof";   // a formação tem uma trilha só: professores
+S.caderno = S.caderno || {}; S.marcas = S.marcas || {};
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} try { window.CURSO_API && window.CURSO_API.aoSalvar && window.CURSO_API.aoSalvar(S); } catch (e) {} };
 
 const NIVEIS = [[0, "Nascente"], [80, "Riacho"], [200, "Rio"], [380, "Cachoeira"], [600, "Serra"], [900, "Pico"]];
@@ -54,6 +55,7 @@ function painel() {
   const n = nivel(S.xp);
   $("#painel").innerHTML = `
     <button class="bt-narr" id="bt-narr" aria-pressed="${narracaoLigada()}" title="Ligar ou desligar a narração">Narração: ${narracaoLigada() ? "ligada" : "desligada"}</button>
+    <a class="bt-glos" href="#caderno">Meu caderno</a>
     <a class="bt-glos" href="#glossario">Glossário</a>
     <a class="bt-prof" href="#professores">Para formadores</a>
     <button class="xp" id="bt-perfil" title="Seu progresso">
@@ -412,9 +414,10 @@ function blocoHTML(b, lic, i) {
       const tit = { dica: "Dica", atencao: "Atenção", prof: "Para o professor", curio: "Você sabia?" }[b.tipo] || "";
       return `<div class="nota ${b.tipo}"><b>${esc(b.titulo || tit)}</b>${pf(b.x ?? b)}</div>`;
     }
-    case "img": return `<figure><img src="${esc(b.src)}" alt="${esc(b.alt || b.leg || "")}" loading="lazy">${b.leg ? `<figcaption>${pf(b.leg)}</figcaption>` : ""}</figure>`;
+    case "img": return `<figure>${b.alta ? `<a href="${esc(b.alta)}" target="_blank" rel="noopener" title="Abrir o mapa em alta resolução">` : ""}<img src="${esc(b.src)}" alt="${esc(b.alt || b.leg || "")}" loading="lazy">${b.alta ? "</a>" : ""}${b.leg || b.alta ? `<figcaption>${b.leg ? pf(b.leg) : ""}${b.alta ? ` <a href="${esc(b.alta)}" target="_blank" rel="noopener">Abrir em alta resolução</a>` : ""}</figcaption>` : ""}</figure>`;
     case "cod": return `<div class="cod">${b.rot ? `<span class="rot">${esc(b.rot)}</span>` : ""}<button class="copiar" data-cop="${id}">Copiar</button><pre id="${id}"><code>${realce(b.x, b.lang)}</code></pre></div>`;
-    case "tab": return `<div class="scroll"><table class="tab"><thead><tr>${b.cab.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.linhas.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    case "tab": return `<div class="scroll"><table class="tab"><thead><tr>${b.cab.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.linhas.map((l, r) => `<tr>${l.map((c, k) => c === "☐" ? `<td class="td-marca"><label class="marca"><input type="checkbox" data-marca="${id}-r${r}-c${k}" ${S.marcas[`${id}-r${r}-c${k}`] ? "checked" : ""} aria-label="Marcar: ${esc(String(l[0]).replace(/<[^>]+>/g, ""))}"><span></span></label></td>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    case "tarefa": return tarefaHTML(b, lic);
     case "quiz": return `<div class="quiz${b.leitura ? " leitura" : ""}" id="${id}"><div class="q"><small>${b.leitura ? "Leia o código" : "Pergunta rápida"} · +5 pontos</small>${pf(b.q)}${b.cod ? `<pre class="q-cod"><code>${realce(b.cod, b.lang || "js")}</code></pre>` : ""}</div><div class="ops">${b.ops.map((o, k) => `<button data-k="${k}">${o}</button>`).join("")}</div><div class="exp" hidden></div></div>`;
     case "pratica": return `<div class="pratica" id="${id}"></div>`;
     case "sim": return `<div class="sim-cx" id="${id}"><div class="sim-cab"><b>${esc(b.titulo || "Missão no Computador do Atlas")}</b><span class="sim-pts">${S.ganhos[b.id] ? "✓ Missão cumprida" : `+${b.xp || 20} pontos`}</span><button class="sim-cheia" type="button">Tela cheia</button></div><iframe title="Computador do Atlas" src="computador/index.html?missao=${encodeURIComponent(b.missao)}&modo=${modoTablet() ? "tablet" : "pc"}&embed=1" loading="lazy" allow="fullscreen"></iframe>${b.depois ? `<div class="sim-dep txt">${pf(b.depois)}</div>` : ""}</div>`;
@@ -430,6 +433,69 @@ function blocoHTML(b, lic, i) {
     case "conf": return `<label class="conf"><input type="checkbox" id="${id}" ${S.ganhos[b.id] ? "checked disabled" : ""}> ${esc(b.x)} <span class="mut" style="margin-left:auto">+${b.xp || 15} pontos</span></label>`;
     default: return "";
   }
+}
+/* ---------------- tarefas e Caderno da formação ---------------- */
+// { t: "tarefa", id, titulo, tempo, voce: [passos], perguntas: [{ id, q, linhas, opc }], turma: [passos], obs }
+const resp = id => (S.caderno[id] && S.caderno[id].r) || "";
+function tarefaHTML(b, lic) {
+  const qs = b.perguntas || [];
+  return `<div class="tarefa" id="tf-${esc(b.id || lic.id)}">
+    <div class="tf-cab"><b>${esc(b.titulo || "Tarefa")}</b>${b.tempo ? `<span>${esc(b.tempo)}</span>` : ""}</div>
+    ${b.voce && b.voce.length ? `<div class="tf-parte"><h4><span class="tf-n">1</span> Você primeiro <small>estudo e preparação do professor</small></h4><ol>${b.voce.map(x => `<li>${x}</li>`).join("")}</ol></div>` : ""}
+    ${qs.length ? `<div class="tf-parte tf-resp"><h4><span class="tf-n">${b.voce && b.voce.length ? 2 : 1}</span> No seu Caderno <small>as respostas ficam salvas na sua conta</small></h4>${qs.map((q, k) => `<label class="tf-q"><span>${k + 1}. ${q.q}${q.opc ? ' <em class="mut">(opcional)</em>' : ""}</span><textarea data-cad="${esc(q.id)}" rows="${q.linhas || 3}" placeholder="Escreva aqui">${esc(resp(q.id))}</textarea><small class="tf-salvo" data-salvo="${esc(q.id)}">${resp(q.id) ? "Salvo" : ""}</small></label>`).join("")}</div>` : ""}
+    ${b.turma && b.turma.length ? `<div class="tf-parte tf-turma"><h4><span class="tf-n">${(b.voce && b.voce.length ? 1 : 0) + (qs.length ? 1 : 0) + 1}</span> Depois, com a turma <small>em outra aula, quando você já tiver feito a sua parte</small></h4><ol>${b.turma.map(x => `<li>${x}</li>`).join("")}</ol></div>` : ""}
+    ${b.obs ? `<p class="tf-obs">${b.obs}</p>` : ""}
+  </div>`;
+}
+function ligarCaderno(raiz) {
+  raiz.querySelectorAll("textarea[data-cad]").forEach(ta => {
+    let t = null;
+    ta.oninput = () => {
+      clearTimeout(t);
+      const tag = raiz.querySelector(`[data-salvo="${ta.dataset.cad}"]`); if (tag) tag.textContent = "Salvando…";
+      t = setTimeout(() => { S.caderno[ta.dataset.cad] = { r: ta.value.slice(0, 4000), t: Date.now(), q: (ta.previousElementSibling?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 300), l: LIC_ATUAL ? LIC_ATUAL.id : "" }; salvar(); if (tag) tag.textContent = "Salvo"; atualizarConcluir(); }, 700);
+    };
+  });
+  raiz.querySelectorAll("input[data-marca]").forEach(x => x.onchange = () => { if (x.checked) S.marcas[x.dataset.marca] = Date.now(); else delete S.marcas[x.dataset.marca]; salvar(); });
+}
+// o que falta para concluir a lição: confirmações marcadas e respostas obrigatórias escritas
+function pendencias(l) {
+  const p = [];
+  l.blocos.forEach(b => {
+    if (b.perfil === "prof" || !visivel(b)) return;
+    if (b.t === "conf" && !S.ganhos[b.id]) p.push("marcar a confirmação no fim da lição");
+    if (b.t === "tarefa") (b.perguntas || []).forEach(q => { if (!q.opc && resp(q.id).trim().length < 3) p.push("responder no Caderno: " + q.q.replace(/<[^>]+>/g, "").slice(0, 70)); });
+  });
+  return p;
+}
+const liberada = (u, l) => { const k = u.licoes.indexOf(l); return k <= 0 || !!S.licoes[u.licoes[k - 1].id] || !!S.licoes[l.id]; };
+function atualizarConcluir() {
+  const bt = $("#concluir"), cx = $("#falta"); if (!bt || !LIC_ATUAL) return;
+  if (S.licoes[LIC_ATUAL.id]) return;
+  const p = pendencias(LIC_ATUAL);
+  bt.disabled = p.length > 0;
+  if (cx) cx.innerHTML = p.length ? `<b>Para concluir esta lição, falta:</b><ul>${[...new Set(p)].map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+}
+let LIC_ATUAL = null;
+function paginaCaderno() {
+  definirCor("var(--verde)");
+  const U = C.unidades.filter(u => u.licoes && u.licoes.length);
+  const blocos = U.map(u => {
+    const ls = u.licoes.map(l => {
+      const ts = l.blocos.filter(b => b.t === "tarefa" && (b.perguntas || []).length);
+      if (!ts.length) return "";
+      return `<div class="cad-lic"><h3><a href="#${l.id}">${esc(l.titulo)}</a></h3>${ts.map(b => `<p class="cad-tf">${esc(b.titulo || "Tarefa")}</p>${b.perguntas.map(q => `<div class="cad-q"><b>${q.q}</b><div class="cad-r">${resp(q.id) ? esc(resp(q.id)).replace(/\n/g, "<br>") : '<span class="mut">ainda sem resposta</span>'}</div></div>`).join("")}`).join("")}</div>`;
+    }).join("");
+    return ls ? `<section class="cad-mod"><h2>Módulo ${u.num} · ${esc(u.titulo)}</h2>${ls}</section>` : "";
+  }).join("");
+  const n = Object.values(S.caderno).filter(x => x && x.r && x.r.trim()).length;
+  return `<section class="band cab-un"><div class="miolo leitura">
+    <p class="migalha"><a href="#inicio">Início</a> / Meu caderno</p>
+    <h1 class="ttl">Meu <b>Caderno da formação</b></h1>
+    <div class="txt" style="max-width:70ch;margin-top:10px"><p>Tudo o que você escreve nas tarefas fica aqui, organizado por módulo e lição. As respostas são salvas na sua conta e a equipe do Atlas acompanha o seu percurso. Para ter uma cópia em papel ou em PDF, use o botão abaixo. Ele serve também como portfólio das suas ações com o Atlas.</p></div>
+    <p class="nao-imprimir" style="margin-top:12px"><button class="bt cor" id="imprimir-cad">Imprimir ou salvar em PDF</button> <span class="mut">${n} resposta${n === 1 ? "" : "s"} escrita${n === 1 ? "" : "s"}</span></p>
+  </div></section>
+  <section class="band"><div class="miolo leitura caderno-imp"><div class="cad-cab-imp"><b>Caderno da formação · O Atlas Macacu na sala de aula</b><span>${esc(S.apelido || "")} · impresso em ${new Date().toLocaleDateString("pt-BR")}</span></div>${blocos || '<p class="mut">Você ainda não respondeu nenhuma tarefa.</p>'}</div></section>`;
 }
 const SIMS = {};
 addEventListener("message", e => { const d = e.data && e.data.pcaSim; if (!d || !d.ok || !SIMS[d.missao]) return; const { b, el } = SIMS[d.missao]; if (ganhar(b.id, b.xp || 20, b.titulo || "Missão cumprida")) { const p = el.querySelector(".sim-pts"); if (p) p.textContent = "✓ Missão cumprida"; } });
@@ -450,6 +516,7 @@ function ligarBlocos(lic) {
     if (b.t === "sim") ligarSim(b, el);
     if (b.t === "conf") el.onchange = () => { if (el.checked) { ganhar(b.id, b.xp || 15, b.x); el.disabled = true; } };
   });
+  ligarCaderno(app);
   app.querySelectorAll(".copiar").forEach(bt => bt.onclick = async () => {
     try { await navigator.clipboard.writeText(document.getElementById(bt.dataset.cop).innerText); bt.textContent = "Copiado!"; } catch (e) { bt.textContent = "Selecione e copie"; }
     setTimeout(() => bt.textContent = "Copiar", 1600);
@@ -621,7 +688,7 @@ function montarRobo(b, el) {
 let MOSTRAR_GABARITO = false;
 let FORMADOR = false;   // liga quando a conta é de formador aprovado no painel (conta-curso.js)
 let FORMADORES_CARREGADO = false;
-function carregarFormadores(feito) { if (FORMADORES_CARREGADO || window.PROFESSORES) { FORMADORES_CARREGADO = true; return feito(); } const sc = document.createElement("script"); sc.src = "conteudo/formadores.js?v=1"; sc.onload = () => { FORMADORES_CARREGADO = true; feito(); }; document.head.appendChild(sc); }   // liga quando a conta é de professor aprovado (conta-curso.js)
+function carregarFormadores(feito) { if (FORMADORES_CARREGADO || window.PROFESSORES) { FORMADORES_CARREGADO = true; return feito(); } const sc = document.createElement("script"); sc.src = "conteudo/formadores.js?v=2"; sc.onload = () => { FORMADORES_CARREGADO = true; feito(); }; document.head.appendChild(sc); }   // liga quando a conta é de professor aprovado (conta-curso.js)
 function notaTabletProf(l) {
   const N = (window.NOTAS_TABLET || {})[l.id], pr = l.blocos.filter(b => b.t === "pratica");
   const NOME_T = { ArrowLeft: "seta esquerda", ArrowUp: "seta para cima", ArrowDown: "seta para baixo", ArrowRight: "seta direita", " ": "Espaço" };
@@ -785,7 +852,8 @@ function paginaUnidade(u) {
   <section class="band"><div class="miolo leitura">
     ${breve ? `<div class="nota curio"><b>Em construção</b><div class="txt">${pf(u.planejado)}</div></div>` : `
     <h2 style="font-size:20px;text-transform:uppercase">As lições</h2>
-    <ol class="licoes">${u.licoes.map((l, k) => `<li><a href="#${l.id}" class="${S.licoes[l.id] ? "feita" : ""}"><span class="n">${S.licoes[l.id] ? "✓" : k + 1}</span><span><b>${esc(l.titulo)}</b><span class="r">${esc(pf(l.resumo))}</span></span><span class="xpl">${hm(tempoLicao(l))}</span></a></li>`).join("")}</ol>
+    <p class="mut" style="margin:0 0 10px">Você pode começar por qualquer módulo. Dentro do módulo, as lições abrem em ordem: conclua uma para liberar a próxima.</p>
+    <ol class="licoes">${u.licoes.map((l, k) => `<li><a href="#${l.id}" class="${S.licoes[l.id] ? "feita" : liberada(u, l) ? "" : "travada"}"><span class="n">${S.licoes[l.id] ? "✓" : liberada(u, l) ? k + 1 : "🔒"}</span><span><b>${esc(l.titulo)}</b><span class="r">${esc(pf(l.resumo))}</span></span><span class="xpl">${hm(tempoLicao(l))}</span></a></li>`).join("")}</ol>
     ${u.fechamento ? `<div class="cx resumo-un" style="margin-top:22px"><h2>Resumo da unidade</h2><div class="corpo"><ul>${u.fechamento.pontos.map(p => `<li>${p}</li>`).join("")}</ul>${u.fechamento.cola ? `<p style="margin:10px 0 0"><a class="bt sec" href="#cola-${u.id}">Abrir a folha de consulta</a></p>` : ""}</div></div>` : ""}
     <div class="cx" style="margin-top:22px"><h2>Medalha da unidade</h2><div class="corpo" style="display:flex;gap:14px;align-items:center"><div class="medalha ${S.medalhas[u.id] ? "ganha" : ""}" style="--mc:${corDe(u)}"><div class="disco">${esc(u.medalha.sigla)}</div></div><p style="margin:0"><b>${esc(u.medalha.nome)}</b><br><span class="mut">Conclua todas as lições desta unidade.</span></p></div></div>`}
   </div></section>`;
@@ -794,6 +862,7 @@ function paginaUnidade(u) {
 function paginaLicao(u, l) {
   definirCor(corDe(u));
   const k = u.licoes.indexOf(l), ant = u.licoes[k - 1], prox = u.licoes[k + 1];
+  if (!liberada(u, l)) return `<section class="band"><div class="miolo leitura"><p class="migalha"><a href="#inicio">Início</a> / <a href="#${u.id}">Módulo ${u.num}</a></p><h1 class="ttl" style="font-size:32px">${esc(l.titulo)}</h1><div class="nota atencao"><b>Esta lição ainda está fechada</b><div class="txt"><p>Dentro de cada módulo as lições seguem em ordem. Conclua a lição anterior, <a href="#${ant.id}">${esc(ant.titulo)}</a>, para abrir esta.</p></div></div></div></section>`;
   const proxU = !prox && C.unidades[C.unidades.indexOf(u) + 1];
   return `<section class="band lic-cab"><div class="miolo leitura">
     <p class="migalha"><a href="#inicio">Início</a> / <a href="#${u.id}">Módulo ${u.num} · ${esc(u.titulo)}</a> / Lição ${k + 1}</p>
@@ -808,10 +877,11 @@ function paginaLicao(u, l) {
       const largo = ["pratica", "robo", "camadas", "sim"].includes(b.t);
       return h ? `<div class="${largo ? "" : "leitura"}">${h}</div>` : "";
     }).join("")}</div>
+    <div class="falta leitura" id="falta"></div>
     <div class="fim-lic">
       ${ant ? `<a class="bt sec" href="#${ant.id}">← Anterior</a>` : `<a class="bt sec" href="#${u.id}">← Unidade</a>`}
       <button class="bt cor" id="concluir" ${S.licoes[l.id] ? "disabled" : ""}>${S.licoes[l.id] ? "✓ Lição concluída" : "Concluir lição · +10 pontos"}</button>
-      ${prox ? `<a class="bt" href="#${prox.id}">Próxima →</a>` : proxU ? `<a class="bt" href="#${proxU.id}">Próxima unidade →</a>` : `<a class="bt" href="#inicio">Voltar à trilha</a>`}
+      ${prox ? `<a class="bt ${S.licoes[l.id] ? "" : "desab"}" id="bt-prox" href="#${prox.id}">Próxima →</a>` : proxU ? `<a class="bt" href="#${proxU.id}">Próxima unidade →</a>` : `<a class="bt" href="#inicio">Voltar à trilha</a>`}
     </div>
   </div></section>`;
 }
@@ -1002,7 +1072,9 @@ function rota() {
   const ul = !u && unidadeDe(h), l = ul && (ul.licoes || []).find(x => x.id === h);
   const lp = h.startsWith("prof-") && C.unidades.flatMap(x => (x.licoes || []).map(y => [x, y])).find(([, y]) => "prof-" + y.id === h);
   const uc = h.startsWith("cola-") && C.unidades.find(x => "cola-" + x.id === h);
+  LIC_ATUAL = null;
   if (h === "glossario") { html = paginaGlossario(); depois = ligarGlossario; }
+  else if (h === "caderno") { html = paginaCaderno(); depois = () => { const b = $("#imprimir-cad"); if (b) b.onclick = () => window.print(); }; }
   else if (uc && uc.fechamento) { html = paginaCola(uc); depois = () => { const b = $("#imprimir-cola"); if (b) b.onclick = () => window.print(); }; }
   else if (h === "jogos" || h === "prof-atlas") html = paginaJogos();
   else if ((h === "professores" || lp) && !(FORMADOR && window.PROFESSORES)) { html = paginaRestrita(); }
@@ -1023,27 +1095,34 @@ function rota() {
   window.dispatchEvent(new Event("curso-rota"));
 }
 function ligarLicao(u, l) {
+  LIC_ATUAL = l;
+  if (!$("#concluir")) return;
   ligarBlocos(l);
   ligarNarracao();
   ligarTermos($("#corpo-lic"));
   const bt = $("#concluir");
+  app.querySelectorAll(".conf input").forEach(x => x.addEventListener("change", () => setTimeout(atualizarConcluir, 50)));
+  atualizarConcluir();
   bt.onclick = () => {
+    if (pendencias(l).length) return atualizarConcluir();
     S.licoes[l.id] = Date.now(); salvar();
     ganhar("licao-" + l.id, 10, `Lição concluída: ${l.titulo}`);
     bt.disabled = true; bt.textContent = "✓ Lição concluída";
+    const p = $("#bt-prox"); if (p) p.classList.remove("desab");
+    const f = $("#falta"); if (f) f.innerHTML = "";
   };
 }
 function ligarProgresso() {
   $("#salvar-ap").onclick = () => { S.apelido = $("#apelido").value.trim().slice(0, 20); salvar(); painel(); toast("Apelido salvo"); };
   $("#zerar").onclick = () => { $("#conf-zerar").hidden = false; };
   app.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => window.CURSO_API && window.CURSO_API.emitir && window.CURSO_API.emitir(C.unidades.find(u => u.id === b.dataset.cert)));
-  $("#zerar-sim").onclick = () => { try { localStorage.removeItem(CHAVE); } catch (e) {} S = { apelido: S.apelido, xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, certificados: {} }; salvar(); painel(); rota(); toast("Progresso apagado"); };
+  $("#zerar-sim").onclick = () => { try { localStorage.removeItem(CHAVE); } catch (e) {} S = { apelido: S.apelido, xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, certificados: {}, caderno: S.caderno || {}, marcas: {} }; salvar(); painel(); rota(); toast("Progresso apagado"); };
 }
 
 /* ---------------- ligação com a conta (conta-curso.js) ---------------- */
 window.CURSO_API = Object.assign(window.CURSO_API || {}, {
   unidades: C.unidades,
-  trocar(chave, novo) { CHAVE = chave; S = Object.assign({ apelido: "", xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, certificados: {} }, novo); try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} verificarMedalhas(); painel(); rota(); },
+  trocar(chave, novo) { CHAVE = chave; S = Object.assign({ apelido: "", xp: 0, licoes: {}, ganhos: {}, medalhas: {}, codigos: {}, certificados: {}, caderno: {}, marcas: {} }, novo); S.caderno = S.caderno || {}; S.marcas = S.marcas || {}; try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} verificarMedalhas(); painel(); rota(); },
   professor(sim) { MOSTRAR_GABARITO = !!sim; rota(); },
   formador(sim) { FORMADOR = !!sim; if (FORMADOR) carregarFormadores(rota); else rota(); },
   salvar, toast, rota, painel

@@ -294,6 +294,19 @@ service cloud.firestore {
       allow update, delete: if equipe();
     }
  
+    // Caderno digital da formação: cópia das respostas de cada cursista para a equipe acompanhar no painel
+    match /formacao_caderno/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || equipe();
+      allow list: if equipe();
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email','apelido','caderno','atualizado'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.apelido is string && request.resource.data.apelido.size() <= 40
+        && request.resource.data.caderno is map && request.resource.data.caderno.size() <= 200
+        && request.resource.data.atualizado == request.time;
+      allow delete: if equipe();
+    }
+
     // Mini oficina da formação: a equipe cria a oficina no painel (o código vai no QR code) e abre ou encerra a avaliação
     match /oficinas/{cod} {
       allow get: if true;
