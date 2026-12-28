@@ -478,17 +478,18 @@ service cloud.firestore {
     }
     // contagem anônima de jogadas (assets/js/jogadas.js): cada escrita só soma 1 em um campo de jogo;
     // o site lê para ordenar os jogos do mais jogado para o menos jogado (o número não aparece para o público)
+    // Contagem anônima de jogadas: um documento por jogo (estatisticas/jogadas/jogos/{id}, campo n), que só
+    // pode nascer com 1 e só pode subir de 1 em 1. (O documento antigo, com um campo por jogo, não aceitava
+    // atualizações: as regras não conseguem descobrir qual campo mudou.)
     match /estatisticas/jogadas {
       allow get: if true;
-      allow create: if request.resource.data.size() == 1
-        && request.resource.data.keys()[0].matches('^[a-z0-9]{2,30}$')
-        && request.resource.data[request.resource.data.keys()[0]] == 1;
-      allow update: if request.resource.data.size() <= 40
-        && request.resource.data.diff(resource.data).affectedKeys().size() == 1
-        && request.resource.data.diff(resource.data).affectedKeys().toList()[0].matches('^[a-z0-9]{2,30}$')
-        && request.resource.data[request.resource.data.diff(resource.data).affectedKeys().toList()[0]]
-           == resource.data.get(request.resource.data.diff(resource.data).affectedKeys().toList()[0], 0) + 1;
       allow delete: if equipe();
+      match /jogos/{id} {
+        allow read: if true;
+        allow create: if id.matches('^[a-z0-9]{2,30}$') && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+        allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+        allow delete: if equipe();
+      }
     }
     match /pm_demandas/{id} { allow read: if true; allow write: if equipe(); }
     match /pm_contatos/{id} { allow read, write: if equipe(); }
