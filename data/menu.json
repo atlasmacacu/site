@@ -40,6 +40,14 @@
   "ordem": "5"
  },
  {
+  "id": "curriculos",
+  "titulo": "Atlas e os currículos",
+  "link": "curriculos/",
+  "cor": "ouro",
+  "mostrar": "sim",
+  "ordem": "5.5"
+ },
+ {
   "id": "historicos",
   "titulo": "Materiais Históricos",
   "link": "#historicos",

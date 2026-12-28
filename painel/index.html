@@ -138,7 +138,7 @@ label.mini{cursor:pointer}
   <h2 id="formacao">Formação: inscrições</h2>
   <p class="sub">Cursistas da formação O Atlas Macacu na sala de aula. Marque as entregas aceitas (plano de aula e relato, que chegam compartilhados com atlasmacacu@gmail.com) e a presença no encontro. Quando tudo estiver certo, clique em <b>Liberar certificado</b>: o cursista emite o certificado de 40 horas em Minha certificação.</p>
   <p><button class="mini" id="fmCsv" type="button">Baixar a lista (planilha CSV)</button></p>
-  <div class="rola"><table><thead><tr><th>Nome</th><th>Escola</th><th>Segmento · disciplina</th><th>E-mail</th><th>Plano</th><th>Relato</th><th>Presença</th><th>Certificado</th></tr></thead><tbody id="fmInsc"></tbody></table></div>
+  <div class="rola"><table><thead><tr><th>Nome</th><th>Escola</th><th>Segmento · disciplina</th><th>E-mail</th><th>Plano</th><th>Relato</th><th>Presença</th><th>Certificado</th><th>Caderno</th></tr></thead><tbody id="fmInsc"></tbody></table></div>
 
   <h2 id="oficina">Mini oficina: avaliações</h2>
   <p class="sub">Crie a oficina antes do encontro: o código e o QR code abrem a avaliação no celular dos professores, sem login. As respostas ficam só para a equipe. Encerre a avaliação depois do encontro.</p>
@@ -283,9 +283,9 @@ async function fmInsc() {
     const ck = (p, k) => `<input type="checkbox" data-fm="${k}" ${p[k] ? 'checked' : ''} aria-label="${k}">`;
     $('#fmInsc').innerHTML = fmLista.length ? fmLista.map(p => `<tr data-i="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${esc(p.escola)}</td><td>${esc([p.segmento, p.disciplina].filter(Boolean).join(' · '))}</td><td>${esc(p.email)}</td>
       <td>${ck(p, 'entrega1')}</td><td>${ck(p, 'entrega2')}</td><td>${ck(p, 'presenca')}</td>
-      <td>${p.liberado ? '<span class="tag sim">Liberado</span> <button class="mini" data-fmlib="0" type="button">Desfazer</button>' : `<button class="mini" data-fmlib="1" type="button" ${p.entrega1 && p.entrega2 ? '' : 'disabled title="Marque as duas entregas"'}>Liberar certificado</button>`}</td></tr>`).join('')
-      : '<tr><td colspan="8">Nenhuma inscrição ainda.</td></tr>';
-  } catch (e) { $('#fmInsc').innerHTML = '<tr><td colspan="8">Não foi possível carregar (publique as regras novas do Firebase).</td></tr>'; }
+      <td>${p.liberado ? '<span class="tag sim">Liberado</span> <button class="mini" data-fmlib="0" type="button">Desfazer</button>' : `<button class="mini" data-fmlib="1" type="button" ${p.entrega1 && p.entrega2 ? '' : 'disabled title="Marque as duas entregas"'}>Liberar certificado</button>`}</td><td><button class="mini" data-fmcad type="button">Ver caderno</button></td></tr>`).join('')
+      : '<tr><td colspan="9">Nenhuma inscrição ainda.</td></tr>';
+  } catch (e) { $('#fmInsc').innerHTML = '<tr><td colspan="9">Não foi possível carregar (publique as regras novas do Firebase).</td></tr>'; }
 }
 $('#fmCsv').onclick = () => {
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -304,6 +304,22 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-fmlib]'); if (!b) return;
   try { await F.updateDoc(F.doc(db, 'formacao_inscricoes', b.closest('[data-i]').dataset.i), {liberado: b.dataset.fmlib === '1'}); fmInsc(); }
   catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; }
+});
+
+// Caderno digital de cada cursista (cópia salva em formacao_caderno pela página da formação)
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-fmcad]'); if (!b) return;
+  const tr = b.closest('tr'), id = tr.dataset.i, aberta = tr.nextElementSibling;
+  if (aberta && aberta.classList.contains('fm-cad')) { aberta.remove(); b.textContent = 'Ver caderno'; return; }
+  b.textContent = 'Carregando…';
+  try {
+    const s = await F.getDoc(F.doc(db, 'formacao_caderno', id));
+    const cad = s.exists() ? (s.data().caderno || {}) : {};
+    const ord = Object.entries(cad).sort((x, y) => (x[1].l || x[0]).localeCompare(y[1].l || y[0], 'pt', {numeric: true}));
+    const html = ord.length ? ord.map(([k, v]) => `<div style="margin:0 0 10px"><b>${esc(v.l ? v.l.toUpperCase() + ' · ' : '')}${esc(v.q || k)}</b><div style="white-space:pre-wrap;border-left:4px solid #89ad52;padding:4px 10px;margin-top:3px">${esc(v.r || v)}</div></div>`).join('') : '<p>Ainda não há respostas no Caderno.</p>';
+    tr.insertAdjacentHTML('afterend', `<tr class="fm-cad"><td colspan="9" style="background:#f6f8f4">${html}</td></tr>`);
+    b.textContent = 'Fechar caderno';
+  } catch (err) { b.textContent = 'Ver caderno'; $('#erro').textContent = 'Não foi possível abrir o caderno (publique as regras novas do Firebase): ' + err.message; }
 });
 
 /* ---------- mini oficina: avaliações ---------- */

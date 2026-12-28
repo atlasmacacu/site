@@ -29,10 +29,16 @@ let J = null, prof = null, insc = undefined, envio = null;
 
 /* ---------- progresso ---------- */
 const refProg = () => F.doc(db, 'contas', J.uid, 'jogadores', J.id, 'curso', DOC);
+// respostas do Caderno: fica a versão escrita por último
+function maisNovo(x = {}, y = {}) {
+  const r = {...y};
+  for (const [k, v] of Object.entries(x || {})) if (!r[k] || (v && (v.t || 0) >= (r[k].t || 0))) r[k] = v;
+  return r;
+}
 function junta(a, b) {
   const uni = (x = {}, y = {}) => ({...y, ...x});
   const S = { apelido: J.apelido, licoes: uni(a.licoes, b.licoes), ganhos: uni(a.ganhos, b.ganhos), medalhas: uni(a.medalhas, b.medalhas),
-    certificados: uni(a.certificados, b.certificados), codigos: {}, viuBoasVindas: !!(a.viuBoasVindas || b.viuBoasVindas), trilha: a.trilha || b.trilha || 'prof' };
+    certificados: uni(a.certificados, b.certificados), codigos: {}, caderno: maisNovo(a.caderno, b.caderno), marcas: uni(a.marcas, b.marcas), viuBoasVindas: !!(a.viuBoasVindas || b.viuBoasVindas), trilha: a.trilha || b.trilha || 'prof' };
   S.xp = Object.values(S.ganhos).reduce((s, v) => s + (Number(v) || 0), 0);
   return S;
 }
@@ -49,7 +55,14 @@ function aoSalvar(S) {
   envio = setTimeout(async () => {
     try {
       await F.setDoc(refProg(), { xp: S.xp || 0, licoes: S.licoes || {}, ganhos: S.ganhos || {}, medalhas: S.medalhas || {}, certificados: S.certificados || {},
-        viuBoasVindas: !!S.viuBoasVindas, atualizado: F.serverTimestamp() });
+        caderno: S.caderno || {}, marcas: S.marcas || {}, viuBoasVindas: !!S.viuBoasVindas, atualizado: F.serverTimestamp() });
+      // cópia do Caderno para a equipe acompanhar no painel (só de quem entrou com a conta Google)
+      const u = auth?.currentUser;
+      if (u && u.uid === J.uid && Object.keys(S.caderno || {}).length) {
+        const cad = {};
+        for (const [k, v] of Object.entries(S.caderno)) if (v && typeof v.r === 'string' && v.r.trim()) cad[k.slice(0, 40)] = { q: String(v.q || '').slice(0, 300), l: String(v.l || '').slice(0, 20), r: v.r.slice(0, 4000) };
+        await F.setDoc(F.doc(db, 'formacao_caderno', u.uid), { email: u.email || '', apelido: String(J.apelido || '').slice(0, 40), caderno: cad, atualizado: F.serverTimestamp() });
+      }
     } catch (e) { console.warn('não salvou o progresso na conta', e); }
   }, 1500);
 }
