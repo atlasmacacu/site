@@ -198,7 +198,7 @@ canvas.pix { image-rendering: pixelated; }
 #fala.r-encantado .ret { background: radial-gradient(circle, #fff 0 12%, #b98ae8 40%, #3a2a5a 75%); }
 #fala .tx { font-size: 14px; line-height: 1.35; flex: 1; } #fala .tx b:first-child { display: block; color: var(--verde-e); font-family: "Lilita One"; font-weight: 400; font-size: 17px; }
 #fala .ok { border: 2px solid var(--tinta); background: var(--ouro); border-radius: 8px; width: 30px; height: 30px; font-size: 20px; line-height: 1; flex: none; }
-#minimapa { position: absolute; right: 12px; bottom: 120px; width: 150px; height: 150px; border: 3px solid var(--tinta); border-radius: 8px; background: #4a6a3a; image-rendering: pixelated; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+#minimapa { position: absolute; left: 8px; top: 124px; right: auto; bottom: auto; width: 150px; height: 150px; border: 3px solid var(--tinta); border-radius: 8px; background: #4a6a3a; image-rendering: pixelated; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
 #bacia-mini { top: 96px; bottom: auto; left: 8px; right: auto; width: 110px; }
 #esferas-hud { top: auto; bottom: 230px; left: auto; right: 170px; display: flex; }
 #botoes-hud { top: 50%; transform: translateY(-50%); }
@@ -396,6 +396,8 @@ body.toque.dirigindo #bus-hud { bottom: auto; top: 8px; font-size: 11px; }
 .alts { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; } .alts .bt { text-align: left; font-size: 14px; padding: 8px 10px; white-space: normal; }
 .alts .bt.certa { background: #2f9a4a; color: #fff; } .alts .bt.errada { background: #c9473b; color: #fff; } .alts .bt:disabled { opacity: 1; }
 .alt-ex p { margin: 6px 0; }
+/* minimapa no computador: no alto, à esquerda, abaixo do selo da bacia (antes ficava sobre os botões da direita) */
+@media (max-height: 620px) { body:not(.toque) #minimapa { width: 120px; height: 120px; } }
 
 /* selo da bacia (substitui as barrinhas): pequeno, à esquerda, abaixo das barras de vida; também no celular */
 #bacia-mini { position: absolute; top: 96px; left: 8px; right: auto; bottom: auto; width: auto; display: inline-flex !important; align-items: center; gap: 4px; padding: 3px 7px 3px 8px; border: 2px solid rgba(255,255,255,.7); border-radius: 12px; background: rgba(20,30,24,.62); color: #fff; font: 800 10px/1 Nunito, system-ui, sans-serif; cursor: pointer; pointer-events: auto; }
