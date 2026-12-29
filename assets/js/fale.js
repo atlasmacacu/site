@@ -46,6 +46,10 @@ const CSS = `
 .af-aba .af-ponto{background:#c0392b;top:-4px;right:-4px}
 .af-aba:hover,.af-aba:focus-visible{transform:none;width:40px}
 @media (max-height:480px){.af-aba .af-txt{display:none}}
+.af-mini .af-txt{display:none}
+.af-mini{width:34px;height:34px;padding:7px;opacity:.72;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.af-mini .af-ponto{width:10px;height:10px;top:0;right:0}
+.af-mini:hover,.af-mini:focus-visible{opacity:1}
 .af-ie{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
 .af-id{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
 .af-se{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
@@ -102,10 +106,11 @@ function firebase() {
 }
 const st = document.createElement("style"); st.textContent = CSS; document.head.append(st);
 const pos = (document.documentElement.dataset.fale || "aba").toLowerCase();
-let bt = null;
+let bt = null, AUTO = false;
 if (pos !== "nao") {
   bt = document.createElement("button");
   bt.type = "button"; bt.className = "af-bt af-" + (["aba", "ie", "id", "se", "sd"].includes(pos) ? pos : "aba");
+  if (pos === "aba" || !["ie", "id", "se", "sd"].includes(pos)) AUTO = true;
   bt.setAttribute("aria-label", "Fale com o Atlas: problemas, ideias e dúvidas"); bt.title = "Fale com o Atlas";
   bt.innerHTML = ICO + (bt.classList.contains("af-aba") ? '<span class="af-txt">Fale com o Atlas</span>' : ""); bt.onclick = e => { e.stopPropagation(); abre(); };
   // o toque no botão não pode chegar ao jogo (vários jogos começam ou pulam com qualquer toque)
@@ -125,10 +130,41 @@ const MENU = {
   palavras: () => visivel("#cartao") || visivel("#ranking"),   // o jogo já abre na partida: a lingueta aparece no fim, com o resultado
   brincando: () => !JOGO_BRINCANDO.test(location.pathname)
 };
+// A lingueta grande ("Fale com o Atlas" escrito) só aparece na página inicial do site e na entrada de cada seção.
+// No resto, vira um balão pequeno num canto livre (sem cobrir botões, nem o botão Instalar dos jogos).
+// Nos jogos, só o balão, e só na tela de menu.
+function inicial() {
+  if (MENU[pasta]) return false;
+  const partes = location.pathname.replace(/index\.html$/, "").split("/").filter(Boolean);
+  return partes.length <= 1 && (!location.hash || location.hash === "#" || location.hash === "#inicio");
+}
+const CANTOS = ["ie", "se", "sd", "id"];
+function livre(c) {
+  const t = 34, m = 10, f = 4, x0 = c[1] === "e" ? m : innerWidth - m - t, y0 = c[0] === "i" ? innerHeight - m - t : m, x1 = x0 + t, y1 = y0 + t;
+  for (const el of document.querySelectorAll("button,a,input,select,textarea,label,[role=button],h1,.ai-bt.on")) {
+    if (el === bt || bt.contains(el)) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 6 || r.height < 6) continue;
+    const ix0 = Math.max(x0 - f, r.left), iy0 = Math.max(y0 - f, r.top), ix1 = Math.min(x1 + f, r.right), iy1 = Math.min(y1 + f, r.bottom);
+    if (ix0 >= ix1 || iy0 >= iy1) continue;
+    const topo = document.elementFromPoint((ix0 + ix1) / 2, (iy0 + iy1) / 2);
+    if (topo && (topo === el || el.contains(topo) || topo.contains(el))) return false;
+  }
+  return true;
+}
+let canto = "";
+function arruma() {
+  if (!AUTO || !bt || bt.style.display === "none") return;
+  if (inicial()) { if (canto !== "aba") { CANTOS.forEach(c => bt.classList.remove("af-" + c)); bt.classList.remove("af-mini"); bt.classList.add("af-aba"); canto = "aba"; } return; }
+  bt.classList.remove("af-aba"); bt.classList.add("af-mini"); bt.style.visibility = "hidden";
+  let ok = CANTOS.find(livre) || null;
+  bt.style.visibility = "";
+  if (!ok) { bt.style.display = "none"; canto = ""; return; }
+  if (ok !== canto) { CANTOS.forEach(c => bt.classList.remove("af-" + c)); bt.classList.add("af-" + ok); canto = ok; }
+}
 function vigia() {
-  const f = MENU[pasta]; if (!f || !bt) return;
-  const ve = () => { let sim = true; try { sim = !!f(); } catch (e) {} bt.style.display = sim ? "" : "none"; };
-  ve(); setInterval(ve, 700);
+  const f = MENU[pasta]; if (!bt) return;
+  const ve = () => { let sim = true; if (f) { try { sim = !!f(); } catch (e) {} } bt.style.display = sim ? "" : "none"; arruma(); };
+  ve(); setInterval(ve, 1200); addEventListener("hashchange", ve); addEventListener("resize", ve);
 }
 let tipo = "", aba = "nova", fundo = null;
 function jogador() { try { return window.AtlasConta?.jogador?.() || null; } catch (e) { return null; } }
