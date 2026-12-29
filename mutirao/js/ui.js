@@ -414,11 +414,12 @@ function marcasMapa(esc2, comNomes = true) {
   if (esc2 > 0.12) for (const p of placas()) L.push({ x: p.X, z: p.Z, forma: "quadrado", cor: G.desc.placa[p.titulo] ? "#9a8a5a" : "#f0a23b", tam: 5 });
   if (esc2 > 0.12) for (const p of patrimonios()) L.push({ x: p.X, z: p.Z, cor: G.desc.pat[p.id] ? "#a88a7a" : "#de824c", tam: 6 });
   for (const f of pontosFeira()) L.push({ x: f.X, z: f.Z, cor: "#3fbf5a", tam: 8 });
+  if (esc2 > 0.05) for (const p of NPC.pontosOnibus()) L.push({ x: p.x, z: p.z, forma: "onibus", cor: "#2f9a48", tam: esc2 > 0.3 ? 7 : 6, txt: comNomes && esc2 > 0.6 ? "ônibus" : "" });
   for (const n of NPC.NPCS) { const p = NPC.posNpc(n.id); if (p && G.cont.conversas && G.cont.conversas[n.id]) L.push({ x: p[0], z: p[1], forma: "estrela", cor: "#b98ae8", tam: 6, txt: comNomes && esc2 > 0.3 ? n.nome : "" }); }
   for (const o of G.outros.values()) if (o.p) L.push({ x: o.p.x, z: o.p.z, cor: "#4aa3ff", tam: 8, txt: comNomes ? o.nome || "" : "" });
   if (G.roca) L.push({ x: G.roca[0], z: G.roca[1], forma: "quadrado", cor: "#8a5a34", tam: 8, txt: comNomes && esc2 > 0.3 ? "minha roça" : "" });
   if (G.casa) L.push({ x: G.casa[0], z: G.casa[2], forma: "casa", cor: "#fbf6ea", tam: 7, txt: comNomes && esc2 > 0.2 ? "casa" : "" });
-  if (G.alvoMissao) L.push({ x: G.alvoMissao[0], z: G.alvoMissao[1], forma: "estrela", cor: "#ffd23b", tam: 9 });
+  if (G.alvoMissao) L.push({ x: G.alvoMissao[0], z: G.alvoMissao[1], forma: "estrela", cor: "#ffd23b", tam: 9, borda: true });
   if (G.alvoMapa) L.push({ x: G.alvoMapa[0], z: G.alvoMapa[1], forma: "x", cor: "#ff4a4a", tam: 7 });
   if (esc2 > 0.3) for (const a of M.D.afluentes) { if (a.nasc) L.push({ x: a.nasc[0] * S, z: a.nasc[1] * S, forma: "circle", cor: "#2b8a5a", tam: 3 }); if (a.foz) L.push({ x: a.foz[0] * S, z: a.foz[1] * S, forma: "circle", cor: "#1f5fae", tam: 3 }); }
   for (const p of G.pings || []) if (p.ate > Date.now()) L.push({ x: p.x, z: p.z, forma: "estrela", cor: "#ff8fd0", tam: 8, txt: comNomes ? `${p.nome}: ${p.m.replace("📍 ", "")}` : "" });
@@ -426,7 +427,7 @@ function marcasMapa(esc2, comNomes = true) {
   return L;
 }
 function abaMapa(C) {
-  C.innerHTML = `<div class="mapa-leg"><span><i class="lg l-eu"></i>você</span><span><i class="lg l-casa"></i>casa</span><span><i class="lg" style="background:#d9772f;height:4px;border-radius:2px"></i>rodovia</span><span><i class="lg" style="background:#ffd23b;height:4px;border-radius:2px;outline:1px solid #1d2a22"></i>caminho até o destino</span><span><i class="lg l-roca"></i>roça</span><span><i class="lg l-mis"></i>missão</span><span><i class="lg l-placa"></i>placa do Atlas</span><span><i class="lg" style="background:#2b8a5a;border-radius:50%"></i>nascente</span><span><i class="lg" style="background:#1f5fae;border-radius:50%"></i>foz</span><span><i class="lg l-pat"></i>patrimônio</span><span><i class="lg l-feira"></i>feira</span><span><i class="lg l-npc"></i>morador</span></div><canvas id="mapa2d"></canvas>`;
+  C.innerHTML = `<div class="mapa-leg"><span><i class="lg l-eu"></i>você</span><span><i class="lg l-casa"></i>casa</span><span><i class="lg" style="background:#d9772f;height:4px;border-radius:2px"></i>rodovia</span><span><i class="lg" style="background:#ffd23b;height:4px;border-radius:2px;outline:1px solid #1d2a22"></i>caminho até o destino</span><span><i class="lg l-roca"></i>roça</span><span><i class="lg l-mis"></i>missão atual</span><span><i class="lg" style="background:#2f9a48;border-radius:3px"></i>ponto de ônibus</span><span><i class="lg l-placa"></i>placa do Atlas</span><span><i class="lg" style="background:#2b8a5a;border-radius:50%"></i>nascente</span><span><i class="lg" style="background:#1f5fae;border-radius:50%"></i>foz</span><span><i class="lg l-pat"></i>patrimônio</span><span><i class="lg l-feira"></i>feira</span><span><i class="lg l-npc"></i>morador</span></div><canvas id="mapa2d"></canvas>`;
   const cv = $("#mapa2d"), ctx = cv.getContext("2d"); let cx = G.eu.x, cz = G.eu.z, zoom = 3, info = null;
   const des = () => { if (!document.body.contains(cv)) return; const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     const e = Math.min(w / M.W, h / M.H) * zoom; info = desenharMapa(ctx, w, h, { cx, cz, esc: e, rota: rotaAtual() }, marcasMapa(e)); };

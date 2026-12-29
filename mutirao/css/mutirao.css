@@ -409,3 +409,19 @@ body.toque.dirigindo #bus-hud { bottom: auto; top: 8px; font-size: 11px; }
 body.toque #bacia-mini { display: inline-flex !important; top: 62px; left: max(8px, env(safe-area-inset-left)); padding: 2px 5px 2px 6px; font-size: 9px; }
 body.toque #bacia-mini span { width: 14px; height: 14px; } body.toque #bacia-mini span svg { width: 9px; height: 9px; }
 body.dirigindo #bacia-mini { display: none !important; }
+
+/* missão: com ou sem estrela */
+#missao-hud .livre { display: block; margin-top: 4px; font-size: 11px; opacity: .85; } #missao-hud .livre.alvo { color: var(--ouro); opacity: 1; font-weight: 800; }
+/* teclas no computador */
+#teclas { position: absolute; left: 12px; top: 290px; width: 272px; background: rgba(20,30,24,.78); color: #fff; border: 2px solid rgba(255,255,255,.45); border-radius: 8px; padding: 7px 9px 8px; font-size: 12px; line-height: 1.35; pointer-events: auto; }
+#teclas .tc-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; } #teclas .tc-topo b { color: var(--ouro); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+#teclas .tc-topo button { background: none; border: 0; color: #fff; opacity: .75; font: inherit; font-size: 11px; cursor: pointer; padding: 0; text-decoration: underline; }
+#teclas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; } #teclas small { opacity: .7; }
+#teclas kbd, #dica-mouse kbd { display: inline-block; min-width: 17px; text-align: center; background: #fbf6ea; color: #1d2a22; border-radius: 4px; padding: 0 4px; margin-right: 2px; font: 800 11px/17px "Nunito", sans-serif; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+#tc-abrir { position: absolute; left: 12px; top: 290px; background: rgba(20,30,24,.78); color: #fff; border: 2px solid rgba(255,255,255,.45); border-radius: 8px; padding: 5px 10px; font: 800 12px "Nunito", sans-serif; cursor: pointer; pointer-events: auto; }
+#dica-mouse { position: absolute; left: 50%; top: 50%; transform: translate(-50%, calc(-50% + 70px)); background: rgba(20,30,24,.85); color: #fff; border: 2px solid #ffd23b; border-radius: 12px; padding: 10px 18px; text-align: center; pointer-events: none; animation: dicaPulsa 1.6s ease-in-out infinite; }
+#dica-mouse b { display: block; font-size: 16px; } #dica-mouse span { font-size: 12px; opacity: .8; }
+@keyframes dicaPulsa { 50% { border-color: #fff; } }
+body.toque #teclas, body.toque #tc-abrir, body.toque #dica-mouse { display: none !important; }
+@media (max-height: 640px) { #teclas { top: 282px; font-size: 11px; } #teclas ul { gap: 1px; } }
+@media (max-height: 560px) { #teclas { display: none; } }

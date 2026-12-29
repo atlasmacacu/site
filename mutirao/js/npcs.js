@@ -98,6 +98,14 @@ function texRio(tit, sub, cor = "#1f5fae") {
 function modeloPlacaRio(tit, sub, cor) { const g = new THREE.Group(); g.add(caixa(0.14, 2, 0.14, lam(0x9aa3ab), 0, 1, 0)); const mt = new THREE.MeshLambertMaterial({ map: texRio(tit, sub, cor) });
   const tab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.1), [lam(0x1f5fae), lam(0x1f5fae), lam(0x1f5fae), lam(0x1f5fae), mt, mt]); tab.position.y = 2.2; g.add(tab); return g; }
 const AFL = () => M.D.afluentes;
+// pontos de ônibus (um por localidade, na beira da estrada): para o mapa, o minimapa e as missões do verdinho
+let _pontos = null;
+export function pontosOnibus() {
+  if (_pontos) return _pontos;
+  _pontos = M.D.locs.map(l => { const pr = pontoRodoviaDe(l.n); if (pr) return { loc: l.n, x: pr.abrigo[0], z: pr.abrigo[1] }; const [x, z] = posLoc(l.n); return { loc: l.n, x: x + 4, z }; });
+  return _pontos;
+}
+export function pontoOnibusPerto(px = G.eu.x, pz = G.eu.z) { let m = null, d = 1e18; for (const p of pontosOnibus()) { const q = (p.x - px) ** 2 + (p.z - pz) ** 2; if (q < d) { d = q; m = p; } } return m ? [m.x, m.z] : null; }
 export const posLoc = n => { const l = M.D.locs.find(q => q.n === n); if (!l) return [0, 0]; let x = l.x * S + 2.5, z = l.y * S - 4; for (let k = 0; k < 8 && classe(x, z) === 5; k++) { x += 3; } return [x, z]; };
 // ---------------- presença no mundo ----------------
 const vivos = new Map(); let tAtual = 0;

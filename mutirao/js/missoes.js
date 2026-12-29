@@ -103,11 +103,12 @@ export function avaliar(dt, ctx) {
   let a = 0, b = 1; try { [a, b] = m.prog(ctx); } catch {}
   el.innerHTML = `<span class="mcap">Cap. ${m.cap + 1} · ${esc(CAPS[m.cap].n)}</span><b>${esc(m.n)}</b><small>${esc(tecla(m.txt))}</small>${b > 1 ? `<div class="pr"><i style="width:${Math.round(Math.min(1, a / b) * 100)}%"></i><span>${a.toLocaleString("pt-BR")} / ${b.toLocaleString("pt-BR")}</span></div>` : ""}`;
   G.alvoMissao = m.alvo ? (() => { try { return m.alvo(ctx); } catch { return null; } })() : null;
-  if (!G.alvoMissao) el.insertAdjacentHTML("beforeend", `<span class="livre">Missão livre: dá para fazer em qualquer lugar.</span>`);
+  if (G.alvoMissao) el.insertAdjacentHTML("beforeend", `<span class="livre alvo">★ Siga a estrela dourada no mapa e na bússola.</span>`);
+  else if (!G.alvoMissao) el.insertAdjacentHTML("beforeend", `<span class="livre">Missão livre: dá para fazer em qualquer lugar (sem estrela no mapa).</span>`);
 }
 // estrelinha no mapa e na bússola também para as missões que acontecem perto de casa, do rio ou da serra
 const ALVO_EXTRA = {
-  base: x => x.casa(), onibus: x => x.minhaPlaca(), balde: x => x.rioPerto(), ferver: x => x.rioPerto(), turva: x => x.rioPerto(),
+  base: x => x.casa(), onibus: x => x.pontoOnibus(), verdinho: x => x.pontoOnibus(), balde: x => x.rioPerto(), ferver: x => x.rioPerto(), turva: x => x.rioPerto(),
   recuperar: x => x.rioPerto(), olaria: x => x.rioPerto(), lontra: x => x.rioPerto(), sirene: x => x.rioPerto(),
   camadas: x => x.roca(), roca: x => x.roca(), solo_certo: x => x.roca(), colheita: x => x.roca(), fruta: x => x.casa(),
   farinha: x => x.casa(), casa: x => x.casa(), nativas: x => x.feiraPerto(), serra: x => x.nascentePerto(), fotos: x => x.mataPerto ? x.mataPerto() : null,
