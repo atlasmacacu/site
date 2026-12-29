@@ -7,6 +7,8 @@ window.FORMACAO = {
   informatica: "https://atlasmacacu.com.br/informatica/",
   site: "https://atlasmacacu.com.br/",
   curriculos: "https://atlasmacacu.com.br/curriculos/",
+  participa: "https://atlasmacacu.com.br/participa/",
+  app: "https://atlasmacacu.com.br/jogar/",
   autodiagnostico: "https://avamec.mec.gov.br/#/autodiagnostico",
   eventos: "https://atlasmacacu.com.br/#eventos",
   // mapas em alta resolução (os mesmos da aba Mapas do site)

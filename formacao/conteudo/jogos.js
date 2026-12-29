@@ -114,6 +114,7 @@ window.JOGOS_GUIA = {
     ] },
   { id: "brincando", nome: "Brincando e Aprendendo em Macacu", url: S + "brincando/", img: "img/jogos/brincando.webp", cor: "ouro",
     sobre: "Dez jogos curtos para a Educação Infantil e os Anos Iniciais, com a Lontrilha e os personagens das esferas: feira da roça, sons dos bichos e das pessoas, o tempo de hoje, memória dos bichos, onde o bicho mora, separar o lixo, plantio, quebra-cabeça e pintar e desenhar os patrimônios. Tem figurinhas, folhas para imprimir e um guia do professor com as habilidades da BNCC e as sugestões do Referencial Curricular do município.",
+    apoio: "A página Para professores do Brincando traz um guia de cada jogo; há folhas para imprimir, e os desenhos do Desenha Macacu aparecem em Meus desenhos e, depois de aprovados pela equipe, na galeria.",
     ensina: "Contagem e classificação, seres vivos e ambiente, tempo e clima, resíduos, patrimônio, expressão artística", tempo: "5 a 15 min por jogo",
     atlas: "Mata Atlântica (p. 87 e 88), Patrimônios municipais (p. 46 a 50), Atividades econômicas (p. 94 a 96) e Coleta de resíduos sólidos (p. 104 a 106)",
     ativ: [

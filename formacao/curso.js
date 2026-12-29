@@ -1012,7 +1012,7 @@ function paginaJogos() {
       <div class="jf-topo">${j.img ? `<img src="${esc(j.img)}" alt="Tela do ${esc(j.nome)}" loading="lazy">` : ""}<div>
         <h2>${esc(j.nome)}</h2>
         <p>${j.sobre}</p>
-        <p class="jf-meta"><span><b>Ensina:</b> ${esc(j.ensina)}</span><span><b>Tempo:</b> ${esc(j.tempo)}</span></p>
+        <p class="jf-meta"><span><b>Ensina:</b> ${esc(j.ensina)}</span><span><b>Tempo:</b> ${esc(j.tempo)}</span></p>${j.apoio ? `<p class="jf-meta"><span><b>Para o professor:</b> ${esc(j.apoio)}</span></p>` : ""}
         <p class="jf-meta"><span><b>No Atlas impresso:</b> ${esc(j.atlas)}</span></p>
         <p><a class="bt sec" href="${esc(j.url)}" target="_blank" rel="noopener">Abrir ${esc(j.nome.replace(/ \(ferramenta\)/, ""))} ↗</a></p>
       </div></div>
