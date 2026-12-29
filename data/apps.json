@@ -111,6 +111,7 @@
   },
   {
     "id": "participa",
+    "tipo": "ferramenta",
     "titulo": "Participa, Macacu!",
     "curto": "Participa",
     "descricao": "Registre com foto o que precisa melhorar e o que vale cuidar em Cachoeiras de Macacu, apoie registros e acompanhe as respostas do poder público.",

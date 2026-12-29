@@ -104,7 +104,7 @@ footer{text-align:center;color:var(--ink2);font-size:14px;padding:30px 16px 40px
   // do mais jogado para o menos jogado (contagem anônima; o número não aparece). Sem dados, fica a ordem do arquivo.
   let cont = {}; try { cont = JSON.parse(localStorage.getItem('atlas_ordem_jogos') || '{}'); } catch (e) {}
   try { if (window.AtlasJogadas) { const c = await Promise.race([window.AtlasJogadas.ler(), new Promise(r => setTimeout(() => r({}), 2500))]); if (Object.keys(c).length) { cont = c; localStorage.setItem('atlas_ordem_jogos', JSON.stringify(c)); } } } catch (e) {}
-  const lista = apps.filter(a => equipe || !/^n/i.test(String(a.divulgar))).map((a, i) => ({ a, i })).sort((x, y) => (cont[y.a.id] || 0) - (cont[x.a.id] || 0) || x.i - y.i).map(x => x.a);
+  const lista = apps.filter(a => a.tipo !== 'ferramenta').filter(a => equipe || !/^n/i.test(String(a.divulgar))).map((a, i) => ({ a, i })).sort((x, y) => (cont[y.a.id] || 0) - (cont[x.a.id] || 0) || x.i - y.i).map(x => x.a);
   const base = 'https://www.atlasmacacu.com.br/';
   document.getElementById('lista').innerHTML = lista.map(a => `
     <article class="app" id="${esc(a.id)}">

@@ -68,7 +68,7 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px 50px;display:grid;gap:22px
 <script>
 (async () => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const apps = await (await fetch('../data/apps.json')).json();
+  const apps = (await (await fetch('../data/apps.json')).json()).filter(a => a.tipo !== 'ferramenta');   // ferramentas (Participa) não são jogos
   const nao = a => /^n/i.test(String(a.divulgar));
   const curto = id => 'atlasmacacu.com.br/' + id;
   const link = id => 'https://www.atlasmacacu.com.br/' + id + '/';
