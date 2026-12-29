@@ -46,11 +46,26 @@
   .bichos img,.bichos svg{width:100%;height:36mm;object-fit:cover;border-radius:3mm;filter:grayscale(1) contrast(1.1)}
   .desenho{border:3px solid var(--tinta);border-radius:5mm;flex:1;min-height:60mm;padding:3mm;font-size:12pt;color:var(--suave)}
   .rod{margin-top:auto;font-size:9pt;color:var(--suave);text-align:center}
+  .folha-pinta{height:297mm;min-height:0;padding:8mm 9mm 6mm;gap:3mm;overflow:hidden}
+  .folha-pinta.deitada{width:297mm;height:210mm}
+  .cab-pinta{display:flex;align-items:center;gap:5mm;border-bottom:2px solid var(--tinta);padding-bottom:2.5mm;flex:none}
+  .cab-pinta .logo-atlas{height:13mm;width:auto}
+  .cab-pinta .tit{flex:1;min-width:0;line-height:1.1}
+  .cab-pinta .tit small{display:block;font-size:8.5pt;color:var(--suave);letter-spacing:.05em;text-transform:uppercase}
+  .cab-pinta .tit b{font-size:15pt}
+  .cab-pinta .campos{display:grid;grid-template-columns:42mm 22mm 22mm;gap:3mm;font-size:10pt}
+  .folha-pinta .pinta-folha.cheia{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .folha-pinta .pinta-folha.cheia svg,.folha-pinta .pinta-folha.cheia img{width:100%;height:100%;max-height:100%;object-fit:contain;border:0;border-radius:0}
+  .folha-pinta .rod{flex:none;margin:0;font-size:8pt}
   @media print{
+    .folha-pinta{height:297mm;page-break-after:auto}
+    .folha-pinta.deitada{width:297mm;height:210mm}
     @page{size:A4;margin:0}
     body{background:#fff}
     .barra-imp{display:none}
     .folha{margin:0;box-shadow:none;width:auto;min-height:297mm;page-break-after:always}
+    section.folha-pinta{min-height:0;height:296mm;page-break-after:auto;break-after:auto}
+    section.folha-pinta.deitada{width:297mm;height:209mm}
   }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -60,6 +75,6 @@
 <body>
 <div class="barra-imp"><a href="javascript:history.back()">← Voltar</a><button class="grande-btn" onclick="print()">Imprimir</button></div>
 <main id="folha"></main>
-<script type="module" src="js/folhas.js?v=1"></script>
+<script type="module" src="js/folhas.js?v=2"></script>
 </body>
 </html>
