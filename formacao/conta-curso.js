@@ -3,7 +3,8 @@
  * - Progresso: contas/{uid}/jogadores/{jogador}/curso/formacao (mesmo jogador dos jogos).
  * - Inscrição: formacao_inscricoes/{uid}. A equipe marca no painel as entregas, a presença e libera o certificado.
  * - Certificado: certificados/{código} com cdoc "formacao", aberto em certificado.html?c=CÓDIGO.
- * - Formador: professores/{uid} aprovado e com formador = true (marcado pela equipe no painel).
+ * - Formador: e-mail na lista do painel (formacao_acl/formadores) ou professores/{uid} aprovado com formador = true.
+ *   O conteúdo da área (roteiro, cronograma, critérios) fica em formacao_restrito/formadores, que só essas contas leem.
  */
 const FB = {
   apiKey: "AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ",
@@ -25,7 +26,7 @@ async function firebase() {
   db = F.getFirestore(a); auth = A.getAuth(a);
 }
 const API = () => window.CURSO_API;
-let J = null, prof = null, insc = undefined, envio = null;
+let J = null, prof = null, insc = undefined, envio = null, ehFormador = false;
 
 /* ---------- progresso ---------- */
 const refProg = () => F.doc(db, 'contas', J.uid, 'jogadores', J.id, 'curso', DOC);
@@ -122,6 +123,16 @@ async function emitirFormacao(bt) {
 function emitir() { API().toast('Certificado da formação', 'Veja em Minha certificação.'); }
 
 /* ---------- formador ---------- */
+// tenta ler o conteúdo restrito: as regras do Firebase só deixam as contas autorizadas no painel
+async function lerAreaFormadores() {
+  if (!auth.currentUser) return false;
+  try {
+    const s = await F.getDoc(F.doc(db, 'formacao_restrito', 'formadores')); if (!s.exists()) return false;
+    const d = JSON.parse(s.data().dados || 'null'); if (!d || !d.professores) return false;
+    window.PROFESSORES = d.professores; window.GUIAS = Object.assign(window.GUIAS || {}, d.guias || {});
+    return true;
+  } catch (e) { return false; }
+}
 async function lerProf() {
   if (!auth.currentUser) return null;
   try { const s = await F.getDoc(F.doc(db, 'professores', auth.currentUser.uid)); return s.exists() ? s.data() : {status: 'nenhum'}; } catch (e) { return null; }
@@ -131,7 +142,7 @@ function caixaProf() {
   const u = auth?.currentUser;
   const cx = (t, h) => `<div class="cx"><h2>${t}</h2><div class="corpo">${h}</div></div>`;
   if (!u) { el.innerHTML = cx('Acesso de formador', '<p style="margin:0">Entre com a sua conta Google na tela "Quem está jogando?" para pedir acesso.</p>'); return; }
-  if (prof?.status === 'aprovado' && prof.formador) { el.innerHTML = cx('Acesso de formador liberado', `<p style="margin:0">Olá, ${esc(prof.nome)}. As respostas das perguntas aparecem no fim de cada guia de lição.</p>`); return; }
+  if (ehFormador) { el.innerHTML = cx('Acesso de formador liberado', `<p style="margin:0">Olá${prof?.nome ? ', ' + esc(prof.nome) : ''}. As respostas das perguntas aparecem no fim de cada guia de lição.</p>`); return; }
   if (prof?.status === 'aprovado') { el.innerHTML = cx('Acesso de professor liberado', '<p style="margin:0">A sua conta tem acesso de professor. Para conduzir a formação, peça à equipe do Atlas para marcar você como formador no painel.</p>'); return; }
   if (prof?.status === 'pendente') { el.innerHTML = cx('Pedido enviado', '<p style="margin:0">A equipe do Atlas vai analisar o seu pedido. Quando for liberado, esta área abre sozinha.</p>'); return; }
   el.innerHTML = cx('Pedir acesso de formador', `
@@ -156,9 +167,10 @@ function caixaProf() {
   A.onAuthStateChanged(auth, async u => {
     prof = u ? await lerProf() : null;
     insc = u ? await lerInsc() : null;
-    const formador = prof?.status === 'aprovado' && !!prof.formador;
-    API().professor(formador);
-    API().formador(formador);
+    if (!u) { delete window.PROFESSORES; }
+    ehFormador = u ? await lerAreaFormadores() : false;
+    API().professor(ehFormador);
+    API().formador(ehFormador);
     caixaProf(); caixaInsc();
   });
   const pegaJogador = async () => {

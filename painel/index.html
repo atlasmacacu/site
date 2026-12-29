@@ -152,8 +152,15 @@ label.mini{cursor:pointer}
   <div class="rola"><table><thead><tr><th>Grupo</th><th class="r">Jogadores</th><th class="r">Equipes ou turmas</th><th class="r">Novos em 7 dias</th></tr></thead><tbody id="escolas"></tbody></table></div>
 
   <h2>Professores</h2>
-  <p class="sub">Quem pede acesso nos cursos (Programando, Informática básica e a formação). Professor aprovado vê as respostas nos guias. Marque <b>Formador</b> só para quem vai conduzir a formação O Atlas Macacu na sala de aula: só essas contas abrem a área Para formadores.</p>
+  <p class="sub">Quem pede acesso nos cursos (Programando, Informática básica e a formação). Professor aprovado vê as respostas nos guias. Marque <b>Formador</b> só para quem vai conduzir a formação O Atlas Macacu na sala de aula (ou autorize o e-mail em Área dos formadores, logo abaixo): só essas contas abrem a área Para formadores.</p>
   <div class="rola"><table><thead><tr><th>Nome</th><th>Onde ensina</th><th>Disciplina</th><th>E-mail</th><th>Situação</th><th>Formador</th><th></th></tr></thead><tbody id="profs"></tbody></table></div>
+
+  <h2 id="formadores">Área dos formadores</h2>
+  <p class="sub">A área “Para formadores” da formação O Atlas Macacu na sala de aula (roteiro dos encontros, cronograma, critérios das entregas e respostas das lições) só abre para os e-mails desta lista, para quem está marcado como <b>Formador</b> na tabela acima e para a equipe. O conteúdo não fica nos arquivos do site: fica guardado no Firebase, e cursistas e visitantes não conseguem ler.</p>
+  <div class="linha" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="fdEmail" type="email" placeholder="e-mail Google do formador" style="font:inherit;padding:7px 10px;border:1px solid var(--linha);border-radius:8px;min-width:260px"><button class="mini" id="fdAdd" type="button">Autorizar</button></div>
+  <div class="rola" style="margin-top:10px"><table><thead><tr><th>E-mail autorizado</th><th></th></tr></thead><tbody id="fdLista"></tbody></table></div>
+  <p class="sub" style="margin-top:14px"><b>Conteúdo da área:</b> <span id="fdConteudo">carregando…</span></p>
+  <p><label class="mini">Enviar conteúdo (arquivo .json)<input id="fdArq" type="file" accept=".json,application/json" hidden></label></p>
 
   <h2 id="formacao">Formação: inscrições</h2>
   <p class="sub">Cursistas da formação O Atlas Macacu na sala de aula. Marque as entregas aceitas (plano de aula e relato, que chegam compartilhados com atlasmacacu@gmail.com) e a presença no encontro. Quando tudo estiver certo, clique em <b>Liberar certificado</b>: o cursista emite o certificado de 40 horas em Minha certificação.</p>
@@ -573,6 +580,7 @@ async function carrega() {
     $('#escolas').innerHTML = Object.entries(g).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${fmt(v.n)}</td><td class="r">${v.t.size || '–'}</td><td class="r">${v.novos || '–'}</td></tr>`).join('') || '<tr><td colspan="4">Nenhum jogador ainda.</td></tr>';
 
     await profs();
+    formadores();
     await fmInsc();
     await ofCarrega();
     await rank();
@@ -623,6 +631,41 @@ document.addEventListener('click', async e => {
     profs();
   } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
 });
+/* ---------- área dos formadores: lista de e-mails e conteúdo restrito ---------- */
+const fdAcl = () => F.doc(db, 'formacao_acl', 'formadores'), fdDoc = () => F.doc(db, 'formacao_restrito', 'formadores');
+async function formadores() {
+  try {
+    const s = await F.getDoc(fdAcl()), l = (s.exists() ? s.data().emails || [] : []).slice().sort();
+    $('#fdLista').innerHTML = l.length ? l.map(e => `<tr data-fd="${esc(e)}"><td>${esc(e)}</td><td class="r"><button class="mini" data-fdtira type="button">Tirar acesso</button></td></tr>`).join('')
+      : '<tr><td colspan="2" class="nota">Nenhum e-mail na lista ainda. Os formadores marcados na tabela Professores também entram.</td></tr>';
+  } catch (e) { $('#fdLista').innerHTML = `<tr><td colspan="2" class="nota">${e.code === 'permission-denied' ? 'Publique as regras novas do Firebase para usar esta lista.' : 'Erro: ' + esc(e.message)}</td></tr>`; }
+  try {
+    const c = await F.getDoc(fdDoc());
+    $('#fdConteudo').textContent = c.exists() ? `guardado no Firebase, atualizado em ${c.data().atualizado?.toDate?.().toLocaleString('pt-BR') || '?'}.` : 'ainda não enviado. Envie o arquivo formadores-conteudo.json para a área abrir.';
+  } catch (e) { $('#fdConteudo').textContent = e.code === 'permission-denied' ? 'publique as regras novas do Firebase.' : 'erro ao ler.'; }
+}
+$('#fdAdd').onclick = async () => {
+  const e = $('#fdEmail').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return alert('Escreva um e-mail válido.');
+  try { await F.setDoc(fdAcl(), {emails: F.arrayUnion(e), atualizado: F.serverTimestamp()}, {merge: true}); $('#fdEmail').value = ''; formadores(); }
+  catch (err) { alert('Não foi possível autorizar: ' + err.message); }
+};
+$('#fdLista').onclick = async ev => {
+  const tr = ev.target.closest('[data-fd]'); if (!tr || !ev.target.closest('[data-fdtira]')) return;
+  if (!confirm(`Tirar o acesso de ${tr.dataset.fd} à área dos formadores?`)) return;
+  try { await F.updateDoc(fdAcl(), {emails: F.arrayRemove(tr.dataset.fd)}); formadores(); } catch (err) { alert('Não foi possível: ' + err.message); }
+};
+$('#fdArq').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const txt = await f.text(), d = JSON.parse(txt);
+    if (!d.professores || !d.professores.como) throw new Error('o arquivo não é o conteúdo da área dos formadores');
+    await F.setDoc(fdDoc(), {dados: JSON.stringify(d), atualizado: F.serverTimestamp()});
+    alert('Conteúdo da área dos formadores atualizado.'); formadores();
+  } catch (err) { alert('Não foi possível enviar: ' + err.message); }
+  ev.target.value = '';
+};
+
 /* ---------- abas ---------- */
 let dvCarregado = false;
 function abrirAba(nome) {

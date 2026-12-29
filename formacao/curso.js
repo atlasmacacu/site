@@ -688,7 +688,8 @@ function montarRobo(b, el) {
 let MOSTRAR_GABARITO = false;
 let FORMADOR = false;   // liga quando a conta é de formador aprovado no painel (conta-curso.js)
 let FORMADORES_CARREGADO = false;
-function carregarFormadores(feito) { if (FORMADORES_CARREGADO || window.PROFESSORES) { FORMADORES_CARREGADO = true; return feito(); } const sc = document.createElement("script"); sc.src = "conteudo/formadores.js?v=2"; sc.onload = () => { FORMADORES_CARREGADO = true; feito(); }; document.head.appendChild(sc); }   // liga quando a conta é de professor aprovado (conta-curso.js)
+// o conteúdo da área dos formadores não fica nos arquivos do site: o conta-curso.js lê do Firebase (só contas autorizadas no painel)
+function carregarFormadores(feito) { FORMADORES_CARREGADO = !!window.PROFESSORES; feito(); }   // liga quando a conta é de professor aprovado (conta-curso.js)
 function notaTabletProf(l) {
   const N = (window.NOTAS_TABLET || {})[l.id], pr = l.blocos.filter(b => b.t === "pratica");
   const NOME_T = { ArrowLeft: "seta esquerda", ArrowUp: "seta para cima", ArrowDown: "seta para baixo", ArrowRight: "seta direita", " ": "Espaço" };

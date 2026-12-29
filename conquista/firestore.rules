@@ -383,6 +383,23 @@ service cloud.firestore {
     }
 
     // Professores: cada um pede o próprio acesso; a equipe aprova no painel
+    // Área dos formadores da formação O Atlas Macacu na sala de aula: o conteúdo (roteiro, cronograma, critérios)
+    // fica aqui, e não nos arquivos do site. Só leem os e-mails da lista do painel, os formadores marcados no painel e a equipe.
+    function formadorOk() {
+      return equipe() || (request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string
+        && ((exists(/databases/$(database)/documents/formacao_acl/formadores)
+             && request.auth.token.email.lower() in get(/databases/$(database)/documents/formacao_acl/formadores).data.get('emails', []))
+          || (exists(/databases/$(database)/documents/professores/$(request.auth.uid))
+             && get(/databases/$(database)/documents/professores/$(request.auth.uid)).data.get('status', '') == 'aprovado'
+             && get(/databases/$(database)/documents/professores/$(request.auth.uid)).data.get('formador', false) == true)));
+    }
+    match /formacao_acl/{doc} {
+      allow read, write: if equipe();
+    }
+    match /formacao_restrito/{doc} {
+      allow read: if formadorOk();
+      allow write: if equipe();
+    }
     match /professores/{uid} {
       allow get: if (request.auth != null && request.auth.uid == uid) || equipe();
       allow list: if equipe();
