@@ -502,3 +502,8 @@ td.td-marca{text-align:center}
   .cad-r{background:none;border-left:3px solid #000}
   .cad-lic h3 a{text-decoration:none}
 }
+
+.ativ-cods{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:13px}
+.ativ-cods span{font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-size:12px}
+.ativ-cods a{font-weight:800;text-decoration:none;border:2px solid var(--c,var(--linha));padding:2px 7px;color:inherit;background:var(--bg)}
+.ativ-cods a:hover{background:var(--c,var(--linha));color:#14231b}

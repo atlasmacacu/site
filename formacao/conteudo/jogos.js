@@ -3,7 +3,7 @@
    As disciplinas aparecem como etiquetas: a mesma atividade serve a vários componentes. Aberto a todos os cursistas. */
 (function () {
 const S = "https://atlasmacacu.com.br/";
-const at = (titulo, pergunta, livro, site, jogo, depois, comp, seg, tempo) => ({ titulo, pergunta, livro, site, jogo, depois, comp, seg, tempo });
+const at = (titulo, pergunta, livro, site, jogo, depois, comp, seg, tempo, cods) => ({ titulo, pergunta, livro, site, jogo, depois, comp, seg, tempo, cods });
 window.JOGOS_GUIA = {
   intro: "<p>Cada ficha traz o que o jogo pede, o que ele ensina e atividades que juntam <b>o Atlas impresso</b>, <b>o site</b> e <b>o jogo</b>. As atividades partem de uma pergunta e terminam num produto da turma. As disciplinas aparecem como etiquetas, porque a mesma atividade costuma servir a várias: escolha a que faz sentido para você e convide colegas de outras áreas.</p><p>Os jogos funcionam no navegador do computador, do tablet e do celular. Toda atividade tem uma parte que se faz só com o livro, para os dias sem internet.</p>",
   passos: [["Pergunta", "Um problema ou uma curiosidade do lugar"], ["Livro", "Leitura e investigação no Atlas impresso"], ["Site", "Ampliar: mapas, fotos, dados"], ["Jogo", "Usar, testar, errar e acertar"], ["Produto", "Voltar ao livro, discutir e criar algo"]],
@@ -142,4 +142,117 @@ window.JOGOS_GUIA = {
     ] }
   ]
 };
+// ---------- Habilidades com que cada atividade conversa (BNCC). São pistas para o planejamento, não uma lista fechada:
+// confira a descrição na página Atlas e os currículos, que mostra também como cada uma aparece no currículo do município.
+const COD = {
+  "Primeiro com o Atlas, depois de memória": ["EF04GE10", "EF03GE06", "EF06GE08"],
+  "Mapa afetivo da turma": ["EF01GE08", "EF02GE09", "EF03GE07", "EF06GE01"],
+  "De onde vem o que a gente consome?": ["EF04GE08", "EF07GE06", "EF05MA24"],
+  "O mundo nas notícias": ["EF04GE05", "EF05LP15", "EM13CHS106"],
+  "Países e línguas": ["EF06LI09", "EF07LI22", "EF04GE05"],
+  "Dicionário ilustrado do município": ["EF35LP12", "EF15LP18", "EF15AR04"],
+  "As letras do nosso lugar": ["EF05MA24", "EF06MA33", "EF09MA22"],
+  "Nomes que contam histórias": ["EF03HI06", "EF03HI02", "EF04HI01"],
+  "A turma cria o próprio jogo": ["EF15LP05", "EF04CO03", "EF35LP17"],
+  "Antes e depois": ["EF02GE05", "EF05GE08", "EF06GE01", "EF04HI03"],
+  "Fotógrafos do lugar": ["EF15AR04", "EF69AR34", "EF15AR25"],
+  "Partes de um todo": ["EF04MA09", "EF04MA16", "EF15AR05"],
+  "O que eu vejo?": ["EI03EF01", "EI03TS02", "EI03EO04"],
+  "Uma paisagem, cinco esferas": ["EF04GE11", "EF06GE05", "EF06CI11"],
+  "A água em movimento": ["EF05CI02", "EF06GE04", "EF05MA24"],
+  "Cartões viram aula": ["EF35LP20", "EF15LP09", "EF67LP21"],
+  "Explicar o raciocínio": ["EF15CO02", "EF06LP12", "EF05CO03"],
+  "Regras para ocupar o território": ["EF06GE10", "EF06GE11", "EF04MA16"],
+  "Os personagens contam histórias": ["EF35LP25", "EF15AR04", "EF03CI07"],
+  "A grade no pátio": ["EF35EF01", "EF04MA16", "EF35EF02"],
+  "O perfil do caminho": ["EF06GE09", "EF06GE05", "EF06MA24"],
+  "Diário de travessia": ["EF04LP21", "EF04HI07", "EF04GE11"],
+  "O corpo na subida": ["EF67EF07", "EF07MA35", "EF06MA32"],
+  "Antes e depois do trabalho de campo": ["EF06GE01", "EF04GE11", "EF03LP26"],
+  "Maquete do relevo": ["EF06GE09", "EF03GE06", "EF06MA24"],
+  "Chuva forte: estamos preparados?": ["EF07CI08", "EF06GE04", "EF06GE13"],
+  "Quem vive na floresta?": ["EF04CI04", "EF07CI07", "EF03CI04"],
+  "Quando o trem passava": ["EF04HI06", "EF04HI07", "EF05GE06", "EF07GE07"],
+  "Tromba d'água: sinais e cuidados": ["EF07CI08", "EF05CI02", "EF35LP20"],
+  "Mais rápido, mais longe": ["EF07MA35", "EF06MA32", "EF09MA22"],
+  "Revisão com relatório": ["EF04GE05", "EF03HI05", "EF15LP03"],
+  "Conselho municipal simulado": ["EF04GE03", "EF05GE12", "EF69LP13", "EM13CHS606"],
+  "Gincana da escola": ["EF04GE05", "EF06GE11", "EF15LP09"],
+  "Investigação ambiental do entorno": ["EF05GE11", "EF09CI13", "EF06MA33"],
+  "Acusar com provas": ["EF69LP13", "EF35LP15", "EM13CHS103"],
+  "Quem resolve?": ["EF05GE12", "EF04GE03", "EM13CHS304"],
+  "Adote um patrimônio": ["EF03HI04", "EF05HI10", "EF15AR25"],
+  "Roteiro de visita": ["EF06GE08", "EF05MA19", "EF03HI09"],
+  "O bicho que mora aqui": ["EF02CI04", "EI03ET03", "EF03CI04"],
+  "Pintar o nosso patrimônio": ["EI03TS02", "EF15AR04", "EF03HI04"],
+  "Da roça à feira": ["EF03GE05", "EI03ET07", "EF02CI05"],
+  "Que tempo faz hoje?": ["EF01GE10", "EF01GE11", "EI03ET04"],
+  "Da nascente à foz": ["EF06GE12", "EF06GE04", "EF06GE09"],
+  "Cada planta no seu solo": ["EF03CI09", "EF03CI10", "EF06GE10"],
+  "Mutirão pelo rio": ["EF05GE10", "EF09CI13", "EF05CI05"],
+  "Mapas sobrepostos": ["EF06GE05", "EF04GE10", "EM13CHS106"],
+  "Distâncias reais": ["EF06GE08", "EF05MA19", "EF06MA24"],
+  "Patrimônio no mapa": ["EF03HI04", "EF06GE09", "EF69AR34"]
+};
+// ---------- Mais atividades por jogo
+const MAIS = {
+  ondefica: [
+    at("Do lugar ao mundo", "Onde estamos no estado, no país e no mundo?", "Localizando nosso município (p. 14 e 15): o município no estado, no Brasil e na América do Sul.", "O mapa de localização ampliado no projetor.", "Uma rodada em cada escala, começando pelas localidades e terminando nos países.", "Esquema de círculos, do lugar ao mundo (localidade, município, estado, país, continente), com um fato sobre cada um.", ["Geografia", "História"], "Do 3º ao 6º ano", "1 aula", ["EF04GE05", "EF03GE06", "EF04GE10"]),
+    at("Para que lado fica?", "Em que direção ficam as localidades a partir da escola?", "A rosa dos ventos e a escala do mapa de localidades (p. 23).", "O mapa ampliado no projetor, com a escola marcada.", "Antes de clicar, a dupla diz em que direção e a que distância aproximada a localidade fica da escola.", "Tabela com direção e distância estimada pela escala e, no pátio, uma brincadeira de comandos com os pontos cardeais.", ["Geografia", "Matemática", "Educação Física"], "Do 4º ao 6º ano", "2 aulas", ["EF04GE09", "EF06GE08", "EF04MA16"])
+  ],
+  palavras: [
+    at("Palavras em família", "Que palavras do Atlas nascem umas das outras (rio, riacho, ribeirinho)?", "Os trechos do Atlas indicados nos cartões ganhos na semana.", "O dicionário on-line para conferir a grafia e os significados.", "A palavra do dia, anotada no caderno da turma.", "Árvores de famílias de palavras afixadas na sala, com uma frase sobre o município para cada palavra.", ["Língua Portuguesa", "Geografia"], "Do 3º ao 6º ano", "15 min por dia, ao longo de duas semanas", ["EF35LP12", "EF06LP12", "EF15LP03"]),
+    at("Glossário em outra língua", "Como apresentar o nosso lugar a quem fala inglês ou espanhol?", "As palavras dos cartões e as fotos do Atlas que as ilustram.", "Dicionário bilíngue on-line.", "Jogar e escolher dez palavras do município.", "Glossário ilustrado bilíngue para um visitante estrangeiro, com a pronúncia ensaiada em duplas.", ["Língua Inglesa", "Língua Espanhola", "Geografia"], "Do 6º ano ao Ensino Médio", "2 aulas", ["EF06LI05", "EF06LI09", "EF07LI22"])
+  ],
+  olhares: [
+    at("Natural, cultural ou os dois?", "O que faz um lugar ser patrimônio?", "Os patrimônios municipais (p. 46 a 50): cachoeiras, igrejas, ruínas, picos.", "As fichas de cada lugar na página Patrimônios.", "Montar as fotos e classificar cada lugar enquanto joga.", "Quadro com os patrimônios separados em natural, cultural e os dois, com o argumento de cada escolha, e uma votação do patrimônio que falta no Atlas.", ["História", "Geografia", "Arte"], "Do 3º ao 9º ano", "2 aulas", ["EF03HI04", "EF05HI10", "EF69AR34"]),
+    at("A foto conta uma história", "O que uma foto mostra, e o que ela deixa de fora?", "Uma foto do Atlas observada com calma: enquadramento, luz, o que está perto e o que está longe.", "A mesma foto em tamanho grande na página Patrimônios.", "Montar a foto devagar, peça por peça, anotando o que aparece primeiro.", "Legenda descritiva e uma pequena narrativa de quem estaria naquele lugar, lidas para a turma.", ["Língua Portuguesa", "Arte", "História"], "Do 3º ao 7º ano", "2 aulas", ["EF15LP18", "EF35LP25", "EF15AR01"])
+  ],
+  trilhadasesferas: [
+    at("Quais são as chances?", "Qual peça tem mais chance de aparecer?", "—", "Uma planilha para registrar as peças que aparecem.", "Em duplas, contar as peças de cada tipo no começo de dez fases.", "Tabela e gráfico com a frequência de cada peça e uma conversa sobre o que é provável, improvável e impossível.", ["Matemática"], "Do 4º ao 7º ano", "2 aulas", ["EF05MA22", "EF05MA24", "EF06MA33"]),
+    at("Fogo na serra", "O que provoca as queimadas e o que elas mudam na paisagem?", "Mata Atlântica (p. 87 e 88) e uso do solo (p. 81).", "Notícias e dados oficiais sobre queimadas no estado.", "Fases com magmas e folhas, observando o que acontece com as outras esferas.", "Cartaz de prevenção para a Semana da Primavera sem Queimadas, com causas, efeitos sobre o solo, a água e o ar e o que cada um pode fazer.", ["Ciências", "Geografia", "Língua Portuguesa"], "Do 5º ano ao Ensino Médio", "2 aulas", ["EF07CI08", "EF06GE11", "EF09CI13"])
+  ],
+  naometoque: [
+    at("Um algoritmo para a fase", "Dá para escrever um passo a passo que resolva qualquer fase?", "—", "—", "Resolver fases pequenas e anotar as regras que sempre funcionam (se uma linha só tem uma casa livre, então…).", "Algoritmo em linguagem escrita ou em cartões, testado por outra dupla numa fase nova, e conversa sobre os erros encontrados.", ["Matemática", "Computação", "Língua Portuguesa"], "Do 4º ao 9º ano", "2 aulas", ["EF04CO03", "EF05CO03", "EF07CO02"])
+  ],
+  travessia: [
+    at("Mais alto, mais frio?", "Por que a serra é mais fria do que a baixada?", "Padrão de relevo (p. 64) e clima (p. 68 e 69).", "Temperaturas do dia em lugares de altitudes diferentes, em sites oficiais de previsão do tempo.", "Jogar e anotar a altitude aproximada de cada fase.", "Gráfico altitude e temperatura e um texto explicando a relação, com exemplos de lugares do município.", ["Geografia", "Ciências", "Matemática"], "Do 6º ano ao Ensino Médio", "2 aulas", ["EF06GE05", "EF06GE03", "EF06MA32"]),
+    at("Novos postos para a travessia", "Que perguntas sobre o município a turma faria para outros jogadores?", "Cada grupo escolhe um capítulo do Atlas e lê com atenção.", "Fotos e mapas do site para ilustrar as perguntas.", "Jogar para ver como são as perguntas dos postos.", "Banco de perguntas com resposta e página do Atlas, enviado à equipe do Atlas pelo e-mail atlasmacacu@gmail.com.", ["Língua Portuguesa", "Geografia", "História"], "Do 5º ano ao Ensino Médio e EJA", "2 aulas", ["EF15LP03", "EF69LP14", "EF04GE11"])
+  ],
+  expedicao: [
+    at("As esferas conversam", "Como a água, as rochas, o ar, o fogo e a vida dependem uns dos outros?", "Geodiversidade (p. 51 a 86) e Mata Atlântica (p. 87 e 88).", "Os mapas de relevo, hidrografia e vegetação lado a lado.", "Jogar um capítulo de cada esfera e anotar o que cada personagem ensina.", "Mapa conceitual coletivo ligando as esferas com setas e exemplos do município.", ["Ciências", "Geografia"], "Do 6º ano ao Ensino Médio", "3 aulas", ["EF06GE05", "EF06CI11", "EM13CNT105"]),
+    at("Guia de trilha virtual", "Como apresentar um lugar do município a quem nunca esteve lá?", "Os capítulos sobre o lugar escolhido: relevo, rios, patrimônios.", "Fotos da página Patrimônios.", "Percorrer o lugar no 3D e escolher as paradas da trilha.", "Vídeo ou áudio narrado da trilha, com roteiro escrito, mapa e créditos das imagens.", ["Língua Portuguesa", "Geografia", "Arte"], "Do 6º ano ao Ensino Médio", "3 aulas", ["EF69LP35", "EF67LP21", "EF06GE09"])
+  ],
+  corre: [
+    at("Do Rio a Cachoeiras", "O que muda na paisagem entre a cidade do Rio de Janeiro e Cachoeiras de Macacu?", "Rural e urbano (p. 30 a 38) e o mapa de localização (p. 14).", "Fotos atuais dos dois lugares em sites oficiais.", "Correr nas duas paisagens do jogo e listar o que aparece em cada uma.", "Quadro comparativo (construções, vegetação, transporte, trabalho) e um texto sobre as ligações entre a capital e o município.", ["Geografia", "História"], "Do 5º ao 9º ano", "2 aulas", ["EF05GE04", "EF04GE04", "EF06GE01"]),
+    at("Fichas viram quiz", "Que informações do Atlas a turma descobriu correndo?", "Cada estudante confere no Atlas a ficha que pegou no jogo.", "—", "Jogar até colecionar três fichas diferentes.", "Quiz da turma com as fichas, com resposta e página do Atlas, jogado em equipes.", ["Língua Portuguesa", "Geografia", "História"], "Do 4º ao 9º ano", "1 a 2 aulas", ["EF15LP03", "EF35LP17", "EF15LP09"])
+  ],
+  conquista: [
+    at("Quanto do município conquistamos?", "Que parte do território cada equipe ocupou?", "O mapa de localidades (p. 23), impresso para cada equipe.", "O placar final da partida.", "Partida no modo Jogar na turma, com as localidades pintadas no mapa impresso.", "Cálculo da fração e da porcentagem das localidades de cada equipe e um gráfico de setores do resultado.", ["Matemática", "Geografia"], "Do 5º ao 9º ano", "2 aulas", ["EF05MA06", "EF06MA13", "EF09MA22"]),
+    at("O que deixa o município em equilíbrio?", "Quais serviços e cuidados fazem uma localidade viver bem?", "População, economia, saúde, educação e resíduos (p. 92 a 106).", "Dados do IBGE Cidades sobre o município.", "Partida observando as crises que aparecem e como a turma resolve.", "Quadro de indicadores de uma localidade (escola, saúde, coleta de lixo, transporte) com uma proposta de melhoria.", ["Geografia", "Sociologia", "Matemática"], "Do 7º ano ao Ensino Médio e EJA", "3 aulas", ["EF05GE12", "EF07CI09", "EM13CHS606"])
+  ],
+  quemestapoluindo: [
+    at("Para onde vai o lixo?", "O que acontece com o lixo depois que sai da escola?", "Coleta de resíduos sólidos (p. 104 a 106).", "Informações oficiais sobre a coleta no município.", "Partida anotando as crises de lixo e como foram resolvidas.", "Fluxograma do caminho do lixo da escola, com o que pode ser reduzido, reaproveitado ou reciclado, e uma campanha para a escola.", ["Ciências", "Geografia", "Matemática"], "Do 3º ano ao Ensino Médio", "2 aulas", ["EF03GE08", "EF05CI05", "EF06MA34", "EM13CHS301"]),
+    at("O rio pede socorro", "O que acontece com um rio quando alguém polui lá em cima?", "Hidrografia (p. 76 e 77) e uso do solo (p. 81).", "Os mapas ampliados para seguir o rio da nascente à foz.", "Partida observando onde o Sabotador age e para onde a poluição vai.", "Esquema de causa e consequência ao longo do rio e uma carta à comunidade com cuidados possíveis.", ["Ciências", "Geografia", "Língua Portuguesa"], "Do 5º ao 9º ano", "2 aulas", ["EF05GE10", "EF06GE12", "EF09CI13"])
+  ],
+  patrimonios: [
+    at("Uma foto nova para o site", "Como contribuir com o acervo de patrimônios do município?", "As fotos do Atlas como referência de enquadramento e de crédito.", "O envio de foto, com crédito, pela página Patrimônios.", "—", "Foto enviada com legenda e crédito e um relato curto de como foi a escolha do lugar e do ângulo.", ["Arte", "Língua Portuguesa", "Geografia"], "Do 6º ano ao Ensino Médio e EJA", "1 aula + saída", ["EF15AR25", "EF69AR34", "EF04LP21"]),
+    at("Patrimônio que não está no mapa", "Que festas, saberes e modos de fazer da comunidade também são patrimônio?", "Os patrimônios municipais (p. 46 a 50) e a história do município (p. 17 a 21).", "A página Patrimônios, para ver o que já está registrado.", "—", "Inventário da turma com festas, receitas, ofícios e brincadeiras, a partir de entrevistas com familiares, apresentado à escola.", ["História", "Arte", "Língua Portuguesa"], "Do 4º ano ao Ensino Médio e EJA", "3 aulas", ["EF05HI10", "EF03HI04", "EF02HI08"])
+  ],
+  brincando: [
+    at("Contar na feira", "Quantas frutas cabem na cesta?", "As fotos da agricultura do município (p. 94 a 96).", "—", "Jogar a Feira da Lontrilha, contando em voz alta.", "Feirinha de sala com frutas de verdade ou de papel, contagem e comparação de quantidades.", ["Educação Infantil", "Matemática"], "Educação Infantil e 1º ano", "2 encontros", ["EI03ET07", "EI03ET05", "EF01MA02"]),
+    at("Brincadeiras de antes e de agora", "Do que as crianças brincavam antigamente em Cachoeiras de Macacu?", "Fotos antigas do capítulo de história (p. 17 a 21).", "—", "Brincar com os jogos do Brincando e comparar com as brincadeiras dos avós.", "Roda de brincadeiras antigas no pátio, ensinadas por familiares, e um livro da turma com desenhos.", ["Educação Infantil", "História", "Educação Física"], "Educação Infantil ao 2º ano", "2 encontros", ["EF01HI05", "EF12EF01", "EI03EO06"])
+  ],
+  mutirao: [
+    at("Riscos e cuidados na minha localidade", "Que riscos existem perto de casa e da escola em dias de chuva forte?", "Relevo, hidrografia e uso do solo no capítulo de geodiversidade.", "Os mapas ampliados da localidade.", "Capítulo Riscos e cuidados, anotando cada risco encontrado no mundo do jogo.", "Mapa de riscos da localidade com legenda e orientações oficiais da Defesa Civil, apresentado às famílias.", ["Geografia", "Ciências", "Língua Portuguesa"], "Do 6º ano ao Ensino Médio e EJA", "3 aulas", ["EF07CI08", "EF06GE04", "EF06GE11"]),
+    at("Construir juntos", "Como dividir as tarefas para fazer algo grande em grupo?", "—", "—", "Partida com a turma no mesmo mundo, com papéis combinados (quem planta, quem limpa, quem constrói).", "Roda de conversa sobre como o grupo se organizou e um plano de mutirão real para a escola.", ["Educação Física", "Língua Portuguesa", "Geografia"], "Do 4º ano ao Ensino Médio", "2 aulas", ["EF35EF02", "EF69LP13", "EF04GE03"])
+  ],
+  mapas: [
+    at("O mapa do nosso problema", "Onde, no município, acontece o problema que a turma estuda?", "Os mapas do Atlas ligados ao tema (resíduos, saúde, uso do solo, hidrografia).", "Os mapas em alta resolução, impressos em folhas grandes.", "—", "Mapa temático feito pela turma, com título, legenda, orientação, escala e fonte.", ["Geografia", "Matemática", "Ciências"], "Do 6º ano ao Ensino Médio", "3 aulas", ["EF07GE09", "EF08GE18", "EM13CHS106"])
+  ]
+};
+window.JOGOS_GUIA.jogos.forEach(j => {
+  (MAIS[j.id] || []).forEach(a => j.ativ.push(a));
+  j.ativ.forEach(a => { if (!a.cods) a.cods = COD[a.titulo] || []; });
+});
 })();
