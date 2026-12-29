@@ -137,11 +137,12 @@ async function pinta(P) {
   };
   fala(P.fala);
 }
-// o desenho ocupa o máximo da tela: se ele é deitado e a tela está em pé (ou o contrário), gira 90°
+// o desenho ocupa o máximo da tela sem girar; o botão de girar vira 90° quando a criança quiser
 function estaGirado() {
   const t = $("#tela"), s = $("#gira svg"), g = $("#gira"); if (!t || (!s && !g?.dataset.w)) return false;
   const vb = s ? s.viewBox.baseVal : { width: +g.dataset.w, height: +g.dataset.h }, deitado = vb.width > vb.height, telaDeitada = t.clientWidth > t.clientHeight;
-  return girado === null ? deitado !== telaDeitada && Math.abs(t.clientWidth / t.clientHeight - 1) > .2 : girado;
+  // o desenho abre sempre na posição dele (em pé fica em pé); só gira se a criança tocar no botão de girar
+  return girado === null ? false : girado;
 }
 function ajusta() {
   const t = $("#tela"), g = $("#gira"); if (!t || !g) return;
