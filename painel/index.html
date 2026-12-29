@@ -136,6 +136,10 @@ label.mini{cursor:pointer}
   <p class="sub">“Parado” = nenhuma partida nos últimos 7 dias. A Trilha das Esferas passou a guardar cada partida em 29/12/2026 (antes, só o recorde). Os jogos do Brincando não guardam partidas. A lista completa de partidas e de quem joga está na aba <a href="#jogadores">Jogadores e partidas</a>.</p>
   <div class="rola"><table><thead><tr><th>Jogo</th><th>Situação</th><th class="r">Hoje</th><th class="r">7 dias</th><th class="r">Total</th><th>Última partida</th><th class="r">No ranking geral</th><th></th></tr></thead><tbody id="jogos"></tbody></table></div>
 
+  <h2>Ranking do Não me Toque! <small>um resultado por pessoa</small></h2>
+  <p class="sub">O ranking geral passou a guardar um único resultado por pessoa (pontuação total e nível mais alto). Quem joga já entra sozinho. Para trazer quem não voltou a jogar, faça uma vez a passagem dos resultados antigos: depois disso, o ranking abre mais rápido.</p>
+  <p><button class="mini" id="nmtMig" type="button">Passar os resultados antigos para o ranking novo</button> <span id="nmtMigTxt" class="nota"></span></p>
+
   <h2>Jogos mais abertos <small>contagem anônima, uma por visita</small></h2>
   <p class="sub">Inclui os jogos sem ranking, como o Brincando. É a mesma contagem que ordena a aba Jogos do site; ninguém de fora vê os números.</p>
   <div class="rola"><table><thead><tr><th>Jogo</th><th class="r">Aberturas</th></tr></thead><tbody id="aberturas"><tr><td colspan="2">Contando…</td></tr></tbody></table></div>
@@ -665,6 +669,31 @@ $('#fdArq').onchange = async ev => {
     alert('Conteúdo da área dos formadores atualizado.'); formadores();
   } catch (err) { alert('Não foi possível enviar: ' + err.message); }
   ev.target.value = '';
+};
+
+/* ---------- Não me Toque!: passagem dos resultados antigos para recordes_naometoque (um por pessoa) ---------- */
+$('#nmtMig').onclick = async () => {
+  const bt = $('#nmtMig'), tx = $('#nmtMigTxt'); bt.disabled = true; tx.textContent = 'Lendo os resultados antigos…';
+  try {
+    const c = F.collection(db, 'ranking_naometoque'); let ult = null, l = [];
+    for (let pg = 0; pg < 40; pg++) { const q = ult ? F.query(c, F.orderBy('pontos', 'desc'), F.startAfter(ult), F.limit(400)) : F.query(c, F.orderBy('pontos', 'desc'), F.limit(400));
+      const s = await F.getDocs(q); l.push(...s.docs.map(d => d.data())); if (s.docs.length < 400) break; ult = s.docs[s.docs.length - 1]; }
+    const m = {};
+    for (const r of l) { if (r.modo !== 'fase') continue;
+      const id = r.jogador && r.uid ? r.uid + '_' + r.jogador : 'antigo_' + String(r.nome || '').toLowerCase().replace(/[^a-z0-9à-ú]+/g, '-').slice(0, 30) + '_' + String(r.turma || '').toLowerCase().replace(/[^a-z0-9à-ú]+/g, '-').slice(0, 20);
+      const a = m[id] || (m[id] = { jogo: 'naometoque', uid: r.uid || '', jogador: r.jogador || '', apelido: String(r.nome || '').slice(0, 20), avatar: '', escola: '', turma: String(r.turma || '').slice(0, 30), pontos: 0, fase: 0, partidas: 0 });
+      if ((r.pontos || 0) >= a.pontos) { a.pontos = r.pontos || 0; a.apelido = String(r.nome || a.apelido).slice(0, 20); }
+      a.fase = Math.max(a.fase, r.fase || 0); a.partidas++; }
+    const ids = Object.keys(m); let n = 0;
+    for (const id of ids) {
+      const ref = F.doc(db, 'recordes_naometoque', id), s = await F.getDoc(ref), at = s.exists() ? s.data() : null, x = m[id];
+      // não diminui quem já está na lista nova
+      await F.setDoc(ref, { ...x, pontos: Math.max(x.pontos, at?.pontos || 0), fase: Math.max(x.fase, at?.fase || 0), partidas: Math.max(x.partidas, at?.partidas || 0), atualizado: F.serverTimestamp() }, { merge: true });
+      tx.textContent = `Passando… ${++n} de ${ids.length}`;
+    }
+    await F.setDoc(F.doc(db, 'recordes_naometoque', '_migrado'), { em: F.serverTimestamp(), pessoas: ids.length, resultados: l.length });
+    tx.textContent = `Pronto: ${ids.length} pessoas (de ${l.length} resultados antigos). O ranking agora lê só a lista nova.`;
+  } catch (e) { tx.textContent = e.code === 'permission-denied' ? 'Publique as regras novas do Firebase e tente de novo.' : 'Não foi possível: ' + e.message; bt.disabled = false; }
 };
 
 /* ---------- abas ---------- */

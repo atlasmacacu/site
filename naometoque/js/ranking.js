@@ -23,14 +23,32 @@ export async function salvar(r) {
     pontos: Math.max(0, Math.min(100000000, Math.round(r.pontos || 0)))
   };
   const f = await firebase();
+  if (f && reg.modo === "fase") recorde(f, reg).catch(e => console.warn("recorde (Não me Toque!)", e));
   if (f) { try { await f.fs.addDoc(f.fs.collection(f.db, CFG.colecao), { ...reg, ...(window.AtlasConta?.registro?.() || {}), data: f.fs.serverTimestamp() }); return true; } catch (e) { console.warn(e); } }
   if (CFG.firebase) filaRanking(CFG.colecao, { ...reg, ...(window.AtlasConta?.registro?.() || {}) });
   const l = lerLocal(); l.push(reg); try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(l.slice(-300))); } catch {} return false;
 }
-const chave = r => (r.jogador || r.uid || "") + "|" + r.nome + "|" + r.turma;
+// recordes_naometoque/{uid}_{jogador}: um resultado por pessoa (pontuação total e nível mais alto)
+const COL_REC = "recordes_naometoque";
+async function recorde(f, reg) {
+  const j = window.AtlasConta?.jogador?.(); if (!j) return;
+  const ref = f.fs.doc(f.db, COL_REC, `${j.uid}_${j.id}`), s = await f.fs.getDoc(ref), a = s.exists() ? s.data() : {};
+  await f.fs.setDoc(ref, { jogo: "naometoque", uid: j.uid, jogador: j.id, apelido: String(j.apelido || reg.nome).slice(0, 20), avatar: j.avatar || "", escola: String(j.escola || "").slice(0, 40), turma: String(j.turma || reg.turma || "").slice(0, 30),
+    pontos: Math.max(a.pontos || 0, reg.pontos), fase: Math.max(a.fase || 0, reg.fase), partidas: (a.partidas || 0) + 1, atualizado: f.fs.serverTimestamp() });
+}
+// a mesma pessoa: pelo jogador da conta; resultados antigos sem conta, pelo nome e a turma
+const chave = r => r.jogador ? (r.uid || "") + "_" + r.jogador : "|" + r.nome + "|" + r.turma;
 // geral: maior pontuação total de cada pessoa
 export async function geral() {
   let l = []; const f = await firebase();
+  // lista nova (um resultado por pessoa); enquanto a equipe não fizer a passagem dos resultados antigos (painel), lê os antigos também
+  let migrado = false;
+  if (f) { try { const c = f.fs.collection(f.db, COL_REC);
+      const [s, m] = await Promise.all([f.fs.getDocs(f.fs.query(c, f.fs.orderBy("pontos", "desc"), f.fs.limit(1000))), f.fs.getDoc(f.fs.doc(f.db, COL_REC, "_migrado"))]);
+      migrado = m.exists();
+      l.push(...s.docs.map(d => d.data()).map(r => ({ nome: r.apelido, turma: r.turma, pontos: r.pontos, fase: r.fase, jogador: r.jogador, uid: r.uid, modo: "fase" })));
+    } catch (e) { console.warn("recordes (Não me Toque!)", e); } }
+  if (f && migrado) return junta(l);
   // cada nível completado grava um resultado com a pontuação acumulada: quem joga muito ocupava todas as 400 primeiras
   // posições e escondia os outros. Agora lê em páginas até o fim (até 8 mil resultados).
   if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); let ult = null;
@@ -39,7 +57,10 @@ export async function geral() {
         const s = await f.fs.getDocs(q); l.push(...s.docs.map(d => d.data())); if (s.docs.length < 400) break; ult = s.docs[s.docs.length - 1];
       } } catch (e) { console.warn(e); if (!l.length) l = lerLocal(); } }
   else l = lerLocal();
-  const m = {}; for (const r of l.filter(r => r.modo === "fase")) { const k = chave(r); if (!m[k] || (m[k].pontos || 0) < (r.pontos || 0)) m[k] = r; }
+  return junta(l);
+}
+function junta(l) {
+  const m = {}; for (const r of l.filter(r => r.modo === "fase")) { const k = chave(r); if (!m[k]) m[k] = { ...r }; else { if ((r.pontos || 0) > (m[k].pontos || 0)) m[k] = { ...r, fase: Math.max(r.fase || 0, m[k].fase || 0) }; else m[k].fase = Math.max(r.fase || 0, m[k].fase || 0); } }
   return Object.values(m).sort((a, b) => (b.pontos || 0) - (a.pontos || 0));
 }
 // do dia: melhor tempo de cada pessoa
