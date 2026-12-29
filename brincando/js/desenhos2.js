@@ -39,4 +39,6 @@ export const DESENHOS2 = [
   D("grucon", "Grupo Cultural Orgulho Negro (GRUCON)", "Sede", "O GRUCON valoriza a cultura negra em Cachoeiras de Macacu. Vamos pintar?")
 ];
 export const TROCADOS_PINTA = new Set(DESENHOS2.map(d => d.troca).filter(Boolean));
-export const arqDe = (P, v) => new URL(`../img/pintar/${P.arq}-${v}.webp`, import.meta.url).href;
+// desenhos corrigidos depois de publicados (por exemplo, margem do rio fechada): o número novo faz o aparelho baixar de novo
+const VERSAO_IMG = { "setequedas-fofinho": 2 };
+export const arqDe = (P, v) => new URL(`../img/pintar/${P.arq}-${v}.webp${VERSAO_IMG[P.arq + "-" + v] ? "?v=" + VERSAO_IMG[P.arq + "-" + v] : ""}`, import.meta.url).href;
