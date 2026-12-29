@@ -1,0 +1,197 @@
+/* Atlas Macacu — "Fale com o Atlas": relatar um problema, mandar uma ideia, um elogio ou uma dúvida
+ * de dentro de qualquer jogo ou página. A equipe lê e responde pelo painel (aba Mensagens); a resposta
+ * aparece aqui mesmo, em "Minhas mensagens".
+ *
+ * Uso: <script type="module" src="../assets/js/fale.js"></script> (os jogos com conta já carregam pelo conta.js)
+ * Posição do botão: <html data-fale="aba"> (lingueta na borda esquerda, padrão: não atrapalha os controles dos jogos),
+ * "ie" (inferior esquerdo), "id", "se", "sd" ou "nao" (sem botão).
+ * Outros scripts podem abrir a janela com window.AtlasFale.abre().
+ * Coleção no Firestore: atlas_mensagens/{id} (ver firebase/firestore.rules).
+ */
+if (!window.AtlasFale) {
+const FB = {
+  apiKey: "AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ",
+  authDomain: "atlasmacacu-d2fd3.firebaseapp.com",
+  projectId: "atlasmacacu-d2fd3",
+  storageBucket: "atlasmacacu-d2fd3.firebasestorage.app",
+  messagingSenderId: "998354576277",
+  appId: "1:998354576277:web:8cf3240035277cab888c9c"
+};
+const V = "10.12.2";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NOMES = {
+  ondefica: "Onde fica?", palavras: "Palavras do Atlas", olhares: "Olhares de Macacu", trilhadasesferas: "Trilha das Esferas", naometoque: "Não me Toque!",
+  travessia: "Travessia de Macacu", expedicao: "Expedição Macacu", corre: "Corre, Lontrilha!", conquista: "Conquista de Macacu", quemestapoluindo: "Quem está poluindo?",
+  mutirao: "Mutirão Macacu", brincando: "Brincando e Aprendendo em Macacu", patrimonios: "Patrimônios no mapa", participa: "Participa, Macacu!", formacao: "Formação O Atlas na sala de aula",
+  informatica: "Informática básica", programando: "Programando com o Atlas", curriculos: "Atlas e os currículos", cursos: "Cursos", jogar: "Jogos do Atlas", app: "App do Atlas"
+};
+const pasta = (location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase();
+const ONDE = NOMES[pasta] || (pasta ? pasta : "Site do Atlas");
+const TIPOS = [
+  ["erro", "Encontrei um problema", "Algo não funcionou, travou ou apareceu errado"],
+  ["ideia", "Tenho uma ideia", "Algo novo para o jogo ou para o site"],
+  ["elogio", "Quero elogiar", "Conte o que você gostou"],
+  ["duvida", "Tenho uma dúvida", "Não entendi como funciona"]
+];
+const SIT = { nova: "Recebida", vista: "Lida pela equipe", andamento: "Em andamento", resolvida: "Resolvida", respondida: "Respondida", arquivada: "Encerrada" };
+const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></svg>';
+const CSS = `
+.af-bt{position:fixed;z-index:9000;width:46px;height:46px;border-radius:50%;border:0;background:#14231b;color:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;padding:10px;opacity:.88;transition:opacity .2s,transform .2s}
+.af-bt:hover,.af-bt:focus-visible{opacity:1;transform:scale(1.06)}
+.af-bt svg{width:100%;height:100%}
+.af-bt .af-ponto{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#de824c;border:2px solid #fff}
+.af-aba{left:0;top:28%;width:30px;height:58px;border-radius:0 14px 14px 0;padding:8px 5px 8px 4px;opacity:.78}
+.af-aba:hover,.af-aba:focus-visible{transform:none;width:36px}
+.af-ie{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
+.af-id{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
+.af-se{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
+.af-sd{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}
+.af-fundo{position:fixed;inset:0;z-index:9100;background:rgba(20,35,27,.45);display:grid;place-items:center;padding:12px;font:16px/1.45 "Nunito Sans",system-ui,sans-serif;color:#16211b}
+.af-caixa{background:#fff;border-radius:16px;width:min(520px,100%);max-height:min(92dvh,760px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.af-topo{display:flex;align-items:center;gap:10px;background:#14231b;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:1}
+.af-topo b{flex:1;font:800 18px Montserrat,system-ui,sans-serif}
+.af-topo button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;width:36px;height:36px}
+.af-abas{display:flex;gap:4px;padding:10px 14px 0}
+.af-abas button{flex:1;border:0;border-bottom:3px solid transparent;background:none;font:700 14px Montserrat,system-ui,sans-serif;padding:8px;cursor:pointer;color:#4b5a51}
+.af-abas button.on{border-bottom-color:#c9b247;color:#16211b}
+.af-corpo{padding:12px 14px 16px;display:grid;gap:10px}
+.af-tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.af-tipos button{text-align:left;border:2px solid #d5ddd7;border-radius:12px;background:#fff;padding:9px 10px;cursor:pointer;font:inherit;color:inherit}
+.af-tipos button b{display:block;font:800 14px Montserrat,system-ui,sans-serif}
+.af-tipos button small{color:#4b5a51;font-size:12.5px;line-height:1.25;display:block}
+.af-tipos button.on{border-color:#14231b;background:#eef2ee}
+.af-corpo textarea{width:100%;box-sizing:border-box;min-height:120px;border:2px solid #d5ddd7;border-radius:12px;padding:10px;font:inherit;resize:vertical}
+.af-corpo textarea:focus{outline:3px solid #89ad52;border-color:#89ad52}
+.af-nota{font-size:13px;color:#4b5a51;margin:0}
+.af-ck{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.af-ck input{width:20px;height:20px;flex:none;margin-top:1px}
+.af-enviar{border:0;border-radius:12px;background:#14231b;color:#fff;font:800 16px Montserrat,system-ui,sans-serif;min-height:48px;cursor:pointer}
+.af-enviar:disabled{opacity:.5;cursor:default}
+.af-msg{min-height:20px;font-weight:700;font-size:14px;margin:0}
+.af-msg.ok{color:#2f6b3f}.af-msg.erro{color:#b4412b}
+.af-item{border:2px solid #d5ddd7;border-radius:12px;padding:10px 12px}
+.af-item.nova-resp{border-color:#de824c}
+.af-item small{color:#4b5a51}
+.af-item p{margin:6px 0 0;white-space:pre-wrap}
+.af-resp{margin-top:8px;background:#f1f7e8;border-left:4px solid #89ad52;padding:8px 10px;border-radius:0 8px 8px 0}
+.af-resp b{font:800 12px Montserrat,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#2f6b3f;display:block}
+.af-entrar{border:2px solid #14231b;background:#fff;border-radius:12px;min-height:46px;font:800 15px Montserrat,system-ui,sans-serif;cursor:pointer}
+@media print{.af-bt,.af-fundo{display:none!important}}
+`;
+let A, F, auth, db, pronto = null, visto = {};
+try { visto = JSON.parse(localStorage.getItem("atlas_fale_visto") || "{}"); } catch (e) {}
+const guardaVisto = () => { try { localStorage.setItem("atlas_fale_visto", JSON.stringify(visto)); } catch (e) {} };
+function firebase() {
+  return pronto || (pronto = (async () => {
+    const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+    F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const a = app.getApps().length ? app.getApp() : app.initializeApp(FB);
+    auth = A.getAuth(a); db = F.getFirestore(a);
+    await new Promise(ok => { const off = A.onAuthStateChanged(auth, () => { off(); ok(); }); });
+  })());
+}
+const st = document.createElement("style"); st.textContent = CSS; document.head.append(st);
+const pos = (document.documentElement.dataset.fale || "aba").toLowerCase();
+let bt = null;
+if (pos !== "nao") {
+  bt = document.createElement("button");
+  bt.type = "button"; bt.className = "af-bt af-" + (["aba", "ie", "id", "se", "sd"].includes(pos) ? pos : "aba");
+  bt.setAttribute("aria-label", "Fale com o Atlas: problemas, ideias e dúvidas"); bt.title = "Fale com o Atlas";
+  bt.innerHTML = ICO; bt.onclick = e => { e.stopPropagation(); abre(); };
+  // o toque no botão não pode chegar ao jogo (vários jogos começam ou pulam com qualquer toque)
+  ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"].forEach(t => bt.addEventListener(t, e => e.stopPropagation()));
+  const poe = () => document.body.append(bt);
+  document.body ? poe() : addEventListener("DOMContentLoaded", poe);
+}
+let tipo = "", aba = "nova", fundo = null;
+function jogador() { try { return window.AtlasConta?.jogador?.() || null; } catch (e) { return null; } }
+function aparelho() {
+  const ua = navigator.userAgent;
+  const so = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iPhone/iPad" : /Windows/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "Mac" : /Linux|CrOS/i.test(ua) ? "Linux/Chromebook" : "outro";
+  const nav = /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "outro";
+  return `${so} · ${nav} · tela ${innerWidth}×${innerHeight}${navigator.maxTouchPoints > 0 ? " · toque" : ""}${navigator.onLine === false ? " · sem internet" : ""}`;
+}
+async function abre(t = "") {
+  if (t) tipo = t;
+  if (!fundo) {
+    fundo = document.createElement("div"); fundo.className = "af-fundo"; fundo.setAttribute("role", "dialog"); fundo.setAttribute("aria-label", "Fale com o Atlas");
+    fundo.onclick = e => { e.stopPropagation(); if (e.target === fundo) fecha(); };
+    // toques e teclas dentro da janela não vão para o jogo (no Palavras do Atlas, por exemplo, as letras iriam para o tabuleiro)
+    ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "keydown", "keyup", "keypress", "wheel"].forEach(t => fundo.addEventListener(t, e => { e.stopPropagation(); if (t === "keydown" && e.key === "Escape") fecha(); }));
+    document.body.append(fundo);
+  }
+  fundo.hidden = false;
+  fundo.innerHTML = `<div class="af-caixa"><div class="af-topo"><b>Fale com o Atlas</b><button type="button" aria-label="Fechar" data-af="fecha">✕</button></div>
+    <nav class="af-abas"><button type="button" data-af-aba="nova" class="${aba === "nova" ? "on" : ""}">Nova mensagem</button><button type="button" data-af-aba="minhas" class="${aba === "minhas" ? "on" : ""}">Minhas mensagens</button></nav>
+    <div class="af-corpo" id="af-corpo"><p class="af-nota">Carregando…</p></div></div>`;
+  fundo.querySelector('[data-af="fecha"]').onclick = fecha;
+  fundo.querySelectorAll("[data-af-aba]").forEach(b => b.onclick = () => { aba = b.dataset.afAba; abre(); });
+  try { await firebase(); } catch (e) { corpo(`<p class="af-msg erro">Sem conexão agora. Tente de novo quando a internet voltar, ou escreva para atlasmacacu@gmail.com.</p>`); return; }
+  const u = auth.currentUser;
+  if (!u || u.isAnonymous) {
+    corpo(`<p>Para mandar uma mensagem e ver a resposta da equipe, entre com a conta Google (a mesma dos jogos do Atlas).</p><button type="button" class="af-entrar" id="af-entra">Entrar com Google</button><p class="af-msg erro" id="af-erro"></p><p class="af-nota">Se preferir, escreva para <b>atlasmacacu@gmail.com</b>.</p>`);
+    fundo.querySelector("#af-entra").onclick = async () => {
+      try { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); await A.signInWithPopup(auth, p); abre(); }
+      catch (e) { fundo.querySelector("#af-erro").textContent = /popup-blocked/.test(e.code || "") ? "O navegador bloqueou a janela de login. Permita janelas para este site." : /popup-closed|cancelled/.test(e.code || "") ? "A janela de login foi fechada." : "Não foi possível entrar agora."; }
+    };
+    return;
+  }
+  aba === "nova" ? nova(u) : minhas(u);
+}
+function corpo(h) { const c = fundo && fundo.querySelector("#af-corpo"); if (c) c.innerHTML = h; }
+function fecha() { if (fundo) fundo.hidden = true; }
+function nova(u) {
+  const j = jogador();
+  corpo(`<p class="af-nota">Você está em <b>${esc(ONDE)}</b>. A equipe do Atlas lê todas as mensagens e responde aqui, em Minhas mensagens.</p>
+    <div class="af-tipos" role="radiogroup" aria-label="Tipo de mensagem">${TIPOS.map(([k, n, d]) => `<button type="button" role="radio" aria-checked="${tipo === k}" data-tipo="${k}" class="${tipo === k ? "on" : ""}"><b>${n}</b><small>${d}</small></button>`).join("")}</div>
+    <label for="af-texto"><b id="af-rot">${rotulo()}</b></label>
+    <textarea id="af-texto" maxlength="2000" placeholder="${esc(dica())}"></textarea>
+    <label class="af-ck"><input type="checkbox" id="af-email" checked> A equipe pode responder também pelo e-mail ${esc(u.email || "da conta")}.</label>
+    <p class="af-nota">Junto com a mensagem vão o nome da página, o aparelho e o tamanho da tela${j ? ` e o apelido do jogador (${esc(j.apelido)})` : ""}, para ajudar a entender o problema. Não escreva senhas nem dados pessoais.</p>
+    <button type="button" class="af-enviar" id="af-envia" ${tipo ? "" : "disabled"}>Enviar</button><p class="af-msg" id="af-msg" aria-live="polite"></p>`);
+  const ta = fundo.querySelector("#af-texto"), env = fundo.querySelector("#af-envia");
+  fundo.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => { tipo = b.dataset.tipo; fundo.querySelectorAll("[data-tipo]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); fundo.querySelector("#af-rot").textContent = rotulo(); ta.placeholder = dica(); env.disabled = false; ta.focus(); });
+  env.onclick = async () => {
+    const msg = fundo.querySelector("#af-msg"), texto = ta.value.trim();
+    if (!tipo) { msg.className = "af-msg erro"; msg.textContent = "Escolha o tipo de mensagem."; return; }
+    if (texto.length < 5) { msg.className = "af-msg erro"; msg.textContent = "Escreva um pouco mais para a equipe entender."; ta.focus(); return; }
+    env.disabled = true; msg.className = "af-msg"; msg.textContent = "Enviando…";
+    try {
+      const jj = jogador();
+      await F.addDoc(F.collection(db, "atlas_mensagens"), {
+        uid: u.uid, email: u.email || "", podeEmail: fundo.querySelector("#af-email").checked, apelido: (jj?.apelido || "").slice(0, 40),
+        tipo, texto: texto.slice(0, 2000), onde: ONDE.slice(0, 60), pagina: (location.pathname + location.hash).slice(0, 200), aparelho: aparelho().slice(0, 200),
+        status: "nova", resposta: "", criado: F.serverTimestamp()
+      });
+      msg.className = "af-msg ok"; msg.textContent = "Mensagem enviada. Obrigado! A resposta vai aparecer em Minhas mensagens.";
+      ta.value = ""; tipo = "";
+      setTimeout(() => { if (!fundo.hidden) { aba = "minhas"; abre(); } }, 1800);
+    } catch (e) {
+      env.disabled = false; msg.className = "af-msg erro";
+      msg.textContent = /permission/i.test(e.code || "") ? "Não foi possível enviar (permissão). Avise a equipe pelo atlasmacacu@gmail.com." : "Não foi possível enviar agora. Confira a internet e tente de novo.";
+    }
+  };
+}
+const rotulo = () => ({ erro: "O que aconteceu? Conte o que você estava fazendo.", ideia: "Qual é a sua ideia?", elogio: "O que você gostou?", duvida: "Qual é a sua dúvida?" }[tipo] || "Escolha acima o tipo de mensagem.");
+const dica = () => ({ erro: "Ex.: na fase 3, a Lontrilha some quando eu pulo no tablet.", ideia: "Ex.: um jogo sobre as festas de Cachoeiras de Macacu.", elogio: "Ex.: meus alunos adoraram o mapa.", duvida: "Ex.: como jogo em grupo na sala?" }[tipo] || "");
+async function minhas(u) {
+  try {
+    const s = await F.getDocs(F.query(F.collection(db, "atlas_mensagens"), F.where("uid", "==", u.uid), F.limit(50)));
+    const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criado?.seconds || 0) - (a.criado?.seconds || 0));
+    if (!l.length) { corpo(`<p class="af-nota">Você ainda não mandou nenhuma mensagem.</p>`); return; }
+    corpo(l.map(m => { const novo = m.resposta && !visto[m.id]; return `<div class="af-item ${novo ? "nova-resp" : ""}"><small>${esc((TIPOS.find(t => t[0] === m.tipo) || [, "Mensagem"])[1])} · ${esc(m.onde)} · ${m.criado?.seconds ? new Date(m.criado.seconds * 1000).toLocaleDateString("pt-BR") : "agora"} · <b>${esc(SIT[m.status] || m.status)}</b></small><p>${esc(m.texto)}</p>${m.resposta ? `<div class="af-resp"><b>Resposta da equipe${novo ? " · nova" : ""}</b>${esc(m.resposta)}</div>` : ""}</div>`; }).join(""));
+    l.forEach(m => { if (m.resposta) visto[m.id] = 1; }); guardaVisto(); ponto(false);
+  } catch (e) { corpo(`<p class="af-msg erro">Não foi possível carregar as mensagens agora.</p>`); }
+}
+function ponto(sim) { if (!bt) return; let p = bt.querySelector(".af-ponto"); if (sim && !p) { p = document.createElement("i"); p.className = "af-ponto"; bt.append(p); bt.title = "Fale com o Atlas: há resposta nova"; } if (!sim && p) { p.remove(); bt.title = "Fale com o Atlas"; } }
+// avisa (bolinha laranja) quando a equipe respondeu e a pessoa ainda não viu
+setTimeout(async () => {
+  try {
+    await firebase(); const u = auth.currentUser; if (!u || u.isAnonymous) return;
+    const s = await F.getDocs(F.query(F.collection(db, "atlas_mensagens"), F.where("uid", "==", u.uid), F.limit(50)));
+    ponto(s.docs.some(d => d.data().resposta && !visto[d.id]));
+  } catch (e) {}
+}, 4000);
+window.AtlasFale = { abre };
+}

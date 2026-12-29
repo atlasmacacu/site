@@ -294,6 +294,29 @@ service cloud.firestore {
       allow update, delete: if equipe();
     }
  
+    // Fale com o Atlas: mensagens de quem joga (problema, ideia, elogio, dúvida); a equipe lê e responde pelo painel
+    match /atlas_mensagens/{id} {
+      allow get, list: if (request.auth != null && resource.data.uid == request.auth.uid) || equipe();
+      allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['uid','email','podeEmail','apelido','tipo','texto','onde','pagina','aparelho','status','resposta','criado'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.podeEmail is bool
+        && request.resource.data.apelido is string && request.resource.data.apelido.size() <= 40
+        && request.resource.data.tipo in ['erro', 'ideia', 'elogio', 'duvida']
+        && request.resource.data.texto is string && request.resource.data.texto.size() >= 5 && request.resource.data.texto.size() <= 2000
+        && request.resource.data.onde is string && request.resource.data.onde.size() <= 60
+        && request.resource.data.pagina is string && request.resource.data.pagina.size() <= 200
+        && request.resource.data.aparelho is string && request.resource.data.aparelho.size() <= 200
+        && request.resource.data.status == 'nova' && request.resource.data.resposta == ''
+        && request.resource.data.criado == request.time;
+      allow update: if equipe()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','resposta','respondido','respondidoPor','nota'])
+        && request.resource.data.status in ['nova', 'vista', 'andamento', 'respondida', 'resolvida', 'arquivada']
+        && request.resource.data.resposta is string && request.resource.data.resposta.size() <= 3000;
+      allow delete: if equipe();
+    }
+
     // Caderno digital da formação: cópia das respostas de cada cursista para a equipe acompanhar no painel
     match /formacao_caderno/{uid} {
       allow get: if (request.auth != null && request.auth.uid == uid) || equipe();
