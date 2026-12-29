@@ -50,6 +50,14 @@ function csv(t) {
 async function planilha() {
   try {
     const cfg = await (await fetch("../data/config.json")).json();
+    if (cfg.planilha_script) {
+      try {
+        const c = new AbortController(); setTimeout(() => c.abort(), 8000);
+        const d = await (await fetch(cfg.planilha_script + (cfg.planilha_script.includes("?") ? "&" : "?") + "t=" + Date.now(), { signal: c.signal })).json();
+        const t = d && d.abas && d.abas.patrimonios;
+        if (Array.isArray(t)) { const l = csv(t.map(r => r.map(x => '"' + String(x ?? "").replace(/"/g, '""') + '"').join(",")).join("\n")); if (l.length && "id" in l[0] && "nome" in l[0]) return l; }
+      } catch {}
+    }
     const url = (cfg.planilha && cfg.planilha.patrimonios) || (cfg.planilha_id ? `https://docs.google.com/spreadsheets/d/${cfg.planilha_id}/gviz/tq?tqx=out:csv&headers=1&sheet=patrimonios` : "");
     if (!url) return null;
     const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 6000);

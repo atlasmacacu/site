@@ -63,9 +63,20 @@ function csv(txt) {
   const cab = (linhas.shift() || []).map(h => h.trim().toLowerCase());
   return {cab, linhas: linhas.filter(l => l.some(v => v.trim())).map(l => Object.fromEntries(cab.map((h, i) => [h, (l[i] || '').trim()])))};
 }
+// script da planilha (Apps Script): mostra a edição em segundos; sem ele, usa o endereço público do Google
+const paraCsv = linhas => linhas.map(l => l.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+let pedidoScript = null;
+function lerScript(cfg) {
+  const u = cfg && cfg.planilha_script; if (!u) return Promise.resolve(null);
+  if (!pedidoScript) { const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 8000);
+    pedidoScript = fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), {signal: ctrl.signal}).then(r => r.ok ? r.json() : null).then(d => (d && d.abas) || null).catch(() => null); }
+  return pedidoScript;
+}
 async function planilha(nome = 'patrimonios', colunas = ['id', 'nome', 'lat', 'lon']) {
   try {
     const cfg = await pegaCfg;
+    const sc = await lerScript(cfg);
+    if (sc && Array.isArray(sc[nome])) { const {cab, linhas} = csv(paraCsv(sc[nome])); return colunas.every(c => cab.includes(c)) ? linhas : null; }
     const url = (cfg.planilha && cfg.planilha[nome]) ||
       (cfg.planilha_id ? `https://docs.google.com/spreadsheets/d/${cfg.planilha_id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(nome)}` : '');
     if (!url) return null;
@@ -377,13 +388,19 @@ function imaterial() {
 /* ---------- início ---------- */
 (async () => {
   S.cfg = await pegaCfg;
-  const [base, dados, linhas] = await Promise.all([
+  // o mapa aparece na hora com o arquivo do site; a planilha (prioridade) atualiza os pontos quando responder
+  const pedido = planilha();
+  const [base, dados] = await Promise.all([
     fetch('dados/base.json').then(r => r.json()),
     fetch('dados/patrimonios.json').then(r => r.json()),
-    planilha(),
   ]);
   desenhaBase(base);
-  S.itens = mescla(dados.itens.map(x => ({...x})), linhas);
+  S.itens = dados.itens.map(x => ({...x}));
+  pedido.then(linhas => {
+    if (!linhas) return;
+    S.itens = mescla(dados.itens.map(x => ({...x})), linhas); window.ATLAS_PATRIMONIOS = S.itens;
+    filtros(); atualiza(); if (S.sel) abre(S.sel);
+  });
   S.imat = dados.imaterial || [];
   window.ATLAS_PATRIMONIOS = S.itens;
   filtros(); atualiza(); imaterial(); menu();

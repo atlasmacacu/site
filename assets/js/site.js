@@ -43,13 +43,30 @@ function csv(txt) {
   const cab = (linhas.shift() || []).map(h => norm(h).trim().replace(/\s+/g, '_'));
   return linhas.filter(l => l.some(x => x.trim())).map(l => Object.fromEntries(cab.map((h, i) => [h, (l[i] || '').trim()])));
 }
+// leitura da planilha: primeiro pelo script da planilha (Apps Script, sem a espera de minutos do Google), depois pelo endereço público
+const paraCsv = linhas => linhas.map(l => l.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+let pedidoScript = null;
+function lerScript() {
+  const u = S.cfg.planilha_script;
+  if (!u) return Promise.resolve(null);
+  if (!pedidoScript) {
+    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 8000);
+    pedidoScript = fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), {signal: ctrl.signal})
+      .then(r => r.ok ? r.json() : null).then(d => (d && d.abas) || null).catch(() => null);
+  }
+  return pedidoScript;
+}
 async function aba(nome, reserva) {
+  const sc = await lerScript();
+  if (sc && Array.isArray(sc[nome])) { const d = csv(paraCsv(sc[nome])); return d.length ? d : reserva; }
   const id = S.cfg.planilha_id;
   const url = (S.cfg.planilha && S.cfg.planilha[nome]) ||
     (id ? `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(nome)}` : '');
   if (!url) return reserva;
-  try { const r = await fetch(url); if (!r.ok) throw 0; const d = csv(await r.text()); return d.length ? d : reserva; }
-  catch (e) { return reserva; }
+  try {
+    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch(url, {signal: ctrl.signal}); if (!r.ok) throw 0; const d = csv(await r.text()); return d.length ? d : reserva;
+  } catch (e) { return reserva; }
 }
 // junta a lista dos arquivos do site com a da planilha: a planilha preenche campos e acrescenta itens novos, mas não apaga nenhum
 function mescla(base, extra, chave) {
@@ -405,55 +422,43 @@ function renderMenu(lista, reserva) {
 }
 
 /* ---------- início ---------- */
+// O site aparece na hora com as cópias guardadas nos arquivos (pasta data/). Quando a planilha responde,
+// ela tem prioridade: o que estiver nela substitui o dos arquivos e a página se atualiza sozinha.
+// Menu e jogos: a planilha corrige, esconde (mostrar = nao) ou acrescenta, mas não apaga o que está nos arquivos.
 async function iniciar() {
   S.cfg = await json('config');
-  const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas, atalhos, atividades, historicos, menu] = await Promise.all([
-    'capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas', 'atalhos', 'atividades', 'materiais_historicos', 'menu'
-  ].map(json));
-  // menu e jogos aparecem na hora pelos arquivos do site (data/menu.json e data/jogos.json);
-  // quando a planilha carrega, ela completa: corrige campos, esconde (mostrar = nao) ou acrescenta itens, sem apagar os dos arquivos
-  renderMenu(menu, menu);
-  aba('menu', menu).then(l => { if (l !== menu) renderMenu(mescla(menu, l, m => m.id || m.link), menu); });
-  S.jogos = jogos || []; try { renderJogos(); atualizarOrdemJogos(); } catch (e) {}
-  
+  const cfgBase = {...S.cfg};
+  const nomes = ['mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas', 'atalhos', 'atividades', 'materiais_historicos', 'menu'];
+  const [caps, ...listas] = await Promise.all(['capitulos', ...nomes].map(json));
+  const arq = Object.fromEntries(nomes.map((n, i) => [n, listas[i]]));
   S.caps = caps;
-  const tt = await aba('textos', textos);
-  S.textos = Object.fromEntries((tt || []).filter(t => t.chave && String(t.texto || '').trim()).map(t => [t.chave.trim(), t.texto]));
-  ['email', 'instagram', 'versao', 'pdf_completo', 'pdf_completo_mb', 'pdf_leve', 'pdf_leve_mb', 'pasta_mapas'].forEach(k => { if (tx(k)) S.cfg[k] = tx(k); });
-  
-  [S.mapas, S.jogos, S.eventos, S.faq, S.equipe, S.noticias, S.pibic, S.paginas, S.atalhos, S.atividades, S.historicos] = await Promise.all([
-    aba('mapas', mapas).then(l => prepMapas(l, mapas)), 
-    jogos || [], 
-    aba('eventos', eventos), 
-    aba('faq', faq), 
-    aba('equipe', equipe), 
-    aba('noticias', noticias),
-    aba('pibic', pibic), 
-    aba('paginas', paginas), 
-    aba('atalhos', atalhos),
-    aba('atividades', atividades),
-    aba('materiais_historicos', historicos)
-  ]);
-  
-  aplicarTextos();
-  if (S.cfg.email) { $('#email').href = 'mailto:' + S.cfg.email; $('#email').textContent = S.cfg.email; }
-  if (S.cfg.versao) $('#versao').textContent = S.cfg.versao;
-  
-  renderInicio(); 
-  renderSumario(); 
-  renderGaleria(); 
-  renderJogos(); atualizarOrdemJogos();
-  aba('jogos', jogos).then(l => { if (l !== jogos) { S.jogos = mescla(jogos, l, j => j.url); renderJogos(); atualizarOrdemJogos(); } });
-  renderAtividades();
-  renderHistoricos();
-  renderEquipe(); 
-  renderEventos(); 
-  renderFaq(); 
-  renderPaginas();
-  
-  irPagina(1); 
-  ligar(); 
-  rota();
+  let ligado = false, ultimo = '';
+  const aplicar = d => {
+    const chave = JSON.stringify(d); if (chave === ultimo) return; ultimo = chave;
+    renderMenu(d.menu, arq.menu);
+    S.textos = Object.fromEntries((d.textos || []).filter(t => t.chave && String(t.texto || '').trim()).map(t => [t.chave.trim(), t.texto]));
+    S.cfg = {...cfgBase};
+    ['email', 'instagram', 'versao', 'pdf_completo', 'pdf_completo_mb', 'pdf_leve', 'pdf_leve_mb', 'pasta_mapas'].forEach(k => { if (tx(k)) S.cfg[k] = tx(k); });
+    S.mapas = prepMapas(d.mapas, arq.mapas); S.jogos = d.jogos || [];
+    [S.eventos, S.faq, S.equipe, S.noticias, S.pibic, S.paginas, S.atalhos, S.atividades, S.historicos] =
+      [d.eventos, d.faq, d.equipe, d.noticias, d.pibic, d.paginas, d.atalhos, d.atividades, d.materiais_historicos];
+    aplicarTextos();
+    if (S.cfg.email) { $('#email').href = 'mailto:' + S.cfg.email; $('#email').textContent = S.cfg.email; }
+    if (S.cfg.versao) $('#versao').textContent = S.cfg.versao;
+    renderInicio(); renderSumario(); renderGaleria();
+    renderJogos(); atualizarOrdemJogos();
+    renderAtividades(); renderHistoricos(); renderEquipe(); renderEventos(); renderFaq(); renderPaginas();
+    if (!ligado) { ligado = true; irPagina(1); ligar(); rota(); }
+  };
+  aplicar(arq);
+  // a planilha chega depois, sem segurar a abertura do site
+  const pl = Object.fromEntries(await Promise.all(nomes.map(async n => [n, await aba(n, arq[n])])));
+  pl.menu = mescla(arq.menu, pl.menu, m => m.id || m.link);
+  pl.jogos = mescla(arq.jogos, pl.jogos, j => j.url);
+  const tf = new Map((arq.textos || []).map(t => [t.chave, t]));
+  (pl.textos || []).forEach(t => { if (t.chave) tf.set(t.chave, {...(tf.get(t.chave) || {}), ...t}); });
+  pl.textos = [...tf.values()];
+  try { aplicar(pl); } catch (e) { console.warn(e); }
 }
 iniciar();
 }
