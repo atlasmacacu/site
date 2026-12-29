@@ -3,7 +3,8 @@
 // figurinhas que se movem (personagens, bichos, natureza, lugares, roça, coisas), balões de fala e até 4 páginas.
 // O desenho pode ser guardado no aparelho ou mandado para a galeria (fica pendente até a equipe aprovar).
 import { $, el, sorteia, fala, efeito, montaTela, NMT, ICONE, confete } from "./base.js";
-import { mandaDesenho } from "./galeria-fb.js";
+import { mandaDesenho } from "./galeria-fb.js?v=2";
+import { escolheCor, ARCO, ICO, padrao, abrePartilha } from "./partilha.js?v=1";
 import { BICHOS, GRUPOS } from "./bichos.js";
 import { PRODUTOS, CLIMA, ARVORE, TERRA, SACOLA } from "./arte.js";
 import { LUGAR } from "./lugar.js";
@@ -113,7 +114,7 @@ const BALAO_ICO = {
 /* ---------- a folha: páginas, camada de desenho e figurinhas ---------- */
 const cv = $("#tela"), cx = cv.getContext("2d");
 const CORES = ["#2b2118", "#ef4b3c", "#ff9f43", "#ffd23f", "#9ccf5a", "#3f8f3a", "#8fd3ff", "#2f7fd0", "#9a6bd6", "#ff7aa8", "#8a5a32", "#f2c58a", "#9aa3ad", "#ffffff"];
-const TAM = [6, 14, 28, 54];
+const TAM = [3, 7, 14, 28, 54];
 const MAXPAG = 4;
 const emPe = () => innerHeight > innerWidth * 1.15;
 let W = 1200, H = 900;
@@ -121,7 +122,7 @@ const novaPag = () => { const b = document.createElement("canvas"); b.width = W;
 let pags = [], atual = 0, sel = null;
 const P = () => pags[atual];
 function comecaHistoria() { const p = emPe(); W = p ? 900 : 1200; H = p ? 1200 : 900; cv.width = W; cv.height = H; pags = [novaPag()]; atual = 0; sel = null; desenhaPaginas(); render(); encaixaFolha(); }
-let cor = CORES[0], tam = TAM[1], modo = "lapis";
+let cor = CORES[0], tam = TAM[2], modo = "caneta";
 const guarda = () => { const p = P(); p.hist.push({ img: p.bx.getImageData(0, 0, W, H), objs: JSON.stringify(p.objs.map(o => ({ ...o, im: undefined }))) }); if (p.hist.length > 15) p.hist.shift(); };
 const itemPorId = id => { for (const c of CATS) { const i = c.itens.find(x => x.id === id); if (i) return i; } return null; };
 function desenhaObj(g, o) {
@@ -178,27 +179,44 @@ function render() { cx.clearRect(0, 0, W, H); compoe(cx, P(), true); posicionaMe
 const F = $("#ferr");
 const grupo = (rot, cls = "") => { const g = el("div", { class: "grupo " + cls, role: "radiogroup", "aria-label": rot }); F.append(g); return g; };
 const gc = grupo("Cores");
-for (const c of CORES) { const b = el("button", { type: "button", class: "cor", "aria-label": "cor", style: `background:${c}` }); b.onclick = () => { cor = c; if (modo === "borracha" || modo === "mover") escolheModo("lapis"); marca(gc, b); }; gc.append(b); }
+const riscando = () => ["lapis", "caneta", "pincel", "giz", "balde"].includes(modo);
+const usaCor = (c, b) => { cor = c; if (!riscando()) escolheModo(ultimoRisco); marca(gc, b); };
+for (const c of CORES) { const b = el("button", { type: "button", class: "cor", "aria-label": "cor", style: `background:${c}` }); b.onclick = () => usaCor(c, b); gc.append(b); }
+// mais cores: a grade com todas as cores; a escolhida fica num botão antes do arco-íris
+let corLivre = null;
+const bArco = el("button", { type: "button", class: "cor cor-livre", "aria-label": "Mais cores", title: "Mais cores" }, ARCO);
+bArco.onclick = async () => {
+  const c = await escolheCor(corLivre?.dataset.c); if (!c) return;
+  if (!corLivre) { corLivre = el("button", { type: "button", class: "cor escolhida", "aria-label": "cor escolhida" }); bArco.before(corLivre); }
+  corLivre.style.background = c; corLivre.dataset.c = c; corLivre.onclick = () => usaCor(c, corLivre); usaCor(c, corLivre);
+};
+gc.append(bArco);
 const gt = grupo("Grossura");
-for (const t of TAM) { const b = el("button", { type: "button", class: "tam", "aria-label": `pincel ${t}` }, `<i style="width:${Math.min(40, t)}px;height:${Math.min(40, t)}px"></i>`); b.onclick = () => { tam = t; marca(gt, b); if (modo === "mover") escolheModo("lapis"); }; gt.append(b); }
+for (const t of TAM) { const b = el("button", { type: "button", class: "tam", "aria-label": `pincel ${t}` }, `<i style="width:${Math.min(40, t)}px;height:${Math.min(40, t)}px"></i>`); b.onclick = () => { tam = t; marca(gt, b); if (!riscando() && modo !== "borracha") escolheModo(ultimoRisco); }; gt.append(b); }
 const gm = grupo("Ferramenta");
-const bLapis = el("button", { type: "button", class: "modo-b", "aria-label": "lápis" }, '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffd23f"/><path d="M14 6l4 4"/></svg>');
+const bLapis = el("button", { type: "button", class: "modo-b", "aria-label": "lápis de cor", title: "Lápis de cor" }, ICO.lapis);
+const bCaneta = el("button", { type: "button", class: "modo-b", "aria-label": "canetinha", title: "Canetinha" }, ICO.caneta);
+const bPincel = el("button", { type: "button", class: "modo-b", "aria-label": "pincel", title: "Pincel" }, ICO.pincel);
+const bGiz = el("button", { type: "button", class: "modo-b", "aria-label": "giz de cera", title: "Giz de cera" }, ICO.giz);
 const bBalde = el("button", { type: "button", class: "modo-b", "aria-label": "balde de tinta" }, '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11l7-7 8 8-7 7z" fill="#8fd3ff"/><path d="M19 15c0 2 1 3 1 4a1.5 1.5 0 0 1-3 0c0-1 1-2 2-4z" fill="#2f7fd0"/></svg>');
 const bBorr = el("button", { type: "button", class: "modo-b", "aria-label": "borracha" }, ICONE.borracha);
 const bMao = el("button", { type: "button", class: "modo-b", "aria-label": "mover figurinhas" }, '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V12M17 10a1.5 1.5 0 0 1 3 0v4c0 4-3 7-7 7h-1c-3 0-4.5-1.5-6-4l-2.5-4a1.6 1.6 0 0 1 2.6-1.8L8 13" fill="#ffe2c4"/></svg>');
-bLapis.onclick = () => escolheModo("lapis"); bBalde.onclick = () => escolheModo("balde"); bBorr.onclick = () => escolheModo("borracha"); bMao.onclick = () => escolheModo("mover");
-gm.append(bLapis, bBalde, bBorr, bMao);
+bLapis.onclick = () => escolheModo("lapis"); bCaneta.onclick = () => escolheModo("caneta"); bPincel.onclick = () => escolheModo("pincel"); bGiz.onclick = () => escolheModo("giz"); bBalde.onclick = () => escolheModo("balde"); bBorr.onclick = () => escolheModo("borracha"); bMao.onclick = () => escolheModo("mover");
+gm.append(bLapis, bCaneta, bPincel, bGiz, bBalde, bBorr, bMao);
 // figurinhas: um botão por gaveta
 const gk = grupo("Figurinhas", "cats");
 const ICO_CAT = { pers: CATS[0].itens[0], bichos: CATS[1].itens.find(i => i.id === "mico-leao") || CATS[1].itens[0], natureza: CATS[2].itens.find(i => i.id === "arvore"), lugares: CATS[3].itens[0], roca: CATS[4].itens[0], coisas: CATS[5].itens.find(i => i.id === "estrela"), baloes: CATS[6].itens[0], cenarios: CATS[7].itens[0] };
 for (const c of CATS) { const b = el("button", { type: "button", class: "carimbo cat-b", "aria-label": c.nome, title: c.nome }, miniatura(ICO_CAT[c.id])); b.onclick = () => abreGaveta(c); gk.append(b); }
 function marca(g, b) { g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }
+let ultimoRisco = "caneta";
 function escolheModo(m) {
-  modo = m; [bLapis, bBalde, bBorr, bMao].forEach(x => x.classList.remove("on")); ({ lapis: bLapis, balde: bBalde, borracha: bBorr, mover: bMao })[m]?.classList.add("on");
+  modo = m; if (["lapis", "caneta", "pincel", "giz"].includes(m)) ultimoRisco = m;
+  const B = { lapis: bLapis, caneta: bCaneta, pincel: bPincel, giz: bGiz, balde: bBalde, borracha: bBorr, mover: bMao };
+  Object.values(B).forEach(x => x.classList.remove("on")); B[m]?.classList.add("on");
   if (m !== "mover" && sel) { sel = null; render(); }
   cv.style.cursor = m === "mover" ? "grab" : "crosshair";
 }
-marca(gc, gc.children[0]); marca(gt, gt.children[1]); escolheModo("lapis");
+marca(gc, gc.children[0]); marca(gt, gt.children[2]); escolheModo("caneta");
 
 /* ---------- gaveta de figurinhas ---------- */
 const gav = el("div", { class: "gaveta oculto", role: "dialog", "aria-label": "Figurinhas" });
@@ -286,7 +304,7 @@ cv.addEventListener("pointerdown", e => {
   }
   // tocou numa figurinha com outra ferramenta: escolhe a figurinha para mover
   const o = naFig(x, y);
-  if (o && modo === "lapis" && e.pointerType !== "mouse" && false) { escolheModo("mover"); sel = o; render(); return; }
+  if (o && modo === "caneta" && e.pointerType !== "mouse" && false) { escolheModo("mover"); sel = o; render(); return; }
   guarda();
   if (modo === "balde") { balde(x | 0, y | 0, cor); efeito.pinta(); render(); return; }
   ult = [x, y]; traco(x, y, x + 0.1, y + 0.1); render();
@@ -304,10 +322,16 @@ cv.addEventListener("pointermove", e => {
 });
 const fim = e => { dedos.delete(e.pointerId); ult = null; if (dedos.size === 0) { arr = null; if (modo === "mover") cv.style.cursor = "grab"; } };
 cv.addEventListener("pointerup", fim); cv.addEventListener("pointercancel", fim);
+// canetinha: traço liso; lápis e giz de cera: com o grão do papel; pincel: borda macia
 function traco(x0, y0, x1, y1) {
-  const g = P().bx;
-  g.strokeStyle = modo === "borracha" ? "#fff" : cor; g.lineWidth = modo === "borracha" ? tam * 1.6 : tam; g.lineCap = "round"; g.lineJoin = "round";
-  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  const g = P().bx; g.save();
+  g.lineCap = "round"; g.lineJoin = "round";
+  if (modo === "borracha") { g.strokeStyle = "#fff"; g.lineWidth = tam * 1.6; }
+  else if (modo === "lapis") { g.strokeStyle = padrao(g, cor, "lapis"); g.lineWidth = Math.max(2, tam * .7); }
+  else if (modo === "giz") { g.strokeStyle = padrao(g, cor, "giz"); g.lineWidth = tam * 1.2; }
+  else if (modo === "pincel") { g.strokeStyle = cor; g.lineWidth = tam; g.shadowColor = cor; g.shadowBlur = Math.max(2, tam * .3); g.globalAlpha = .9; }
+  else { g.strokeStyle = cor; g.lineWidth = tam; }
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
 }
 // balde de tinta (preenche a área fechada da camada de desenho)
 function balde(x, y, hex) {
@@ -373,8 +397,8 @@ $("#limpa").onclick = () => {
 let limpaT = 0;
 $("#salva").onclick = () => {
   sel = null; render();
-  const a = document.createElement("a"); a.download = pags.length > 1 ? "historia-macacu.png" : "desenho-macacu.png"; a.href = imagemFinal().toDataURL("image/png"); a.click();
-  fala(pags.length > 1 ? "Pronto! A história foi guardada neste aparelho." : "Pronto! O desenho foi guardado neste aparelho.");
+  const hist = pags.length > 1;
+  abrePartilha({ pega: () => imagemFinal(), arq: hist ? "historia-macacu.png" : "desenho-macacu.png", titulo: hist ? "Minha história de Cachoeiras de Macacu" : "Meu desenho de Cachoeiras de Macacu", galeria: false });
 };
 const form = $("#form-envio");
 $("#envia").onclick = () => { sel = null; render(); form.classList.remove("oculto"); $("#e-nome").focus(); fala("Escreva o seu primeiro nome. Peça ajuda a um adulto!"); };

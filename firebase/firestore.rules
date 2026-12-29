@@ -433,6 +433,25 @@ service cloud.firestore {
       allow write: if equipe();
     }
 
+    // Galeria do Brincando (Desenha Macacu e Pinta Macacu): a criança manda (fica pendente) e a equipe aprova no painel
+    match /desenhos_enviados/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nome','escola','tema','jogo','img','autorizo','status','data'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 1 && request.resource.data.nome.size() <= 20
+        && request.resource.data.escola is string && request.resource.data.escola.size() <= 40
+        && request.resource.data.tema is string && request.resource.data.tema.size() <= 120
+        && request.resource.data.get('jogo', 'desenha') in ['desenha', 'pinta']
+        && request.resource.data.img is string && request.resource.data.img.size() > 1000 && request.resource.data.img.size() < 950000
+        && request.resource.data.autorizo == true
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.data == request.time;
+      allow read, update, delete: if equipe();
+    }
+    // Desenhos aprovados: todos veem, só a equipe publica
+    match /desenhos_publicados/{id} {
+      allow read: if true;
+      allow write: if equipe();
+    }
+
     // ===================== EDITOR DOS JOGOS (Expedição Macacu, Travessia de Macacu, Quem está poluindo? e Corre, Lontrilha!) =====================
     // Login obrigatório com conta Google. Donos fixos; demais pessoas pela lista edicao_acl/equipe.
     // Só atlasmacacu@gmail.com aprova (escreve) o que vai para os jogos.

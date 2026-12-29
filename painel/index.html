@@ -105,7 +105,7 @@ label.mini{cursor:pointer}
 </head>
 <body>
 <main class="pn">
-<div class="topo-pn"><a href="../">‹ Site do Atlas</a><a href="../jogar/">Página de jogos</a><a href="../jogar/divulgar.html">Divulgação dos jogos</a><a href="#divulgacao">Divulgação do projeto</a><a href="../patrimonios/equipe.html">Fotos recebidas</a></div>
+<div class="topo-pn"><a href="../">‹ Site do Atlas</a><a href="../jogar/">Página de jogos</a><a href="../jogar/divulgar.html">Divulgação dos jogos</a><a href="#divulgacao">Divulgação do projeto</a><a href="../patrimonios/equipe.html">Fotos recebidas</a><a href="../brincando/equipe.html">Desenhos recebidos</a></div>
 <h1>Painel da equipe</h1>
 <div class="faixa4"></div>
 <p class="linha"><span id="quem">Entre com a conta Google da equipe.</span>
@@ -183,6 +183,7 @@ label.mini{cursor:pointer}
     <a href="https://console.firebase.google.com/project/atlasmacacu-d2fd3/firestore/rules" target="_blank" rel="noopener"><b>Regras do Firebase</b><small>publicar regras, lista da equipe</small></a>
     <a href="https://analytics.google.com/" target="_blank" rel="noopener"><b>Google Analytics</b><small>visitas, instalações do app (evento app_instalado)</small></a>
     <a href="../patrimonios/equipe.html"><b>Fotos recebidas</b><small>aprovar fotos dos patrimônios</small></a>
+    <a href="../brincando/equipe.html"><b>Desenhos recebidos</b><small>aprovar desenhos para a galeria do Brincando</small></a>
     <a href="../participa/equipe.html"><b>Participa, Macacu!</b><small>acompanhar e moderar os registros</small></a>
     <a href="../curriculos/"><b>Atlas e os currículos</b><small>BNCC, currículo do estado e do município</small></a>
     <a href="../brincando/revisar-sons.html"><b>Revisar os sons do Brincando</b><small>ouvir e marcar certo, errado ou ruim</small></a>
@@ -510,6 +511,7 @@ async function carrega() {
       conta(F.query(F.collection(db, 'fotos_enviadas'), F.where('status', '==', 'pendente')))
     ]);
     const pmPend = await conta(F.query(F.collection(db, 'pm_registros'), F.where('status', 'in', ['pendente', 'revisado'])));
+    const desPend = await conta(F.query(F.collection(db, 'desenhos_enviados'), F.where('status', '==', 'pendente')));
     if (contas === null) throw new Error('permissão');
     const js = jogs.docs.map(d => d.data());
     const semana = Date.now() / 1000 - 7 * 86400;
@@ -579,6 +581,7 @@ async function carrega() {
     // pendências
     const al = [];
     if (pend) al.push(['var(--lima)', pend, 'fotos esperando aprovação', 'enviadas pelo público na página Patrimônios', '<a class="mini" href="../patrimonios/equipe.html">Ver fotos</a>']);
+    if (desPend) al.push(['var(--ouro)', desPend, 'desenhos esperando aprovação', 'enviados pelas crianças no Desenha Macacu e no Pinta Macacu', '<a class="mini" href="../brincando/equipe.html">Ver desenhos</a>']);
     if (pmPend) al.push(['var(--verde)', pmPend, 'registros do Participa, Macacu! para moderar', 'enviados por estudantes, professores e moradores', '<a class="mini" href="../participa/equipe.html">Moderar</a>']);
     try { const sm = await F.getDocs(F.query(F.collection(db, 'atlas_mensagens'), F.where('status', '==', 'nova'), F.limit(200))); if (sm.size) al.push(['var(--laranja)', sm.size, 'mensagens novas no Fale com o Atlas', 'problemas, ideias e dúvidas de quem joga', '<a class="mini" href="#mensagens">Ler e responder</a>']); } catch (e) {}
     if (profsPend) al.push(['var(--azul)', profsPend, 'pedidos de acesso de professor', 'aprovar ou recusar na seção Professores', '<a class="mini" href="#profs">Ver pedidos</a>']);
@@ -587,7 +590,7 @@ async function carrega() {
     const parados = linhas.filter(l => l.j.col && divulgado(l.j.id) && l.sete === 0).map(l => l.j.nome);
     if (parados.length) al.push(['var(--ouro)', parados.length, 'jogos sem partidas em 7 dias', esc(parados.join(', ')) + ': vale divulgar de novo', '<a class="mini" href="../jogar/divulgar.html">Divulgação</a>']);
     $('#alertas').innerHTML = al.length ? al.map(([c, n, t, s, b]) => `<div class="alerta" style="--c:${c}"><div class="n">${fmt(n)}</div><div class="tx"><b>${t}</b><small>${s}</small></div>${b}</div>`).join('')
-      : '<div class="alerta"><div class="n">✓</div><div class="tx"><b>Tudo em dia</b><small>Nenhuma foto, registro, pedido ou nome esperando a equipe.</small></div></div>';
+      : '<div class="alerta"><div class="n">✓</div><div class="tx"><b>Tudo em dia</b><small>Nenhuma foto, desenho, registro, pedido ou nome esperando a equipe.</small></div></div>';
   } catch (e) {
     console.error(e);
     $('#nums').innerHTML = ''; $('#alertas').innerHTML = '';

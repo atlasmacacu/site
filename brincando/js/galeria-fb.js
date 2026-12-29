@@ -1,5 +1,5 @@
 // ===== Galeria do Desenha Macacu (Firebase / Firestore) =====
-// Quem desenha manda para "desenhos_enviados" (pendente). A equipe aprova em brincando/equipe.html
+// Quem desenha (Desenha Macacu) ou pinta (Pinta Macacu) manda para "desenhos_enviados" (pendente). A equipe aprova em brincando/equipe.html (link no painel)
 // e o desenho passa para "desenhos_publicados", que a galeria lê.
 const FB = {
   apiKey: "AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ",
@@ -19,10 +19,10 @@ export async function firebase() {
   fb.db = fs.getFirestore(fb.app);
   return fb;
 }
-export async function mandaDesenho({ nome, escola, tema, img }) {
+export async function mandaDesenho({ nome, escola, tema, img, jogo = "desenha" }) {
   const { fs, db } = await firebase();
   await fs.addDoc(fs.collection(db, "desenhos_enviados"), {
-    nome: nome.slice(0, 20), escola: (escola || "").slice(0, 40), tema: (tema || "").slice(0, 120),
+    nome: nome.slice(0, 20), escola: (escola || "").slice(0, 40), tema: (tema || "").slice(0, 120), jogo: jogo === "pinta" ? "pinta" : "desenha",
     img, autorizo: true, status: "pendente", data: fs.serverTimestamp()
   });
 }

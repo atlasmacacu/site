@@ -639,3 +639,35 @@ body.desenhando .tela-desenho{position:relative;display:flex;flex-direction:colu
 .gav-it{width:100%;height:auto;min-height:0}
 .gav-it > svg,.gav-it > img{max-height:100%}
 .gav-it .sp{width:100%;height:auto;aspect-ratio:1;background-size:calc(var(--n) * 100%) 100%}
+
+/* ---------- grade de cores (Pinta e Desenha) ---------- */
+.grade-cores{position:fixed;inset:0;z-index:80;background:rgba(59,42,30,.4);display:grid;place-items:center;padding:12px}
+.gc-caixa{background:var(--papel);border-radius:var(--raio);box-shadow:var(--sombra);padding:14px;width:min(640px,100%);max-height:100%;overflow:auto;animation:entra .35s cubic-bezier(.2,1.4,.4,1)}
+.gc-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.gc-topo b{font-size:24px}
+.gc-topo .redondo{width:48px;height:48px;font-size:22px}
+.gc-grade{display:grid;gap:5px}
+.gc-linha{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px}
+.gc-linha button,.gc-mais button{aspect-ratio:1;border:3px solid #fff;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.15);padding:0;min-width:0}
+.gc-linha button.on{box-shadow:0 0 0 3px var(--tinta)}
+.gc-linha button:active,.gc-mais button:active{transform:scale(.9)}
+.gc-mais{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:12px;font-size:17px}
+.gc-mais button{width:40px}
+.gc-livre{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border-radius:30px;padding:5px 14px 5px 5px;box-shadow:var(--sombra);cursor:pointer;position:relative;font-weight:600}
+.gc-livre svg{width:36px;height:36px}
+.gc-livre input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.cor-livre{padding:0!important;background:#fff!important;display:grid;place-items:center}
+.cor-livre svg{width:100%;height:100%}
+.paleta .escolhida,.ferramentas .escolhida{outline:3px dashed rgba(59,42,30,.35);outline-offset:-9px}
+/* grossura no Pinta */
+.paleta button.ferr.tam{display:grid;place-items:center;padding:0}
+.paleta button.ferr.tam i{display:block;border-radius:50%;background:var(--tinta);max-width:80%;max-height:80%}
+/* janela de baixar, compartilhar e mandar para a galeria */
+.partilha .cartao{max-width:460px;width:100%;text-align:center;max-height:94vh;overflow:auto}
+.partilha .pt-mini{width:100%;max-height:34vh;object-fit:contain;background:#fff;border-radius:16px;box-shadow:inset 0 0 0 2px #eadfce}
+.partilha .pt-bts{display:grid;gap:10px}
+.partilha .pt-bts .grande-btn{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;padding:10px 18px}
+.partilha .pt-bts svg{width:30px;height:30px;flex:none}
+.partilha .pt-form{display:grid;gap:10px;text-align:left}
+.partilha .pt-msg{color:var(--verde-esc,#3f7a2c);font-weight:500}
+.partilha .acoes{display:flex;justify-content:center}

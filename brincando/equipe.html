@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="robots" content="noindex">
+<title>Desenhos recebidos · Equipe do Atlas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/css/site.css" rel="stylesheet"/>
+<style>
+.eq{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+.eq h1{font-size:30px}
+.eq .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.eq .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.eq .foto{background:var(--bg2);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.eq .foto img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;cursor:zoom-in}
+.eq .foto div{padding:12px 14px;display:grid;gap:4px;font-size:15px}
+.eq .foto b{font:700 16px Montserrat,sans-serif}
+.eq .foto small{color:var(--ink2)}
+.eq .acoes{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.eq .bt,.eq .bt-sec{border:0;cursor:pointer}
+.eq .recusar{background:#b4412b!important;color:#fff!important}
+.eq .vazio{color:var(--ink2)}
+.eq .erro{color:#b4412b}
+.eq .guia{background:var(--bg2);border-radius:8px;padding:14px 18px;margin:0 0 22px;font-size:15px}
+.eq .guia li{margin:4px 0}
+.zoom{position:fixed;inset:0;background:rgba(20,35,28,.88);display:grid;place-items:center;z-index:90;padding:16px;cursor:zoom-out}
+.zoom img{max-width:100%;max-height:92vh;border-radius:8px;background:#fff}
+</style>
+<link rel="icon" type="image/png" href="../assets/app/favicon.png">
+</head>
+<body>
+<main class="eq">
+<p><a href="../painel/">‹ Painel da equipe</a> · <a href="galeria.html" target="_blank" rel="noopener">Ver a galeria</a></p>
+<h1>Desenhos recebidos</h1>
+<p class="linha"><span id="quem">Entre com a conta Google da equipe do Atlas.</span>
+<button class="bt" id="entrar" type="button">Entrar com Google</button>
+<button class="bt-sec" hidden id="sair" type="button">Sair</button></p>
+<div class="guia"><b>Como funciona</b><ul>
+<li>As crianças mandam pelo botão “Mandar para a galeria” do Desenha Macacu e do Pinta Macacu. O envio pede o primeiro nome e a autorização de um adulto.</li>
+<li>Os desenhos ficam aqui, sem aparecer no site, até alguém da equipe publicar.</li>
+<li><b>Publicar</b> coloca o desenho na <a href="galeria.html" target="_blank" rel="noopener">galeria</a>. <b>Recusar</b> apaga o envio. Antes de publicar, confira se não tem nome completo, rosto de criança, endereço ou palavra imprópria.</li>
+<li>Na parte de baixo ficam os já publicados. “Tirar do site” remove da galeria.</li>
+</ul></div>
+<p class="erro" id="erro"></p>
+<div class="lista" id="lista"></div>
+<h2 style="margin-top:40px">Desenhos publicados</h2>
+<p class="vazio">Já aparecem na galeria do Brincando. Tirar daqui remove o desenho do site.</p>
+<div class="lista" id="publicadas"></div>
+</main>
+<script type="module">
+const FB = {
+  apiKey: "AIzaSyACOSS9vga1Nw6uEbksOYhZMm2_tFE6eNQ",
+  authDomain: "atlasmacacu-d2fd3.firebaseapp.com",
+  projectId: "atlasmacacu-d2fd3",
+  storageBucket: "atlasmacacu-d2fd3.firebasestorage.app",
+  messagingSenderId: "998354576277",
+  appId: "1:998354576277:web:8cf3240035277cab888c9c"
+};
+const V = "10.12.2";
+const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+const app = initializeApp(FB), auth = A.getAuth(app), db = F.getFirestore(app);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const imgOk = s => /^data:image\/(jpeg|png);base64,/.test(s || '');
+const JOGO = {desenha: 'Desenha Macacu', pinta: 'Pinta Macacu'};
+const quando = d => d?.toDate ? d.toDate().toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
+const VAZIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+let itens = [];
+
+$('#entrar').onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(e => $('#erro').textContent = 'Não foi possível entrar: ' + e.message);
+$('#sair').onclick = () => A.signOut(auth);
+
+A.onAuthStateChanged(auth, async u => {
+  $('#entrar').hidden = !!u; $('#sair').hidden = !u; $('#erro').textContent = ''; $('#lista').innerHTML = ''; $('#publicadas').innerHTML = '';
+  $('#quem').textContent = u ? `Conectado como ${u.email}` : 'Entre com a conta Google da equipe do Atlas.';
+  if (u) { carrega(); publicadas(); }
+});
+
+async function carrega() {
+  try {
+    const q = F.query(F.collection(db, 'desenhos_enviados'), F.where('status', '==', 'pendente'));
+    const s = await F.getDocs(q);
+    itens = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.data?.seconds || 0) - (a.data?.seconds || 0));
+    $('#lista').innerHTML = itens.length ? itens.map(i => `<article class="foto" data-id="${esc(i.id)}">
+      <img alt="Desenho de ${esc(i.nome)}" data-zoom src="${imgOk(i.img) ? i.img : VAZIO}">
+      <div><b>${esc(i.nome)}</b>${i.escola ? `<span>${esc(i.escola)}</span>` : ''}
+      <small>${esc(JOGO[i.jogo] || 'Desenha Macacu')}${i.tema ? ' · ' + esc(i.tema) : ''}</small><small>${quando(i.data)}</small>
+      <div class="acoes"><button class="bt" data-ok type="button">Publicar</button><button class="bt recusar" data-nao type="button">Recusar</button></div></div>
+    </article>`).join('') : '<p class="vazio">Nenhum desenho esperando aprovação.</p>';
+  } catch (e) {
+    $('#erro').textContent = e.code === 'permission-denied'
+      ? 'Sem permissão: esta conta não está na lista da equipe, ou as regras do Firebase com os desenhos ainda não foram publicadas.' : 'Erro ao carregar: ' + e.message;
+  }
+}
+
+async function publicadas() {
+  try {
+    const ix = await F.getDoc(F.doc(db, 'desenhos_publicados', 'indice'));
+    const l = Object.entries(ix.exists() ? ix.data().itens || {} : {}).map(([id, d]) => ({id, ...d})).sort((a, b) => (b.t || 0) - (a.t || 0));
+    $('#publicadas').innerHTML = l.length ? l.map(p => `<article class="foto" data-pid="${esc(p.id)}">
+      <img alt="" data-zoom src="${VAZIO}">
+      <div><b>${esc(p.nome)}</b>${p.escola ? `<span>${esc(p.escola)}</span>` : ''}<small>${esc(JOGO[p.jogo] || 'Desenha Macacu')}${p.tema ? ' · ' + esc(p.tema) : ''}</small>
+      <div class="acoes"><button class="bt-sec" data-carrega type="button">Ver desenho</button><button class="bt recusar" data-tira type="button">Tirar do site</button></div></div></article>`).join('')
+      : '<p class="vazio">Nenhum desenho publicado ainda.</p>';
+  } catch (e) { if (e.code !== 'permission-denied') $('#erro').textContent = 'Erro ao carregar os publicados: ' + e.message; }
+}
+
+function zoom(src) { const z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = '<img alt="">'; z.querySelector('img').src = src; z.onclick = () => z.remove(); document.body.append(z); }
+
+$('#publicadas').onclick = async e => {
+  const c = e.target.closest('[data-pid]'); if (!c) return;
+  const id = c.dataset.pid, img = c.querySelector('img');
+  try {
+    if (e.target.closest('[data-zoom]')) { if (img.src !== VAZIO) zoom(img.src); return; }
+    if (e.target.closest('[data-carrega]')) { const d = await F.getDoc(F.doc(db, 'desenhos_publicados', id)); if (d.exists() && imgOk(d.data().img)) img.src = d.data().img; }
+    if (e.target.closest('[data-tira]')) {
+      if (!confirm('Tirar este desenho da galeria?')) return;
+      const lote = F.writeBatch(db);
+      lote.delete(F.doc(db, 'desenhos_publicados', id));
+      lote.update(F.doc(db, 'desenhos_publicados', 'indice'), {[`itens.${id}`]: F.deleteField()});
+      await lote.commit(); c.remove();
+      if (!$('#publicadas').children.length) $('#publicadas').innerHTML = '<p class="vazio">Nenhum desenho publicado ainda.</p>';
+    }
+  } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
+};
+
+$('#lista').onclick = async e => {
+  const z = e.target.closest('[data-zoom]'); if (z) { zoom(z.src); return; }
+  const card = e.target.closest('[data-id]'); if (!card) return;
+  const i = itens.find(x => x.id === card.dataset.id); if (!i) return;
+  try {
+    if (e.target.closest('[data-ok]')) {
+      if (!imgOk(i.img)) { $('#erro').textContent = 'Este envio não tem uma imagem válida. Recuse.'; return; }
+      if (!confirm(`Publicar o desenho de ${i.nome} na galeria?`)) return;
+      const lote = F.writeBatch(db);
+      const novo = F.doc(F.collection(db, 'desenhos_publicados'));
+      const info = {nome: i.nome, escola: i.escola || '', tema: i.tema || '', jogo: i.jogo || 'desenha'};
+      lote.set(novo, {...info, img: i.img, envio: i.id, aprovado_em: F.serverTimestamp()});
+      lote.set(F.doc(db, 'desenhos_publicados', 'indice'), {itens: {[novo.id]: {...info, t: Date.now()}}}, {merge: true});
+      lote.update(F.doc(db, 'desenhos_enviados', i.id), {status: 'aprovado', img: F.deleteField()});
+      await lote.commit();
+    } else if (e.target.closest('[data-nao]')) {
+      if (!confirm('Recusar e apagar este desenho?')) return;
+      await F.deleteDoc(F.doc(db, 'desenhos_enviados', i.id));
+    } else return;
+    card.remove(); publicadas();
+    if (!$('#lista').children.length) $('#lista').innerHTML = '<p class="vazio">Nenhum desenho esperando aprovação.</p>';
+  } catch (err) { $('#erro').textContent = 'Não foi possível concluir: ' + err.message; }
+};
+</script>
+</body>
+</html>

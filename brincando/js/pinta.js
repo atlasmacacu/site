@@ -7,6 +7,7 @@ import { PAISAGENS, svgMapa } from "./paisagens.js";
 import { DESENHOS } from "./desenhos.js";
 import { DESENHOS2, TROCADOS_PINTA, VERSOES, arqDe } from "./desenhos2.js";
 import { figura } from "./figuras.js";
+import { escolheCor, ARCO, ICO, grao, abrePartilha } from "./partilha.js?v=1";
 
 let atual = null;
 const T = montaTela({ titulo: "Pinta Macacu", aoVoltar: () => { if (atual) { sair(); return false; } } });
@@ -28,6 +29,29 @@ const svgDe = async P => P.mapa ? await svgMapa() : P.svg;
 
 function aplica(svgEl, mapa, verdade = false) {
   svgEl.querySelectorAll("[data-r]").forEach(p => { const c = verdade ? p.dataset.cor : mapa[p.dataset.r]; if (!c) return; if (p.dataset.traco) p.setAttribute("stroke", c); else p.setAttribute("fill", c); });
+}
+
+// ---------- tintas: as cores prontas, a borracha e a grade com todas as cores ----------
+function montaPaleta(pal, usa) {
+  const marca = b => pal.querySelectorAll("button:not(.ferr)").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
+  const botao = (nome, hex) => {
+    const b = el("button", { type: "button", role: "radio", "aria-label": nome, style: `background:${hex}` });
+    b.onclick = () => { usa(hex); marca(b); efeito.pega(); };
+    return b;
+  };
+  CORES.forEach(([nome, hex], i) => { const b = botao(nome.replace("-", " "), hex); if (i === 2) b.classList.add("on"); pal.append(b); });
+  // a cor que a criança escolheu na grade aparece aqui, logo antes do arco-íris
+  let livre = null;
+  const arco = el("button", { type: "button", class: "cor-livre", "aria-label": "Mais cores", title: "Mais cores" }, ARCO);
+  arco.onclick = async () => {
+    const c = await escolheCor(livre?.dataset.c); if (!c) return;
+    if (!livre) { livre = botao("cor escolhida", c); livre.classList.add("escolhida"); arco.before(livre); }
+    livre.style.background = c; livre.dataset.c = c; livre.onclick = () => { usa(c); marca(livre); efeito.pega(); };
+    usa(c); marca(livre);
+  };
+  const bor = el("button", { type: "button", class: "borracha", role: "radio", "aria-label": "borracha" }, ICONE.borracha);
+  bor.onclick = () => { usa(null); marca(bor); };
+  pal.append(arco, bor);
 }
 
 // ---------- escolher o desenho ----------
@@ -83,14 +107,7 @@ async function pinta(P) {
   ajusta(); new ResizeObserver(ajusta).observe($("#tela"));
   let cor = CORES[2][1];
   const pal = $("#paleta");
-  for (const [nome, hex] of CORES) {
-    const b = el("button", { type: "button", role: "radio", "aria-label": nome.replace("-", " "), style: `background:${hex}` });
-    b.onclick = () => { cor = hex; pal.querySelectorAll("button:not(.ferr)").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); efeito.pega(); };
-    if (hex === cor) b.classList.add("on"); pal.append(b);
-  }
-  const bor = el("button", { type: "button", class: "borracha", role: "radio", "aria-label": "borracha" }, ICONE.borracha);
-  bor.onclick = () => { cor = null; pal.querySelectorAll("button:not(.ferr)").forEach(x => x.classList.toggle("on", x === bor)); };
-  pal.append(bor);
+  montaPaleta(pal, c => (cor = c));
   const partes = [...svgEl.querySelectorAll("[data-r]")].filter(p => p.dataset.r !== "fundo");
   const pinta1 = (p, c) => {
     if (p.dataset.traco) p.setAttribute("stroke", c || "#c9c2b8"); else p.setAttribute("fill", c || "#fff");
@@ -150,6 +167,7 @@ async function pintaRaster(P) {
     <button class="redondo" id="desfaz" type="button" aria-label="Desfazer">${DESFAZ}</button>
     <button class="redondo" id="girar" type="button" aria-label="Girar o desenho">${GIRAR}</button>
     <a class="redondo" id="imprimir" href="folhas.html?f=pinta&c=${P.id}&v=${versao}" aria-label="Imprimir">${ICONE.imprimir}</a>
+    <button class="redondo" id="mostra" type="button" aria-label="Baixar, compartilhar ou mandar para a galeria">${ICO.partilha}</button>
     <button class="redondo verde" id="pronto" type="button" aria-label="Pronto">${ICONE.ok}</button>`;
   document.querySelector(".topo").insertBefore(ac, document.querySelector(".topo .redondo:last-child"));
   const img = new Image(); img.src = arqDe(P, versao);
@@ -211,9 +229,10 @@ async function pintaRaster(P) {
     return n;
   }
   // pincel: pinta um traço redondo por onde o dedo passa
-  function pincel(pts, r, c32) {
-    const r2 = r * r;
-    const carimbo = (cx, cy) => { for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(H - 1, Math.ceil(cy + r)); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, Math.ceil(cx + r)); x++) { const dx = x - cx, dy = y - cy; if (dx * dx + dy * dy <= r2) cor32[y * W + x] = c32; } };
+  // lápis e giz de cera: alguns pontinhos ficam sem tinta (grão do papel); passar de novo vai cobrindo
+  function pincel(pts, r, c32, k = "pincel", s = 0) {
+    const r2 = r * r, falha = k === "lapis" ? .4 : k === "giz" ? .32 : 0, gr = k === "giz" ? 2 : 1;
+    const carimbo = (cx, cy) => { for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(H - 1, Math.ceil(cy + r)); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, Math.ceil(cx + r)); x++) { const dx = x - cx, dy = y - cy; if (dx * dx + dy * dy <= r2 && (!falha || grao(x / gr | 0, y / gr | 0, s) > falha)) cor32[y * W + x] = c32; } };
     for (let k = 0; k < pts.length; k += 2) {
       if (k >= 2) { const x0 = pts[k - 2], y0 = pts[k - 1], x1 = pts[k], y1 = pts[k + 1], d = Math.hypot(x1 - x0, y1 - y0), passos = Math.max(1, Math.ceil(d / (r * .5))); for (let t = 1; t <= passos; t++) carimbo(x0 + (x1 - x0) * t / passos, y0 + (y1 - y0) * t / passos); }
       else carimbo(pts[0], pts[1]);
@@ -222,7 +241,7 @@ async function pintaRaster(P) {
   // o desenho aparece exatamente como foi feito: a tinta fica "embaixo" do traço (multiplicação)
   const desenha = () => { const o = imgData.data; for (let i = 0, j = 0; i < N; i++, j += 4) { const c = cor32[i], l = lum[i]; o[j] = (c & 255) * l / 255; o[j + 1] = (c >> 8 & 255) * l / 255; o[j + 2] = (c >> 16 & 255) * l / 255; o[j + 3] = 255; } ctx.putImageData(imgData, 0, 0); };
   const salvo = pinturas()[chave(P)] || {}; const toques = salvo.t || [];
-  const refaz = () => { cor32.fill(0xffffffff); for (const t of toques) { if (Array.isArray(t)) balde(t[0], t[1], hex32(t[2])); else pincel(t.p, t.r, hex32(t.h)); } desenha(); };
+  const refaz = () => { cor32.fill(0xffffffff); for (const t of toques) { if (Array.isArray(t)) balde(t[0], t[1], hex32(t[2])); else pincel(t.p, t.r, hex32(t.h), t.k, t.s); } desenha(); };
   refaz();
   const guardaTudo = () => {
     const m = el("canvas", { width: 120, height: Math.round(120 * H / W) }); m.getContext("2d").drawImage(cv, 0, 0, m.width, m.height);
@@ -232,24 +251,31 @@ async function pintaRaster(P) {
   ajusta(); new ResizeObserver(ajusta).observe($("#tela"));
   let cor = CORES[2][1];
   const pal = $("#paleta");
-  for (const [nome, hex] of CORES) {
-    const b = el("button", { type: "button", role: "radio", "aria-label": nome.replace("-", " "), style: `background:${hex}` });
-    b.onclick = () => { cor = hex; pal.querySelectorAll("button:not(.ferr)").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); efeito.pega(); };
-    if (hex === cor) b.classList.add("on"); pal.append(b);
-  }
-  const bor = el("button", { type: "button", class: "borracha", role: "radio", "aria-label": "borracha" }, ICONE.borracha);
-  bor.onclick = () => { cor = null; pal.querySelectorAll("button:not(.ferr)").forEach(x => x.classList.toggle("on", x === bor)); };
-  pal.append(bor);
+  montaPaleta(pal, c => (cor = c));
   // posição do toque na imagem (também com o desenho girado 90°)
   // ferramentas: balde (pinta a área toda) ou pincel (pinta por onde o dedo passa, para os detalhes)
   let ferramenta = "balde";
   const fer = el("div", { class: "ferr-p" });
-  for (const [k, nome, ic] of [["balde", "Balde: pinta a área toda", BALDE], ["pincel", "Pincel: pinta por onde o dedo passa", PINCEL]]) {
+  // grossura do pincel, do lápis e do giz (em pixels da tela, para ficar igual com ou sem zoom)
+  const TAMS = [["fino", 3], ["médio", 7], ["grosso", 14], ["bem grosso", 26]];
+  let tamTela = 7;
+  const tams = el("div", { class: "ferr-p tams oculto" });
+  for (const [nome, v] of TAMS) {
+    const b = el("button", { type: "button", class: "ferr tam" + (v === tamTela ? " on" : ""), "aria-label": "traço " + nome, title: "Traço " + nome }, `<i style="width:${Math.max(5, v * 1.3)}px;height:${Math.max(5, v * 1.3)}px"></i>`);
+    b.onclick = () => { tamTela = v; tams.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); efeito.pega(); };
+    tams.append(b);
+  }
+  const DICA = { balde: "Balde: toque numa área", pincel: "Pincel: passe o dedo. Para mover, use dois dedos.", lapis: "Lápis: passe o dedo, como no papel", giz: "Giz de cera: passe o dedo, como no papel" };
+  for (const [k, nome, ic] of [["balde", "Balde: pinta a área toda", BALDE], ["pincel", "Pincel: pinta por onde o dedo passa", PINCEL], ["lapis", "Lápis de cor", ICO.lapis], ["giz", "Giz de cera", ICO.giz]]) {
     const b = el("button", { type: "button", class: "ferr" + (k === ferramenta ? " on" : ""), "aria-label": nome, title: nome }); b.innerHTML = ic;
-    b.onclick = () => { ferramenta = k; fer.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); efeito.pega(); avisoRapido(k === "balde" ? "Balde: toque numa área" : "Pincel: passe o dedo. Para mover, use dois dedos."); };
+    b.onclick = () => {
+      ferramenta = k; fer.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); tams.classList.toggle("oculto", k === "balde");
+      if (k === "lapis" && tamTela > 7) tams.children[0].click(); else efeito.pega();
+      avisoRapido(DICA[k]);
+    };
     fer.append(b);
   }
-  pal.prepend(fer);
+  pal.prepend(fer, tams);
   // posição exata do toque no desenho: desconta as faixas brancas em volta (o desenho é encaixado sem cortar),
   // o zoom e o giro de 90°
   const escalaTela = () => { const r = cv.getBoundingClientRect(), rot = estaGirado(), Lw = rot ? r.height : r.width, Lh = rot ? r.width : r.height; return Math.min(Lw / W, Lh / H); };
@@ -273,20 +299,20 @@ async function pintaRaster(P) {
   const move = (dx, dy) => { if (estaGirado()) { tx += dy; ty -= dx; } else { tx += dx; ty += dy; } aplicaZoom(); };
   const dedos = new Map(); let arrastou = false, dist0 = 0, z0 = 1, meio0 = null;
   let traco = null;   // traço do pincel em andamento
-  const comecaTraco = e => { const [x, y, dentro] = ponto(e); if (!dentro) return; const h = cor || "#ffffff"; traco = { p: [x, y], r: Math.max(1.5, 7 / escalaTela()), h }; pincel(traco.p, traco.r, hex32(h)); desenha(); };
+  const comecaTraco = e => { const [x, y, dentro] = ponto(e); if (!dentro) return; const h = cor || "#ffffff"; traco = { p: [x, y], r: Math.max(1, tamTela / escalaTela()), h }; if (ferramenta !== "pincel") { traco.k = ferramenta; traco.s = Math.random() * 1e6 | 0; } pincel(traco.p, traco.r, hex32(h), traco.k, traco.s); desenha(); };
   const fimTraco = () => { if (!traco) return; if (traco.p.length) { toques.push(traco); if (toques.length > 400) toques.shift(); guardaTudo(); efeito.pinta(); } traco = null; };
   cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); arrastou = dedos.size > 1;
-    if (ferramenta === "pincel") { if (dedos.size === 1) comecaTraco(e); else if (traco) { /* virou pinça: desfaz o pedacinho pintado */ traco = null; refaz(); } }
+    if (ferramenta !== "balde") { if (dedos.size === 1) comecaTraco(e); else if (traco) { /* virou pinça: desfaz o pedacinho pintado */ traco = null; refaz(); } }
     if (dedos.size === 2) { const [a, b] = [...dedos.values()]; dist0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = z; meio0 = [(a.x + b.x) / 2, (a.y + b.y) / 2]; } });
   cv.addEventListener("pointermove", e => {
     const d = dedos.get(e.pointerId); if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
     if (dedos.size === 2) { const [a, b] = [...dedos.values()]; zoomA(z0 * Math.hypot(a.x - b.x, a.y - b.y) / (dist0 || 1)); const m = [(a.x + b.x) / 2, (a.y + b.y) / 2]; move(m[0] - meio0[0], m[1] - meio0[1]); meio0 = m; }
-    else if (ferramenta === "pincel" && traco) { const [x, y] = ponto(e); const p = traco.p, n = p.length; pincel([p[n - 2], p[n - 1], x, y], traco.r, hex32(traco.h)); p.push(x, y); desenha(); arrastou = true; }
+    else if (ferramenta !== "balde" && traco) { const [x, y] = ponto(e); const p = traco.p, n = p.length; pincel([p[n - 2], p[n - 1], x, y], traco.r, hex32(traco.h), traco.k, traco.s); p.push(x, y); desenha(); arrastou = true; }
     else if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 10) { arrastou = true; if (z > 1) move(dx, dy); }
   });
   const solta = e => { const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (!d) return;
-    if (ferramenta === "pincel") { if (!dedos.size) { fimTraco(); arrastou = false; } return; }
+    if (ferramenta !== "balde") { if (!dedos.size) { fimTraco(); arrastou = false; } return; }
     if (e.type === "pointercancel") return; if (!arrastou && !dedos.size) pintaAqui(e); if (!dedos.size) arrastou = false; };
   cv.addEventListener("pointerup", solta); cv.addEventListener("pointercancel", solta);
   cv.addEventListener("wheel", e => { e.preventDefault(); zoomA(z * (e.deltaY < 0 ? 1.2 : 1 / 1.2)); }, { passive: false });
@@ -303,6 +329,7 @@ async function pintaRaster(P) {
   const marcaToque = e => { const a = el("div", { class: "anel-toque" }); a.style.left = e.clientX + "px"; a.style.top = e.clientY + "px"; document.body.append(a); setTimeout(() => a.remove(), 450); };
   $("#desfaz").onclick = () => { if (!toques.length) return; toques.pop(); refaz(); guardaTudo(); efeito.pega(); };
   $("#girar").onclick = () => { girado = !estaGirado(); ajusta(); };
+  $("#mostra").onclick = () => abrePartilha({ pega: () => cv, arq: `pinta-macacu-${P.arq || P.id}.png`, titulo: `Minha pintura: ${P.nome}`, tema: `Pinta Macacu: ${P.nome}`, jogo: "pinta" });
   $("#pronto").onclick = async () => {
     let pint = 0, livre = 0; for (let i = 0; i < N; i++) if (!linha[i]) { livre++; if (cor32[i] !== 0xffffffff) pint++; }
     if (pint < livre * .3) { fala("Ainda tem bastante parte branca! Quer pintar mais um pouquinho?"); avisoRapido("Ainda tem partes brancas!"); return; }

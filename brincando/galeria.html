@@ -28,13 +28,13 @@
 <main class="gal">
   <header>
     <div class="marca"><a href="./">Brincando e Aprendendo em Macacu</a> · Atlas Macacu</div>
-    <h1 class="logo-b" style="font-size:clamp(34px,6vw,58px)">Galeria do <em>Desenha Macacu</em></h1>
-    <p>Desenhos de Cachoeiras de Macacu feitos pelas crianças. <a href="desenha.html">Faça o seu!</a></p>
+    <h1 class="logo-b" style="font-size:clamp(34px,6vw,58px)">Galeria do <em>Desenha</em> e do <em>Pinta Macacu</em></h1>
+    <p>Desenhos de Cachoeiras de Macacu feitos pelas crianças. Faça o seu no <a href="desenha.html">Desenha Macacu</a> ou no <a href="pinta.html">Pinta Macacu</a>!</p>
   </header>
   <div class="grade" id="grade"><p class="vazio">Carregando os desenhos...</p></div>
 </main>
 <script type="module">
-import { indice, desenho } from "./js/galeria-fb.js?v=1";
+import { indice, desenho } from "./js/galeria-fb.js?v=2";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const g = document.getElementById("grade");
 try {
