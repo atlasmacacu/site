@@ -911,10 +911,14 @@ function comeca(n, desafioDia) {
   $('nome-fase').textContent = desafioDia ? 'Desafio do dia' : n > T.TOTAL ? `Sem fim · ${n - T.TOTAL}` : `Fase ${n}`;
   $('regiao-fase').textContent = reg.nome;
   mostra('tela-jogo');
-  medidas(); iniciaEstado(); montaHud(); atualizaImpulsos(); agendaDica();
+  iniciaEstado(); montaHud(); atualizaImpulsos(); medidas(); agendaDica();
+  // as metas e os botões já estão na tela: mede de novo no próximo quadro (fontes e emojis podem mudar a altura)
+  requestAnimationFrame(() => { if (F && G && !$('tela-jogo').hidden) medidas(); });
   if (RAPIDO) assentaTudo();
 }
 addEventListener('resize', () => { if (F && G && !$('tela-jogo').hidden) medidas(); });
+// o tabuleiro acompanha o espaço que sobra entre as metas e os botões (Pá, Troca livre, +5 jogadas)
+if (window.ResizeObserver) { let rq = 0, ult = ''; new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => { const r = $('palco').getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height); if (k === ult) return; ult = k; if (F && G && !$('tela-jogo').hidden) medidas(); }); }).observe($('palco')); }
 $('b-sair').onclick = () => {
   if (fim) return voltaTrilha();
   const m = modal(`<div class="jan-corpo"><h2>Sair da fase?</h2><p>O progresso desta tentativa será perdido.</p><div class="acoes"><button class="botao laranja" id="b-s1">Sair</button><button class="botao secundario" id="b-s2">Continuar jogando</button></div></div>`);
