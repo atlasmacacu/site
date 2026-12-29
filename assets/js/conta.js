@@ -331,7 +331,7 @@ export function registro() { return atual && usuario ? {uid: usuario.uid, jogado
 export function jogador() { return atual && usuario ? {uid: usuario.uid, id: atual.id, apelido: atual.apelido, avatar: atual.avatar || 'lontrilha', escola: atual.escola || '', turma: atual.turma || ''} : null; }
 
 /* ---------- início ---------- */
-import('./fale.js?v=2').catch(() => {});   // botão Fale com o Atlas (problemas, ideias e dúvidas)
+import('./fale.js?v=4').catch(() => {});   // botão Fale com o Atlas (problemas, ideias e dúvidas)
 (async () => {
   if (!(await ativa())) return;
   window.AtlasConta = {registro, jogador, ativa: true, avatar: imgAvatar};

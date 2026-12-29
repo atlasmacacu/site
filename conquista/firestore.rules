@@ -317,10 +317,22 @@ service cloud.firestore {
     }
  
     // Fale com o Atlas: mensagens de quem joga (problema, ideia, elogio, dúvida); a equipe lê e responde pelo painel
+    // imagem anexada a uma mensagem do Fale com o Atlas (print ou foto do problema), separada para a lista ficar leve
+    match /atlas_mensagens_img/{id} {
+      allow get: if (request.auth != null && resource.data.uid == request.auth.uid) || equipe();
+      allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['uid','img','criado'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.img is string && request.resource.data.img.size() > 1000 && request.resource.data.img.size() < 900000
+        && getAfter(/databases/$(database)/documents/atlas_mensagens/$(id)).data.uid == request.auth.uid
+        && request.resource.data.criado == request.time;
+      allow delete: if equipe();
+    }
     match /atlas_mensagens/{id} {
       allow get, list: if (request.auth != null && resource.data.uid == request.auth.uid) || equipe();
       allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
-        && request.resource.data.keys().hasOnly(['uid','email','podeEmail','apelido','tipo','texto','onde','pagina','aparelho','status','resposta','criado'])
+        && request.resource.data.keys().hasOnly(['uid','email','podeEmail','apelido','tipo','texto','onde','pagina','aparelho','status','resposta','criado','temImg'])
+        && request.resource.data.get('temImg', false) is bool
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.podeEmail is bool

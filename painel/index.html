@@ -15,6 +15,7 @@
 .pn h1{font-size:clamp(26px,5vw,34px);margin:6px 0}
 .pn h2{font-size:21px;margin:34px 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pn h2 small{font:600 13px "Nunito Sans",sans-serif;color:var(--ink2)}
+.msg-img{max-width:100%;max-height:420px;border-radius:8px;border:1px solid var(--linha);display:block;margin:6px 0;cursor:zoom-in}
 .pn .sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
 .pn .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px;color:var(--ink2)}
 .pn .bt,.pn .bt-sec{border:0;cursor:pointer}
@@ -778,7 +779,7 @@ function desenhaMsgs() {
   const l = MSGS.filter(m => (sit === 'abertas' ? !['resolvida', 'arquivada'].includes(m.status) : !sit || m.status === sit) && (!tp || m.tipo === tp) && (!on || m.onde === on));
   $('#msgLista').innerHTML = l.length ? l.map(m => { const [tn, tc] = MTIPO[m.tipo] || ['Mensagem', '#4b5a51']; return `<article class="msg" data-m="${m.id}" style="--c:${tc}">
     <header><b>${tn}</b> · ${esc(m.onde)} · ${quando(m.criado)} · <span class="msg-sit s-${esc(m.status)}">${esc(MSIT[m.status] || m.status)}</span></header>
-    <p class="msg-t">${esc(m.texto)}</p>
+    <p class="msg-t">${esc(m.texto)}</p>${m.temImg ? `<p><button class="mini" type="button" data-acao="img">Ver a imagem enviada</button></p><img class="msg-img" hidden alt="Imagem enviada">` : ''}
     <p class="nota">${esc(m.apelido ? m.apelido + ' · ' : '')}${esc(m.email)}${m.podeEmail ? ' (pode responder por e-mail)' : ' (prefere resposta só pelo Atlas)'} · ${esc(m.pagina)} · ${esc(m.aparelho)}</p>
     <textarea rows="3" maxlength="3000" placeholder="Resposta da equipe (aparece para a pessoa no botão Fale com o Atlas)">${esc(m.resposta || '')}</textarea>
     <div class="msg-bts"><button class="mini" type="button" data-acao="responder">Salvar resposta</button>
@@ -798,7 +799,8 @@ $('#msgLista').addEventListener('click', async e => {
       const novo = {resposta: r, status: r ? (m.status === 'resolvida' ? 'resolvida' : 'respondida') : m.status, respondido: F.serverTimestamp(), respondidoPor: auth.currentUser.email};
       await F.updateDoc(F.doc(db, 'atlas_mensagens', id), novo); Object.assign(m, novo, {respondido: {seconds: Date.now() / 1000}}); desenhaMsgs(); contaMensagens();
     }
-    if (b.dataset.acao === 'apagar') { if (!confirm('Apagar esta mensagem de vez? Use só para spam ou conteúdo impróprio.')) return; await F.deleteDoc(F.doc(db, 'atlas_mensagens', id)); MSGS = MSGS.filter(x => x.id !== id); desenhaMsgs(); contaMensagens(); }
+    if (b.dataset.acao === 'img') { const d = await F.getDoc(F.doc(db, 'atlas_mensagens_img', id)), im = b.closest('[data-m]').querySelector('.msg-img'); if (d.exists() && /^data:image\/jpeg;base64,/.test(d.data().img || '')) { im.src = d.data().img; im.hidden = false; b.remove(); } else b.textContent = 'Imagem não encontrada'; return; }
+    if (b.dataset.acao === 'apagar') { if (!confirm('Apagar esta mensagem de vez? Use só para spam ou conteúdo impróprio.')) return; await F.deleteDoc(F.doc(db, 'atlas_mensagens', id)); F.deleteDoc(F.doc(db, 'atlas_mensagens_img', id)).catch(() => {}); MSGS = MSGS.filter(x => x.id !== id); desenhaMsgs(); contaMensagens(); }
   } catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; }
 });
 $('#msgLista').addEventListener('change', async e => {

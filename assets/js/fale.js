@@ -69,6 +69,11 @@ const CSS = `
 .af-nota{font-size:13px;color:#4b5a51;margin:0}
 .af-ck{display:flex;gap:8px;align-items:flex-start;font-size:14px}
 .af-ck input{width:20px;height:20px;flex:none;margin-top:1px}
+.af-img{display:grid;gap:6px;margin:8px 0}
+.af-anexa{display:flex;align-items:center;gap:8px;border:2px dashed #c9d3cc;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:700;color:#2b3a31}
+.af-anexa svg{width:24px;height:24px;flex:none}
+#af-prev{max-width:100%;max-height:180px;object-fit:contain;border-radius:10px;border:1px solid #d5ddd7;justify-self:start}
+#af-tira{justify-self:start;border:0;background:none;color:#b4412b;font-weight:700;cursor:pointer;padding:0}
 .af-enviar{border:0;border-radius:12px;background:#14231b;color:#fff;font:800 16px Montserrat,system-ui,sans-serif;min-height:48px;cursor:pointer}
 .af-enviar:disabled{opacity:.5;cursor:default}
 .af-msg{min-height:20px;font-weight:700;font-size:14px;margin:0}
@@ -105,8 +110,25 @@ if (pos !== "nao") {
   bt.innerHTML = ICO + (bt.classList.contains("af-aba") ? '<span class="af-txt">Fale com o Atlas</span>' : ""); bt.onclick = e => { e.stopPropagation(); abre(); };
   // o toque no botão não pode chegar ao jogo (vários jogos começam ou pulam com qualquer toque)
   ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"].forEach(t => bt.addEventListener(t, e => e.stopPropagation()));
-  const poe = () => document.body.append(bt);
+  const poe = () => { document.body.append(bt); setTimeout(vigia, 0); };
   document.body ? poe() : addEventListener("DOMContentLoaded", poe);
+}
+// Nos jogos, a lingueta aparece só na tela de menu (início) e some durante a partida, para não atrapalhar.
+// Nas páginas que não são jogo (site, cursos, painel), fica sempre.
+function visivel(sel) { const e = document.querySelector(sel); if (!e) return false; const s = getComputedStyle(e); return e.getClientRects().length > 0 && s.visibility !== "hidden" && s.display !== "none" && !e.classList.contains("oculto"); }
+const JOGO_BRINCANDO = /\/(feira|sons|tempo|pinta|desenha|memoria|ondemora|reciclagem|planta|quebracabeca|folhas|revisar-sons)\.html$/;
+const MENU = {
+  ondefica: () => visivel("#tela-inicio"), olhares: () => visivel("#menu"), trilhadasesferas: () => visivel("#tela-trilha"),
+  naometoque: () => visivel("#menu"), travessia: () => visivel("#tela-inicio"), expedicao: () => visivel("#tela-inicio"),
+  corre: () => visivel("#tela-menu"), quemestapoluindo: () => visivel("#tela-menu"), mutirao: () => visivel("#menu"),
+  conquista: () => visivel("#tela-mesa") && !visivel("#tela-jogo"),
+  palavras: () => visivel("#cartao") || visivel("#ranking"),   // o jogo já abre na partida: a lingueta aparece no fim, com o resultado
+  brincando: () => !JOGO_BRINCANDO.test(location.pathname)
+};
+function vigia() {
+  const f = MENU[pasta]; if (!f || !bt) return;
+  const ve = () => { let sim = true; try { sim = !!f(); } catch (e) {} bt.style.display = sim ? "" : "none"; };
+  ve(); setInterval(ve, 700);
 }
 let tipo = "", aba = "nova", fundo = null;
 function jogador() { try { return window.AtlasConta?.jogador?.() || null; } catch (e) { return null; } }
@@ -151,10 +173,16 @@ function nova(u) {
     <div class="af-tipos" role="radiogroup" aria-label="Tipo de mensagem">${TIPOS.map(([k, n, d]) => `<button type="button" role="radio" aria-checked="${tipo === k}" data-tipo="${k}" class="${tipo === k ? "on" : ""}"><b>${n}</b><small>${d}</small></button>`).join("")}</div>
     <label for="af-texto"><b id="af-rot">${rotulo()}</b></label>
     <textarea id="af-texto" maxlength="2000" placeholder="${esc(dica())}"></textarea>
+    <div class="af-img"><label class="af-anexa">${ICO_IMG}<span id="af-img-txt">Anexar uma imagem do problema (print ou foto)</span><input type="file" id="af-arq" accept="image/*" hidden></label><img id="af-prev" alt="Imagem anexada" hidden><button type="button" id="af-tira" hidden>Tirar imagem</button></div>
     <label class="af-ck"><input type="checkbox" id="af-email" checked> A equipe pode responder também pelo e-mail ${esc(u.email || "da conta")}.</label>
-    <p class="af-nota">Junto com a mensagem vão o nome da página, o aparelho e o tamanho da tela${j ? ` e o apelido do jogador (${esc(j.apelido)})` : ""}, para ajudar a entender o problema. Não escreva senhas nem dados pessoais.</p>
+    <p class="af-nota">Junto com a mensagem vão a imagem (se você anexar), o nome da página, o aparelho e o tamanho da tela${j ? ` e o apelido do jogador (${esc(j.apelido)})` : ""}, para ajudar a entender o problema. Não escreva senhas nem dados pessoais.</p>
     <button type="button" class="af-enviar" id="af-envia" ${tipo ? "" : "disabled"}>Enviar</button><p class="af-msg" id="af-msg" aria-live="polite"></p>`);
   const ta = fundo.querySelector("#af-texto"), env = fundo.querySelector("#af-envia");
+  let img = "";
+  const arq = fundo.querySelector("#af-arq"), prev = fundo.querySelector("#af-prev"), tira = fundo.querySelector("#af-tira"), itx = fundo.querySelector("#af-img-txt");
+  const mostraImg = () => { prev.hidden = tira.hidden = !img; if (img) prev.src = img; itx.textContent = img ? "Trocar a imagem" : "Anexar uma imagem do problema (print ou foto)"; };
+  arq.onchange = async () => { const f = arq.files[0]; arq.value = ""; if (!f) return; itx.textContent = "Preparando a imagem…"; try { img = await reduzImagem(f); } catch (e) { img = ""; fundo.querySelector("#af-msg").textContent = "Não deu para abrir esta imagem. Tente outra."; } mostraImg(); };
+  tira.onclick = () => { img = ""; mostraImg(); };
   fundo.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => { tipo = b.dataset.tipo; fundo.querySelectorAll("[data-tipo]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); fundo.querySelector("#af-rot").textContent = rotulo(); ta.placeholder = dica(); env.disabled = false; ta.focus(); });
   env.onclick = async () => {
     const msg = fundo.querySelector("#af-msg"), texto = ta.value.trim();
@@ -162,12 +190,14 @@ function nova(u) {
     if (texto.length < 5) { msg.className = "af-msg erro"; msg.textContent = "Escreva um pouco mais para a equipe entender."; ta.focus(); return; }
     env.disabled = true; msg.className = "af-msg"; msg.textContent = "Enviando…";
     try {
-      const jj = jogador();
-      await F.addDoc(F.collection(db, "atlas_mensagens"), {
+      const jj = jogador(), ref = F.doc(F.collection(db, "atlas_mensagens")), lote = F.writeBatch(db);
+      lote.set(ref, {
         uid: u.uid, email: u.email || "", podeEmail: fundo.querySelector("#af-email").checked, apelido: (jj?.apelido || "").slice(0, 40),
         tipo, texto: texto.slice(0, 2000), onde: ONDE.slice(0, 60), pagina: (location.pathname + location.hash).slice(0, 200), aparelho: aparelho().slice(0, 200),
-        status: "nova", resposta: "", criado: F.serverTimestamp()
+        status: "nova", resposta: "", criado: F.serverTimestamp(), temImg: !!img
       });
+      if (img) lote.set(F.doc(db, "atlas_mensagens_img", ref.id), { uid: u.uid, img, criado: F.serverTimestamp() });
+      await lote.commit(); img = "";
       msg.className = "af-msg ok"; msg.textContent = "Mensagem enviada. Obrigado! A resposta vai aparecer em Minhas mensagens.";
       ta.value = ""; tipo = "";
       setTimeout(() => { if (!fundo.hidden) { aba = "minhas"; abre(); } }, 1800);
@@ -176,6 +206,25 @@ function nova(u) {
       msg.textContent = /permission/i.test(e.code || "") ? "Não foi possível enviar (permissão). Avise a equipe pelo atlasmacacu@gmail.com." : "Não foi possível enviar agora. Confira a internet e tente de novo.";
     }
   };
+}
+// a imagem vai em JPEG de até 1280 px (cabe no banco e chega rápido)
+const ICO_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>';
+function reduzImagem(f) {
+  return new Promise((ok, erro) => {
+    const u = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      let L = 1280, q = .8, d = "";
+      for (let t = 0; t < 6; t++) {
+        const k = Math.min(1, L / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        d = c.toDataURL("image/jpeg", q); if (d.length < 800000) break; q -= .12; if (q < .45) { L = Math.round(L * .75); q = .75; }
+      }
+      URL.revokeObjectURL(u); ok(d);
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); erro(new Error("imagem")); };
+    im.src = u;
+  });
 }
 const rotulo = () => ({ erro: "O que aconteceu? Conte o que você estava fazendo.", ideia: "Qual é a sua ideia?", elogio: "O que você gostou?", duvida: "Qual é a sua dúvida?" }[tipo] || "Escolha acima o tipo de mensagem.");
 const dica = () => ({ erro: "Ex.: na fase 3, a Lontrilha some quando eu pulo no tablet.", ideia: "Ex.: um jogo sobre as festas de Cachoeiras de Macacu.", elogio: "Ex.: meus alunos adoraram o mapa.", duvida: "Ex.: como jogo em grupo na sala?" }[tipo] || "");
