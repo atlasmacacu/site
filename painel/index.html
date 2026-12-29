@@ -112,6 +112,11 @@ label.mini{cursor:pointer}
   <h2>Números gerais <small id="hora"></small></h2>
   <div class="nums" id="nums"></div>
 
+  <h2>Visitas ao site <small>contagem anônima, uma por visita (sessão do navegador)</small></h2>
+  <p class="sub">Conta quem abre o site, as páginas principais e os jogos; uma pessoa que passeia pelo site numa mesma visita conta uma vez. Não conta o painel, as páginas da equipe e os editores. Começou em 29/12/2026. Para detalhes (de onde vêm, aparelhos), use o Google Analytics nos atalhos.</p>
+  <div class="nums" id="visitas"><p class="nota">Contando…</p></div>
+  <div class="graf" id="grafVis"></div><div class="graf-dias" id="grafVisDias"></div>
+
   <h2>Partidas por dia <small>últimos 14 dias, todos os jogos com ranking</small></h2>
   <div class="graf" id="graf"></div><div class="graf-dias" id="grafDias"></div>
 
@@ -414,6 +419,23 @@ document.addEventListener('click', async e => {
     catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; } }
 });
 
+/* ---------- visitas ao site (contagem anônima de assets/js/jogadas.js) ---------- */
+async function visitas() {
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/estatisticas/visitas/dias?pageSize=1000&key=${FB.apiKey}`);
+    const d = r.ok ? await r.json() : {};
+    const por = Object.fromEntries((d.documents || []).map(x => [x.name.split('/').pop(), +((x.fields || {}).n || {}).integerValue || 0]));
+    const dia = t => { const h = new Date(t); return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); };
+    const soma = n => { let s = 0; for (let i = 0; i < n; i++) s += por[dia(Date.now() - i * 864e5)] || 0; return s; };
+    const tot = Object.values(por).reduce((a, b) => a + b, 0);
+    const caixa = (rot, v, sub, c) => `<div class="num" style="--c:${c}"><span>${rot}</span><b>${fmt(v)}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    $('#visitas').innerHTML = caixa('Hoje', soma(1), '', 'var(--verde)') + caixa('Últimos 7 dias', soma(7), '', 'var(--azul)') + caixa('Últimos 30 dias', soma(30), '', 'var(--ouro)') + caixa('Desde o início', tot, '', 'var(--laranja)');
+    const dias = [...Array(14)].map((_, i) => dia(Date.now() - (13 - i) * 864e5)), mx = Math.max(1, ...dias.map(x => por[x] || 0));
+    $('#grafVis').innerHTML = dias.map((x, i) => `<div class="${i === 13 ? 'hoje' : ''}" style="height:${Math.round((por[x] || 0) / mx * 100)}%;background:${i === 13 ? '' : 'var(--azul)'}" title="${x.slice(8)}/${x.slice(5, 7)}: ${fmt(por[x] || 0)} visitas"><span>${por[x] || ''}</span></div>`).join('');
+    $('#grafVisDias').innerHTML = dias.map((x, i) => `<span>${i === 13 ? 'hoje' : x.slice(8) + '/' + x.slice(5, 7)}</span>`).join('');
+  } catch (e) { $('#visitas').innerHTML = '<p class="nota">Não foi possível contar agora.</p>'; }
+}
+
 /* ---------- aberturas dos jogos (contagem anônima de assets/js/jogadas.js) ---------- */
 async function aberturas() {
   try {
@@ -482,7 +504,7 @@ async function carrega() {
       ['Certificados', certs ?? 0, 'curso Programando com o Atlas', 'var(--azul)']
     ].map(([t, n, s, c]) => `<div class="num" style="--c:${c}"><span>${t}</span><b>${fmt(n)}</b><small>${s}</small></div>`).join('');
 
-    aberturas();
+    aberturas(); visitas();
     $('#jogos').innerHTML = linhas.map(({j, hoje, sete, tot, ult, ger}) => {
       const u = ult?.docs?.[0]?.data()?.data;
       const parado = j.col && sete === 0;
