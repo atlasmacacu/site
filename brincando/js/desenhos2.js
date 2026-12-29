@@ -40,5 +40,5 @@ export const DESENHOS2 = [
 ];
 export const TROCADOS_PINTA = new Set(DESENHOS2.map(d => d.troca).filter(Boolean));
 // desenhos corrigidos depois de publicados (por exemplo, margem do rio fechada): o número novo faz o aparelho baixar de novo
-const VERSAO_IMG = { "setequedas-fofinho": 2 };
+const VERSAO_IMG = { "setequedas-fofinho": 2, "andre-fofinho": 2 };
 export const arqDe = (P, v) => new URL(`../img/pintar/${P.arq}-${v}.webp${VERSAO_IMG[P.arq + "-" + v] ? "?v=" + VERSAO_IMG[P.arq + "-" + v] : ""}`, import.meta.url).href;
