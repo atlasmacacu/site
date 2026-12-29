@@ -23,7 +23,7 @@ export async function mandaDesenho({ nome, escola, tema, img, jogo = "desenha" }
   const { fs, db } = await firebase();
   await fs.addDoc(fs.collection(db, "desenhos_enviados"), {
     nome: nome.slice(0, 20), escola: (escola || "").slice(0, 40), tema: (tema || "").slice(0, 120), jogo: jogo === "pinta" ? "pinta" : "desenha",
-    img, autorizo: true, status: "pendente", data: fs.serverTimestamp()
+    img, status: "pendente", data: fs.serverTimestamp()
   });
 }
 // índice dos publicados: { id: {nome, escola, tema, t} }

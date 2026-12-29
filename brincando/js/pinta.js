@@ -7,7 +7,7 @@ import { PAISAGENS, svgMapa } from "./paisagens.js";
 import { DESENHOS } from "./desenhos.js";
 import { DESENHOS2, TROCADOS_PINTA, VERSOES, arqDe } from "./desenhos2.js";
 import { figura } from "./figuras.js";
-import { escolheCor, ARCO, ICO, grao, abrePartilha } from "./partilha.js?v=1";
+import { escolheCor, ARCO, ICO, grao, abrePartilha } from "./partilha.js?v=2";
 
 let atual = null;
 const T = montaTela({ titulo: "Pinta Macacu", aoVoltar: () => { if (atual) { sair(); return false; } } });

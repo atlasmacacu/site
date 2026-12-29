@@ -3,8 +3,8 @@
 // figurinhas que se movem (personagens, bichos, natureza, lugares, roça, coisas), balões de fala e até 4 páginas.
 // O desenho pode ser guardado no aparelho ou mandado para a galeria (fica pendente até a equipe aprovar).
 import { $, el, sorteia, fala, efeito, montaTela, NMT, ICONE, confete } from "./base.js";
-import { mandaDesenho } from "./galeria-fb.js?v=2";
-import { escolheCor, ARCO, ICO, padrao, abrePartilha } from "./partilha.js?v=1";
+import { mandaDesenho } from "./galeria-fb.js?v=3";
+import { escolheCor, ARCO, ICO, padrao, abrePartilha } from "./partilha.js?v=2";
 import { BICHOS, GRUPOS } from "./bichos.js";
 import { PRODUTOS, CLIMA, ARVORE, TERRA, SACOLA } from "./arte.js";
 import { LUGAR } from "./lugar.js";
@@ -406,7 +406,7 @@ $("#e-cancela").onclick = () => form.classList.add("oculto");
 $("#f-envio").onsubmit = async ev => {
   ev.preventDefault(); const msg = $("#e-msg"), bt = $("#e-manda");
   const nome = $("#e-nome").value.trim(), escola = $("#e-escola").value.trim();
-  if (nome.length < 2 || !$("#e-ok").checked) { msg.textContent = "Escreva o primeiro nome e marque a autorização."; return; }
+  if (nome.length < 2) { msg.textContent = "Escreva o seu primeiro nome."; return; }
   bt.disabled = true; msg.textContent = "Mandando...";
   try {
     // reduz para caber no banco (JPEG até cerca de 900 mil caracteres)

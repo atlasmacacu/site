@@ -3,7 +3,7 @@
 // - textura: lápis e giz de cera deixam "furinhos" na tinta, como no papel de verdade
 // - partilha: baixar a imagem, compartilhar (WhatsApp, e-mail...) e mandar para a galeria do site
 import { el, fala, efeito, confete } from "./base.js";
-import { mandaDesenho } from "./galeria-fb.js?v=2";
+import { mandaDesenho } from "./galeria-fb.js?v=3";
 
 /* ---------- grade de cores ---------- */
 const hsl = (h, s, l) => {
@@ -100,7 +100,6 @@ export async function abrePartilha({ pega, arq = "desenho-macacu.png", titulo = 
       <p>A equipe do Atlas olha cada desenho antes de colocar na <a href="galeria.html" target="_blank" rel="noopener">galeria do site</a>.</p>
       <label>Primeiro nome de quem pintou<input name="nome" maxlength="20" autocomplete="off" required></label>
       <label>Escola ou turma (se quiser)<input name="escola" maxlength="40" autocomplete="off"></label>
-      <label class="ck"><input type="checkbox" name="ok" required> Um adulto (professor ou responsável) autorizou mostrar este desenho no site.</label>
       <p class="msg" aria-live="polite"></p>
       <button class="grande-btn" type="submit">Mandar</button>
     </form>
@@ -126,7 +125,7 @@ export async function abrePartilha({ pega, arq = "desenho-macacu.png", titulo = 
   form.onsubmit = async ev => {
     ev.preventDefault(); const m = form.querySelector(".msg"), bt = form.querySelector("[type=submit]");
     const nome = form.nome.value.trim(), escola = form.escola.value.trim();
-    if (nome.length < 2 || !form.ok.checked) { m.textContent = "Escreva o primeiro nome e marque a autorização."; return; }
+    if (nome.length < 2) { m.textContent = "Escreva o seu primeiro nome."; return; }
     bt.disabled = true; m.textContent = "Mandando...";
     try {
       await mandaDesenho({ nome, escola, tema, jogo, img: reduz(cv) });
