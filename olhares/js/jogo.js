@@ -4,7 +4,7 @@ import { carregar, imagem, TIPOS } from "./dados.js?v=2";
 import { criar } from "./pecas.js?v=2";
 import { carregarMapa, desenhar } from "./mapa.js?v=1";
 import { rng, embaralha, esc, fmt, hojeSP, numDia } from "./util.js?v=1";
-import * as RK from "./ranking.js?v=2";
+import * as RK from "./ranking.js?v=3";
 
 const $ = id => document.getElementById(id);
 

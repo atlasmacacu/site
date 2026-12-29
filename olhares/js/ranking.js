@@ -31,7 +31,10 @@ const chave = r => (r.jogador || r.uid || "") + "|" + r.nome + "|" + r.turma;
 // geral: maior pontuação total de cada pessoa
 export async function geral() {
   let l = []; const f = await firebase();
-  if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); l = (await f.fs.getDocs(f.fs.query(c, f.fs.orderBy("pontos", "desc"), f.fs.limit(400)))).docs.map(d => d.data()); } catch (e) { console.warn(e); l = lerLocal(); } }
+  if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); l = [];
+      // lê em páginas até o fim (até 8 mil resultados): quem joga muito não esconde mais os outros do ranking
+      let ult = null; for (let pg = 0; pg < 20; pg++) { const q = ult ? f.fs.query(c, f.fs.orderBy("pontos", "desc"), f.fs.startAfter(ult), f.fs.limit(400)) : f.fs.query(c, f.fs.orderBy("pontos", "desc"), f.fs.limit(400));
+        const s = await f.fs.getDocs(q); l.push(...s.docs.map(d => d.data())); if (s.docs.length < 400) break; ult = s.docs[s.docs.length - 1]; } } catch (e) { console.warn(e); if (!l.length) l = lerLocal(); } }
   else l = lerLocal();
   const m = {}; for (const r of l.filter(r => r.modo === "fase")) { const k = chave(r); if (!m[k] || (m[k].pontos || 0) < (r.pontos || 0)) m[k] = r; }
   return Object.values(m).sort((a, b) => (b.pontos || 0) - (a.pontos || 0));
@@ -39,7 +42,7 @@ export async function geral() {
 // do dia: melhor tempo de cada pessoa
 export async function doDia(dia) {
   let l = []; const f = await firebase();
-  if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); l = (await f.fs.getDocs(f.fs.query(c, f.fs.where("dia", "==", dia), f.fs.limit(500)))).docs.map(d => d.data()); } catch (e) { console.warn(e); l = lerLocal(); } }
+  if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); l = (await f.fs.getDocs(f.fs.query(c, f.fs.where("dia", "==", dia), f.fs.limit(500)))).docs.map(d => d.data()); } catch (e) { console.warn(e); if (!l.length) l = lerLocal(); } }
   else l = lerLocal();
   const m = {}; for (const r of l.filter(r => r.modo === "dia" && r.dia === dia)) { const k = chave(r); if (!m[k] || m[k].tempo > r.tempo) m[k] = r; }
   return Object.values(m).sort((a, b) => a.tempo - b.tempo);

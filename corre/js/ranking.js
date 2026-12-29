@@ -29,7 +29,7 @@ export async function salvar(r) {
 // soSemana: só os pontos desta semana; senão, o ranking geral (todos os tempos)
 export async function listar(soSemana) {
   let l = []; const f = await firebase();
-  if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); const q = soSemana ? f.fs.query(c, f.fs.where("semana", "==", semana()), f.fs.limit(500)) : f.fs.query(c, f.fs.orderBy("pontos", "desc"), f.fs.limit(300)); l = (await f.fs.getDocs(q)).docs.map(d => d.data()); } catch (e) { console.warn(e); l = lerLocal(); } }
+  if (f) { try { const c = f.fs.collection(f.db, CFG.colecao); const q = soSemana ? f.fs.query(c, f.fs.where("semana", "==", semana()), f.fs.limit(500)) : f.fs.query(c, f.fs.orderBy("pontos", "desc"), f.fs.limit(1000)); l = (await f.fs.getDocs(q)).docs.map(d => d.data()); } catch (e) { console.warn(e); l = lerLocal(); } }
   else l = lerLocal();
   if (soSemana) l = l.filter(r => r.semana === semana());
   const melhor = {}; for (const r of l) { const k = (r.jogador || r.uid || "") + "|" + r.nome + "|" + r.turma; if (!melhor[k] || melhor[k].pontos < r.pontos) melhor[k] = r; }

@@ -1,6 +1,6 @@
 // "Não me toque": um personagem por linha, por coluna e por região (cor), sem encostar nem na diagonal.
 import { gerar } from "./gerador.js?v=3";
-import * as RK from "./ranking.js?v=3";
+import * as RK from "./ranking.js?v=4";
 import { ligar, junta, maiorNoRanking } from "../../assets/js/progresso.js?v=3";
 
 const $ = id => document.getElementById(id);

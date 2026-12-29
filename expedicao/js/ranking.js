@@ -35,7 +35,7 @@ export async function listar(limite = 20, cap = 0) {
   const doCap = l => cap ? l.filter(r => (r.capitulo || 1) === cap) : l;
   const f = await firebase();
   if (f) {
-    const q = f.fs.query(f.fs.collection(f.db, CFG.colecao), f.fs.orderBy("pontos", "desc"), f.fs.limit(300));
+    const q = f.fs.query(f.fs.collection(f.db, CFG.colecao), f.fs.orderBy("pontos", "desc"), f.fs.limit(1000));
     const snap = await f.fs.getDocs(q);
     return ordenar(doCap(snap.docs.map(d => ({ id: d.id, ...d.data() })))).slice(0, limite);
   }

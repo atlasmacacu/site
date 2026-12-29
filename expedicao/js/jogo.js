@@ -1,5 +1,5 @@
 import * as THREE from "../mapa/three.module.min.js";
-import { salvar, listar, online } from "./ranking.js?v=4";
+import { salvar, listar, online } from "./ranking.js?v=5";
 
 /* =====================================================================
    EXPEDIÇÃO MACACU 3D – exploração livre pelo relevo de Cachoeiras de Macacu

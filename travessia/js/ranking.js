@@ -34,7 +34,7 @@ export async function salvar(r) {
 export async function listar(limite = 20) {
   const f = await firebase();
   if (f) {
-    const q = f.fs.query(f.fs.collection(f.db, CFG.colecao), f.fs.orderBy("pontos", "desc"), f.fs.limit(100));
+    const q = f.fs.query(f.fs.collection(f.db, CFG.colecao), f.fs.orderBy("pontos", "desc"), f.fs.limit(1000));
     const snap = await f.fs.getDocs(q);
     return ordenar(snap.docs.map(d => ({ id: d.id, ...d.data() }))).slice(0, limite);
   }
