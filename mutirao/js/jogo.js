@@ -84,7 +84,7 @@ async function iniciar() {
   for (let i = 0; i < 80 && atualizarChunks(x0, z0, Date.now(), 8) > 0; i++) prog("carregando o terreno", 0.7 + i / 300);
   G.eu.y = chao(x0, z0);
   prog("pronto", 1);
-  UI.iniciarUI({ entrarSolo, entrarOnline, criarOnline, aplicarAvatar, sair, mira, trocouItem, usar, telaCheia, fabricar, raioAgua, trocarCamera });
+  UI.iniciarUI({ entrarSolo, entrarOnline, criarOnline, aplicarAvatar, sair, mira, trocouItem, usar, telaCheia, fabricar, raioAgua, trocarCamera, pausar: () => pausar(true) });
   $("#carregando").hidden = true; $("#menu").hidden = false;
   requestAnimationFrame(quadro);
   if (Q.has("jogar")) entrarSolo();
@@ -187,20 +187,42 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => { tecla[e.code] = false; if (e.code === "KeyW" && !CEL) correrLig = false; });
 function trocarCamera() { G.camModo = ((G.camModo || 0) + 1) % 3; G.cam3 = G.camModo > 0; aviso(["Câmera nos olhos (1ª pessoa).", "Câmera atrás do personagem.", "Câmera de frente para o personagem."][G.camModo], "", 1.5); }
 const cv = $("#c3d");
+// ---------------- pausa ----------------
+// P (ou Menu › Pausar) pausa; mochila, mapa, menu e cartas abertos também pausam, e trocar de aba ou minimizar.
+// Sozinho, o relógio do mundo para junto (o dia, as estações e as cheias esperam). No online o mundo é de todos:
+// só o seu personagem para (barras, fome, sede e perigos), o dia continua para a turma.
+let pausadoMao = false, pausaDesde = 0;
+const mundoSolo = () => !G.rede || G.rede.tipo === "local";
+const emPausa = () => G.jogando && (pausadoMao || UI.aberto() || document.hidden);
+function pausar(sim) {
+  if (!G.jogando) return; pausadoMao = sim; if (sim) { UI.fecharTudo(); quebrando = false; try { document.exitPointerLock?.(); } catch {} }
+  $("#pausa").hidden = !sim; $("#pausa-txt").textContent = mundoSolo() ? "O tempo parou: as barras, o dia e o clima esperam você voltar." : "Seu personagem parou e as barras esperam. No online, o dia continua para a turma."; som("pegar");
+}
+function passoPausa() {
+  const p = emPausa(), agora = G.rede ? G.rede.agora() : Date.now();
+  if (p && !pausaDesde) pausaDesde = agora;
+  else if (!p && pausaDesde) { const d = agora - pausaDesde; pausaDesde = 0;
+    if (mundoSolo() && G.info && d > 300) { G.info.t0 = (G.info.t0 || agora) + d; try { G.rede?.set(G.base + "/info", G.info); } catch {} } }
+  document.body.classList.toggle("pausado", pausadoMao);
+}
+$("#pausa-voltar")?.addEventListener("click", () => pausar(false));
+addEventListener("keydown", e => { if (e.code !== "KeyP" || !G.jogando || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) return; if (pausadoMao) pausar(false); else if (!UI.aberto()) pausar(true); });
+addEventListener("keydown", e => { if (pausadoMao && e.code === "Escape") pausar(false); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && G.jogando) salvarEu(); });
 // computador: lista de teclas no canto (H mostra e esconde) e aviso para clicar e olhar com o mouse
 function hudTeclas() {
   if (CEL) return; const mostra = G.jogando && !UI.aberto() && !G.pausa, tc = G.cfg.teclas !== false;
   $("#teclas").hidden = !(mostra && tc); $("#tc-abrir").hidden = !(mostra && !tc);
-  $("#dica-mouse").hidden = !(mostra && document.pointerLockElement !== cv && !dirigindo());
+  $("#dica-mouse").hidden = !(mostra && !pausadoMao && document.pointerLockElement !== cv && !dirigindo());
 }
 const trocaTeclas = () => { G.cfg.teclas = G.cfg.teclas === false; salvarPerfil(); hudTeclas(); };
 $("#tc-fechar")?.addEventListener("click", trocaTeclas); $("#tc-abrir")?.addEventListener("click", trocaTeclas);
 addEventListener("keydown", e => { if (e.code === "KeyH" && G.jogando && !UI.aberto() && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) trocaTeclas(); });
 document.addEventListener("pointerlockchange", hudTeclas); setInterval(hudTeclas, 300);
 // clicar em qualquer lugar vazio da tela (não só no 3D) também prende o mouse
-addEventListener("mousedown", e => { if (CEL || !G.jogando || UI.aberto() || document.pointerLockElement === cv) return; if (e.target.closest("button, a, input, select, textarea, .menu-caixa, #painel, #carta, #teclas, #tc-abrir")) return; if (e.target !== cv) { try { cv.requestPointerLock?.()?.catch?.(() => {}); } catch {} } });
+addEventListener("mousedown", e => { if (CEL || !G.jogando || UI.aberto() || pausadoMao || document.pointerLockElement === cv) return; if (e.target.closest("button, a, input, select, textarea, .menu-caixa, #painel, #carta, #teclas, #tc-abrir")) return; if (e.target !== cv) { try { cv.requestPointerLock?.()?.catch?.(() => {}); } catch {} } });
 cv.addEventListener("mousedown", e => {
-  if (!G.jogando || UI.aberto() || CEL) return;
+  if (!G.jogando || UI.aberto() || CEL || pausadoMao) return;
   if (document.pointerLockElement !== cv) { try { const p = cv.requestPointerLock?.(); p?.catch?.(() => {}); } catch {} return; }
   if (e.button === 0) quebrando = true; else if (e.button === 2) usar();
 });
@@ -539,7 +561,8 @@ function quadro(t) {
     if (achou) { e.x = achou[0]; e.y = achou[1]; e.z = achou[2]; e.vy = 0; e.pico = null; }
     else if (G.inicio) { e.x = G.inicio[0]; e.z = G.inicio[2]; G.reposicionar = true; } }
   if (G.jogando && G.reposicionar) { e.pico = null; e.vy = 0; if (prontoEm(e.x, e.z)) { G.reposicionar = false; let y = chao(e.x, e.z), k = 0; while (colide(e.x, y, e.z) && k++ < 60) y++; e.y = y; } }
-  if (G.jogando && !G.pausa && prontoEm(e.x, e.z)) {
+  passoPausa();
+  if (G.jogando && !G.pausa && !emPausa() && prontoEm(e.x, e.z)) {
     if (dirigindo()) { let fx = 0, fz = 0; if (!UI.aberto()) { if (tecla.KeyW || tecla.ArrowUp) fz += 1; if (tecla.KeyS || tecla.ArrowDown) fz -= 1; if (tecla.KeyA || tecla.ArrowLeft) fx -= 1; if (tecla.KeyD || tecla.ArrowRight) fx += 1; fx += joy.x; fz -= joy.y; }
       passoOnibus(dt, { fx: Math.max(-1, Math.min(1, fx)), fz: Math.max(-1, Math.min(1, fz)), freio: !!tecla.Space }, solidoOnibus); }
     else mover(dt);

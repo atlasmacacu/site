@@ -346,6 +346,7 @@ function abaMenu(C) {
   const r = resumo();
   C.innerHTML = `<div class="botoes" style="max-width:360px;margin:10px auto">
     <button class="bt verde" data-a="voltar">Voltar ao jogo</button>
+    <button class="bt" data-a="pausar">Pausar o jogo (P)</button>
     <button class="bt" data-a="album">Álbum do Macacu (${r.n}/${r.total})</button>
     <button class="bt" data-a="ranking">Ranking: Guardiões do Macacu</button>
     <button class="bt" data-a="perso">Trocar meu personagem</button>
@@ -363,6 +364,7 @@ function abaMenu(C) {
   $("#aj-mini").onchange = e => { G.cfg.minimapa = e.target.checked; salvarPerfil(); };
   C.querySelectorAll("button").forEach(b => b.onclick = () => { const a = b.dataset.a;
     if (a === "voltar") fecharTudo();
+    if (a === "pausar") H.pausar && H.pausar();
     if (a === "album") abrirPainel("album");
     if (a === "ranking") verRanking();
     if (a === "perso") { fecharTudo(); $("#hud").hidden = true; G.pausa = true; abrirPerso(); $("#p-ok").onclick = () => { G.nome = ($("#p-nome").value.trim() || G.nome).slice(0, 18); H.aplicarAvatar(); $("#perso").hidden = true; $("#hud").hidden = false; G.pausa = false; }; }
