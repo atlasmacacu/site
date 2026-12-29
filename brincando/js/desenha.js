@@ -6,6 +6,7 @@ import { $, el, sorteia, fala, efeito, montaTela, NMT, ICONE, confete } from "./
 import { mandaDesenho } from "./galeria-fb.js?v=3";
 import { escolheCor, ARCO, ICO, padrao, abrePartilha, reduz } from "./partilha.js?v=3";
 import { iniciar, guardaDesenho, umDesenho } from "./conta-b.js?v=1";
+import * as Gv from "./guarda.js?v=1";
 import { BICHOS, GRUPOS } from "./bichos.js";
 import { PRODUTOS, CLIMA, ARVORE, TERRA, SACOLA } from "./arte.js";
 import { LUGAR } from "./lugar.js";
@@ -119,12 +120,24 @@ const TAM = [3, 7, 14, 28, 54];
 const MAXPAG = 4;
 const emPe = () => innerHeight > innerWidth * 1.15;
 let W = 1200, H = 900;
-const novaPag = () => { const b = document.createElement("canvas"); b.width = W; b.height = H; const g = b.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); return { base: b, bx: g, objs: [], hist: [] }; };
+const novaPag = () => { const b = document.createElement("canvas"); b.width = W; b.height = H; const g = b.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); return { base: b, bx: g, objs: [], hist: [], redo: [] }; };
 let pags = [], atual = 0, sel = null;
 const P = () => pags[atual];
 function comecaHistoria() { const p = emPe(); W = p ? 900 : 1200; H = p ? 1200 : 900; cv.width = W; cv.height = H; pags = [novaPag()]; atual = 0; sel = null; desenhaPaginas(); render(); encaixaFolha(); }
 let cor = CORES[0], tam = TAM[2], modo = "caneta";
-const guarda = () => { const p = P(); p.hist.push({ img: p.bx.getImageData(0, 0, W, H), objs: JSON.stringify(p.objs.map(o => ({ ...o, im: undefined }))) }); if (p.hist.length > 15) p.hist.shift(); };
+// desfazer e refazer: cada página guarda as últimas 30 versões (antes de cada traço, figurinha ou mudança)
+const foto = p => ({ img: p.bx.getImageData(0, 0, W, H), objs: JSON.stringify(p.objs.map(o => ({ ...o, im: undefined }))) });
+const volta = (p, h) => { p.bx.putImageData(h.img, 0, 0); p.objs = JSON.parse(h.objs); sel = null; render(); };
+const guarda = () => { const p = P(); p.hist.push(foto(p)); if (p.hist.length > 30) p.hist.shift(); p.redo = []; };
+// o desenho em andamento fica guardado no aparelho: sair da página, recarregar ou fechar o navegador não apaga mais
+let podeSalvar = false, tSalva = 0;
+function agendaSalvar() { if (!podeSalvar) return; clearTimeout(tSalva); tSalva = setTimeout(salvaAgora, 1500); }
+function salvaAgora() {
+  if (!podeSalvar) return; clearTimeout(tSalva);
+  try { Gv.poe("desenha:atual", { W, H, tema, atual, at: Date.now(), pags: pags.map(p => ({ base: p.base.toDataURL("image/png"), objs: JSON.stringify(p.objs.map(o => ({ ...o, im: undefined }))) })) }); } catch (e) {}
+}
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salvaAgora(); });
+addEventListener("pagehide", salvaAgora);
 const itemPorId = id => { for (const c of CATS) { const i = c.itens.find(x => x.id === id); if (i) return i; } return null; };
 function desenhaObj(g, o) {
   const it = itemPorId(o.id); if (!it) return;
@@ -174,7 +187,7 @@ function compoe(g, p, comSel) {
   for (const o of p.objs) desenhaObj(g, o);
   if (comSel && sel) { const b = caixaObj(sel); g.save(); g.translate(sel.x, sel.y); g.setLineDash([16, 10]); g.lineWidth = 5; g.strokeStyle = "#2f7fd0"; g.strokeRect(-b.w / 2 - 10, -b.h / 2 - 10, b.w + 20, b.h + 20); g.restore(); }
 }
-function render() { cx.clearRect(0, 0, W, H); compoe(cx, P(), true); posicionaMenu(); }
+function render() { cx.clearRect(0, 0, W, H); compoe(cx, P(), true); posicionaMenu(); agendaSalvar(); }
 
 /* ---------- ferramentas ---------- */
 const F = $("#ferr");
@@ -390,10 +403,11 @@ function imagemFinal(larg) {
 }
 
 /* ---------- botões ---------- */
-$("#desfaz").onclick = () => { const p = P(), h = p.hist.pop(); if (!h) return; p.bx.putImageData(h.img, 0, 0); p.objs = JSON.parse(h.objs); sel = null; render(); };
+$("#desfaz").onclick = () => { const p = P(), h = p.hist.pop(); if (!h) { fala("Não tem mais nada para desfazer.", { mostrar: false }); return; } p.redo.push(foto(p)); volta(p, h); efeito.pega(); };
+$("#refaz").onclick = () => { const p = P(), r = p.redo.pop(); if (!r) { fala("Não tem nada para refazer.", { mostrar: false }); return; } p.hist.push(foto(p)); volta(p, r); efeito.pega(); };
 $("#limpa").onclick = () => {
   if (pags.length > 1 || P().objs.length) { if (Date.now() - limpaT > 2500) { limpaT = Date.now(); const b = $("#limpa"), t = b.textContent; b.textContent = "Toque de novo"; fala("Toque de novo para começar uma folha nova. A história atual vai sumir.", { mostrar: false }); setTimeout(() => (b.textContent = t), 2500); return; } }
-  limpaT = 0; comecaHistoria(); fala("Folha nova! Pode começar.");
+  limpaT = 0; Gv.tira("desenha:atual"); comecaHistoria(); fala("Folha nova! Pode começar.");
 };
 let limpaT = 0;
 $("#salva").onclick = () => {
@@ -446,6 +460,21 @@ comecaHistoria();
 iniciar();
 // desenha.html?abrir=ID: continua um desenho guardado na conta (página Meus desenhos)
 const abrir = new URLSearchParams(location.search).get("abrir");
+// sem ?abrir, volta o desenho que estava em andamento neste aparelho
+if (!abrir) Gv.pega("desenha:atual").then(async s => {
+  if (s && Array.isArray(s.pags) && s.pags.length) {
+    const carrega = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+    W = s.W || W; H = s.H || H; cv.width = W; cv.height = H;
+    const novas = [];
+    for (const q of s.pags.slice(0, MAXPAG)) { const p = novaPag(), im = await carrega(q.base); if (im) p.bx.drawImage(im, 0, 0); try { p.objs = JSON.parse(q.objs || "[]"); } catch (e) {} novas.push(p); }
+    pags = novas; atual = Math.min(s.atual || 0, pags.length - 1); sel = null;
+    if (s.tema) { tema = s.tema; $("#tema span").textContent = tema; }
+    desenhaPaginas(); render(); encaixaFolha();
+    fala("O seu desenho continua aqui! Para começar outro, toque em Folha nova.");
+  }
+  podeSalvar = true;
+}).catch(() => { podeSalvar = true; });
+else setTimeout(() => (podeSalvar = true), 1500);
 if (abrir) umDesenho(abrir).then(d => {
   if (!d || !/^data:image\/(jpeg|png);base64,/.test(d.img || "")) return;
   const im = new Image(); im.onload = () => {

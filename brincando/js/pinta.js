@@ -9,9 +9,11 @@ import { DESENHOS2, TROCADOS_PINTA, VERSOES, arqDe } from "./desenhos2.js";
 import { figura } from "./figuras.js";
 import { escolheCor, ARCO, ICO, grao, abrePartilha } from "./partilha.js?v=3";
 import { iniciar, aoMudar, usuario, guardaPintura, pinturasDaConta } from "./conta-b.js?v=1";
+import * as Gv from "./guarda.js?v=1";
 
 let atual = null;
-const T = montaTela({ titulo: "Pinta Macacu", aoVoltar: () => { if (atual) { sair(); return false; } } });
+let antesDeSair = null;   // na pintura: pergunta se quer guardar o que mudou desde o último ✓
+const T = montaTela({ titulo: "Pinta Macacu", aoVoltar: () => { if (atual) { if (antesDeSair) antesDeSair().then(ok => ok && sair()); else sair(); return false; } } });
 const palco = $("#palco");
 const CORES = [
   ["vermelho", "#ef4b3c"], ["laranja", "#ff9f43"], ["amarelo", "#ffd23f"], ["bege", "#f2c58a"], ["verde-claro", "#9ccf5a"], ["verde", "#4e9a3c"], ["verde-escuro", "#2f6b34"],
@@ -24,7 +26,11 @@ const PV = "brincando_pinta_versao";
 let versao = (() => { try { return localStorage.getItem(PV) || "fofinho"; } catch { return "fofinho"; } })();
 const chave = P => P.id + ":" + versao;
 const GUARDA = "brincando_pinturas";
+// no localStorage fica só o índice leve (miniatura e data); a lista de toques de cada pintura fica na gaveta grande (guarda.js)
 const pinturas = () => { try { return JSON.parse(localStorage.getItem(GUARDA) || "{}"); } catch { return {}; } };
+const gravaIndice = p => { try { localStorage.setItem(GUARDA, JSON.stringify(p)); return true; } catch { return false; } };
+// pinturas antigas guardavam os toques no localStorage: passam para a gaveta grande (e liberam espaço)
+(async () => { const p = pinturas(); let mudou = false; for (const [k, d] of Object.entries(p)) if (d && Array.isArray(d.t)) { if (await Gv.poe("p:" + k, { t: d.t, at: d.at || Date.now() })) { delete d.t; mudou = true; } } if (mudou) gravaIndice(p); })();
 const guarda = (id, mapa) => { const p = pinturas(); p[id] = mapa; try { localStorage.setItem(GUARDA, JSON.stringify(p)); } catch {} };
 const svgDe = async P => P.mapa ? await svgMapa() : P.svg;
 
@@ -89,7 +95,7 @@ async function galeria() {
 
 // ---------- pintar (tela cheia) ----------
 let girado = null;
-function sair() { atual = null; document.body.classList.remove("pintando"); T.titulo("Pinta Macacu"); $("#acoes-topo")?.remove(); galeria(); }
+function sair() { atual = null; antesDeSair = null; onbeforeunload = null; document.body.classList.remove("pintando"); T.titulo("Pinta Macacu"); $("#acoes-topo")?.remove(); galeria(); }
 async function pinta(P) {
   atual = P; T.titulo(P.nome); document.body.classList.add("pintando"); girado = null;
   palco.innerHTML = `<div class="pinta-tela"><div class="tela-pintura" id="tela"><div class="gira" id="gira"></div></div><div class="paleta" id="paleta" role="radiogroup" aria-label="Cores"></div></div>`;
@@ -167,6 +173,7 @@ async function pintaRaster(P) {
   ac.innerHTML = `<button class="redondo" id="zmais" type="button" aria-label="Aproximar">${LUPA(true)}</button>
     <button class="redondo" id="zmenos" type="button" aria-label="Afastar">${LUPA(false)}</button>
     <button class="redondo" id="desfaz" type="button" aria-label="Desfazer">${DESFAZ}</button>
+    <button class="redondo" id="refaz" type="button" aria-label="Refazer" disabled>${REFAZ}</button>
     <button class="redondo" id="girar" type="button" aria-label="Girar o desenho">${GIRAR}</button>
     <a class="redondo" id="imprimir" href="folhas.html?f=pinta&c=${P.id}&v=${versao}" aria-label="Imprimir">${ICONE.imprimir}</a>
     <button class="redondo" id="mostra" type="button" aria-label="Baixar, compartilhar ou mandar para a galeria">${ICO.partilha}</button>
@@ -216,7 +223,8 @@ async function pintaRaster(P) {
       // vazou por uma fresta? tenta de novo com o traço mais grosso e fica com a área menor
       // (tenta duas vezes, cada vez com o traço mais grosso)
       for (const bx of [bar3, bar5]) {
-        if (n <= N * .06 || bx[i0]) break;
+        // antes só conferia áreas grandes (6% do desenho): vazamentos por frestas pequenas passavam
+        if (n <= N * .004 || bx[i0]) break;
         const nA = n, copia = regiao.slice(0, n), nB = enche(i0, bx);
         if (nB < nA * .5) { bar = bx; n = nB; } else { regiao.set(copia); n = nA; visto.fill(0); for (let k = 0; k < n; k++) visto[regiao[k]] = 1; break; }
       }
@@ -242,15 +250,44 @@ async function pintaRaster(P) {
   }
   // o desenho aparece exatamente como foi feito: a tinta fica "embaixo" do traço (multiplicação)
   const desenha = () => { const o = imgData.data; for (let i = 0, j = 0; i < N; i++, j += 4) { const c = cor32[i], l = lum[i]; o[j] = (c & 255) * l / 255; o[j + 1] = (c >> 8 & 255) * l / 255; o[j + 2] = (c >> 16 & 255) * l / 255; o[j + 3] = 255; } ctx.putImageData(imgData, 0, 0); };
-  const salvo = pinturas()[chave(P)] || {}; const toques = salvo.t || [];
-  const refaz = () => { cor32.fill(0xffffffff); for (const t of toques) { if (Array.isArray(t)) balde(t[0], t[1], hex32(t[2])); else pincel(t.p, t.r, hex32(t.h), t.k, t.s); } desenha(); };
+  const salvo = pinturas()[chave(P)] || {}, gv = await Gv.pega("p:" + chave(P));
+  const toques = (gv && Array.isArray(gv.t) ? gv.t : salvo.t) || [];
+  const refeitos = [];   // o que foi desfeito e ainda pode voltar (botão refazer)
+  // fotos do meio do caminho: desfazer não precisa repintar tudo desde o começo
+  const fotos = [];
+  const aplica1 = t => { if (Array.isArray(t)) balde(t[0], t[1], hex32(t[2])); else pincel(t.p, t.r, hex32(t.h), t.k, t.s); };
+  const refaz = () => {
+    while (fotos.length && fotos[fotos.length - 1].n > toques.length) fotos.pop();
+    const f = fotos[fotos.length - 1]; let i = 0;
+    if (f) { cor32.set(f.c); i = f.n; } else cor32.fill(0xffffffff);
+    for (; i < toques.length; i++) { aplica1(toques[i]); if ((i + 1) % 50 === 0 && !fotos.some(x => x.n === i + 1)) { fotos.push({ n: i + 1, c: cor32.slice() }); if (fotos.length > 6) fotos.splice(0, 1); } }
+    desenha();
+  };
   refaz();
+  const botoes = () => { $("#desfaz").disabled = !toques.length; $("#refaz").disabled = !refeitos.length; };
   const guardaTudo = (ja = false) => {
     const m = el("canvas", { width: 200, height: Math.round(200 * H / W) }); m.getContext("2d").drawImage(cv, 0, 0, m.width, m.height);
-    const p = pinturas(), d = { t: toques, mini: toques.length ? m.toDataURL("image/jpeg", .7) : null, at: Date.now() }; p[chave(P)] = d;
-    try { localStorage.setItem(GUARDA, JSON.stringify(p)); } catch {}
-    if (usuario()) guardaPintura(chave(P), d, ja);   // conta ligada: a pintura continua em outro aparelho
+    const at = Date.now(), mini = toques.length ? m.toDataURL("image/jpeg", .7) : null;
+    Gv.poe("p:" + chave(P), { t: toques, at });
+    const p = pinturas(); p[chave(P)] = { mini, at, n: toques.length };
+    if (!gravaIndice(p)) { p[chave(P)].mini = null; gravaIndice(p); }
+    if (usuario()) guardaPintura(chave(P), { t: toques, mini, at }, ja);   // conta ligada: a pintura continua em outro aparelho
+    alterado = false; onbeforeunload = null; botoes();
   };
+  // A pintura só fica guardada quando a criança toca no ✓ verde. Assim, se ela não gostar do que fez depois,
+  // é só sair sem guardar: volta a última versão confirmada.
+  let alterado = false;
+  const marca = () => { alterado = true; botoes(); onbeforeunload = e => { e.preventDefault(); e.returnValue = ""; }; };
+  antesDeSair = () => !alterado ? Promise.resolve(true) : new Promise(ok => {
+    const f = el("div", { class: "premio", role: "dialog", "aria-label": "Guardar a pintura?" });
+    f.innerHTML = `<div class="cartao"><h2>Guardar a pintura?</h2><p>O que você pintou depois do último ✓ ainda não foi guardado.</p>
+      <div style="display:grid;gap:10px;justify-items:center"><button class="grande-btn" type="button" data-g>Guardar</button><button class="grande-btn claro" type="button" data-s>Sair sem guardar</button><button class="grande-btn claro" type="button" data-c>Continuar pintando</button></div></div>`;
+    document.body.append(f); fala("Quer guardar a sua pintura?", { mostrar: false });
+    f.querySelector("[data-g]").onclick = () => { f.remove(); guardaTudo(); ok(true); };
+    f.querySelector("[data-s]").onclick = () => { f.remove(); ok(true); };
+    f.querySelector("[data-c]").onclick = () => { f.remove(); ok(false); };
+  });
+  const novoToque = t => { toques.push(t); refeitos.length = 0; if (toques.length > 5000) { toques.shift(); fotos.length = 0; } marca(); };
   ajusta(); new ResizeObserver(ajusta).observe($("#tela"));
   let cor = CORES[2][1];
   const pal = $("#paleta");
@@ -303,7 +340,7 @@ async function pintaRaster(P) {
   const dedos = new Map(); let arrastou = false, dist0 = 0, z0 = 1, meio0 = null;
   let traco = null;   // traço do pincel em andamento
   const comecaTraco = e => { const [x, y, dentro] = ponto(e); if (!dentro) return; const h = cor || "#ffffff"; traco = { p: [x, y], r: Math.max(1, tamTela / escalaTela()), h }; if (ferramenta !== "pincel") { traco.k = ferramenta; traco.s = Math.random() * 1e6 | 0; } pincel(traco.p, traco.r, hex32(h), traco.k, traco.s); desenha(); };
-  const fimTraco = () => { if (!traco) return; if (traco.p.length) { toques.push(traco); if (toques.length > 400) toques.shift(); guardaTudo(); efeito.pinta(); } traco = null; };
+  const fimTraco = () => { if (!traco) return; if (traco.p.length) { novoToque(traco); efeito.pinta(); } traco = null; };
   cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); arrastou = dedos.size > 1;
     if (ferramenta !== "balde") { if (dedos.size === 1) comecaTraco(e); else if (traco) { /* virou pinça: desfaz o pedacinho pintado */ traco = null; refaz(); } }
     if (dedos.size === 2) { const [a, b] = [...dedos.values()]; dist0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = z; meio0 = [(a.x + b.x) / 2, (a.y + b.y) / 2]; } });
@@ -324,19 +361,22 @@ async function pintaRaster(P) {
     const [x, y, dentro] = ponto(e), h = cor || "#ffffff"; if (!dentro) return;
     marcaToque(e);
     if (!balde(x, y, hex32(h))) return;
-    toques.push([x, y, h]); if (toques.length > 400) toques.shift();
-    desenha(); efeito.pinta(); guardaTudo();
+    novoToque([x, y, h]);
+    desenha(); efeito.pinta();
     if (toques.length === 12) fala(sorteia(["Que lindo está ficando!", "Que cores bonitas!", "Continue, está ficando lindo!"]));
   }
   // um anelzinho mostra exatamente onde o dedo tocou
   const marcaToque = e => { const a = el("div", { class: "anel-toque" }); a.style.left = e.clientX + "px"; a.style.top = e.clientY + "px"; document.body.append(a); setTimeout(() => a.remove(), 450); };
-  $("#desfaz").onclick = () => { if (!toques.length) return; toques.pop(); refaz(); guardaTudo(); efeito.pega(); };
+  $("#desfaz").onclick = () => { if (!toques.length) return; refeitos.push(toques.pop()); refaz(); marca(); efeito.pega(); };
+  $("#refaz").onclick = () => { if (!refeitos.length) return; const t = refeitos.pop(); toques.push(t); aplica1(t); desenha(); marca(); efeito.pega(); };
+  botoes();
   $("#girar").onclick = () => { girado = !estaGirado(); ajusta(); };
   $("#mostra").onclick = () => abrePartilha({ pega: () => cv, arq: `pinta-macacu-${P.arq || P.id}.png`, titulo: `Minha pintura: ${P.nome}`, tema: `Pinta Macacu: ${P.nome}`, jogo: "pinta",
     conta: async () => { guardaTudo(true); return "Guardada na conta! Em outro aparelho, a pintura continua de onde parou."; } });
   $("#pronto").onclick = async () => {
+    guardaTudo(true);   // o ✓ guarda a pintura (é a versão que volta quando abrir de novo)
     let pint = 0, livre = 0; for (let i = 0; i < N; i++) if (!linha[i]) { livre++; if (cor32[i] !== 0xffffffff) pint++; }
-    if (pint < livre * .3) { fala("Ainda tem bastante parte branca! Quer pintar mais um pouquinho?"); avisoRapido("Ainda tem partes brancas!"); return; }
+    if (pint < livre * .3) { fala("Guardei a sua pintura! Ainda tem bastante parte branca. Quer pintar mais um pouquinho?"); avisoRapido("Pintura guardada!"); return; }
     confete(); efeito.festa(); T.lontrilha.anim("festa", 2);
     const f = figura(P.fig);
     if (f && ganhaFigurinha(f.id)) { const url = cv.toDataURL("image/jpeg", .8); await mostraPremio(`<div style="width:100%;height:100%;border-radius:50%;overflow:hidden;border:6px solid #ff9f43;background:#fff"><img src="${url}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`, f.nome, `Que pintura linda! Você ganhou a figurinha ${f.nome}!`); }
@@ -349,14 +389,15 @@ async function pintaRaster(P) {
 const BALDE = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 11 12 4l7 7-7 7z" fill="#fff"/><path d="M5 11h14"/><path d="M20 14c1 1.6 1.5 2.6 1.5 3.3a1.5 1.5 0 0 1-3 0c0-.7.5-1.7 1.5-3.3z" fill="#3b8fd6"/></svg>';
 const PINCEL = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4l6 6-8 8-6-6z" fill="#ffd23f"/><path d="M6 12c-2 1-3 3-3 6 3 0 5-1 6-3" fill="#ef4b3c"/></svg>';
 const LUPA = mais => `<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5" fill="#fff"/><path d="M15.5 15.5 21 21M7.5 10.5h6${mais ? "M10.5 7.5v6" : ""}"/></svg>`;
+const REFAZ = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>';
 const DESFAZ = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
 // ---------- conta opcional: junta as pinturas deste aparelho com as da conta ----------
 async function sincroniza() {
   let nuvem = {}; try { nuvem = await pinturasDaConta(); } catch (e) { console.warn("pinturas (conta)", e); return; }
   const local = pinturas(); let mudou = false;
-  for (const [k, d] of Object.entries(nuvem)) if (!local[k] || (d.at || 0) > (local[k].at || 0)) { local[k] = d; mudou = true; }
-  for (const [k, d] of Object.entries(local)) if (Array.isArray(d?.t) && d.t.length && (!nuvem[k] || (d.at || 0) > (nuvem[k].at || 0))) guardaPintura(k, { ...d, at: d.at || Date.now() }, true);
-  if (mudou) { try { localStorage.setItem(GUARDA, JSON.stringify(local)); } catch {} if (!atual) galeria(); }
+  for (const [k, d] of Object.entries(nuvem)) if (!local[k] || (d.at || 0) > (local[k].at || 0)) { await Gv.poe("p:" + k, { t: d.t, at: d.at }); local[k] = { mini: d.mini, at: d.at, n: d.t.length }; mudou = true; }
+  for (const [k, d] of Object.entries(local)) if (d && (!nuvem[k] || (d.at || 0) > (nuvem[k].at || 0))) { const g = await Gv.pega("p:" + k); if (g?.t?.length) guardaPintura(k, { t: g.t, mini: d.mini, at: d.at || Date.now() }, true); }
+  if (mudou) { gravaIndice(local); if (!atual) galeria(); }
 }
 aoMudar(u => { if (u) sincroniza(); });
 iniciar();

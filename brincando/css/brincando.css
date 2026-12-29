@@ -680,3 +680,4 @@ body.desenhando .tela-desenho{position:relative;display:flex;flex-direction:colu
 .conta-b .msg{color:#b4412b;min-height:1.2em}
 .rodape-menu #b-conta .ic svg{width:100%;height:100%}
 .rodape-menu #b-conta.ligada{background:#e3f4ff}
+.acoes-topo .redondo:disabled{opacity:.35}
