@@ -158,7 +158,7 @@ label.mini{cursor:pointer}
 
   <h2>Atalhos da equipe</h2>
   <div class="atalhos">
-    <a href="https://docs.google.com/spreadsheets/d/1VfZHRYkJQJPEjWkD_7kjpJ-8lBQYmmBeMjtz2dVuE4w/edit" target="_blank" rel="noopener"><b>Planilha do site</b><small>textos, mapas, eventos, aba “jogos”</small></a>
+    <a href="https://docs.google.com/spreadsheets/d/1VfZHRYkJQJPEjWkD_7kjpJ-8lBQYmmBeMjtz2dVuE4w/edit" target="_blank" rel="noopener"><b>Planilha do site</b><small>textos, mapas, eventos, aba “jogos” e “menu”</small></a>
     <a href="https://github.com/atlasmacacu/site" target="_blank" rel="noopener"><b>GitHub do site</b><small>arquivos do site e dos jogos</small></a>
     <a href="https://console.firebase.google.com/project/atlasmacacu-d2fd3/firestore/rules" target="_blank" rel="noopener"><b>Regras do Firebase</b><small>publicar regras, lista da equipe</small></a>
     <a href="https://analytics.google.com/" target="_blank" rel="noopener"><b>Google Analytics</b><small>visitas, instalações do app (evento app_instalado)</small></a>
@@ -175,7 +175,7 @@ label.mini{cursor:pointer}
   <h2>Guias rápidos</h2>
   <details class="guia"><summary>Lançar ou esconder um jogo</summary><ol>
     <li>No GitHub, arquivo <code>data/apps.json</code>: <code>"divulgar": "sim"</code> mostra o jogo na página de jogos e no Google; <code>"nao"</code> esconde (o jogo continua funcionando para quem tem o link).</li>
-    <li>Na planilha, aba <b>jogos</b>: uma linha por card do site (título, endereço, descrição, etiquetas, cor e imagem).</li>
+    <li>No GitHub, arquivo <code>data/jogos.json</code>: um item por card da aba Jogos do site (título, endereço, descrição, etiquetas, cor e imagem). O menu do site fica em <code>data/menu.json</code>. Esses arquivos aparecem na hora; as abas <b>jogos</b> e <b>menu</b> da planilha continuam valendo e completam depois (corrigem campos, escondem com mostrar = nao ou acrescentam itens), sem apagar o que está nos arquivos.</li>
     <li>Material de divulgação do jogo: <a href="../jogar/divulgar.html">jogar/divulgar.html</a>.</li></ol></details>
   <details class="guia"><summary>Incluir alguém na equipe (acesso a este painel)</summary><ol>
     <li>Abra as <a href="https://console.firebase.google.com/project/atlasmacacu-d2fd3/firestore/rules" target="_blank" rel="noopener">regras do Firebase</a>.</li>

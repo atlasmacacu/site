@@ -346,9 +346,19 @@ $('#menuBt').onclick = () => { const m = $('#menu'); m.classList.toggle('aberto'
 
 /* ---------- menu do site (mesma aba "menu" da planilha) ---------- */
 async function menu() {
-  let l = await planilha('menu', ['titulo', 'link']);
-  if (!l) l = await fetch('../data/menu.json').then(r => r.json()).catch(() => null);
-  if (!Array.isArray(l) || !l.length) return;
+  // o menu aparece na hora pelo arquivo do site (data/menu.json); a planilha completa depois (corrige, esconde ou acrescenta, sem apagar)
+  const base = await fetch('../data/menu.json').then(r => r.json()).catch(() => null);
+  if (Array.isArray(base) && base.length) desenhaMenu(base);
+  const pl = await planilha('menu', ['titulo', 'link']);
+  if (Array.isArray(pl) && pl.length) desenhaMenu(Array.isArray(base) ? juntaMenu(base, pl) : pl);
+}
+function juntaMenu(base, extra) {
+  const ch = m => String(m.id || m.link || '').trim(), l = base.map(x => ({...x})), idx = new Map(l.map((x, i) => [ch(x), i]));
+  extra.forEach(x => { const k = ch(x); if (!k) return; const c = Object.fromEntries(Object.entries(x).filter(([, v]) => String(v ?? '').trim() !== ''));
+    if (idx.has(k)) Object.assign(l[idx.get(k)], c); else { idx.set(k, l.length); l.push(c); } });
+  return l;
+}
+function desenhaMenu(l) {
   const vis = l.filter(m => m.titulo && m.link && !/^n(ã|a)o$/i.test(String(m.mostrar || '').trim()))
     .map((m, i) => ({...m, _o: parseFloat(m.ordem) || i + 100})).sort((a, b) => a._o - b._o);
   const href = u => /^(https?:|mailto:)/.test(u) ? u : /^patrimonios\/?$/.test(u) ? './' : '../' + u.replace(/^\.?\//, '');

@@ -51,6 +51,17 @@ async function aba(nome, reserva) {
   try { const r = await fetch(url); if (!r.ok) throw 0; const d = csv(await r.text()); return d.length ? d : reserva; }
   catch (e) { return reserva; }
 }
+// junta a lista dos arquivos do site com a da planilha: a planilha preenche campos e acrescenta itens novos, mas não apaga nenhum
+function mescla(base, extra, chave) {
+  if (!Array.isArray(base)) return extra; if (!Array.isArray(extra) || !extra.length) return base;
+  const l = base.map(x => ({...x})), idx = new Map(l.map((x, i) => [String(chave(x) || ''), i]));
+  extra.forEach(x => {
+    const k = String(chave(x) || '').trim(); if (!k) return;
+    const cheio = Object.fromEntries(Object.entries(x).filter(([, v]) => String(v ?? '').trim() !== ''));
+    if (idx.has(k)) Object.assign(l[idx.get(k)], cheio); else { idx.set(k, l.length); l.push(cheio); }
+  });
+  return l;
+}
 const driveId = v => (String(v || '').match(/[-\w]{25,}/) || [''])[0];
 const img = v => { const id = /drive\.google\.com/.test(v || '') ? driveId(v) : ''; return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : (v || ''); };
 const tx = (k, padrao) => (S.textos[k] ?? padrao ?? '');
@@ -399,7 +410,11 @@ async function iniciar() {
   const [caps, mapas, jogos, eventos, faq, equipe, noticias, pibic, textos, paginas, atalhos, atividades, historicos, menu] = await Promise.all([
     'capitulos', 'mapas', 'jogos', 'eventos', 'faq', 'equipe', 'noticias', 'pibic', 'textos', 'paginas', 'atalhos', 'atividades', 'materiais_historicos', 'menu'
   ].map(json));
-  renderMenu(await aba('menu', menu), menu);
+  // menu e jogos aparecem na hora pelos arquivos do site (data/menu.json e data/jogos.json);
+  // quando a planilha carrega, ela completa: corrige campos, esconde (mostrar = nao) ou acrescenta itens, sem apagar os dos arquivos
+  renderMenu(menu, menu);
+  aba('menu', menu).then(l => { if (l !== menu) renderMenu(mescla(menu, l, m => m.id || m.link), menu); });
+  S.jogos = jogos || []; try { renderJogos(); atualizarOrdemJogos(); } catch (e) {}
   
   S.caps = caps;
   const tt = await aba('textos', textos);
@@ -408,7 +423,7 @@ async function iniciar() {
   
   [S.mapas, S.jogos, S.eventos, S.faq, S.equipe, S.noticias, S.pibic, S.paginas, S.atalhos, S.atividades, S.historicos] = await Promise.all([
     aba('mapas', mapas).then(l => prepMapas(l, mapas)), 
-    aba('jogos', jogos), 
+    jogos || [], 
     aba('eventos', eventos), 
     aba('faq', faq), 
     aba('equipe', equipe), 
@@ -428,6 +443,7 @@ async function iniciar() {
   renderSumario(); 
   renderGaleria(); 
   renderJogos(); atualizarOrdemJogos();
+  aba('jogos', jogos).then(l => { if (l !== jogos) { S.jogos = mescla(jogos, l, j => j.url); renderJogos(); atualizarOrdemJogos(); } });
   renderAtividades();
   renderHistoricos();
   renderEquipe(); 
