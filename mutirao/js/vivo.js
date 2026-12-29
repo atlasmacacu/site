@@ -8,7 +8,7 @@ const chaveFogo = (x, z) => Math.floor(x / 2) * 2 + "," + Math.floor(z / 2) * 2;
 import { ITENS, PLANTAS, FAUNA, CAUSOS, ESFERAS } from "./itens.js";
 import { G, $, esc, aviso, fala, som, dar, tirar, tem, mundoSet, indicesBacia, salvarEu } from "./estado.js";
 import { BICHOS_MOD, ESFERA_MOD, lontrilhaVoxel, animarBicho, animarPersonagem } from "./modelos.js";
-import { ferir, fotografouPerigo } from "./desafios.js";
+import { ferir, fotografouPerigo } from "./desafios.js?v=2";
 import { cumprir } from "./missoes.js";
 import { LETREIROS, PLACAS_TRILHA, lugarLivre } from "./monumentos.js";
 import { registrar } from "./album.js";
@@ -214,8 +214,9 @@ function vida(dt) {
   const esforco = (G.eu.velH || 0) > 7 ? 1.7 : (G.eu.velH || 0) > 1 ? 1.15 : 1;
   v.energia -= dt * 0.1 * esforco * (G.eu.nadando ? 2 : 1) * (noite && m > 1100 && !temLuz ? 1.6 : 1);
   v.agua -= dt * 0.14 * esforco * (T.est === 1 ? 1.25 : 1) * (m > 1100 ? 0.8 : 1);
-  if (noite && !temLuz && !amigos) v.animo -= dt * 0.16; else if (temLuz || amigos) v.animo += dt * 0.35; else if (!noite) v.animo += dt * 0.04;
-  if (T.chuva > 0.5 && !temLuz) v.animo -= dt * 0.04;
+  // ânimo: cai devagar no escuro e sobe de dia, perto do fogo ou de amigos (antes zerava em duas noites)
+  if (noite && !temLuz && !amigos) v.animo -= dt * 0.045; else if (temLuz || amigos) v.animo += dt * 0.35; else if (!noite) v.animo += dt * 0.09;
+  if (T.chuva > 0.5 && !temLuz) v.animo -= dt * 0.012;
   for (const k in v) v[k] = Math.max(0, Math.min(100, v[k]));
 }
 function desmaiar(motivo) {
@@ -229,20 +230,25 @@ function desmaiar(motivo) {
 const fogoT = new Map(); let tFogo = 0, ultHoraFogo = -1;
 function queimadas(dt) {
   if (!G.host) return;
-  tFogo += dt; if (tFogo < 2.5) return; tFogo = 0;
+  // a cada 6 s (antes 2,5 s): dá tempo de buscar água no rio
+  tFogo += dt; if (tFogo < 6) return; tFogo = 0;
   const seco = T.est === 3 && T.chuva < 0.1;
   const hora = T.dia * 24 + T.hora;
   if (seco && hora !== ultHoraFogo) { ultHoraFogo = hora;
-    if (hash(hora, 777) < 0.22) { const jogs = [[G.eu.x, G.eu.z], ...[...G.outros.values()].filter(o => o.p).map(o => [o.p.x, o.p.z])], [px, pz] = jogs[Math.floor(Math.random() * jogs.length)];
+    if (hash(hora, 777) < 0.12) { const jogs = [[G.eu.x, G.eu.z], ...[...G.outros.values()].filter(o => o.p).map(o => [o.p.x, o.p.z])], [px, pz] = jogs[Math.floor(Math.random() * jogs.length)];
       for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, r = 25 + Math.random() * 30, x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r;
         if (uso(x, z) === 2 && aguaMapa(x, z) < 0.05) { const k = chaveFogo(x, z); if (!W.f.has(k)) { mundoSet(`f/${k}`, 1); fogoT.set(k, performance.now()); aviso("Fumaça! Um foco de queimada começou perto daqui. Leve água no balde para apagar.", "alerta", 5); } break; } } } }
-  let ativos = 0;
-  for (const [k, v] of W.f) { if (v !== 1) continue; ativos++; if (!fogoT.has(k)) fogoT.set(k, performance.now());
-    if (performance.now() - fogoT.get(k) > 26000) { mundoSet(`f/${k}`, 2); fogoT.delete(k); continue; }
-    if (!seco || ativos > 40) continue;
+  // chuva apaga todos os focos
+  if (T.chuva > 0.4) { let n = 0; for (const [k, v] of W.f) if (v === 1) { mundoSet(`f/${k}`, 2); fogoT.delete(k); n++; } if (n) aviso("A chuva apagou a queimada.", "bom", 4); return; }
+  // no máximo 10 focos queimando ao mesmo tempo: mais do que isso, o fogo para de se espalhar
+  let ativos = 0; for (const v of W.f.values()) if (v === 1) ativos++;
+  let novos = 0;
+  for (const [k, v] of W.f) { if (v !== 1) continue; if (!fogoT.has(k)) fogoT.set(k, performance.now());
+    if (performance.now() - fogoT.get(k) > 45000) { mundoSet(`f/${k}`, 2); fogoT.delete(k); continue; }
+    if (!seco || ativos + novos >= 10) continue;
     const [x, z] = k.split(",").map(Number);
     for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) { const nx = x + a, nz = z + b, nk = nx + "," + nz; if (W.f.has(nk)) continue; const u = uso(nx, nz);
-      if ((u === 2 || u === 1) && aguaMapa(nx, nz) < 0.05 && Math.random() < (u === 1 ? 0.12 : 0.2)) mundoSet(`f/${nk}`, 1); } }
+      if (ativos + novos < 10 && (u === 2 || u === 1) && aguaMapa(nx, nz) < 0.05 && Math.random() < (u === 1 ? 0.03 : 0.05)) { mundoSet(`f/${nk}`, 1); novos++; } } }
 }
 export function apagouFogo() { G.cont.fogos = (G.cont.fogos || 0) + 1; }
 // cheia leva plantações e paredes de barro da baixada (o anfitrião faz)

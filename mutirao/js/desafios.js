@@ -187,7 +187,7 @@ function passoPerigos(dt, t, T) {
       e.x += Math.sin(e.dir) * v * dt; e.z += Math.cos(e.dir) * v * dt; e.o.rotation.y = e.dir; animarAvatar(e.o, t, v, 0, false); if (d > 90) e.vida = 0; }
     if (e.tipo === "enxame") { const f = FOCOS.find(q => q.id === e.foco); if (!f || removidos.mq.has(f.id) || !temMosq || d > 14) e.vida = 0;
       else { e.x += (px - e.x) * Math.min(1, dt * 0.8); e.z += (pz - e.z) * Math.min(1, dt * 0.8); e.o.rotation.y += dt * 3;
-        if (d < 3 && G.repelente <= 0) { e.pic = (e.pic || 0) + dt; G.vida.animo -= dt * 1.5; if (e.pic > 6) { e.pic = 0; ferir(1, "picadas de mosquito"); aviso("Mosquitos! Elimine a água parada (use E no pneu ou no vaso) ou passe repelente.", "alerta", 3); } } } }
+        if (d < 3 && G.repelente <= 0) { e.pic = (e.pic || 0) + dt; G.vida.animo -= dt * 0.5; if (e.pic > 6) { e.pic = 0; ferir(1, "picadas de mosquito"); aviso("Mosquitos! Elimine a água parada (use E no pneu ou no vaso) ou passe repelente.", "alerta", 3); } } } }
     if (e.tipo === "boitata") { e.dir += dt * 1.2; e.x = e.x + Math.sin(e.dir) * dt * 4; e.z = e.z + Math.cos(e.dir) * dt * 4; e.o.rotation.y = e.dir + Math.PI / 2; animarBicho(e.o, t, 1); e.o.position.y = chao(e.x, e.z) + 1.5 + Math.sin(t * 2) * 0.4;
       if (![...W.f.values()].includes(1)) { e.vida = 0; G.vida.animo = Math.min(100, G.vida.animo + 20); aviso("O fogo apagou e o Boitatá sumiu, agradecido.", "causo", 4); } }
     if (e.tipo === "rocha") { for (const b of e.o.children) { b.userData.vy -= 20 * dt; b.position.y = Math.max(0.5, b.position.y + b.userData.vy * dt); b.rotation.x += dt * 3; }

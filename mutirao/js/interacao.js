@@ -5,8 +5,8 @@
 import { R } from "./motor.js";
 import { G } from "./estado.js";
 import * as NPC from "./npcs.js";
-import * as DES from "./desafios.js";
-import { todosInteresse, mexerEspecial } from "./vivo.js";
+import * as DES from "./desafios.js?v=2";
+import { todosInteresse, mexerEspecial } from "./vivo.js?v=2";
 
 const dir = { x: 0, z: -1 };
 function olhar() {

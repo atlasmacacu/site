@@ -4,7 +4,7 @@
 // Música: composta na hora pelo próprio jogo (Web Audio), calma e baixinha, com pausas longas entre as músicas,
 // em escala pentatônica (de dia mais clara, de noite mais grave). Volumes nos ajustes do Menu.
 import { G } from "./estado.js";
-import { T } from "./vivo.js";
+import { T } from "./vivo.js?v=2";
 import { altitude, classe } from "./mapa.js";
 import { ESTR } from "./monumentos.js";
 

@@ -3,7 +3,7 @@ import { M, S, NOMES, altitude, rel, solo, uso, localidadeMaisProxima, temRio, a
 import { THREE, R, W, chao } from "./motor.js";
 import { ITENS, RECEITAS, NOME_ESTACAO, PLANTAS, FEIRA, FAUNA, CAUSOS, ESFERAS } from "./itens.js";
 import { MISSOES, CAPS, progresso, atual as missaoAtual } from "./missoes.js";
-import * as DES from "./desafios.js";
+import * as DES from "./desafios.js?v=2";
 import * as NPC from "./npcs.js";
 import * as INT from "./interacao.js";
 import { abrirAlbum, resumo } from "./album.js";
@@ -17,7 +17,7 @@ let modoMis = "minhas";
 import { OPC, avatarPadrao, montarAvatar, animarAvatar, ferramentaNaMao } from "./avatar.js";
 import { icone } from "./icones.js";
 import { G, $, esc, aviso, som, dar, tirar, tem, peso, CAP, itemSel, salvarEu, salvarPerfil, mundoSet, indicesBacia, toast, tecla } from "./estado.js";
-import { T, ESTACOES, pertoInteresse, placas, patrimonios, pontosFeira, fezReceita, amostraDe } from "./vivo.js";
+import { T, ESTACOES, pertoInteresse, placas, patrimonios, pontosFeira, fezReceita, amostraDe } from "./vivo.js?v=2";
 import { BLOCOS } from "./blocos.js";
 const mira = () => H.mira(), trocouItem = () => H.trocouItem();
 

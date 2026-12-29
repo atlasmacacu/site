@@ -8,8 +8,8 @@ import { iconeImagem, blocoDoItem } from "./icones.js";
 import { G, $, esc, Q, aviso, som, dar, tirar, tem, peso, CAP, itemSel, salvarEu, carregarEu, salvarPerfil, carregarPerfil, mundoSet } from "./estado.js";
 import * as rede from "./rede.js";
 import * as UI from "./ui.js";
-import * as VIVO from "./vivo.js";
-import * as DES from "./desafios.js";
+import * as VIVO from "./vivo.js?v=2";
+import * as DES from "./desafios.js?v=2";
 import * as NPC from "./npcs.js";
 import * as MIS from "./missoes.js";
 import * as INT from "./interacao.js";
@@ -375,7 +375,19 @@ function colherFruta(h) {
   G.cont.frutas = (G.cont.frutas || 0) + 1; G.cont.colheu = (G.cont.colheu || 0) + n; som("pegar");
   aviso(`Você colheu ${n} ${ITENS[b.fruta].n.toLowerCase()}${n > 1 ? "s" : ""}. ${ITENS[b.fruta].d || ""}`, "bom", 3); return true;
 }
-export function usar(soInteragir = false) {
+export function fogoPerto(h) {
+  const chave = (x, z) => Math.floor(x / 2) * 2 + "," + Math.floor(z / 2) * 2, ok = k => W.f.get(k) === 1;
+  if (h && ok(chave(h.x, h.z))) return chave(h.x, h.z);
+  const pontos = []; if (h) pontos.push([h.x, h.z]); pontos.push([G.eu.x, G.eu.z]);
+  let melhor = null, dm = 1e9;
+  for (const [px, pz] of pontos) for (let a = -4; a <= 4; a += 2) for (let b = -4; b <= 4; b += 2) {
+    const k = chave(px + a, pz + b); if (!ok(k)) continue;
+    const [fx, fz] = k.split(",").map(Number), d = Math.hypot(fx + 1 - G.eu.x, fz + 1 - G.eu.z);
+    if (d < dm && d < 7) { dm = d; melhor = k; }
+  }
+  return melhor;
+}
+function usar(soInteragir = false) {
   if (dirigindo()) return;
   if (G.pausa || UI.aberto() || performance.now() - ultUso < 180) return; ultUso = performance.now();
   const id = itemSel(), it = id ? ITENS[id] : null, h = mira();
@@ -406,8 +418,13 @@ export function usar(soInteragir = false) {
   if (id === "agua_limpa") { tirar("agua_limpa"); dar("balde"); trocouItem(); G.vida.agua = Math.min(100, G.vida.agua + 60); som("agua"); return aviso("Água limpinha. Que delícia!", "bom", 2); }
   if (VIVO.usarEspecial(id, h)) return;
   if (id === "balde") { const ha = raioAgua(); if (ha) { const q = DES.qualidadeAgua(ha.x, ha.z, VIVO.T.ind.agua); G.baldeQ = q.q; DES.viuAgua(ha.x, ha.z, q); tirar("balde"); dar("agua", 1, onde(ha.x, ha.z)); som("agua"); trocouItem(); G.flags.encheu = 1; return aviso(`Balde cheio. Água <b>${q.rot}</b> (${q.motivo}). Para beber, ferva na fogueira ou filtre.`, q.q >= 70 ? "bom" : "", 4); } return aviso("Mire na água de um rio para encher o balde.", "", 2); }
-  if (id === "agua") { if (h) { const fk = Math.floor(h.x / 2) * 2 + "," + Math.floor(h.z / 2) * 2; if (W.f.get(fk) === 1) { mundoSet(`f/${fk}`, 2); W.f.set(fk, 2); tirar("agua"); dar("balde"); som("agua"); VIVO.apagouFogo(); trocouItem(); return aviso("Fogo apagado!", "bom", 2); }
-      if (h.planta) { const k = `${h.x},${h.y},${h.z}`, p = { ...h.planta, t: h.planta.t - 40000 }; mundoSet(`p/${k}`, p); W.p.set(k, p); tirar("agua"); dar("balde"); som("agua"); trocouItem(); return aviso("Você regou a planta: ela cresce mais rápido.", "", 2); } }
+  // apagar fogo: vale mirar no fogo, perto dele (até 4 blocos) ou estar ao lado do fogo
+  if (id === "agua") { const fk = fogoPerto(h); if (fk) {
+      // um balde molha o foco e os vizinhos em volta
+      const [fx, fz] = fk.split(",").map(Number); let n = 0;
+      for (const [a, b] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]]) { const k = (fx + a) + "," + (fz + b); if (W.f.get(k) === 1) { mundoSet(`f/${k}`, 2); W.f.set(k, 2); VIVO.apagouFogo(); n++; } }
+      tirar("agua"); dar("balde"); som("agua"); trocouItem(); return aviso(n > 1 ? `Fogo apagado! O balde apagou ${n} focos.` : "Fogo apagado!", "bom", 2); }
+    if (h) { if (h.planta) { const k = `${h.x},${h.y},${h.z}`, p = { ...h.planta, t: h.planta.t - 40000 }; mundoSet(`p/${k}`, p); W.p.set(k, p); tirar("agua"); dar("balde"); som("agua"); trocouItem(); return aviso("Você regou a planta: ela cresce mais rápido.", "", 2); } }
     return beber(false); }
   if (id === "camera") return VIVO.fotografar();
   if (id === "martelo") return VIVO.amostra(h);
