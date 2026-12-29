@@ -46,7 +46,10 @@ export function desenharMapa(ctx, w, h, vista, marcas = []) {
   if (vista.rota && vista.rota.length > 1) { ctx.beginPath(); vista.rota.forEach(([x, z], i) => { const [a, b2] = P(x, z); i ? ctx.lineTo(a, b2) : ctx.moveTo(a, b2); });
     ctx.setLineDash([]); ctx.lineWidth = 6; ctx.strokeStyle = "rgba(29,42,34,.75)"; ctx.stroke(); ctx.lineWidth = 3.2; ctx.strokeStyle = "#ffd23b"; ctx.stroke(); }
   ctx.restore();
-  for (const m of marcas) { const [x, y] = P(m.x, m.z); if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue; desenharMarca(ctx, x, y, m); }
+  for (const m of marcas) { let [x, y] = P(m.x, m.z);
+    // a estrela da missão não some: fora da tela, fica presa na borda, na direção certa
+    if (m.borda && (x < 10 || y < 10 || x > w - 10 || y > h - 10)) { const cx = w / 2, cy = h / 2, dx = x - cx, dy = y - cy, k = Math.min((w / 2 - 12) / Math.max(1e-6, Math.abs(dx)), (h / 2 - 12) / Math.max(1e-6, Math.abs(dy))); x = cx + dx * k; y = cy + dy * k; desenharMarca(ctx, x, y, { ...m, tam: (m.tam || 6) * 0.85 }); continue; }
+    if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue; desenharMarca(ctx, x, y, m); }
   return { ox, oy, e, P };
 }
 function desenharMarca(ctx, x, y, m) {
@@ -57,6 +60,7 @@ function desenharMarca(ctx, x, y, m) {
   if (m.forma === "casa") { ctx.beginPath(); ctx.moveTo(x, y - s - 3); ctx.lineTo(x + s + 2, y - 1); ctx.lineTo(x + s, y - 1); ctx.lineTo(x + s, y + s); ctx.lineTo(x - s, y + s); ctx.lineTo(x - s, y - 1); ctx.lineTo(x - s - 2, y - 1); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   else if (m.forma === "quadrado") { ctx.fillRect(x - s / 2, y - s / 2, s, s); ctx.strokeRect(x - s / 2, y - s / 2, s, s); }
   else if (m.forma === "x") { ctx.strokeStyle = m.cor; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.stroke(); }
+  else if (m.forma === "onibus") { ctx.beginPath(); ctx.roundRect(x - s, y - s * 0.75, s * 2, s * 1.5, 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.fillRect(x - s * 0.65, y - s * 0.45, s * 1.3, s * 0.45); ctx.fillStyle = "#1d2a22"; ctx.fillRect(x - s * 0.6, y + s * 0.5, s * 0.35, s * 0.3); ctx.fillRect(x + s * 0.25, y + s * 0.5, s * 0.35, s * 0.3); }
   else if (m.forma === "estrela") { ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.45 : s * 1.1, a = i / 10 * Math.PI * 2 - Math.PI / 2; i ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
   else { ctx.beginPath(); ctx.arc(x, y, s / 2 + 1, 0, 7); ctx.fill(); ctx.stroke(); }
   if (m.txt) { ctx.font = "900 11px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(20,30,24,.85)"; ctx.strokeText(m.txt, x, y - s - 4); ctx.fillStyle = "#fff"; ctx.fillText(m.txt, x, y - s - 4); }

@@ -187,6 +187,18 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => { tecla[e.code] = false; if (e.code === "KeyW" && !CEL) correrLig = false; });
 function trocarCamera() { G.camModo = ((G.camModo || 0) + 1) % 3; G.cam3 = G.camModo > 0; aviso(["Câmera nos olhos (1ª pessoa).", "Câmera atrás do personagem.", "Câmera de frente para o personagem."][G.camModo], "", 1.5); }
 const cv = $("#c3d");
+// computador: lista de teclas no canto (H mostra e esconde) e aviso para clicar e olhar com o mouse
+function hudTeclas() {
+  if (CEL) return; const mostra = G.jogando && !UI.aberto() && !G.pausa, tc = G.cfg.teclas !== false;
+  $("#teclas").hidden = !(mostra && tc); $("#tc-abrir").hidden = !(mostra && !tc);
+  $("#dica-mouse").hidden = !(mostra && document.pointerLockElement !== cv && !dirigindo());
+}
+const trocaTeclas = () => { G.cfg.teclas = G.cfg.teclas === false; salvarPerfil(); hudTeclas(); };
+$("#tc-fechar")?.addEventListener("click", trocaTeclas); $("#tc-abrir")?.addEventListener("click", trocaTeclas);
+addEventListener("keydown", e => { if (e.code === "KeyH" && G.jogando && !UI.aberto() && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) trocaTeclas(); });
+document.addEventListener("pointerlockchange", hudTeclas); setInterval(hudTeclas, 300);
+// clicar em qualquer lugar vazio da tela (não só no 3D) também prende o mouse
+addEventListener("mousedown", e => { if (CEL || !G.jogando || UI.aberto() || document.pointerLockElement === cv) return; if (e.target.closest("button, a, input, select, textarea, .menu-caixa, #painel, #carta, #teclas, #tc-abrir")) return; if (e.target !== cv) { try { cv.requestPointerLock?.()?.catch?.(() => {}); } catch {} } });
 cv.addEventListener("mousedown", e => {
   if (!G.jogando || UI.aberto() || CEL) return;
   if (document.pointerLockElement !== cv) { try { const p = cv.requestPointerLock?.(); p?.catch?.(() => {}); } catch {} return; }
@@ -503,6 +515,7 @@ const ctxMissoes = {
   get T() { return VIVO.T; },
   minhaPlaca: () => G.residencia ? NPC.placaDaLoc(G.residencia) : null,
   npcPerto: () => NPC.npcMaisPerto(), npc: id => NPC.posNpc(id),
+  pontoOnibus: () => NPC.pontoOnibusPerto(),
   loc: n => { const l = M.D.locs.find(q => q.n === n); return l ? [l.x * S, l.y * S] : null; },
   patr: re => { const p = M.pat.find(q => re.test(q.nome)); return p ? [p.x, p.z] : null; },
   patrPerto: () => maisPertoDe(M.pat.filter(p => !G.desc.pat[p.id]).map(p => [p.x, p.z])),
