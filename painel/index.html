@@ -119,6 +119,10 @@ label.mini{cursor:pointer}
   <p class="sub">“Parado” = nenhuma partida nos últimos 7 dias. A Trilha das Esferas só guarda o recorde de cada jogador (sem lista de partidas).</p>
   <div class="rola"><table><thead><tr><th>Jogo</th><th>Situação</th><th class="r">Hoje</th><th class="r">7 dias</th><th class="r">Total</th><th>Última partida</th><th class="r">No ranking geral</th><th></th></tr></thead><tbody id="jogos"></tbody></table></div>
 
+  <h2>Jogos mais abertos <small>contagem anônima, uma por visita</small></h2>
+  <p class="sub">Inclui os jogos sem ranking, como o Brincando. É a mesma contagem que ordena a aba Jogos do site; ninguém de fora vê os números.</p>
+  <div class="rola"><table><thead><tr><th>Jogo</th><th class="r">Aberturas</th></tr></thead><tbody id="aberturas"><tr><td colspan="2">Contando…</td></tr></tbody></table></div>
+
   <h2>Moderação dos rankings</h2>
   <p class="sub">Confira os nomes que aparecem para o público. Nomes com palavrões ou ofensas ficam marcados em vermelho. <b>Remover</b> apaga a linha do ranking (o jogador continua podendo jogar).</p>
   <div class="sel" id="selRank"></div>
@@ -163,6 +167,11 @@ label.mini{cursor:pointer}
     <a href="https://console.firebase.google.com/project/atlasmacacu-d2fd3/firestore/rules" target="_blank" rel="noopener"><b>Regras do Firebase</b><small>publicar regras, lista da equipe</small></a>
     <a href="https://analytics.google.com/" target="_blank" rel="noopener"><b>Google Analytics</b><small>visitas, instalações do app (evento app_instalado)</small></a>
     <a href="../patrimonios/equipe.html"><b>Fotos recebidas</b><small>aprovar fotos dos patrimônios</small></a>
+    <a href="../participa/equipe.html"><b>Participa, Macacu!</b><small>acompanhar e moderar os registros</small></a>
+    <a href="../curriculos/"><b>Atlas e os currículos</b><small>BNCC, currículo do estado e do município</small></a>
+    <a href="../brincando/revisar-sons.html"><b>Revisar os sons do Brincando</b><small>ouvir e marcar certo, errado ou ruim</small></a>
+    <a href="../brincando/professor.html"><b>Guia do professor do Brincando</b><small>BNCC, Referencial do município e folhas</small></a>
+    <a href="../formacao/"><b>Formação O Atlas na sala de aula</b><small>cursistas, formadores e os jogos na sala de aula</small></a>
     <a href="../jogar/divulgar.html"><b>Divulgação dos jogos</b><small>QR codes, cartazes e textos prontos</small></a>
     <a href="#divulgacao"><b>Divulgação do projeto</b><small>posts, stories, jornal, WhatsApp, textos e Canva</small></a>
     <a href="../expedicao/editor.html"><b>Editor da Expedição</b><small>mapa, textos e modelos</small></a>
@@ -177,6 +186,11 @@ label.mini{cursor:pointer}
     <li>No GitHub, arquivo <code>data/apps.json</code>: <code>"divulgar": "sim"</code> mostra o jogo na página de jogos e no Google; <code>"nao"</code> esconde (o jogo continua funcionando para quem tem o link).</li>
     <li>No GitHub, arquivo <code>data/jogos.json</code>: um item por card da aba Jogos do site (título, endereço, descrição, etiquetas, cor e imagem). O menu do site fica em <code>data/menu.json</code>. Esses arquivos aparecem na hora; as abas <b>jogos</b> e <b>menu</b> da planilha continuam valendo e completam depois (corrigem campos, escondem com mostrar = nao ou acrescentam itens), sem apagar o que está nos arquivos.</li>
     <li>Material de divulgação do jogo: <a href="../jogar/divulgar.html">jogar/divulgar.html</a>.</li></ol></details>
+  <details class="guia"><summary>Planilha do site: como as mudanças aparecem</summary><ul>
+    <li>O site abre na hora com as cópias dos arquivos do GitHub (pasta <code>data/</code>) e, logo em seguida, troca pelo que estiver na planilha: <b>a planilha tem prioridade</b>.</li>
+    <li>A planilha é lida pelo script dela (Extensões › Apps Script), então as edições aparecem em segundos. Se o script falhar, o site usa o endereço público do Google (alguns minutos de atraso) e, sem internet, as cópias dos arquivos.</li>
+    <li>De tempos em tempos, as mudanças definitivas da planilha são copiadas para os arquivos do site.</li>
+    <li>Mudou o código do script? Publique em Implantar › Gerenciar implantações › editar › Nova versão, para manter o mesmo endereço.</li></ul></details>
   <details class="guia"><summary>Incluir alguém na equipe (acesso a este painel)</summary><ol>
     <li>Abra as <a href="https://console.firebase.google.com/project/atlasmacacu-d2fd3/firestore/rules" target="_blank" rel="noopener">regras do Firebase</a>.</li>
     <li>Procure <code>function equipe()</code> e acrescente o e-mail Google da pessoa na lista entre colchetes.</li>
@@ -234,7 +248,8 @@ const JOGOS = [
   {id: 'conquista', nome: 'Conquista de Macacu', col: 'ranking_conquista', geral: '', res: d => `${esc(d.equipe || '')} · ${d.venceu ? 'venceu' : 'jogou'} · ${d.modo}`},
   {id: 'corre', nome: 'Corre, Lontrilha!', col: 'ranking_corre', geral: '', res: d => `${fmt(d.pontos)} pts · ${fmt(d.distancia)} m`},
   {id: 'naometoque', nome: 'Não me Toque!', col: 'ranking_naometoque', geral: '', res: d => d.modo === 'dia' ? `desafio do dia · ${Math.round(d.tempo)} s · ${d.erros} erro(s)` : `nível ${d.fase} · ${fmt(d.pontos)} pts`},
-  {id: 'olhares', nome: 'Olhares de Macacu', col: 'ranking_olhares', geral: '', res: d => d.modo === 'dia' ? `desafio do dia · ${Math.round(d.tempo)} s · ${d.erros} espiada(s)` : `nível ${d.fase} · ${fmt(d.pontos)} pts`}
+  {id: 'olhares', nome: 'Olhares de Macacu', col: 'ranking_olhares', geral: '', res: d => d.modo === 'dia' ? `desafio do dia · ${Math.round(d.tempo)} s · ${d.erros} espiada(s)` : `nível ${d.fase} · ${fmt(d.pontos)} pts`},
+  {id: 'mutirao', nome: 'Mutirão Macacu', col: 'ranking_mutirao', geral: '', res: d => `${fmt(d.pontos)} pts`}
 ];
 
 // Nomes impróprios (comparação sem acento e sem maiúsculas). Para acrescentar uma palavra, coloque na lista.
@@ -399,6 +414,17 @@ document.addEventListener('click', async e => {
     catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; } }
 });
 
+/* ---------- aberturas dos jogos (contagem anônima de assets/js/jogadas.js) ---------- */
+async function aberturas() {
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/estatisticas/jogadas/jogos?pageSize=100&key=${FB.apiKey}`);
+    const d = r.ok ? await r.json() : {}, nomes = {};
+    try { (await (await fetch('../data/apps.json')).json()).forEach(a => nomes[a.id] = a.titulo || a.id); } catch (e) {}
+    const l = (d.documents || []).map(x => [x.name.split('/').pop(), +((x.fields || {}).n || {}).integerValue || 0]).sort((a, b) => b[1] - a[1]);
+    $('#aberturas').innerHTML = l.map(([id, n]) => `<tr><td>${esc(nomes[id] || id)}</td><td class="r">${fmt(n)}</td></tr>`).join('') || '<tr><td colspan="2">Nenhuma abertura contada ainda.</td></tr>';
+  } catch (e) { $('#aberturas').innerHTML = '<tr><td colspan="2">Não foi possível contar agora.</td></tr>'; }
+}
+
 /* ---------- moderação: ranking geral ---------- */
 let rankAtual = JOGOS.find(j => j.geral);
 function selRank() {
@@ -427,6 +453,7 @@ async function carrega() {
       conta(F.collection(db, 'certificados')),
       conta(F.query(F.collection(db, 'fotos_enviadas'), F.where('status', '==', 'pendente')))
     ]);
+    const pmPend = await conta(F.query(F.collection(db, 'pm_registros'), F.where('status', 'in', ['pendente', 'revisado'])));
     if (contas === null) throw new Error('permissão');
     const js = jogs.docs.map(d => d.data());
     const semana = Date.now() / 1000 - 7 * 86400;
@@ -455,6 +482,7 @@ async function carrega() {
       ['Certificados', certs ?? 0, 'curso Programando com o Atlas', 'var(--azul)']
     ].map(([t, n, s, c]) => `<div class="num" style="--c:${c}"><span>${t}</span><b>${fmt(n)}</b><small>${s}</small></div>`).join('');
 
+    aberturas();
     $('#jogos').innerHTML = linhas.map(({j, hoje, sete, tot, ult, ger}) => {
       const u = ult?.docs?.[0]?.data()?.data;
       const parado = j.col && sete === 0;
@@ -495,13 +523,14 @@ async function carrega() {
     // pendências
     const al = [];
     if (pend) al.push(['var(--lima)', pend, 'fotos esperando aprovação', 'enviadas pelo público na página Patrimônios', '<a class="mini" href="../patrimonios/equipe.html">Ver fotos</a>']);
+    if (pmPend) al.push(['var(--verde)', pmPend, 'registros do Participa, Macacu! para moderar', 'enviados por estudantes, professores e moradores', '<a class="mini" href="../participa/equipe.html">Moderar</a>']);
     if (profsPend) al.push(['var(--azul)', profsPend, 'pedidos de acesso de professor', 'aprovar ou recusar na seção Professores', '<a class="mini" href="#profs">Ver pedidos</a>']);
     if (recSus + rankSus) al.push(['#b4412b', recSus + rankSus, 'nomes suspeitos nos rankings', 'marcados em vermelho nas seções de moderação', '<a class="mini" href="#rank">Conferir</a>']);
     if (nomesRuins.length) al.push(['#b4412b', nomesRuins.length, 'jogadores com nome suspeito', nomesRuins.slice(0, 4).map(j => esc(j.apelido)).join(', ') + (nomesRuins.length > 4 ? '…' : '') + ' (só o dono da conta apaga o jogador; remova dos rankings)', '']);
     const parados = linhas.filter(l => l.j.col && divulgado(l.j.id) && l.sete === 0).map(l => l.j.nome);
     if (parados.length) al.push(['var(--ouro)', parados.length, 'jogos sem partidas em 7 dias', esc(parados.join(', ')) + ': vale divulgar de novo', '<a class="mini" href="../jogar/divulgar.html">Divulgação</a>']);
     $('#alertas').innerHTML = al.length ? al.map(([c, n, t, s, b]) => `<div class="alerta" style="--c:${c}"><div class="n">${fmt(n)}</div><div class="tx"><b>${t}</b><small>${s}</small></div>${b}</div>`).join('')
-      : '<div class="alerta"><div class="n">✓</div><div class="tx"><b>Tudo em dia</b><small>Nenhuma foto, pedido ou nome esperando a equipe.</small></div></div>';
+      : '<div class="alerta"><div class="n">✓</div><div class="tx"><b>Tudo em dia</b><small>Nenhuma foto, registro, pedido ou nome esperando a equipe.</small></div></div>';
   } catch (e) {
     console.error(e);
     $('#nums').innerHTML = ''; $('#alertas').innerHTML = '';
