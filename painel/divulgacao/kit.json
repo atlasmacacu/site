@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-29b",
+ "versao": "2026-12-29c",
  "secoes": [
   {
    "id": "instagram",
@@ -151,16 +151,21 @@
   },
   {
    "id": "participa",
-   "titulo": "Participa, Macacu!: carrossel (5 imagens, 1080 × 1350) e imagem quadrada para WhatsApp",
+   "titulo": "Campanha: Participa, Macacu!",
    "canva": null,
-   "sub": "Publique as 5 imagens juntas, nesta ordem; a última tem o QR code. A imagem quadrada serve para WhatsApp e grupos. O Participa pede a conta Google para registrar, e a equipe revisa os registros antes de aparecerem no mapa.",
+   "sub": "Carrossel de 5 imagens (1080 × 1350), 3 stories (1080 × 1920), 1 imagem quadrada para o WhatsApp, cartaz A4 e arte para o jornal. O Participa pede a conta Google para registrar, e a equipe revisa os registros antes de aparecerem no mapa.",
    "imagens": [
     "participa-1.jpg",
     "participa-2.jpg",
     "participa-3.jpg",
     "participa-4.jpg",
     "participa-5.jpg",
-    "participa-quadrado.jpg"
+    "participa-story-1.jpg",
+    "participa-story-2.jpg",
+    "participa-story-3.jpg",
+    "participa-quadrado.jpg",
+    "participa-cartaz-a4.jpg",
+    "participa-jornal.jpg"
    ],
    "textos": [
     {
@@ -174,6 +179,22 @@
     {
      "titulo": "WhatsApp (professores)",
      "texto": "Colegas professores: o *Participa, Macacu!* é um mapa colaborativo para trabalhos de campo com a turma.\n\n• você cria o trabalho de campo e a turma entra com um código\n• os estudantes registram com foto, lugar, tema e sentimento\n• você revisa e imprime relatórios, gráficos e mapas para expor na escola\n• a aba Saber mais mostra quem responde por cada tema, com os canais oficiais\n\nServe para Geografia, Ciências, História, Arte, Língua Portuguesa e projetos da escola.\n\nhttps://www.atlasmacacu.com.br/participa/"
+    },
+    {
+     "titulo": "Adesivos dos stories",
+     "texto": "Tela 1: enquete \"Você já registrou algum lugar do seu bairro?\" (Já registrei / Ainda não)\nTela 2: adesivo de pergunta \"Que lugar você registraria primeiro?\"\nTela 3: adesivo de link → https://www.atlasmacacu.com.br/participa/ (texto do adesivo: PARTICIPE)\nMencione @atlasmacacu."
+    },
+    {
+     "titulo": "Matéria para o jornal",
+     "texto": "Atlas Macacu lança mapa colaborativo para registrar os lugares do município\n\nO Atlas Macacu, atlas escolar de Cachoeiras de Macacu feito pela Prefeitura em parceria com a Universidade Federal Fluminense (UFF), lançou o Participa, Macacu!, um mapa colaborativo em que estudantes, professores e moradores registram o que observam nos lugares do município: tanto o que é bonito e merece ser valorizado quanto o que precisa melhorar.\n\nO registro é feito pelo celular ou pelo computador, em quatro passos: fotografar o lugar (sem pessoas), marcar onde fica no mapa, escolher o tema, como rios, árvores, lixo, ruas e calçadas, patrimônio ou lazer, e contar o que a pessoa sentiu ali. A equipe do Atlas revisa cada registro antes de ele aparecer no mapa.\n\nNas escolas, o professor pode criar um trabalho de campo: a turma entra com um código, registra o que observa nas saídas e, depois, o professor imprime relatórios, gráficos e mapas para expor na escola. A página também tem a seção Saber mais, que mostra quem responde por cada tema, com as leis e os canais oficiais, para que os estudantes entendam como o município funciona e saibam onde procurar.\n\nO Participa, Macacu! é gratuito e está em atlasmacacu.com.br/participa. Para registrar, é preciso entrar com uma conta Google. Contato: atlasmacacu@gmail.com e Instagram @atlasmacacu."
+    },
+    {
+     "titulo": "Legenda da arte do jornal",
+     "texto": "Legenda: O Participa, Macacu! reúne, num mapa do município, os registros de estudantes, professores e moradores sobre os lugares de Cachoeiras de Macacu. Arte: Atlas Macacu. Foto no exemplo: Cachoeira da Quizanga, cedida ao Atlas Macacu (@guiademacacu e Jâmerson Carvalho)."
+    },
+    {
+     "titulo": "Para grupos de pesquisa e e-mail",
+     "texto": "Assunto: Participa, Macacu!: cartografia participativa nas escolas de Cachoeiras de Macacu\n\nPrezadas e prezados,\n\nO projeto Atlas Macacu (Prefeitura de Cachoeiras de Macacu e Universidade Federal Fluminense) lançou o Participa, Macacu!, uma ferramenta gratuita de cartografia participativa. Estudantes, professores e moradores registram, com foto, localização, tema e sentimento, o que observam nos lugares do município. Nas escolas, o registro acontece em trabalhos de campo organizados pelo professor, que acompanha a turma por um código e gera relatórios, gráficos e mapas. A seção Saber mais relaciona cada tema às responsabilidades dos órgãos públicos e aos canais oficiais. Os registros passam pela revisão da equipe antes de aparecerem no mapa.\n\nA proposta dialoga com a educação territorializada e com a gestão democrática do município, e está aberta a parcerias com grupos de pesquisa e escolas.\n\nAcesso: https://www.atlasmacacu.com.br/participa/\nContato: atlasmacacu@gmail.com\n\nAtenciosamente,\nEquipe do Atlas Macacu"
     }
    ]
   },
