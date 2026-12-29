@@ -115,7 +115,7 @@ label.mini{cursor:pointer}
 <p class="erro" id="erro"></p>
 
 <div id="conteudo" hidden>
-  <nav class="abas-pn" id="abas"><button type="button" data-aba="geral" class="on">Visão geral</button><button type="button" data-aba="mensagens">Mensagens <span id="msgN"></span></button><button type="button" data-aba="divulgacao">Divulgação do projeto</button></nav>
+  <nav class="abas-pn" id="abas"><button type="button" data-aba="geral" class="on">Visão geral</button><button type="button" data-aba="jogadores">Jogadores e partidas</button><button type="button" data-aba="mensagens">Mensagens <span id="msgN"></span></button><button type="button" data-aba="divulgacao">Divulgação do projeto</button></nav>
   <div id="aba-geral">
   <h2>Precisa da sua atenção</h2>
   <div class="alertas" id="alertas"><p class="nota">Verificando…</p></div>
@@ -132,7 +132,7 @@ label.mini{cursor:pointer}
   <div class="graf" id="graf"></div><div class="graf-dias" id="grafDias"></div>
 
   <h2>Jogos <small>partidas salvas nos rankings</small></h2>
-  <p class="sub">“Parado” = nenhuma partida nos últimos 7 dias. A Trilha das Esferas só guarda o recorde de cada jogador (sem lista de partidas).</p>
+  <p class="sub">“Parado” = nenhuma partida nos últimos 7 dias. A Trilha das Esferas passou a guardar cada partida em 29/12/2026 (antes, só o recorde). Os jogos do Brincando não guardam partidas. A lista completa de partidas e de quem joga está na aba <a href="#jogadores">Jogadores e partidas</a>.</p>
   <div class="rola"><table><thead><tr><th>Jogo</th><th>Situação</th><th class="r">Hoje</th><th class="r">7 dias</th><th class="r">Total</th><th>Última partida</th><th class="r">No ranking geral</th><th></th></tr></thead><tbody id="jogos"></tbody></table></div>
 
   <h2>Jogos mais abertos <small>contagem anônima, uma por visita</small></h2>
@@ -216,6 +216,20 @@ label.mini{cursor:pointer}
     <li>App do Atlas: <b>atlasmacacu.com.br/app</b>. Todos os jogos: <b>atlasmacacu.com.br/jogar</b>.</li></ul></details>
   <details class="guia"><summary>Regras do Firebase</summary><p class="nota">As regras ficam no GitHub em <code>firebase/firestore.rules</code>. Sempre que esse arquivo mudar, copie o conteúdo inteiro para o console do Firebase e clique em Publicar. A versão de dez/2026 permite à equipe remover partidas com nomes impróprios (seção “Últimas partidas”).</p></details>
   </div>
+  <div id="aba-jogadores" hidden>
+    <h2>Jogadores e partidas</h2>
+    <p class="sub">Todas as partidas salvas pelos jogos e todas as pessoas que jogaram no período, com ou sem conta. Quem joga sem entrar em "Quem está jogando?" aparece pelo nome digitado no jogo. Jogadores cadastrados que não jogaram no período aparecem no fim da lista, sem partidas.</p>
+    <div class="filtros-msg"><label>Período <select id="pjPer"><option value="1">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Desde o início</option></select></label>
+      <label>Jogo <select id="pjJogo"><option value="">Todos</option></select></label>
+      <label>Nome ou grupo <input id="pjBusca" placeholder="Buscar…" style="min-height:38px;border:1px solid var(--linha);border-radius:8px;padding:0 8px"></label>
+      <button class="bt-sec" type="button" id="pjAtual">Atualizar</button><button class="bt-sec" type="button" id="pjCsv">Baixar planilha (CSV)</button></div>
+    <div class="nums" id="pjNums"></div>
+    <h3>Quem jogou <small id="pjQn"></small></h3>
+    <div class="rola"><table><thead><tr><th>Jogador</th><th>Grupo</th><th>Conta</th><th class="r">Partidas</th><th>Jogos</th><th>Última partida</th></tr></thead><tbody id="pjQuem"></tbody></table></div>
+    <h3>Partidas <small id="pjPn"></small></h3>
+    <div class="rola"><table><thead><tr><th>Quando</th><th>Jogo</th><th>Nome</th><th>Grupo</th><th>Resultado</th><th></th></tr></thead><tbody id="pjPart"></tbody></table></div>
+    <p style="text-align:center"><button class="bt-sec" type="button" id="pjMais" hidden>Mostrar mais partidas</button></p>
+  </div>
   <div id="aba-mensagens" hidden>
     <h2>Fale com o Atlas</h2>
     <p class="sub">Problemas, ideias, elogios e dúvidas enviados pelo botão de conversa dos jogos e das páginas do Atlas. A resposta escrita aqui aparece para a pessoa em <b>Minhas mensagens</b>, dentro do mesmo botão. Quando ela autorizou, dá para responder também pelo e-mail.</p>
@@ -269,7 +283,7 @@ const JOGOS = [
   {id: 'travessia', nome: 'Travessia de Macacu', col: 'ranking_travessia', geral: 'recordes_travessia', res: d => `${fmt(d.pontos)} pts · ${d.fases} fases`},
   {id: 'expedicao', nome: 'Expedição Macacu', col: 'ranking_expedicao', geral: 'recordes_expedicao', res: d => `${fmt(d.pontos)} pts · cap. ${d.capitulo}`},
   {id: 'quemestapoluindo', nome: 'Quem está poluindo?', col: 'ranking_qep', geral: '', res: d => `${d.papel === 'sabotador' ? 'Sabotador' : 'Guardião'} · ${d.venceu ? 'venceu' : 'perdeu'} · ${fmt(d.pontos)} pts`},
-  {id: 'trilhadasesferas', nome: 'Trilha das Esferas', col: '', geral: 'recordes_trilha', res: () => ''},
+  {id: 'trilhadasesferas', nome: 'Trilha das Esferas', col: 'ranking_trilha', geral: 'recordes_trilha', res: d => `${d.desafio ? 'desafio do dia' : 'fase ' + d.fase} · ${d.venceu ? d.estrelas + ' estrela(s)' : 'não completou'} · ${fmt(d.pontos)} pts`},
   {id: 'conquista', nome: 'Conquista de Macacu', col: 'ranking_conquista', geral: '', res: d => `${esc(d.equipe || '')} · ${d.venceu ? 'venceu' : 'jogou'} · ${d.modo}`},
   {id: 'corre', nome: 'Corre, Lontrilha!', col: 'ranking_corre', geral: '', res: d => `${fmt(d.pontos)} pts · ${fmt(d.distancia)} m`},
   {id: 'naometoque', nome: 'Não me Toque!', col: 'ranking_naometoque', geral: '', res: d => d.modo === 'dia' ? `desafio do dia · ${Math.round(d.tempo)} s · ${d.erros} erro(s)` : `nível ${d.fase} · ${fmt(d.pontos)} pts`},
@@ -610,14 +624,92 @@ document.addEventListener('click', async e => {
 let dvCarregado = false;
 function abrirAba(nome) {
   document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
-  $('#aba-geral').hidden = nome !== 'geral'; $('#aba-divulgacao').hidden = nome !== 'divulgacao'; $('#aba-mensagens').hidden = nome !== 'mensagens';
+  $('#aba-geral').hidden = nome !== 'geral'; $('#aba-divulgacao').hidden = nome !== 'divulgacao'; $('#aba-mensagens').hidden = nome !== 'mensagens'; $('#aba-jogadores').hidden = nome !== 'jogadores';
+  if (nome === 'jogadores' && auth.currentUser && !PJ.carregado) jogadoresPartidas();
   if (nome === 'divulgacao' && auth.currentUser && !dvCarregado) divulgacao();
   if (nome === 'mensagens' && auth.currentUser) mensagens();
 }
-const abaDoHash = () => location.hash === '#divulgacao' ? 'divulgacao' : location.hash === '#mensagens' ? 'mensagens' : 'geral';
+const abaDoHash = () => ({'#divulgacao': 'divulgacao', '#mensagens': 'mensagens', '#jogadores': 'jogadores'})[location.hash] || 'geral';
 document.querySelectorAll('#abas button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.aba === 'geral' ? location.pathname : '#' + b.dataset.aba); abrirAba(b.dataset.aba); });
 addEventListener('hashchange', () => abrirAba(abaDoHash()));
 A.onAuthStateChanged(auth, u => { if (u) { abrirAba(abaDoHash()); contaMensagens(); } else dvCarregado = false; });
+
+/* ---------- Jogadores e partidas: tudo o que os jogos salvam, sem limite de linhas ---------- */
+const PJ = {carregado: false, part: [], perfis: [], mostra: 60};
+const dataDe = x => x.data?.seconds || 0;
+async function jogadoresPartidas() {
+  PJ.carregado = true;
+  $('#pjPart').innerHTML = '<tr><td colspan="6">Carregando todas as partidas…</td></tr>'; $('#pjQuem').innerHTML = '';
+  const dias = +$('#pjPer').value, ini = dias ? (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (dias - 1)); return d; })() : null;
+  if (!$('#pjJogo').options.length || $('#pjJogo').options.length < 2) $('#pjJogo').innerHTML = '<option value="">Todos</option>' + JOGOS.filter(j => j.col).map(j => `<option value="${j.id}">${esc(j.nome)}</option>`).join('');
+  try {
+    // lê cada coleção de partidas em páginas de 1000, até acabar
+    const lerTudo = async j => {
+      const out = []; let ult = null;
+      for (let i = 0; i < 50; i++) {
+        const filtros = [F.collection(db, j.col)]; const cs = [];
+        if (ini) cs.push(F.where('data', '>=', ts(ini)));
+        cs.push(F.orderBy('data', 'desc')); if (ult) cs.push(F.startAfter(ult)); cs.push(F.limit(1000));
+        const s = await F.getDocs(F.query(...filtros, ...cs));
+        s.docs.forEach(d => out.push({j, id: d.id, x: d.data()}));
+        if (s.size < 1000) break; ult = s.docs[s.docs.length - 1];
+      }
+      return out;
+    };
+    const [listas, perfisSnap] = await Promise.all([Promise.all(JOGOS.filter(j => j.col).map(j => lerTudo(j).catch(e => { console.warn(j.col, e); return []; }))), F.getDocs(F.collectionGroup(db, 'jogadores')).catch(() => null)]);
+    PJ.part = listas.flat().sort((a, b) => dataDe(b.x) - dataDe(a.x));
+    PJ.perfis = perfisSnap ? perfisSnap.docs.map(d => ({uid: d.ref.parent.parent.id, id: d.id, ...d.data()})) : [];
+    PJ.ini = ini; PJ.mostra = 60;
+    desenhaPJ();
+  } catch (e) { $('#pjPart').innerHTML = `<tr><td colspan="6">Não foi possível carregar: ${esc(e.message)}</td></tr>`; }
+}
+function filtradas() {
+  const jg = $('#pjJogo').value, b = norm($('#pjBusca').value);
+  return PJ.part.filter(p => (!jg || p.j.id === jg) && (!b || norm([p.x.nome, p.x.turma].join(' ')).includes(b)));
+}
+function desenhaPJ() {
+  const l = filtradas(), jg = $('#pjJogo').value, b = norm($('#pjBusca').value);
+  // agrupa por pessoa: com conta (uid + jogador) ou, sem conta, pelo nome digitado
+  const perfil = (uid, jid) => PJ.perfis.find(p => p.uid === uid && p.id === jid);
+  const g = new Map();
+  for (const p of l) {
+    const k = p.x.uid && p.x.jogador ? p.x.uid + '_' + p.x.jogador : 'nome:' + norm(p.x.nome);
+    const pf = p.x.uid && p.x.jogador ? perfil(p.x.uid, p.x.jogador) : null;
+    const v = g.get(k) || {nome: pf?.apelido || p.x.nome, grupo: pf ? [pf.escola, pf.turma].filter(Boolean).join(' · ') : p.x.turma || '', conta: !!(p.x.uid && p.x.jogador), n: 0, jogos: {}, ult: 0};
+    v.n++; v.jogos[p.j.nome] = (v.jogos[p.j.nome] || 0) + 1; v.ult = Math.max(v.ult, dataDe(p.x)); g.set(k, v);
+  }
+  // jogadores cadastrados que não jogaram no período (só quando não há filtro de jogo)
+  if (!jg) for (const pf of PJ.perfis) { const k = pf.uid + '_' + pf.id; if (!g.has(k) && (!b || norm([pf.apelido, pf.escola, pf.turma].join(' ')).includes(b))) g.set(k, {nome: pf.apelido, grupo: [pf.escola, pf.turma].filter(Boolean).join(' · '), conta: true, n: 0, jogos: {}, ult: 0, criado: pf.criado}); }
+  const quem = [...g.values()].sort((a, b) => b.n - a.n || b.ult - a.ult);
+  const ativos = quem.filter(q => q.n > 0);
+  $('#pjNums').innerHTML = [
+    ['Partidas', l.length, PJ.ini ? 'no período' : 'desde o início', 'var(--laranja)'],
+    ['Pessoas que jogaram', ativos.length, `${fmt(ativos.filter(q => q.conta).length)} com conta · ${fmt(ativos.filter(q => !q.conta).length)} sem conta`, 'var(--verde)'],
+    ['Jogadores cadastrados', PJ.perfis.length, 'em "Quem está jogando?"', 'var(--azul)']
+  ].map(([t, n, s, c]) => `<div class="num" style="--c:${c}"><span>${t}</span><b>${fmt(n)}</b><small>${s}</small></div>`).join('');
+  $('#pjQn').textContent = `${fmt(ativos.length)} jogaram${quem.length > ativos.length ? ` · ${fmt(quem.length - ativos.length)} cadastrados sem partidas no período` : ''}`;
+  $('#pjQuem').innerHTML = quem.map(q => `<tr class="${suspeito(q.nome, q.grupo) ? 'suspeito' : ''}"><td class="nm">${esc(q.nome)}</td><td>${esc(q.grupo) || '–'}</td><td>${q.conta ? 'com conta' : 'sem conta'}</td><td class="r">${fmt(q.n)}</td><td>${Object.entries(q.jogos).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${esc(n)} (${c})`).join(', ') || '–'}</td><td>${q.ult ? quando({seconds: q.ult}) : '–'}</td></tr>`).join('') || '<tr><td colspan="6">Ninguém jogou no período.</td></tr>';
+  $('#pjPn').textContent = `${fmt(l.length)} no período`;
+  $('#pjPart').innerHTML = l.slice(0, PJ.mostra).map(({j, id, x}) => `<tr class="${suspeito(x.nome, x.turma) ? 'suspeito' : ''}" data-col="${j.col}" data-id="${esc(id)}"><td>${x.data?.seconds ? new Date(x.data.seconds * 1000).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '–'}</td><td>${esc(j.nome)}</td><td class="nm">${esc(x.nome)}</td><td>${esc(x.turma) || '–'}</td><td>${j.res(x)}</td><td><button class="mini" type="button" data-tira-part>Remover</button></td></tr>`).join('') || '<tr><td colspan="6">Nenhuma partida no período.</td></tr>';
+  $('#pjMais').hidden = l.length <= PJ.mostra;
+}
+$('#pjPer').onchange = jogadoresPartidas; $('#pjAtual').onclick = jogadoresPartidas;
+$('#pjJogo').onchange = () => { PJ.mostra = 60; desenhaPJ(); };
+let pjT = 0; $('#pjBusca').oninput = () => { clearTimeout(pjT); pjT = setTimeout(() => { PJ.mostra = 60; desenhaPJ(); }, 250); };
+$('#pjMais').onclick = () => { PJ.mostra += 200; desenhaPJ(); };
+$('#pjPart').addEventListener('click', async e => {
+  const b = e.target.closest('[data-tira-part]'); if (!b) return;
+  const tr = b.closest('tr'); if (!confirm('Remover esta partida? Use para nomes impróprios ou testes.')) return;
+  try { await F.deleteDoc(F.doc(db, tr.dataset.col, tr.dataset.id)); PJ.part = PJ.part.filter(p => !(p.id === tr.dataset.id && p.j.col === tr.dataset.col)); desenhaPJ(); }
+  catch (err) { $('#erro').textContent = 'Não foi possível remover: ' + err.message; }
+});
+$('#pjCsv').onclick = () => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const l = filtradas();
+  const linhas = [['Data e hora', 'Jogo', 'Nome', 'Grupo', 'Com conta', 'Resultado'].map(q).join(';'),
+    ...l.map(({j, x}) => [x.data?.seconds ? new Date(x.data.seconds * 1000).toLocaleString('pt-BR') : '', j.nome, x.nome, x.turma, x.uid ? 'sim' : 'não', j.res(x).replace(/<[^>]+>/g, '')].map(q).join(';'))];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.join('\n')], {type: 'text/csv'})); a.download = 'atlas-partidas.csv'; a.click();
+};
 
 /* ---------- Fale com o Atlas: mensagens de quem joga ---------- */
 const MTIPO = {erro: ['Problema', '#b4412b'], ideia: ['Ideia', '#2f7fd0'], elogio: ['Elogio', '#3f8a3a'], duvida: ['Dúvida', '#9a6a1f']};

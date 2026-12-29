@@ -33,15 +33,12 @@ let A, F, auth, db, usuario = null, jogadores = [], atual = null;
 
 /* ---------- ligar? ---------- */
 async function ativa() {
-  const q = new URLSearchParams(location.search).get('conta');
-  if (q === '1') { try { sessionStorage.setItem('atlas_conta_teste', '1'); } catch (e) {} return true; }
-  if (q === '0') { try { sessionStorage.removeItem('atlas_conta_teste'); } catch (e) {} return false; }
-  try { if (sessionStorage.getItem('atlas_conta_teste') === '1') return true; } catch (e) {}
+  // O login é obrigatório em todos os jogos. Só data/config.json › "conta": {"ativa": false} desliga para todos.
   try {
-    const c = await (await fetch(RAIZ + 'data/config.json', {cache: 'no-store'})).json(), sim = !!(c.conta && c.conta.ativa);
+    const c = await (await fetch(RAIZ + 'data/config.json', {cache: 'no-store'})).json(), sim = !(c.conta && c.conta.ativa === false);
     try { localStorage.setItem('atlas_conta_ativa', sim ? '1' : '0'); } catch (e) {}
     return sim;
-  } catch (e) { try { return localStorage.getItem('atlas_conta_ativa') === '1'; } catch (e2) { return false; } }
+  } catch (e) { try { return localStorage.getItem('atlas_conta_ativa') !== '0'; } catch (e2) { return true; } }
 }
 
 /* ---------- Firebase (mesmo app dos rankings) ---------- */
@@ -334,12 +331,17 @@ export function registro() { return atual && usuario ? {uid: usuario.uid, jogado
 export function jogador() { return atual && usuario ? {uid: usuario.uid, id: atual.id, apelido: atual.apelido, avatar: atual.avatar || 'lontrilha', escola: atual.escola || '', turma: atual.turma || ''} : null; }
 
 /* ---------- início ---------- */
-import('./fale.js?v=1').catch(() => {});   // botão Fale com o Atlas (problemas, ideias e dúvidas)
+import('./fale.js?v=2').catch(() => {});   // botão Fale com o Atlas (problemas, ideias e dúvidas)
 (async () => {
   if (!(await ativa())) return;
   window.AtlasConta = {registro, jogador, ativa: true, avatar: imgAvatar};
-  try { await firebase(); } catch (e) { console.warn('Conta indisponível', e); return; }
-  import('./progresso.js?v=1').catch(() => {});   // reenvia resultados de ranking que ficaram na fila sem internet
+  try { await firebase(); } catch (e) {
+    console.warn('Conta indisponível', e);
+    tela('Sem conexão', `<p>Não foi possível conectar à conta do Atlas agora. Para jogar, é preciso entrar com a conta Google.</p><p class="ac-nota">Confira a internet e tente de novo.</p><div class="ac-linha"><button class="ac-bt" type="button" id="acDenovo">Tentar de novo</button></div><p><a class="ac-bt link" href="${RAIZ}">Voltar ao site do Atlas</a></p>`);
+    q('#acDenovo').onclick = () => location.reload();
+    return;
+  }
+  import('./progresso.js?v=2').catch(() => {});   // reenvia resultados de ranking que ficaram na fila sem internet
   // limpa um login por redirecionamento que tenha ficado pela metade (versão anterior)
   A.getRedirectResult(auth).catch(() => {});
   A.onAuthStateChanged(auth, async u => {
@@ -357,7 +359,7 @@ import('./fale.js?v=1').catch(() => {});   // botão Fale com o Atlas (problemas
         console.error(e);
         const off = navigator.onLine === false || /unavailable|offline|network/i.test(String(e.code || e.message || ''));
         tela('Conta', off
-          ? `<p>Sem internet agora. Na primeira vez em cada aparelho, a lista de jogadores precisa ser carregada com internet; depois disso dá para jogar sem conexão.</p><p class="ac-nota">Conectado como ${esc(u.email)}. Você pode fechar esta janela e jogar sem conta: o progresso fica só neste aparelho.</p><div class="ac-linha"><button class="ac-bt" type="button" id="acDenovo">Tentar de novo</button><button class="ac-bt sec" type="button" id="acFechar">Jogar sem conta</button></div>`
+          ? `<p>Sem internet agora. Na primeira vez em cada aparelho, a lista de jogadores precisa ser carregada com internet; depois disso dá para jogar sem conexão.</p><p class="ac-nota">Conectado como ${esc(u.email)}.</p><div class="ac-linha"><button class="ac-bt" type="button" id="acDenovo">Tentar de novo</button></div>`
           : `<p>Não foi possível carregar os jogadores desta conta (${esc(e.code || e.message || '')}).</p><p class="ac-nota">Conectado como ${esc(u.email)}.</p><div class="ac-linha"><button class="ac-bt" type="button" id="acDenovo">Tentar de novo</button><button class="ac-bt sec" type="button" id="acSair2">Sair e entrar com outra conta</button></div>`);
         q('#acDenovo').onclick = () => location.reload();
         if (q('#acSair2')) q('#acSair2').onclick = () => A.signOut(auth);
@@ -369,6 +371,8 @@ import('./fale.js?v=1').catch(() => {});   // botão Fale com o Atlas (problemas
     if (semRede) addEventListener('online', () => carregaJogadores().catch(() => {}), {once: true});
     let s = null; try { s = JSON.parse(sessionStorage.getItem(SESSAO) || 'null'); } catch (e) {}
     const j = s && s.uid === u.uid && jogadores.find(x => x.id === s.id);
-    if (j) define(j); else telaQuem();
+    // conta com um só jogador e sem senha: entra direto nele (não pergunta de novo a cada visita)
+    const unico = jogadores.length === 1 && !jogadores[0].pin ? jogadores[0] : null;
+    if (j) define(j); else if (unico) define(unico); else telaQuem();
   });
 })();

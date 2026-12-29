@@ -43,7 +43,7 @@ function aplicar(c) {
 let P = null;
 export async function ligarNuvem() {
   if (P || window.MM_PREVIA) return;
-  let ligar; try { ({ ligar } = await import("../../assets/js/progresso.js?v=1")); } catch (e) { console.warn("progresso", e); return; }
+  let ligar; try { ({ ligar } = await import("../../assets/js/progresso.js?v=2")); } catch (e) { console.warn("progresso", e); return; }
   P = ligar({ jogo: "mutirao", ler: carreira, juntar: (local, nuvem) => { const o = { _t: Date.now() }; for (const k of CAMPOS) o[k] = junta(local[k], nuvem[k]); return o; }, aplicar });
 }
 export function salvarNuvem() { if (P && (G.cod || "SOLO") === "SOLO") P.salvar(); enviarRankingTalvez(); }

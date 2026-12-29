@@ -192,7 +192,7 @@
 <script type="module" src="js/jogo.js?v=7"></script>
 <script type="module">
   const _q = new URLSearchParams(location.search);
-  if (!window.MM_PREVIA && !["teste", "previa"].some(k => _q.has(k))) import("../assets/js/conta.js?v=6").catch(e => console.warn("conta", e));
+  if (!(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (window.MM_PREVIA || ["teste", "previa"].some(k => _q.has(k))))) import("../assets/js/conta.js?v=7").catch(e => console.warn("conta", e));
 </script>
 </body>
 </html>

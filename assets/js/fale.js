@@ -40,8 +40,12 @@ const CSS = `
 .af-bt:hover,.af-bt:focus-visible{opacity:1;transform:scale(1.06)}
 .af-bt svg{width:100%;height:100%}
 .af-bt .af-ponto{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#de824c;border:2px solid #fff}
-.af-aba{left:0;top:28%;width:30px;height:58px;border-radius:0 14px 14px 0;padding:8px 5px 8px 4px;opacity:.78}
-.af-aba:hover,.af-aba:focus-visible{transform:none;width:36px}
+.af-aba{left:0;top:26%;width:34px;height:auto;border-radius:0 14px 14px 0;padding:10px 6px 12px 5px;opacity:1;background:#de824c;display:flex;flex-direction:column;align-items:center;gap:6px;font:800 13px/1 "Nunito Sans",system-ui,sans-serif;letter-spacing:.02em}
+.af-aba svg{width:20px;height:20px;flex:none}
+.af-aba .af-txt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.af-aba .af-ponto{background:#c0392b;top:-4px;right:-4px}
+.af-aba:hover,.af-aba:focus-visible{transform:none;width:40px}
+@media (max-height:480px){.af-aba .af-txt{display:none}}
 .af-ie{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
 .af-id{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
 .af-se{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
@@ -98,7 +102,7 @@ if (pos !== "nao") {
   bt = document.createElement("button");
   bt.type = "button"; bt.className = "af-bt af-" + (["aba", "ie", "id", "se", "sd"].includes(pos) ? pos : "aba");
   bt.setAttribute("aria-label", "Fale com o Atlas: problemas, ideias e dúvidas"); bt.title = "Fale com o Atlas";
-  bt.innerHTML = ICO; bt.onclick = e => { e.stopPropagation(); abre(); };
+  bt.innerHTML = ICO + (bt.classList.contains("af-aba") ? '<span class="af-txt">Fale com o Atlas</span>' : ""); bt.onclick = e => { e.stopPropagation(); abre(); };
   // o toque no botão não pode chegar ao jogo (vários jogos começam ou pulam com qualquer toque)
   ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"].forEach(t => bt.addEventListener(t, e => e.stopPropagation()));
   const poe = () => document.body.append(bt);
