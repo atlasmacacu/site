@@ -21,7 +21,7 @@ import { iniciarAmbiente, passoAmbiente } from "./ambiente.js";
 import "./arquivos.js";   // lista para o modo sem internet (o service worker baixa tudo)
 import { ligarNuvem, salvarNuvem, enviarRankingTalvez } from "./nuvem.js";
 import { ligarTurma, passoTurma } from "./turma.js";
-import { dirigindo, passoOnibus, sairDirigir, cameraOnibus, posOnibus, definirSolido, pontoRodoviaDe } from "./onibus.js";
+import { dirigindo, passoOnibus, sairDirigir, cameraOnibus, posOnibus, definirSolido, pontoRodoviaDe, verdinhoNoPonto } from "./onibus.js";
 ligarNuvem();
 addEventListener("mm-salvou", () => salvarNuvem());
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarRankingTalvez(true); });
@@ -331,6 +331,7 @@ export function quebrarJa(h) {
   const b = BLOCOS[nome];
   const mon = monumentoEm(h.x, h.z); if (mon && h.y >= (mon.base ?? 0) && !W.b.has(k)) { prog = 0; return aviso(`<b>${esc(mon.nome)}</b> é patrimônio do município: não dá para quebrar.`, "alerta", 3); }
   G.cont.quebrou = (G.cont.quebrou || 0) + 1;
+  { const fe = itemSel(); if (fe && ITENS[fe] && ITENS[fe].t === "ferr") G.flags["usou_" + fe] = 1; }   // missão Caixa de ferramentas
   if (nome === "tronco_caido" && !G.flags.avisoCaido) { G.flags.avisoCaido = 1; aviso("<b>Tronco caído</b>: madeira boa sem derrubar árvore viva! Procure também os <b>talhões de eucalipto</b> plantados nos pastos.", "bom", 5); }
   if (nome === "tronco_euc" && !G.flags.avisoEuc) { G.flags.avisoEuc = 1; aviso("Eucalipto plantado: é <b>madeira de reflorestamento</b>, pode cortar. Depois, replante para ter madeira de novo.", "bom", 5); }
   if (b.nat && !b.folha && !G.avisoNativa) { G.avisoNativa = true; aviso("Esta é uma árvore da <b>Mata Atlântica</b>. Cortar mata nativa piora a água e o solo da bacia. Prefira eucalipto plantado. (Quebre de novo se quiser mesmo cortar.)", "alerta", 6); prog = 0; return; }
@@ -392,6 +393,7 @@ function usar(soInteragir = false) {
   if (G.pausa || UI.aberto() || performance.now() - ultUso < 180) return; ultUso = performance.now();
   const id = itemSel(), it = id ? ITENS[id] : null, h = mira();
   MAO.golpe = 1; G.eu.agir = 1;
+  if (id && it && it.t === "ferr" && (h || id === "camera")) G.flags["usou_" + id] = 1;   // missão Caixa de ferramentas
   // com balde ou garrafinha mirando a água, a ferramenta manda (as placas e o lixo da margem não atrapalham)
   const naAgua = (id === "balde" || id === "garrafinha") && raioAgua();
   if (!naAgua && INT.executar(INT.escolher(), d => UI.abrirCartaExt(d))) return;
@@ -583,6 +585,7 @@ function quadro(t) {
     if (dirigindo()) { let fx = 0, fz = 0; if (!UI.aberto()) { if (tecla.KeyW || tecla.ArrowUp) fz += 1; if (tecla.KeyS || tecla.ArrowDown) fz -= 1; if (tecla.KeyA || tecla.ArrowLeft) fx -= 1; if (tecla.KeyD || tecla.ArrowRight) fx += 1; fx += joy.x; fz -= joy.y; }
       passoOnibus(dt, { fx: Math.max(-1, Math.min(1, fx)), fz: Math.max(-1, Math.min(1, fz)), freio: !!tecla.Space }, solidoOnibus); }
     else mover(dt);
+    try { verdinhoNoPonto(dt); } catch (er) { }
     alvo = UI.aberto() ? null : mira();
     if (alvo) { contorno.visible = true; contorno.position.set(alvo.x + 0.5, alvo.y + 0.5, alvo.z + 0.5); } else contorno.visible = false;
     if (quebrando && alvo && !UI.aberto()) {

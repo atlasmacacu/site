@@ -237,7 +237,7 @@ function queimadas(dt) {
   if (seco && hora !== ultHoraFogo) { ultHoraFogo = hora;
     if (hash(hora, 777) < 0.12) { const jogs = [[G.eu.x, G.eu.z], ...[...G.outros.values()].filter(o => o.p).map(o => [o.p.x, o.p.z])], [px, pz] = jogs[Math.floor(Math.random() * jogs.length)];
       for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, r = 25 + Math.random() * 30, x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r;
-        if (uso(x, z) === 2 && aguaMapa(x, z) < 0.05) { const k = chaveFogo(x, z); if (!W.f.has(k)) { mundoSet(`f/${k}`, 1); fogoT.set(k, performance.now()); aviso("Fumaça! Um foco de queimada começou perto daqui. Leve água no balde para apagar.", "alerta", 5); } break; } } } }
+        if (uso(x, z) === 2 && aguaMapa(x, z) < 0.05) { const k = chaveFogo(x, z); if (!W.f.has(k)) { mundoSet(`f/${k}`, 1); fogoT.set(k, performance.now()); aviso("Fumaça! Um foco de queimada começou perto daqui: veja a chama no mapa (tecla M). Encha o balde no rio e apague.", "alerta", 6); } break; } } } }
   // chuva apaga todos os focos
   if (T.chuva > 0.4) { let n = 0; for (const [k, v] of W.f) if (v === 1) { mundoSet(`f/${k}`, 2); fogoT.delete(k); n++; } if (n) aviso("A chuva apagou a queimada.", "bom", 4); return; }
   // no máximo 10 focos queimando ao mesmo tempo: mais do que isso, o fogo para de se espalhar

@@ -64,7 +64,7 @@ export function iniciarUI(handlers) {
   $("#b-online").onclick = () => { if (!G.nome) return abrirPerso(false, "online"); abrirOnline(); };
   $("#b-perso").onclick = () => abrirPerso();
   $("#b-como").onclick = () => mostrar("como");
-  $("#b-album").onclick = () => { mostrar("album-tela"); abrirAlbum($("#album-corpo")); };
+  $("#b-album").onclick = () => { G.flags.abriuAlbum = 1; mostrar("album-tela"); abrirAlbum($("#album-corpo")); };
   if ($("#b-ranking")) $("#b-ranking").onclick = verRanking;
   addEventListener("mm-toast", e => toast(e.detail, 3));
   document.querySelectorAll("[data-volta]").forEach(b => b.onclick = () => mostrar(b.dataset.volta));
@@ -194,11 +194,11 @@ function desenharAba() {
   if (abaAtual === "missoes") return abaMissoes(C);
   if (abaAtual === "caderno") return abaCaderno(C);
   if (abaAtual === "bacia") return abaBacia(C);
-  if (abaAtual === "mapa") return abaMapa(C);
+  if (abaAtual === "mapa") { G.flags.abriuMapa = 1; return abaMapa(C); }
   if (abaAtual === "bau") return abaBau(C);
   if (abaAtual === "feira") return abaFeira(C);
   if (abaAtual === "menu") return abaMenu(C);
-  if (abaAtual === "album") return abrirAlbum(C);
+  if (abaAtual === "album") { G.flags.abriuAlbum = 1; return abrirAlbum(C); }
 }
 function grade(ids, qt, aoClicar, sel) {
   const g = document.createElement("div"); g.className = "grade-itens";
@@ -423,13 +423,15 @@ function marcasMapa(esc2, comNomes = true) {
   if (G.casa) L.push({ x: G.casa[0], z: G.casa[2], forma: "casa", cor: "#fbf6ea", tam: 7, txt: comNomes && esc2 > 0.2 ? "casa" : "" });
   if (G.alvoMissao) L.push({ x: G.alvoMissao[0], z: G.alvoMissao[1], forma: "estrela", cor: "#ffd23b", tam: 9, borda: true });
   if (G.alvoMapa) L.push({ x: G.alvoMapa[0], z: G.alvoMapa[1], forma: "x", cor: "#ff4a4a", tam: 7 });
+  // focos de queimada acesos (o mesmo para todos da sala): no mapa grande e no minimapa
+  { let n = 0; for (const [k, v] of W.f) { if (v !== 1) continue; const [fx, fz] = k.split(",").map(Number); L.push({ x: fx + 1, z: fz + 1, forma: "fogo", tam: esc2 > 0.3 ? 8 : 7 }); if (++n > 60) break; } }
   if (esc2 > 0.3) for (const a of M.D.afluentes) { if (a.nasc) L.push({ x: a.nasc[0] * S, z: a.nasc[1] * S, forma: "circle", cor: "#2b8a5a", tam: 3 }); if (a.foz) L.push({ x: a.foz[0] * S, z: a.foz[1] * S, forma: "circle", cor: "#1f5fae", tam: 3 }); }
   for (const p of G.pings || []) if (p.ate > Date.now()) L.push({ x: p.x, z: p.z, forma: "estrela", cor: "#ff8fd0", tam: 8, txt: comNomes ? `${p.nome}: ${p.m.replace("📍 ", "")}` : "" });
   L.push({ tipo: "eu", x: G.eu.x, z: G.eu.z, rot: -G.eu.yaw });
   return L;
 }
 function abaMapa(C) {
-  C.innerHTML = `<div class="mapa-leg"><span><i class="lg l-eu"></i>você</span><span><i class="lg l-casa"></i>casa</span><span><i class="lg" style="background:#d9772f;height:4px;border-radius:2px"></i>rodovia</span><span><i class="lg" style="background:#ffd23b;height:4px;border-radius:2px;outline:1px solid #1d2a22"></i>caminho até o destino</span><span><i class="lg l-roca"></i>roça</span><span><i class="lg l-mis"></i>missão atual</span><span><i class="lg" style="background:#2f9a48;border-radius:3px"></i>ponto de ônibus</span><span><i class="lg l-placa"></i>placa do Atlas</span><span><i class="lg" style="background:#2b8a5a;border-radius:50%"></i>nascente</span><span><i class="lg" style="background:#1f5fae;border-radius:50%"></i>foz</span><span><i class="lg l-pat"></i>patrimônio</span><span><i class="lg l-feira"></i>feira</span><span><i class="lg l-npc"></i>morador</span></div><canvas id="mapa2d"></canvas>`;
+  C.innerHTML = `<div class="mapa-leg"><span><i class="lg l-eu"></i>você</span><span><i class="lg l-casa"></i>casa</span><span><i class="lg" style="background:#ff6a1a;border-radius:50% 50% 50% 0;transform:rotate(-45deg)"></i>queimada</span><span><i class="lg" style="background:#d9772f;height:4px;border-radius:2px"></i>rodovia</span><span><i class="lg" style="background:#ffd23b;height:4px;border-radius:2px;outline:1px solid #1d2a22"></i>caminho até o destino</span><span><i class="lg l-roca"></i>roça</span><span><i class="lg l-mis"></i>missão atual</span><span><i class="lg" style="background:#2f9a48;border-radius:3px"></i>ponto de ônibus</span><span><i class="lg l-placa"></i>placa do Atlas</span><span><i class="lg" style="background:#2b8a5a;border-radius:50%"></i>nascente</span><span><i class="lg" style="background:#1f5fae;border-radius:50%"></i>foz</span><span><i class="lg l-pat"></i>patrimônio</span><span><i class="lg l-feira"></i>feira</span><span><i class="lg l-npc"></i>morador</span></div><canvas id="mapa2d"></canvas>`;
   const cv = $("#mapa2d"), ctx = cv.getContext("2d"); let cx = G.eu.x, cz = G.eu.z, zoom = 3, info = null;
   const des = () => { if (!document.body.contains(cv)) return; const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     const e = Math.min(w / M.W, h / M.H) * zoom; info = desenharMapa(ctx, w, h, { cx, cz, esc: e, rota: rotaAtual() }, marcasMapa(e)); };
@@ -446,7 +448,7 @@ function abaMapa(C) {
   cv.onpointercancel = solta;
   cv.onpointerup = e => { if (!moveu && info && dedos.size === 1) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - info.ox) / info.e, z = (e.clientY - r.top - info.oy) / info.e;
       if (G.alvoMapa && Math.hypot(x - G.alvoMapa[0], z - G.alvoMapa[1]) * info.e < 22) { tirarDestino(); solta(e); return; }
-      G.alvoMapa = [x, z]; bx.hidden = false; const l = localidadeMaisProxima(x, z); aviso(`Destino marcado perto de <b>${esc(l.nome)}</b> (${Math.round(Math.hypot(x - G.eu.x, z - G.eu.z) * 4).toLocaleString("pt-BR")} m daqui). A bússola mostra um losango vermelho e a linha amarela no mapa mostra o caminho pelas estradas.`, "", 3); des(); } solta(e); };
+      G.alvoMapa = [x, z]; G.flags.marcouDestino = 1; bx.hidden = false; const l = localidadeMaisProxima(x, z); aviso(`Destino marcado perto de <b>${esc(l.nome)}</b> (${Math.round(Math.hypot(x - G.eu.x, z - G.eu.z) * 4).toLocaleString("pt-BR")} m daqui). A bússola mostra um losango vermelho e a linha amarela no mapa mostra o caminho pelas estradas.`, "", 3); des(); } solta(e); };
   cv.ondblclick = e => zoomEm(1.8, e.clientX, e.clientY);
   const zb = document.createElement("div"); zb.className = "mapa-zoom"; zb.innerHTML = `<button aria-label="Aproximar">+</button><button aria-label="Afastar">−</button><button aria-label="Centralizar em mim" class="eu">◎</button><button aria-label="Tirar destino" class="tira" title="Tirar destino">✕</button>`;
   const [bm, bmenos, beu, bx] = zb.querySelectorAll("button"); bx.hidden = !G.alvoMapa;

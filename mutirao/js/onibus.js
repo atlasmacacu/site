@@ -16,17 +16,45 @@ function letreiro(txt) {
   x.fillStyle = "#111"; x.fillRect(0, 0, 256, 48); x.fillStyle = "#ffb52e"; x.font = "bold 26px Nunito, sans-serif"; x.textAlign = "center"; x.fillText(txt.toUpperCase().slice(0, 18), 128, 33);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-// modelo do verdinho (em blocos): carroceria verde com faixa branca, janelas, rodas e letreiro na frente
+// pintura do verdinho (como os ônibus de verdade do município): verde em degradê com faixas diagonais claras,
+// "Nosso Verdinho", "Bora, Bora!" e "Tarifa Zero". Uma textura para cada lado e outra para a traseira.
+const texPint = {};
+function pintura(tipo) {
+  if (texPint[tipo]) return texPint[tipo];
+  const lado = tipo !== "tras", traseiraNaDireita = tipo === "ladoE", c = document.createElement("canvas"); c.width = lado ? 1024 : 384; c.height = lado ? 220 : 300; const x = c.getContext("2d"), W = c.width, H = c.height;
+  const gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#0f7a2e"); gr.addColorStop(0.5, "#2fa63a"); gr.addColorStop(1, "#8fd13a"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  // faixas diagonais mais claras
+  x.globalAlpha = 0.28; x.fillStyle = "#c8f05a";
+  for (const [a, w] of [[0.18, 0.16], [0.46, 0.1], [0.68, 0.22]]) { x.beginPath(); x.moveTo(W * a, H); x.lineTo(W * (a + 0.12), 0); x.lineTo(W * (a + 0.12 + w), 0); x.lineTo(W * (a + w), H); x.fill(); }
+  x.globalAlpha = 1; x.textAlign = "center"; x.shadowColor = "rgba(0,40,10,.45)"; x.shadowBlur = 6;
+  if (lado) {
+    x.fillStyle = "#fff"; x.font = "900 70px Montserrat, Nunito, sans-serif"; x.fillText("Nosso Verdinho", W * 0.47, 92);
+    x.fillStyle = "#c8f05a"; x.font = "italic 800 62px Nunito, cursive, sans-serif"; x.fillText("Bora, Bora!", W * 0.5, 165);
+    x.fillStyle = "#fff"; x.font = "800 34px Nunito, sans-serif"; x.fillText("Tarifa Zero", W * (traseiraNaDireita ? 0.86 : 0.14), 200);   // perto da traseira, longe da porta
+  } else {
+    x.fillStyle = "#fff"; x.font = "900 44px Montserrat, Nunito, sans-serif"; x.fillText("Nosso Verdinho", W / 2, 90);
+    x.fillStyle = "#c8f05a"; x.font = "italic 800 52px Nunito, cursive, sans-serif"; x.fillText("Bora, Bora!", W / 2, 158);
+    x.fillStyle = "#fff"; x.font = "800 34px Nunito, sans-serif"; x.fillText("Tarifa Zero", W / 2, 222);
+  }
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; texPint[tipo] = tx; return tx;
+}
+const plano = (g, w, h, tex, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
+// modelo do verdinho (em blocos): carroceria verde, janelas escuras, pintura com o nome, rodas e letreiro na frente
 export function modeloVerdinho(destino = "Cachoeiras") {
   const g = new THREE.Group(), L = 7, W = 2.5;
-  bx(g, W, 2.2, L, 0x2f9a4a, 0, 1.55, 0);                 // carroceria
-  bx(g, W + 0.02, 0.28, L + 0.02, 0xf4f1ea, 0, 1.05, 0);  // faixa branca
-  bx(g, W - 0.1, 0.12, L - 0.2, 0x26804a, 0, 2.7, 0);     // teto
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) bx(g, 0.04, 0.75, 1.2, 0x9fd3ea, s * (W / 2 + 0.01), 1.95, -2.4 + i * 1.55);   // janelas
-  bx(g, W - 0.4, 0.9, 0.04, 0x9fd3ea, 0, 1.95, -L / 2 - 0.01);   // para-brisa (frente = -z)
+  bx(g, W, 2.2, L, 0x2a9a3c, 0, 1.55, 0);                 // carroceria
+  bx(g, W + 0.02, 0.38, L + 0.02, 0xc9cdd0, 0, 0.55, 0);  // saia cinza embaixo (para-choque)
+  bx(g, W - 0.1, 0.12, L - 0.2, 0x8fd13a, 0, 2.7, 0);     // teto verde-limão
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) bx(g, 0.04, 0.72, 1.3, 0x2b3a38, s * (W / 2 + 0.01), 2.05, -2.45 + i * 1.6);   // janelas escuras
+  bx(g, W - 0.4, 0.95, 0.04, 0x3b5a5a, 0, 1.95, -L / 2 - 0.01);   // para-brisa (frente = -z)
+  bx(g, W - 0.6, 0.6, 0.04, 0x2b3a38, 0, 2.3, L / 2 + 0.01);     // vidro de trás
+  // pintura: laterais (abaixo das janelas) e traseira
+  plano(g, L - 0.6, 1.0, pintura("lado"), W / 2 + 0.03, 1.2, 0.1, Math.PI / 2);
+  plano(g, L - 0.6, 1.0, pintura("ladoE"), -W / 2 - 0.03, 1.2, 0.1, -Math.PI / 2);
+  plano(g, W - 0.3, 1.15, pintura("tras"), 0, 1.35, L / 2 + 0.03, 0);
   const lt = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.32, 0.05), new THREE.MeshBasicMaterial({ map: letreiro(destino) })); lt.position.set(0, 2.55, -L / 2 - 0.02); lt.name = "letreiro"; g.add(lt);
-  for (const s of [-1, 1]) { bx(g, 0.3, 0.2, 0.05, 0xfff2b0, s * 0.85, 0.9, -L / 2 - 0.02); bx(g, 0.3, 0.2, 0.05, 0xd8342a, s * 0.85, 0.9, L / 2 + 0.02); }
-  bx(g, 0.04, 1.6, 0.9, 0x1d1d22, W / 2 + 0.01, 1.3, -2.6);   // porta
+  for (const s of [-1, 1]) { bx(g, 0.3, 0.2, 0.05, 0xfff2b0, s * 0.85, 0.9, -L / 2 - 0.02); bx(g, 0.3, 0.32, 0.05, 0xd8342a, s * 0.95, 1.0, L / 2 + 0.04); }
+  const porta = bx(g, 0.04, 1.6, 0.9, 0x1d1d22, W / 2 + 0.04, 1.3, -2.75); porta.name = "porta";   // porta da frente (lado direito)
   for (const s of [-1, 1]) for (const z of [-2.3, 2.3]) { const r = bx(g, 0.35, 0.8, 0.8, 0x1d1d22, s * (W / 2 - 0.1), 0.4, z); r.name = "roda"; }
   return g;
 }
@@ -44,7 +72,7 @@ export function pontoRodoviaDe(n) {
   if (p) { const q = ["RJ-116", "RJ-122"].map(r => pontoRodovia(p[0], p[1], r, 260)).filter(Boolean).sort((a, b) => a.d - b.d)[0] || pontoRodovia(p[0], p[1], null, 800);
     if (q) { const r = q.r, j = Math.min(q.i + 1, r.p.length - 1), i0 = j === q.i ? q.i - 1 : q.i, dx = r.p[j][0] - r.p[i0][0], dz = r.p[j][1] - r.p[i0][1], L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
       const lado = (p[0] - q.x) * nx + (p[1] - q.z) * nz >= 0 ? 1 : -1;   // do lado da localidade
-      out = { rod: r.n, i: q.i, x: q.x + nx * lado * (r.hw - 1.3), z: q.z + nz * lado * (r.hw - 1.3), abrigo: [q.x + nx * lado * (r.hw + 2.2), q.z + nz * lado * (r.hw + 2.2)], yaw: Math.atan2(-dx, -dz) }; } }
+      out = { rod: r.n, r, lado, i: q.i, x: q.x + nx * lado * (r.hw - 1.3), z: q.z + nz * lado * (r.hw - 1.3), abrigo: [q.x + nx * lado * (r.hw + 2.2), q.z + nz * lado * (r.hw + 2.2)], yaw: Math.atan2(-dx, -dz) }; } }
   PONTOS.set(n, out); return out;
 }
 const pontoParada = n => { const q = pontoRodoviaDe(n); return q ? [q.x, q.z] : posPonto(n); };
@@ -219,4 +247,37 @@ export function conversaNoPonto(voltar) {
     corpo.querySelector("[data-mais]")?.addEventListener("click", () => conversaNoPonto(voltar));
     corpo.querySelector("[data-voltar]").onclick = () => voltar && voltar(); salvarEu();
   });
+}
+
+// ---------------- o verdinho que passa no ponto (para todo mundo ver o transporte) ----------------
+// De tempos em tempos o verdinho chega ao ponto mais perto do jogador, fica parado uns 30 segundos com a porta
+// aberta e segue viagem pela mesma estrada. Cada ponto tem o seu horário (ciclo de 100 s).
+const AMB = { g: null, loc: null, t: 0, avisou: new Set() };
+const CICLO = 100, CHEGA = 7, PARADO = 30, SAI = 7;
+const hashTxt = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h; };
+function posNaVia(r, i0, k, lado, hw) {   // k = índice fracionário ao longo da via
+  const n = r.p.length, a = Math.max(0, Math.min(n - 2, Math.floor(k))), f = Math.max(0, Math.min(1, k - a)), A = r.p[a], B = r.p[a + 1];
+  const dx = B[0] - A[0], dz = B[1] - A[1], Lg = Math.hypot(dx, dz) || 1, nx = -dz / Lg, nz = dx / Lg;
+  return { x: A[0] + dx * f + nx * lado * (hw - 1.3), z: A[1] + dz * f + nz * lado * (hw - 1.3), yaw: Math.atan2(-dx, -dz) };
+}
+export function verdinhoNoPonto(dt) {
+  if (bus || G.viajando) { if (AMB.g) { R.cena.remove(AMB.g); AMB.g = null; } return; }
+  AMB.t -= dt;
+  if (AMB.t <= 0) { AMB.t = 2;   // procura o ponto mais perto a cada 2 s
+    let best = null; for (const l of M.D.locs) { const q = pontoRodoviaDe(l.n); if (!q || !q.r) continue; const d = Math.hypot(q.x - G.eu.x, q.z - G.eu.z); if (d < 160 && (!best || d < best.d)) best = { d, loc: l.n, q }; }
+    AMB.loc = best ? best.loc : null; AMB.q = best ? best.q : null; }
+  const q = AMB.q; if (!AMB.loc || !q) { if (AMB.g) { R.cena.remove(AMB.g); AMB.g = null; } return; }
+  const fase = (performance.now() / 1000 + hashTxt(AMB.loc)) % CICLO;
+  if (fase > CHEGA + PARADO + SAI) { if (AMB.g) { R.cena.remove(AMB.g); AMB.g = null; } return; }
+  if (!AMB.g || AMB.g.userData.loc !== AMB.loc) { if (AMB.g) R.cena.remove(AMB.g); AMB.g = modeloVerdinho(AMB.loc); AMB.g.userData.loc = AMB.loc; R.cena.add(AMB.g); }
+  // anda 20 pontos da via (uns 40 blocos) chegando e saindo, freando perto do ponto
+  const PASSO = 20, ease = s => s * s * (3 - 2 * s);
+  let k = q.i;
+  if (fase < CHEGA) k = q.i - PASSO * (1 - ease(fase / CHEGA));
+  else if (fase > CHEGA + PARADO) k = q.i + PASSO * ease((fase - CHEGA - PARADO) / SAI);
+  const p = posNaVia(q.r, q.i, k, q.lado, q.r.hw);
+  AMB.g.position.set(p.x, chao(p.x, p.z) + 1, p.z); AMB.g.rotation.y = p.yaw;
+  const porta = AMB.g.getObjectByName("porta"); if (porta) porta.visible = !(fase >= CHEGA && fase <= CHEGA + PARADO);   // porta aberta parado
+  if (fase >= CHEGA && fase <= CHEGA + PARADO && Math.hypot(p.x - G.eu.x, p.z - G.eu.z) < 14 && !AMB.avisou.has(AMB.loc)) { AMB.avisou.add(AMB.loc);
+    aviso(`O <b>verdinho</b> está no ponto de ${esc(AMB.loc)}! Use <b>E</b> no ponto para viajar de graça (tarifa zero) ou ser o motorista.`, "bom", 5); }
 }

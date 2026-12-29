@@ -206,9 +206,13 @@ export const classe = (x, z) => { const b = byteEm(x, z); if (b === 255) return 
   const rv = rodoviaEm(x, z); if (rv && rv.d < rv.r.hw) return rioVetor(x, z, 0.8) || (c === 5 && rioNomeado(x, z)) ? 13 : rv.r.cl;
   // margem um pouco irregular para o rio não parecer um cano
   const v = rioVetor(x, z, 0.6 * (hash(Math.floor(x / 3), Math.floor(z / 3)) - 0.4));
-  if (v) return c === 6 || c === 7 || c === 8 || c === 13 ? 13 : 5;   // estrada atravessando o rio vira ponte
-  if (c === 5 || c === 13) { if (rioNomeado(x, z) && rioVetor(x, z, 4)) return c;   // trechos largos do rio (perto do traçado) continuam
-    return c === 13 ? 6 : terraVizinha(x, z); }
+  if (v) return 5;   // ponte só onde passa uma via do traçado (tratado acima)
+  if (c === 5 || c === 13) { if (rioNomeado(x, z) && rioVetor(x, z, 4)) return 5;   // trechos largos do rio (perto do traçado) continuam
+    return terraVizinha(x, z); }
+  // estradas e ruas vêm só do traçado (vias.js e rodovias.js): as que estavam pintadas na imagem de satélite não batiam
+  // com o traçado e deixavam pedaços soltos e pistas paralelas. Onde só a imagem tinha estrada, volta a ser chão.
+  if (c === 6 || c === 7) return 2;
+  if (c === 8) return 4;
   return c; };
 export const densidade = (x, z) => { const b = byteEm(x, z); return b === 255 ? 0 : b >> 4; };
 // casas (geradas ao longo das ruas, onde a imagem de satélite mostra telhados)

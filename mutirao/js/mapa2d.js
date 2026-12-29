@@ -11,6 +11,11 @@ export function baseMapa() {
     const gx = i * PXU + PXU / 2, gz = j * PXU + PXU / 2, cx = Math.min(C.w - 1, Math.floor(gx / S)), cz = Math.min(C.h - 1, Math.floor(gz / S)), q = (cz * C.w + cx) * 4, k = (j * w + i) * 4;
     let r = C.px[q], g = C.px[q + 1], b = C.px[q + 2];
     if (b > 140 && b > r + 35 && b > g + 5 && !rioNomeado(gx, gz)) { const q2 = (cz * C.w + Math.min(C.w - 1, cx + 2)) * 4; r = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 120 : C.px[q2]; g = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 185 : C.px[q2 + 1]; b = C.px[q2] > 150 && C.px[q2 + 2] > 140 ? 90 : C.px[q2 + 2]; }
+    // estradas pintadas na imagem (asfalto cinza e terra marrom-escura): o mapa desenha as vias pelo traçado, então aqui vira chão
+    if ((r === 120 && g === 120 && b === 130) || (r === 150 && g === 120 && b === 90)) { const viz = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]];
+      let ok = false; for (const [a, bb] of viz) { const xx = Math.min(C.w - 1, Math.max(0, cx + a)), zz = Math.min(C.h - 1, Math.max(0, cz + bb)), q3 = (zz * C.w + xx) * 4, R3 = C.px[q3], G3 = C.px[q3 + 1], B3 = C.px[q3 + 2];
+        if (!((R3 === 120 && G3 === 120 && B3 === 130) || (R3 === 150 && G3 === 120 && B3 === 90))) { r = R3; g = G3; b = B3; ok = true; break; } }
+      if (!ok) { r = 150; g = 190; b = 110; } }
     const fora = !bacia(gx, gz);
     const a0 = altitude(gx, gz), sh = Math.max(-1, Math.min(1, (altitude(gx - PXU, gz - PXU) - a0) / 60));
     const f = fora ? 0.55 : 1 + sh * 0.18 + Math.min(0.12, a0 / 15000);
@@ -61,6 +66,9 @@ function desenharMarca(ctx, x, y, m) {
   else if (m.forma === "quadrado") { ctx.fillRect(x - s / 2, y - s / 2, s, s); ctx.strokeRect(x - s / 2, y - s / 2, s, s); }
   else if (m.forma === "x") { ctx.strokeStyle = m.cor; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.stroke(); }
   else if (m.forma === "onibus") { ctx.beginPath(); ctx.roundRect(x - s, y - s * 0.75, s * 2, s * 1.5, 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.fillRect(x - s * 0.65, y - s * 0.45, s * 1.3, s * 0.45); ctx.fillStyle = "#1d2a22"; ctx.fillRect(x - s * 0.6, y + s * 0.5, s * 0.35, s * 0.3); ctx.fillRect(x + s * 0.25, y + s * 0.5, s * 0.35, s * 0.3); }
+  else if (m.forma === "fogo") { // chama: laranja por fora, amarela por dentro, com borda escura para aparecer em cima da mata
+    const ch = (k, cor) => { ctx.beginPath(); ctx.moveTo(x, y - s * 1.5 * k); ctx.bezierCurveTo(x + s * 0.9 * k, y - s * 0.5 * k, x + s * 0.8 * k, y + s * 0.8 * k, x, y + s * 0.8 * k); ctx.bezierCurveTo(x - s * 0.8 * k, y + s * 0.8 * k, x - s * 0.9 * k, y - s * 0.5 * k, x, y - s * 1.5 * k); ctx.fillStyle = cor; ctx.fill(); };
+    ctx.lineWidth = 2; ch(1, "#ff5a1a"); ctx.strokeStyle = "#3a1a0a"; ctx.stroke(); ch(0.55, "#ffd23b"); }
   else if (m.forma === "estrela") { ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.45 : s * 1.1, a = i / 10 * Math.PI * 2 - Math.PI / 2; i ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
   else { ctx.beginPath(); ctx.arc(x, y, s / 2 + 1, 0, 7); ctx.fill(); ctx.stroke(); }
   if (m.txt) { ctx.font = "900 11px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(20,30,24,.85)"; ctx.strokeText(m.txt, x, y - s - 4); ctx.fillStyle = "#fff"; ctx.fillText(m.txt, x, y - s - 4); }

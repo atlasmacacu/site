@@ -6,7 +6,7 @@ import { ITENS } from "./itens.js";
 import { progressoObra, iniciarObra } from "./obra.js";
 
 export const CAPS = [
-  { n: "Primeiros passos", intro: "Oi! Eu sou a Lontrilha. Vou te ensinar o básico: andar, quebrar, colocar blocos, comer e beber." },
+  { n: "Primeiros passos", intro: "Oi! Eu sou a Lontrilha. Vou te ensinar o básico: andar, usar as ferramentas, o mapa e a câmera, comer, beber e montar a sua base." },
   { n: "Minha localidade", intro: "Agora vamos conhecer o lugar onde você mora: a placa da localidade, os vizinhos e o rio mais perto." },
   { n: "Água", intro: "Tudo o que acontece na terra chega aos rios. Vamos descobrir de onde vem a água e como deixá-la limpa." },
   { n: "Solo e roça", intro: "O chão de Cachoeiras tem muitos tipos de solo. Cada planta gosta de um. Bora plantar do jeito certo?" },
@@ -24,6 +24,10 @@ export const MISSOES = [
   { id: "quebrar", cap: 0, n: "Quebrar blocos", txt: "Segure o clique (ou o botão Quebrar) para quebrar 5 blocos. Com a ferramenta certa é mais rápido: pá na terra, picareta na pedra.", prog: () => [Math.min(5, c("quebrou")), 5] },
   { id: "mochila", cap: 0, n: "Olhar a mochila", txt: "Abra a mochila (tecla Tab ou botão Mochila) e veja o que você ganhou do mutirão. Tudo o que você pega vai para lá; o que estiver na barra de baixo fica à mão.", prog: () => [f("abriuMochila"), 1] },
   { id: "colocar", cap: 0, n: "Colocar blocos", txt: "A terra que você cavou está na mochila: abra, escolha a terra e toque em Pôr na barra. Depois coloque 5 blocos (clique direito ou botão Usar).", prog: () => [Math.min(5, c("blocos")), 5] },
+  // aprender as ferramentas e as funções do jogo, uma de cada vez
+  { id: "ferramentas", cap: 0, n: "Caixa de ferramentas", txt: "Experimente as ferramentas que vieram na mochila: escolha cada uma na barra de baixo (teclas 1 a 9 ou tocando nela) e use. Pá na terra, picareta na pedra, machado no eucalipto ou no bambu, enxada no chão para fazer canteiro e o balde vazio mirando o rio.", prog: () => [f("usou_pa") + f("usou_picareta") + f("usou_machado") + f("usou_enxada") + f("encheu"), 5], premio: { moedas: 3 } },
+  { id: "mapa_tut", cap: 0, n: "Onde eu estou?", txt: "Abra o mapa (tecla M ou o botão Mapa). Você é a seta amarela. Toque num lugar do mapa para marcar um destino: o caminho pelas estradas aparece em amarelo, no mapa e no minimapa.", prog: () => [f("abriuMapa") + f("marcouDestino"), 2] },
+  { id: "camera_tut", cap: 0, n: "Primeira foto", txt: "Escolha a câmera (tecla C) e tire uma foto de um bicho, uma árvore ou de um lugar. Depois abra o álbum (tecla L) para ver o que já foi registrado.", prog: () => [Math.min(1, c("fotos") + f("usou_camera")) + f("abriuAlbum"), 2] },
   { id: "comer", cap: 0, n: "Hora do lanche", txt: "Na mochila, escolha uma comida (banana ou aipim) e toque em Comer. Comida enche a energia.", prog: () => [Math.min(1, n(G.cont.comeuIds)), 1] },
   { id: "fruta", cap: 0, n: "Fruta do pé", txt: "Ache uma árvore com frutas (goiabeira, bananeira, pitangueira ou jabuticabeira) e use E nela para colher.", prog: () => [Math.min(1, c("frutas")), 1], premio: { moedas: 3 } },
   { id: "base", cap: 0, n: "Monte sua base", txt: "Faça uma bancada (3 madeiras) e use E na sua cama para marcar a casa. Madeira sai do eucalipto plantado ou de árvore caída.", prog: () => [f("bancada") + f("cama"), 2] },
@@ -81,7 +85,10 @@ export const MISSOES = [
   { id: "mutirao", cap: 7, n: "Mutirão", txt: "Com outras pessoas no mesmo mundo online, coloquem juntos 50 blocos.", prog: () => [f("mutirao"), 1] },
 ];
 const IDX = Object.fromEntries(MISSOES.map((m, i) => [m.id, i]));
-export const atual = () => MISSOES.find(m => !G.missoes[m.id]) || null;
+// as missões de aprender o jogo (entraram depois) não puxam de volta quem já está nos capítulos seguintes
+const TUTORIAL = new Set(["ferramentas", "mapa_tut", "camera_tut"]);
+const veterano = () => Object.keys(G.missoes || {}).some(id => { const m = MISSOES[IDX[id]]; return m && m.cap >= 1; });
+export const atual = () => { const v = veterano(); return MISSOES.find(m => !G.missoes[m.id] && !(v && TUTORIAL.has(m.id))) || null; };
 let ultimaCap = -1, tEval = 0;
 export function cumprir(id) {
   if (G.missoes[id]) return; const m = MISSOES[IDX[id]]; if (!m) return;
