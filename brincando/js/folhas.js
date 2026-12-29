@@ -69,7 +69,16 @@ async function monta() {
   } else if (f === "pinta") {
     const P = [...DESENHOS2, ...PAISAGENS, ...DESENHOS].find(p => p.id === q.get("c")) || DESENHOS2[0];
     const s = P.raster ? `<img src="${arqDe(P, q.get("v") === "realista" ? "realista" : "fofinho")}" alt="${P.nome}" style="width:100%;height:100%;object-fit:contain">` : P.mapa ? (await svgMapa()).replace(/stroke="#c9c2b8"/g, 'stroke="#3b2a1e" stroke-opacity=".55"').replace('stroke-width="14"', 'stroke-width="10"') : P.svg;
-    h = cab(`Pinta Macacu: ${P.nome}`, "lontrilha") + `<p class="ordem">${P.fala.replace(/ Vamos pintar.*$/, "")} Pinte com lápis de cor.</p><div class="pinta-folha">${s}</div><p class="ordem">O que mais você colocaria nesta paisagem? Desenhe no desenho!</p>` + rod;
+    // folha só com o desenho: ele ocupa todo o espaço da página, com o logo do Atlas no alto
+    let deitado = false;
+    if (P.raster) { const im = new Image(); im.src = arqDe(P, q.get("v") === "realista" ? "realista" : "fofinho"); await im.decode().catch(() => {}); deitado = im.naturalWidth > im.naturalHeight * 1.05; }
+    else { const vb = (s.match(/viewBox="([^"]+)"/) || [, "0 0 3 4"])[1].split(/\s+/).map(Number); deitado = vb[2] > vb[3] * 1.05; }
+    const desenho = s.replace(/<svg /, '<svg preserveAspectRatio="xMidYMid meet" ');
+    h = `<div class="cab-pinta"><img class="logo-atlas" src="../assets/img/logo-escuro.png" alt="Atlas Macacu"><div class="tit"><small>Brincando e Aprendendo em Macacu · Pinta Macacu</small><b>${P.nome}</b></div><div class="campos"><span>Nome:</span><span>Turma:</span><span>Data:</span></div></div>
+      <div class="pinta-folha cheia">${desenho}</div><div class="rod">atlasmacacu.com.br/brincando</div>`;
+    document.getElementById("folha").innerHTML = `<section class="folha folha-pinta ${deitado ? "deitada" : ""}">${h}</section>`;
+    if (deitado) { const st = document.createElement("style"); st.textContent = "@page{size:A4 landscape;margin:0}"; document.head.append(st); }
+    return;
   }
   document.getElementById("folha").innerHTML = `<section class="folha">${h}</section>`;
 }

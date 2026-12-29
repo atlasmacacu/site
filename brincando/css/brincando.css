@@ -553,3 +553,89 @@ body.pintando .topo > .redondo:last-child{display:none}
 
 /* botões de filtro com altura mínima confortável na tela deitada */
 @media (max-height:520px) and (orientation:landscape){ .abas button{min-height:48px} }
+/* ===== Desenha Macacu: folha ocupando a tela toda (computador, tablet e celular) ===== */
+body.desenhando{overflow:hidden}
+body.desenhando .faixa{display:none}
+body.desenhando .palco.desenha{position:fixed;inset:0;min-height:0;height:100dvh;padding:calc(var(--topo-h) + 2px) 8px max(8px,env(safe-area-inset-bottom));overflow:hidden;display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
+body.desenhando .palco.desenha > *{margin:0}
+body.desenhando .desenha .tema{flex:none;font-size:clamp(15px,2.2vw,22px);gap:8px;margin:0;line-height:1.15}
+body.desenhando .desenha .tema .redondo{display:grid;place-items:center;width:38px;height:38px;padding:7px;flex:none}
+body.desenhando .desenha .tema .redondo svg{width:100%;height:100%}
+body.desenhando .desenha .area{flex:1;min-height:0;width:100%;display:flex;flex-direction:row;align-items:stretch;gap:8px}
+body.desenhando .tela-desenho{flex:1;min-width:0;min-height:0;max-width:none;display:grid;place-items:center}
+body.desenhando .tela-desenho canvas{max-width:none;max-height:none;aspect-ratio:auto;border-radius:14px}
+body.desenhando .ferramentas{flex:none;flex-direction:column;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden;max-height:100%;width:auto}
+body.desenhando .desenha .acoes{flex:none;margin:0;gap:8px;flex-wrap:nowrap;justify-content:center}
+body.desenhando .desenha .acoes .grande-btn{min-height:46px;font-size:17px;padding:6px 16px;white-space:nowrap}
+@media (orientation:portrait){
+  body.desenhando .desenha .area{flex-direction:column}
+  body.desenhando .ferramentas{flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;width:100%}
+  body.desenhando .ferramentas .grupo{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(2,40px);grid-auto-columns:40px;flex:none}
+  body.desenhando .ferramentas button{width:40px;height:40px;border-width:3px}
+}
+@media (max-width:700px){
+  body.desenhando .desenha .acoes{gap:5px}
+  body.desenhando .desenha .acoes .grande-btn{flex:1 1 0;min-width:0;font-size:13px;min-height:42px;padding:4px 6px;white-space:normal;line-height:1.05}
+}
+@media (orientation:landscape) and (max-height:560px){
+  body.desenhando .desenha .tema{font-size:14px}
+  body.desenhando .desenha .tema .redondo{width:30px;height:30px;padding:5px}
+  body.desenhando .ferramentas .grupo{grid-template-columns:repeat(3,36px);gap:5px;padding:6px}
+  body.desenhando .ferramentas button{width:36px;height:36px;border-width:3px}
+  body.desenhando .desenha .acoes .grande-btn{min-height:36px;font-size:14px;padding:3px 10px}
+}
+.topo .redondo.cheia svg{width:26px;height:26px}
+
+body.desenhando .lado{flex:none;display:flex;flex-direction:column;gap:8px;min-height:0;max-height:100%}
+body.desenhando.deitado .lado .ferramentas{flex:1;min-height:0}
+body.desenhando.deitado .lado .acoes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body.desenhando.deitado .lado .acoes .grande-btn{min-height:40px;font-size:14px;padding:4px 8px;white-space:normal;line-height:1.05}
+body.desenhando.deitado .lado .acoes #envia{grid-column:1 / -1}
+@media (orientation:portrait){ body.desenhando .lado{width:100%} }
+@media (orientation:landscape) and (max-height:560px){
+  body.desenhando{--topo-h:48px}
+  body.desenhando .topo .redondo{width:40px;height:40px}
+  body.desenhando .topo .titulo{font-size:17px}
+  body.desenhando .ferramentas .grupo button{width:34px;height:34px;border-width:3px}
+  body.desenhando .ferramentas .grupo{grid-template-columns:repeat(3,34px);gap:4px;padding:5px}
+  body.desenhando.deitado .lado .acoes .grande-btn{min-height:32px;font-size:12px}
+}
+@media (min-height:561px){ body.desenhando.deitado .lado .acoes{grid-template-columns:repeat(3,auto)} }
+@media (orientation:landscape) and (min-height:561px){ body.desenhando .ferramentas .grupo{grid-template-columns:repeat(4,48px)} body.desenhando.deitado .lado .acoes{grid-template-columns:repeat(3,1fr)} }
+/* Desenha Macacu: páginas, gaveta de figurinhas e botões da figurinha escolhida */
+body.desenhando .tela-desenho{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.paginas{display:flex;gap:6px;flex:none;align-items:center;flex-wrap:wrap;justify-content:center}
+.paginas button{min-width:40px;height:36px;border-radius:12px;border:3px solid #fff;background:#f4efe6;font:600 16px Fredoka,sans-serif;color:#3b2a1e;box-shadow:0 2px 0 rgba(0,0,0,.15);padding:0 10px;cursor:pointer}
+.paginas button.on{background:#3b2a1e;color:#fff}
+.paginas .mais{background:#e8f6df}
+.paginas .tira{background:#ffe0dc}
+.ferramentas .cats .cat-b{border-radius:14px;background:#fff;overflow:hidden;padding:3px}
+.ferramentas .cats .cat-b svg,.ferramentas .cats .cat-b img{width:100%;height:100%;object-fit:cover}
+.ferramentas .cats .cat-b .sp{width:100%;height:100%}
+.gaveta{position:fixed;inset:0;z-index:60;background:rgba(59,42,30,.35);display:grid;place-items:center;padding:12px}
+.gav-caixa{background:#fff7e8;border-radius:22px;box-shadow:var(--sombra);width:min(980px,100%);max-height:min(88dvh,900px);display:flex;flex-direction:column;gap:8px;padding:12px;overflow:hidden}
+.gav-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:22px}
+.gav-topo .redondo{width:44px;height:44px;font-size:20px}
+.gav-abas{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px}
+.gav-abas button{flex:none;border:3px solid #fff;background:#f4efe6;border-radius:30px;padding:7px 14px;font:600 15px Fredoka,sans-serif;color:#3b2a1e;box-shadow:0 2px 0 rgba(0,0,0,.12);cursor:pointer}
+.gav-abas button.on{background:#3b2a1e;color:#fff}
+.gav-abas.sub button{font-size:13px;padding:5px 11px}
+.gav-dica{margin:0;font-size:15px}
+.gav-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;overflow-y:auto;padding:4px;min-height:0}
+.gav-grade.largo{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.gav-it{aspect-ratio:1;border:3px solid #fff;border-radius:16px;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.12);padding:6px;display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.gav-it svg,.gav-it img{width:100%;height:100%;object-fit:contain}
+.gav-it.t-foto img{object-fit:cover;border-radius:50%}
+.gav-it .sp{width:100%;height:100%}
+.gav-grade.largo .gav-it{aspect-ratio:4/3;padding:0}
+.gav-grade.largo .gav-it svg{object-fit:cover;width:100%;height:100%}
+.gav-it:active{transform:scale(.95)}
+.fig-menu{position:absolute;z-index:5;display:flex;gap:5px;background:#fff;border-radius:30px;padding:5px;box-shadow:var(--sombra)}
+.fig-menu button{width:42px;height:42px;border-radius:50%;border:3px solid #fff;background:#f4efe6;font:700 20px Fredoka,sans-serif;color:#3b2a1e;box-shadow:0 2px 0 rgba(0,0,0,.15);cursor:pointer;padding:0}
+.fig-menu button[data-m="apaga"]{background:#ffe0dc}
+.fig-menu button[hidden]{display:none}
+@media (orientation:portrait){ body.desenhando .ferramentas .grupo.cats{grid-template-rows:repeat(2,40px)} }
+.gav-grade{grid-auto-rows:max-content;align-content:start}
+.gav-it{width:100%;height:auto;min-height:0}
+.gav-it > svg,.gav-it > img{max-height:100%}
+.gav-it .sp{width:100%;height:auto;aspect-ratio:1;background-size:calc(var(--n) * 100%) 100%}
