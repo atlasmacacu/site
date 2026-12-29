@@ -32,7 +32,7 @@ export const junta = {
 };
 export function ligar(op) {
   const { jogo, ler, juntar, aplicar } = op;
-  let tm = 0, pronto = false, conta = null;
+  let tm = 0, pronto = false, conta = null, tentativas = 0;
   const ref = (x, q) => x.f.doc(x.db, "contas", q.uid, "jogadores", q.id, "progresso", jogo);
   async function enviar() {
     const q = quem(); if (!q || !pronto) return; const x = await fs(); if (!x) return;
@@ -48,7 +48,12 @@ export function ligar(op) {
         if (nuvem && typeof nuvem === "object") { const antes = JSON.stringify(ler()), junto = juntar(ler(), nuvem); if (JSON.stringify(junto) !== antes) aplicar(junto); }
       }
       pronto = true; conta = q.uid + "/" + q.id; enviar(); return true;
-    } catch (e) { console.warn(`progresso ${jogo} (nuvem)`, e); return false; }
+    } catch (e) {
+      console.warn(`progresso ${jogo} (nuvem)`, e);
+      // falhou (internet lenta, conta ainda carregando): tenta de novo, sem nunca enviar o progresso do aparelho por cima
+      if (tentativas < 5) { tentativas++; setTimeout(puxar, 3000 * tentativas); }
+      return false;
+    }
   }
   // espera a conta aparecer (o conta.js carrega depois do jogo) e sincroniza; repete quando o jogador muda
   (async () => { for (let k = 0; k < 40 && !quem(); k++) await esperar(500); if (quem()) puxar(); })();
@@ -61,6 +66,15 @@ export function ligar(op) {
     agora: enviar,
     puxar,
   };
+}
+// maior valor de um campo nas partidas do jogador conectado (ex.: o nível mais alto no ranking).
+// Serve de rede de segurança quando o progresso guardado na conta falta ou ficou para trás.
+export async function maiorNoRanking(col, campo) {
+  const q = quem(); if (!q) return 0; const x = await fs(); if (!x) return 0;
+  try {
+    const s = await x.f.getDocs(x.f.query(x.f.collection(x.db, col), x.f.where("jogador", "==", q.id), x.f.where("uid", "==", q.uid)));
+    let m = 0; s.forEach(d => { const v = +d.data()[campo]; if (v > m) m = v; }); return m;
+  } catch (e) { console.warn(`ranking ${col}`, e); return 0; }
 }
 /* ---------- fila dos rankings ----------
    Quando a internet falha na hora de enviar um resultado (tablet da escola, celular sem sinal),
@@ -89,4 +103,4 @@ if (typeof window !== "undefined") {
   addEventListener("online", () => esvaziarFila());
   addEventListener("atlasjogador", () => setTimeout(esvaziarFila, 1500));
 }
-if (typeof window !== "undefined") window.AtlasProgresso = { ligar, junta, enfileirar, esvaziarFila };
+if (typeof window !== "undefined") window.AtlasProgresso = { ligar, junta, enfileirar, esvaziarFila, maiorNoRanking };

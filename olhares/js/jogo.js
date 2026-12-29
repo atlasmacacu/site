@@ -379,7 +379,7 @@ $("b-som").onclick = () => { SV.mudo = !SV.mudo; guardar(); $("b-som").classList
 menu();
 // junta o "desafio do dia" dos dois aparelhos: o mesmo dia fica com o resultado feito (e o menor tempo); dias diferentes, o mais novo
 const juntaDia = (a, b) => { if (!a) return b || null; if (!b) return a; if (a.dia !== b.dia) return a.dia > b.dia ? a : b; if (!!a.feito !== !!b.feito && ("feito" in a || "feito" in b)) return a.feito ? a : b; return (+a.tempo || 1e9) <= (+b.tempo || 1e9) ? a : b; };
-import("../../assets/js/progresso.js?v=1").then(({ ligar, junta }) => { PROG = ligar({ jogo: "olhares",
+import("../../assets/js/progresso.js?v=2").then(({ ligar, junta }) => { PROG = ligar({ jogo: "olhares",
   ler: () => { const { nome, turma, mudo, ...r } = SV; return r; },
   juntar: (a, b) => { const [n, o] = junta.recente(a, b), r = { ...o, ...n };
     r.nivel = junta.max(a.nivel, b.nivel); r.pontos = junta.max(a.pontos, b.pontos); r.concluidas = junta.max(a.concluidas, b.concluidas); r.visto = junta.ou(a.visto, b.visto);

@@ -902,12 +902,26 @@ $('b-sair').onclick = () => {
 };
 function voltaTrilha() { G = null; mostra('tela-trilha'); desenhaTrilha(true); }
 
+// cada partida vai para o painel da equipe (como nos outros jogos do Atlas)
+async function registraPartida(venceu) {
+  try {
+    const j = jogadorAtual(), n = F.numero, pts = Math.max(0, Math.round(G?.pontos || 0));
+    const {fs, db} = await fire();
+    const reg = {nome: (j?.apelido || 'Sem nome').slice(0, 30), turma: (j ? (j.turma ? `${j.turma} – ${j.escola}` : j.escola || '') : '').slice(0, 30),
+      fase: Math.min(9999, n || 0), pontos: Math.min(500000, pts), estrelas: venceu ? estrelasDe(pts) : 0, venceu, desafio: !!F.desafioDia,
+      tempo: Math.max(1, Math.min(35999, Math.round((Date.now() - (G?.inicio || Date.now())) / 1000))), data: fs.serverTimestamp()};
+    const r = window.AtlasConta?.registro?.() || {};
+    if (r.uid && r.jogador) { reg.uid = r.uid; reg.jogador = r.jogador; }
+    await fs.addDoc(fs.collection(db, 'ranking_trilha'), reg);
+  } catch (e) { console.warn('partida não registrada', e); }
+}
 function cartaoProximo() { // próximo cartão que ainda não foi ganho
   return ORDEM_CARTOES.find(id => !prog.cartoes.includes(id));
 }
 function telaVitoria() {
   const n = F.numero, pts = G.pontos, e = estrelasDe(pts);
   let cartao = null, novoRec = false, ganhou = [];
+  registraPartida(true);
   if (F.desafioDia) {
     const d = F.desafioDia, ja = prog.diario[d];
     if (!ja) {
@@ -957,6 +971,7 @@ function telaVitoria() {
   $('b-tri').onclick = () => { fechaModal(); voltaTrilha(); };
 }
 function telaDerrota() {
+  registraPartida(false);
   const falta = F.metas.map(m => ({m, i: metaInfo(m)})).filter(x => !x.i.ok);
   const podeMochila = (prog.impulsos.mochila || 0) > 0 && !G.usouMochila;
   const reg = T.REGIOES[F.regiao];

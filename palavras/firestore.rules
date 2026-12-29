@@ -73,6 +73,21 @@ service cloud.firestore {
       allow delete: if equipe();   // equipe remove partidas com nome impróprio (painel)
     }
     // Ranking do "Quem está poluindo?"
+    // partidas da Trilha das Esferas (uma por fase jogada, vencida ou não), para o painel da equipe
+    match /ranking_trilha/{id} {
+      allow read: if true;
+      allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','fase','pontos','estrelas','venceu','desafio','tempo','data','uid','jogador'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 30
+        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
+        && request.resource.data.fase is int && request.resource.data.fase >= 0 && request.resource.data.fase <= 9999
+        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 500000
+        && request.resource.data.estrelas is int && request.resource.data.estrelas >= 0 && request.resource.data.estrelas <= 3
+        && request.resource.data.venceu is bool && request.resource.data.desafio is bool
+        && request.resource.data.tempo is int && request.resource.data.tempo > 0 && request.resource.data.tempo < 36000
+        && request.resource.data.data == request.time;
+      allow update: if false;
+      allow delete: if equipe();
+    }
     match /ranking_qep/{id} {
       allow read: if true;
       allow create: if contaOk() && request.resource.data.keys().hasOnly(['nome','turma','pontos','papel','venceu','modo','jogadores','data','uid','jogador'])
@@ -167,10 +182,12 @@ service cloud.firestore {
     }
       // ---------- Contas e jogadores ("Quem está jogando?") ----------
     // Resultado de ranking pode levar o jogador (uid + jogador). Se levar, tem de ser da conta conectada.
+    // partidas e recordes só de quem entrou com a conta Google e escolheu o jogador em "Quem está jogando?"
     function contaOk() {
-      return !('uid' in request.resource.data)
-        || (request.auth != null && request.resource.data.uid == request.auth.uid
-            && request.resource.data.jogador is string && request.resource.data.jogador.size() <= 40);
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.jogador is string && request.resource.data.jogador.size() > 0 && request.resource.data.jogador.size() <= 40
+        && exists(/databases/$(database)/documents/contas/$(request.auth.uid)/jogadores/$(request.resource.data.jogador));
     }
     match /contas/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;

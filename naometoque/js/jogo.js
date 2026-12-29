@@ -1,7 +1,7 @@
 // "Não me toque": um personagem por linha, por coluna e por região (cor), sem encostar nem na diagonal.
 import { gerar } from "./gerador.js?v=3";
 import * as RK from "./ranking.js?v=3";
-import { ligar, junta } from "../../assets/js/progresso.js?v=1";
+import { ligar, junta, maiorNoRanking } from "../../assets/js/progresso.js?v=2";
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -431,3 +431,13 @@ PROG = ligar({ jogo: "naometoque",
     r.fase = junta.max(a.fase, b.fase); r.recorde = junta.max(a.recorde, b.recorde); r.pontos = junta.max(a.pontos, b.pontos); r.tutorial = junta.ou(a.tutorial, b.tutorial);
     r.dia = juntaDia(a.dia, b.dia); r.atual = n.fase === r.fase ? n.atual : o.fase === r.fase ? o.atual : null; r._t = junta.max(a._t, b._t); return r; },
   aplicar: e => { SV = { ...SV, ...e }; try { localStorage.setItem(SAVE, JSON.stringify(SV)); } catch {} if ((!J || J.fim) && !$("menu").hidden) menu(); } });
+// rede de segurança: o nível nunca fica abaixo do maior nível já registrado no ranking por este jogador
+(async () => {
+  for (let k = 0; k < 60 && !conta(); k++) await new Promise(r => setTimeout(r, 500));
+  const j = conta(); if (!j || j.id !== SESS?.id) return;
+  const m = await maiorNoRanking("ranking_naometoque", "fase");
+  if (m && m + 1 > (+SV.fase || 1)) {
+    SV.fase = m + 1; SV.recorde = Math.max(+SV.recorde || 0, m); SV.atual = null; guardar();
+    if ((!J || J.fim) && !$("menu").hidden) menu();
+  }
+})();

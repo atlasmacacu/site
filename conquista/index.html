@@ -154,7 +154,7 @@
 <script src="js/desafios.js?v=2"></script>
 <script type="module">
   const p = new URLSearchParams(location.search);
-  if (!p.has("teste")) { try { await import("../assets/js/conta.js"); } catch (e) { console.warn("conta", e); } }
+  if (!(p.has("teste") && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) { try { await import("../assets/js/conta.js?v=7"); } catch (e) { console.warn("conta", e); } }
   await import("./js/jogo.js?v=4");
 </script>
 </body>
