@@ -12,7 +12,7 @@ import { fichaHTML, dicaObra } from "./obra.js";
 import { aplicarVolumes } from "./ambiente.js";
 import { htmlRanking } from "./nuvem.js";
 import { htmlTurma } from "./turma.js";
-import { modeloVerdinho } from "./onibus.js";
+import { modeloVerdinho } from "./onibus.js?v=2";
 let modoMis = "minhas";
 import { OPC, avatarPadrao, montarAvatar, animarAvatar, ferramentaNaMao } from "./avatar.js";
 import { icone } from "./icones.js";

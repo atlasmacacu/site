@@ -7,7 +7,7 @@ import { lugarLivre } from "./monumentos.js";
 import { CAUSOS } from "./itens.js";
 import { G, $, esc, aviso, fala, som, dar, tem, salvarEu } from "./estado.js";
 import { montarAvatar, animarAvatar } from "./avatar.js";
-import { htmlLinhas, linhasDe, comecarDirigir, modeloVerdinho, pontoRodoviaDe, conversaNoPonto, acertosTransporte, PERGUNTAS_TRANSPORTE } from "./onibus.js";
+import { htmlLinhas, linhasDe, comecarDirigir, modeloVerdinho, pontoRodoviaDe, conversaNoPonto, acertosTransporte, PERGUNTAS_TRANSPORTE } from "./onibus.js?v=2";
 
 const P = (pele, cabelo, corCabelo, camisa, baixo, corBaixo, chapeu = "nenhum", corChapeu = "#e04b3c") => ({ pele, cabelo, corCabelo, camisa, baixo, corBaixo, chapeu, corChapeu });
 export const NPCS = [

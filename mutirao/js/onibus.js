@@ -3,7 +3,7 @@
 // passageiro (viagem rápida) ou ser o MOTORISTA: escolher uma linha com 3 paradas, dirigir pelas estradas,
 // parar nos pontos, pegar e deixar passageiros e receber pelo trabalho. O verdinho é tarifa zero: passageiro não paga. Na estrada o ônibus anda bem; no pasto,
 // devagar; na mata e na água não passa. No mutirão online, os colegas veem o verdinho passando.
-import { M, S, classe, rodoviaEm, pontoRodovia, rotaPelasVias, NUCLEOS } from "./mapa.js";
+import { M, S, classe, rodoviaEm, pontoRodovia, rotaPelasVias, NUCLEOS, alturaNat } from "./mapa.js";
 import { THREE, R, chao } from "./motor.js";
 import { G, esc, aviso, fala, som, salvarEu } from "./estado.js";
 const $ = s => document.querySelector(s);
@@ -276,7 +276,12 @@ export function verdinhoNoPonto(dt) {
   if (fase < CHEGA) k = q.i - PASSO * (1 - ease(fase / CHEGA));
   else if (fase > CHEGA + PARADO) k = q.i + PASSO * ease((fase - CHEGA - PARADO) / SAI);
   const p = posNaVia(q.r, q.i, k, q.lado, q.r.hw);
-  AMB.g.position.set(p.x, chao(p.x, p.z) + 1, p.z); AMB.g.rotation.y = p.yaw;
+  // altura pelo chão de verdade (a pista é nivelada e pode ficar abaixo do relevo natural): o ponto mais alto embaixo das rodas
+  // (a pista tem a altura do traçado: alturaNat devolve o bloco da superfície; o ônibus fica em cima dele)
+  const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), sx = Math.cos(p.yaw), sz = -Math.sin(p.yaw);
+  let y = -1e9; for (const [f, s] of [[2.3, 1], [2.3, -1], [-2.3, 1], [-2.3, -1], [0, 0]]) { const qx = p.x + fx * f + sx * s, qz = p.z + fz * f + sz * s; y = Math.max(y, alturaNat(Math.floor(qx), Math.floor(qz)) + 1); }
+  if (AMB.y == null || Math.abs(AMB.y - y) > 3) AMB.y = y; else AMB.y += (y - AMB.y) * Math.min(1, dt * 8);   // suaviza os degraus
+  AMB.g.position.set(p.x, AMB.y, p.z); AMB.g.rotation.y = p.yaw;
   const porta = AMB.g.getObjectByName("porta"); if (porta) porta.visible = !(fase >= CHEGA && fase <= CHEGA + PARADO);   // porta aberta parado
   if (fase >= CHEGA && fase <= CHEGA + PARADO && Math.hypot(p.x - G.eu.x, p.z - G.eu.z) < 14 && !AMB.avisou.has(AMB.loc)) { AMB.avisou.add(AMB.loc);
     aviso(`O <b>verdinho</b> está no ponto de ${esc(AMB.loc)}! Use <b>E</b> no ponto para viajar de graça (tarifa zero) ou ser o motorista.`, "bom", 5); }

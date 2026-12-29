@@ -21,7 +21,7 @@ import { iniciarAmbiente, passoAmbiente } from "./ambiente.js";
 import "./arquivos.js";   // lista para o modo sem internet (o service worker baixa tudo)
 import { ligarNuvem, salvarNuvem, enviarRankingTalvez } from "./nuvem.js";
 import { ligarTurma, passoTurma } from "./turma.js";
-import { dirigindo, passoOnibus, sairDirigir, cameraOnibus, posOnibus, definirSolido, pontoRodoviaDe, verdinhoNoPonto } from "./onibus.js";
+import { dirigindo, passoOnibus, sairDirigir, cameraOnibus, posOnibus, definirSolido, pontoRodoviaDe, verdinhoNoPonto } from "./onibus.js?v=2";
 ligarNuvem();
 addEventListener("mm-salvou", () => salvarNuvem());
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarRankingTalvez(true); });
