@@ -671,3 +671,12 @@ body.desenhando .tela-desenho{position:relative;display:flex;flex-direction:colu
 .partilha .pt-form{display:grid;gap:10px;text-align:left}
 .partilha .pt-msg{color:var(--verde-esc,#3f7a2c);font-weight:500}
 .partilha .acoes{display:flex;justify-content:center}
+
+/* ---------- conta opcional ---------- */
+.conta-b .cartao{max-width:460px;width:100%;text-align:center}
+.conta-b .cb-nota{font-size:15px;color:var(--suave)}
+.conta-b .cb-bts{display:grid;gap:10px;justify-items:center}
+.conta-b .cb-bts .grande-btn{font-size:22px;padding:10px 24px;text-decoration:none}
+.conta-b .msg{color:#b4412b;min-height:1.2em}
+.rodape-menu #b-conta .ic svg{width:100%;height:100%}
+.rodape-menu #b-conta.ligada{background:#e3f4ff}

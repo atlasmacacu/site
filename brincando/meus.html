@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meus desenhos | Brincando e Aprendendo em Macacu</title>
+<meta name="description" content="Desenhos e pinturas guardados na conta, no Brincando e Aprendendo em Macacu do Atlas Macacu.">
+<meta name="theme-color" content="#fff7e8">
+<link rel="stylesheet" href="css/brincando.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../assets/app/jogos/brincando-favicon.png">
+<link rel="apple-touch-icon" href="../assets/app/jogos/brincando-apple.png">
+<style>
+  .meus{max-width:1150px;margin:0 auto;padding:96px 16px 80px}
+  .meus header{text-align:center;margin-bottom:18px}
+  .meus h2{margin:34px 0 12px;font-size:28px}
+  .meus .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+  .meus figure{margin:0;background:#fff;border-radius:22px;box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column}
+  .meus figure img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;display:block;cursor:zoom-in}
+  .meus figcaption{padding:10px 12px 12px;display:grid;gap:8px;font-size:17px}
+  .meus figcaption small{color:var(--suave);font-size:14px}
+  .meus .bts{display:flex;flex-wrap:wrap;gap:6px}
+  .meus .bts button,.meus .bts a{border:0;border-radius:30px;padding:8px 14px;font:inherit;font-size:16px;font-weight:600;background:#f4efe6;color:var(--tinta);text-decoration:none;cursor:pointer}
+  .meus .bts .vai{background:var(--verde);color:#fff}
+  .meus .bts .tira{background:#fbe1dc;color:#9c3423}
+  .meus .vazio{text-align:center;color:var(--suave);font-size:19px}
+  .meus .entrar{text-align:center;display:grid;gap:12px;justify-items:center}
+  .zoom{position:fixed;inset:0;background:rgba(43,33,24,.85);display:grid;place-items:center;z-index:90;padding:16px}
+  .zoom img{max-width:100%;max-height:90vh;border-radius:16px;background:#fff}
+</style>
+</head>
+<body>
+<main class="meus">
+  <header>
+    <h1 class="logo-b" style="font-size:clamp(34px,6vw,54px)">Meus <em>desenhos</em></h1>
+    <p id="quem">Carregando...</p>
+  </header>
+  <div id="corpo"></div>
+</main>
+<script type="module">
+import { $, el, fala, montaTela } from "./js/base.js";
+import { iniciar, aoMudar, meusDesenhos, apagaDesenho, umDesenho, pinturasDaConta } from "./js/conta-b.js?v=1";
+import { janelaConta } from "./js/conta-ui.js?v=1";
+import { baixa } from "./js/partilha.js?v=3";
+import { DESENHOS2, VERSOES } from "./js/desenhos2.js";
+montaTela({ titulo: "Meus desenhos" });
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const imgOk = s => /^data:image\/(jpeg|png);base64,/.test(s || "");
+const quando = t => t ? new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+const VAZIO = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const zoom = src => { const z = el("div", { class: "zoom" }); z.innerHTML = "<img alt=''>"; z.querySelector("img").src = src; z.onclick = () => z.remove(); document.body.append(z); };
+const nomeP = k => { const [id, v] = k.split(":"); const d = DESENHOS2.find(x => x.id === id); return d ? `${d.nome}${VERSOES[v] ? ` (${VERSOES[v].nome})` : ""}` : id; };
+
+async function mostra(u) {
+  const c = $("#corpo");
+  if (!u) {
+    $("#quem").textContent = "Os desenhos guardados ficam na conta Google de um adulto.";
+    c.innerHTML = `<div class="entrar cartao"><p>Para ver os desenhos e as pinturas guardados, um adulto entra com a conta Google. Sem conta, dá para baixar os desenhos pelo botão de compartilhar dos jogos.</p><button class="grande-btn" type="button" id="entra">Entrar com Google</button></div>`;
+    $("#entra").onclick = () => janelaConta();
+    return;
+  }
+  $("#quem").textContent = `Guardados na conta ${u.email}. Aparecem em qualquer aparelho com a mesma conta.`;
+  c.innerHTML = `<h2>Desenhos do Desenha Macacu</h2><div class="grade" id="g-des"><p class="vazio">Carregando...</p></div>
+    <h2>Pinturas do Pinta Macacu</h2><div class="grade" id="g-pin"><p class="vazio">Carregando...</p></div>`;
+  try {
+    const l = await meusDesenhos();
+    $("#g-des").innerHTML = l.length ? l.map(d => `<figure data-id="${esc(d.id)}"><img alt="Desenho guardado" src="${imgOk(d.img) ? d.img : VAZIO}"><figcaption><span>${esc(d.tema || "Desenho livre")}${d.paginas > 1 ? ` · história em ${d.paginas} páginas` : ""}</span><small>${quando(d.at)}</small>
+      <div class="bts">${d.paginas > 1 ? "" : `<a class="vai" href="desenha.html?abrir=${encodeURIComponent(d.id)}">Continuar</a>`}<button type="button" data-baixa>Baixar</button><button type="button" class="tira" data-tira>Apagar</button></div></figcaption></figure>`).join("")
+      : `<p class="vazio">Nenhum desenho guardado ainda. No <a href="desenha.html">Desenha Macacu</a>, toque em “Baixar ou compartilhar” e depois em “Guardar na minha conta”.</p>`;
+  } catch (e) { $("#g-des").innerHTML = '<p class="vazio">Não deu para abrir os desenhos agora. Confira a internet.</p>'; }
+  try {
+    const p = Object.entries(await pinturasDaConta()).filter(([, d]) => d.t && d.t.length).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    $("#g-pin").innerHTML = p.length ? p.map(([k, d]) => { const [id, v] = k.split(":"); return `<figure><img alt="Pintura guardada" src="${imgOk(d.mini) ? d.mini : VAZIO}"><figcaption><span>${esc(nomeP(k))}</span><small>${quando(d.at)}</small>
+      <div class="bts"><a class="vai" href="pinta.html?c=${encodeURIComponent(id)}&v=${encodeURIComponent(v || "fofinho")}">Continuar pintando</a></div></figcaption></figure>`; }).join("")
+      : `<p class="vazio">Nenhuma pintura guardada ainda. Com a conta ligada, as pinturas do <a href="pinta.html">Pinta Macacu</a> são guardadas sozinhas.</p>`;
+  } catch (e) { $("#g-pin").innerHTML = '<p class="vazio">Não deu para abrir as pinturas agora. Confira a internet.</p>'; }
+}
+$("#corpo").onclick = async e => {
+  const im = e.target.closest("img"); if (im && im.src !== VAZIO) { zoom(im.src); return; }
+  const f = e.target.closest("[data-id]"); if (!f) return;
+  if (e.target.closest("[data-baixa]")) {
+    const d = await umDesenho(f.dataset.id); if (!d) return;
+    const i = new Image(); i.onload = () => { const c = el("canvas", { width: i.naturalWidth, height: i.naturalHeight }); c.getContext("2d").drawImage(i, 0, 0); baixa(c, "desenho-macacu.png"); }; i.src = d.img;
+  }
+  if (e.target.closest("[data-tira]")) {
+    if (!confirm("Apagar este desenho da conta?")) return;
+    try { await apagaDesenho(f.dataset.id); f.remove(); fala("Desenho apagado."); } catch (er) { alert("Não deu para apagar agora."); }
+  }
+};
+aoMudar(mostra); iniciar().then(() => { if ($("#quem").textContent === "Carregando...") mostra(null); });
+</script>
+<script type="module" src="../assets/js/fale.js?v=2"></script>
+</body>
+</html>

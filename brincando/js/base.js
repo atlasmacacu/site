@@ -130,13 +130,16 @@ let falandoCb = null;
 function falando(s) { falandoCb && falandoCb(s); }
 export const aoFalar = cb => (falandoCb = cb);
 
-/* ---------- figurinhas (guardadas neste aparelho) ---------- */
+/* ---------- figurinhas (guardadas neste aparelho e, com a conta ligada, também na conta) ---------- */
 const CHAVE_FIG = "brincando_figurinhas";
 export const figurinhas = () => { try { return JSON.parse(localStorage.getItem(CHAVE_FIG) || "[]"); } catch { return []; } };
+export const guardaFigurinhas = l => { try { localStorage.setItem(CHAVE_FIG, JSON.stringify(l)); } catch {} };
 export function ganhaFigurinha(id) {
   const l = figurinhas(); if (l.includes(id)) return false;
-  l.push(id); try { localStorage.setItem(CHAVE_FIG, JSON.stringify(l)); } catch {} return true;
+  l.push(id); guardaFigurinhas(l); dispatchEvent(new CustomEvent("brincandofig", { detail: id })); return true;
 }
+// com a conta ligada neste aparelho (login opcional), as figurinhas também vão para a conta
+try { if (localStorage.getItem("brincando_conta") === "1") import("./conta-b.js?v=1").then(m => m.iniciar()).catch(() => {}); } catch {}
 // mostra a figurinha ganha com festa; devolve uma promessa que termina quando a criança toca em "continuar"
 export function mostraPremio(htmlFig, nome, frase) {
   return new Promise(ok => {

@@ -4,7 +4,8 @@
 // O desenho pode ser guardado no aparelho ou mandado para a galeria (fica pendente até a equipe aprovar).
 import { $, el, sorteia, fala, efeito, montaTela, NMT, ICONE, confete } from "./base.js";
 import { mandaDesenho } from "./galeria-fb.js?v=3";
-import { escolheCor, ARCO, ICO, padrao, abrePartilha } from "./partilha.js?v=2";
+import { escolheCor, ARCO, ICO, padrao, abrePartilha, reduz } from "./partilha.js?v=3";
+import { iniciar, guardaDesenho, umDesenho } from "./conta-b.js?v=1";
 import { BICHOS, GRUPOS } from "./bichos.js";
 import { PRODUTOS, CLIMA, ARVORE, TERRA, SACOLA } from "./arte.js";
 import { LUGAR } from "./lugar.js";
@@ -398,7 +399,8 @@ let limpaT = 0;
 $("#salva").onclick = () => {
   sel = null; render();
   const hist = pags.length > 1;
-  abrePartilha({ pega: () => imagemFinal(), arq: hist ? "historia-macacu.png" : "desenho-macacu.png", titulo: hist ? "Minha história de Cachoeiras de Macacu" : "Meu desenho de Cachoeiras de Macacu", galeria: false });
+  abrePartilha({ pega: () => imagemFinal(), arq: hist ? "historia-macacu.png" : "desenho-macacu.png", titulo: hist ? "Minha história de Cachoeiras de Macacu" : "Meu desenho de Cachoeiras de Macacu", galeria: false,
+    conta: async () => { await guardaDesenho({ img: reduz(imagemFinal(1600)), tema, paginas: pags.length }); return "Guardado em Meus desenhos! Dá para ver e continuar em qualquer aparelho com a mesma conta."; } });
 };
 const form = $("#form-envio");
 $("#envia").onclick = () => { sel = null; render(); form.classList.remove("oculto"); $("#e-nome").focus(); fala("Escreva o seu primeiro nome. Peça ajuda a um adulto!"); };
@@ -441,6 +443,19 @@ addEventListener("resize", arruma);
 new ResizeObserver(encaixaFolha).observe(caixa);
 addEventListener("resize", encaixaFolha); addEventListener("orientationchange", () => setTimeout(encaixaFolha, 200));
 comecaHistoria();
+iniciar();
+// desenha.html?abrir=ID: continua um desenho guardado na conta (página Meus desenhos)
+const abrir = new URLSearchParams(location.search).get("abrir");
+if (abrir) umDesenho(abrir).then(d => {
+  if (!d || !/^data:image\/(jpeg|png);base64,/.test(d.img || "")) return;
+  const im = new Image(); im.onload = () => {
+    if (im.naturalWidth > im.naturalHeight * 1.05 !== W > H) { W = im.naturalWidth > im.naturalHeight ? 1200 : 900; H = W === 1200 ? 900 : 1200; cv.width = W; cv.height = H; pags = [novaPag()]; atual = 0; desenhaPaginas(); encaixaFolha(); }
+    const p = P(), k = Math.min(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    p.bx.fillStyle = "#fff"; p.bx.fillRect(0, 0, W, H); p.bx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); render();
+    if (d.tema) { tema = d.tema; $("#tema span").textContent = tema; }
+    fala("Aqui está o seu desenho! Pode continuar.");
+  }; im.src = d.img;
+}).catch(() => {});
 const de = document.documentElement;
 const podeCheia = !!(de.requestFullscreen || de.webkitRequestFullscreen);
 const emCheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement);

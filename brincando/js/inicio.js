@@ -4,6 +4,7 @@ import { PRODUTOS, CESTO, CLIMA } from "./arte.js";
 import { DESENHOS } from "./desenhos.js";
 import { FIGURINHAS } from "./figuras.js";
 import { PAISAGENS, svgMapa } from "./paisagens.js";
+import { botaoConta } from "./conta-ui.js?v=1";
 
 let noAlbum = false;
 const T = montaTela({ titulo: "", voltar: "../", aoVoltar: () => { if (noAlbum) { mostraMenu(); return false; } } });
@@ -64,3 +65,6 @@ const bn = $("#b-narra");
 const poeNarra = () => { const on = !pref.semTexto; bn.innerHTML = `<span class="chave ${on ? "on" : ""}"><i></i></span>Narração escrita: ${on ? "ligada" : "desligada"}`; bn.setAttribute("aria-pressed", on); };
 bn.onclick = () => { narracaoLigada(!!pref.semTexto); poeNarra(); if (!pref.semTexto) fala("A narração escrita está ligada. As falas aparecem aqui em cima."); };
 poeNarra();
+
+// conta opcional: guardar figurinhas, pinturas e desenhos para continuar em outro aparelho
+botaoConta($("#b-conta"), u => { $("#b-meus").classList.toggle("oculto", !u); nFig(); });

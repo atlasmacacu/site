@@ -7,7 +7,8 @@ import { PAISAGENS, svgMapa } from "./paisagens.js";
 import { DESENHOS } from "./desenhos.js";
 import { DESENHOS2, TROCADOS_PINTA, VERSOES, arqDe } from "./desenhos2.js";
 import { figura } from "./figuras.js";
-import { escolheCor, ARCO, ICO, grao, abrePartilha } from "./partilha.js?v=2";
+import { escolheCor, ARCO, ICO, grao, abrePartilha } from "./partilha.js?v=3";
+import { iniciar, aoMudar, usuario, guardaPintura, pinturasDaConta } from "./conta-b.js?v=1";
 
 let atual = null;
 const T = montaTela({ titulo: "Pinta Macacu", aoVoltar: () => { if (atual) { sair(); return false; } } });
@@ -244,10 +245,11 @@ async function pintaRaster(P) {
   const salvo = pinturas()[chave(P)] || {}; const toques = salvo.t || [];
   const refaz = () => { cor32.fill(0xffffffff); for (const t of toques) { if (Array.isArray(t)) balde(t[0], t[1], hex32(t[2])); else pincel(t.p, t.r, hex32(t.h), t.k, t.s); } desenha(); };
   refaz();
-  const guardaTudo = () => {
-    const m = el("canvas", { width: 120, height: Math.round(120 * H / W) }); m.getContext("2d").drawImage(cv, 0, 0, m.width, m.height);
-    const p = pinturas(); p[chave(P)] = { t: toques, mini: toques.length ? m.toDataURL("image/jpeg", .7) : null };
+  const guardaTudo = (ja = false) => {
+    const m = el("canvas", { width: 200, height: Math.round(200 * H / W) }); m.getContext("2d").drawImage(cv, 0, 0, m.width, m.height);
+    const p = pinturas(), d = { t: toques, mini: toques.length ? m.toDataURL("image/jpeg", .7) : null, at: Date.now() }; p[chave(P)] = d;
     try { localStorage.setItem(GUARDA, JSON.stringify(p)); } catch {}
+    if (usuario()) guardaPintura(chave(P), d, ja);   // conta ligada: a pintura continua em outro aparelho
   };
   ajusta(); new ResizeObserver(ajusta).observe($("#tela"));
   let cor = CORES[2][1];
@@ -330,7 +332,8 @@ async function pintaRaster(P) {
   const marcaToque = e => { const a = el("div", { class: "anel-toque" }); a.style.left = e.clientX + "px"; a.style.top = e.clientY + "px"; document.body.append(a); setTimeout(() => a.remove(), 450); };
   $("#desfaz").onclick = () => { if (!toques.length) return; toques.pop(); refaz(); guardaTudo(); efeito.pega(); };
   $("#girar").onclick = () => { girado = !estaGirado(); ajusta(); };
-  $("#mostra").onclick = () => abrePartilha({ pega: () => cv, arq: `pinta-macacu-${P.arq || P.id}.png`, titulo: `Minha pintura: ${P.nome}`, tema: `Pinta Macacu: ${P.nome}`, jogo: "pinta" });
+  $("#mostra").onclick = () => abrePartilha({ pega: () => cv, arq: `pinta-macacu-${P.arq || P.id}.png`, titulo: `Minha pintura: ${P.nome}`, tema: `Pinta Macacu: ${P.nome}`, jogo: "pinta",
+    conta: async () => { guardaTudo(true); return "Guardada na conta! Em outro aparelho, a pintura continua de onde parou."; } });
   $("#pronto").onclick = async () => {
     let pint = 0, livre = 0; for (let i = 0; i < N; i++) if (!linha[i]) { livre++; if (cor32[i] !== 0xffffffff) pint++; }
     if (pint < livre * .3) { fala("Ainda tem bastante parte branca! Quer pintar mais um pouquinho?"); avisoRapido("Ainda tem partes brancas!"); return; }
@@ -347,4 +350,18 @@ const BALDE = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-widt
 const PINCEL = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4l6 6-8 8-6-6z" fill="#ffd23f"/><path d="M6 12c-2 1-3 3-3 6 3 0 5-1 6-3" fill="#ef4b3c"/></svg>';
 const LUPA = mais => `<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5" fill="#fff"/><path d="M15.5 15.5 21 21M7.5 10.5h6${mais ? "M10.5 7.5v6" : ""}"/></svg>`;
 const DESFAZ = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
-galeria();
+// ---------- conta opcional: junta as pinturas deste aparelho com as da conta ----------
+async function sincroniza() {
+  let nuvem = {}; try { nuvem = await pinturasDaConta(); } catch (e) { console.warn("pinturas (conta)", e); return; }
+  const local = pinturas(); let mudou = false;
+  for (const [k, d] of Object.entries(nuvem)) if (!local[k] || (d.at || 0) > (local[k].at || 0)) { local[k] = d; mudou = true; }
+  for (const [k, d] of Object.entries(local)) if (Array.isArray(d?.t) && d.t.length && (!nuvem[k] || (d.at || 0) > (nuvem[k].at || 0))) guardaPintura(k, { ...d, at: d.at || Date.now() }, true);
+  if (mudou) { try { localStorage.setItem(GUARDA, JSON.stringify(local)); } catch {} if (!atual) galeria(); }
+}
+aoMudar(u => { if (u) sincroniza(); });
+iniciar();
+// pinta.html?c=d-quizanga&v=fofinho abre direto no desenho (usado na página Meus desenhos)
+const pedido = new URLSearchParams(location.search);
+if (pedido.get("v") && VERSOES[pedido.get("v")]) { versao = pedido.get("v"); try { localStorage.setItem(PV, versao); } catch {} }
+const P0 = TODOS.find(d => d.id === pedido.get("c"));
+if (P0) pintaRaster(P0); else galeria();

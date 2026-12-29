@@ -222,6 +222,11 @@ service cloud.firestore {
             && request.resource.data.dados is string && request.resource.data.dados.size() <= 200000;
         }
       }
+      // Brincando e Aprendendo em Macacu (login opcional): figurinhas, pinturas do Pinta e desenhos do Desenha
+      match /brincando/{caminho=**} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow write: if request.auth != null && request.auth.uid == uid;
+      }
     }
  
     // Ranking geral da Palavra do Atlas: um placar por jogador, soma uma vez por dia (no máximo 65 pontos)

@@ -68,6 +68,7 @@ export const ICO = {
   giz: '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="1.8" stroke-linejoin="round"><path d="M6 21 3 18l10-10 3 3z" fill="#3b8fd6"/><path d="M13 8l3-3 3 3-3 3" fill="#8fd3ff"/><path d="M7.5 13.5l3 3M10 11l3 3" stroke="#fff" stroke-width="1.4"/></svg>',
   baixar: '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>',
   partilha: '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6" fill="#ffd23f"/><circle cx="6" cy="12" r="2.6" fill="#ffd23f"/><circle cx="18" cy="18.5" r="2.6" fill="#ffd23f"/><path d="m8.3 10.8 7.4-4.1M8.3 13.2l7.4 4.1"/></svg>',
+  nuvem: '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.4 4.4 0 0 0 7 18z" fill="#8fd3ff"/><path d="M12 15v-4.5M9.8 12.5 12 10.3l2.2 2.2"/></svg>',
   galeria: '<svg viewBox="0 0 24 24" fill="none" stroke="#3b2a1e" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" fill="#fff"/><path d="m3 17 5-5 4 4 3-3 6 6" /><circle cx="15.5" cy="8.5" r="1.8" fill="#ffd23f"/></svg>'
 };
 
@@ -85,7 +86,7 @@ export async function podeCompartilhar() {
 
 // janela "Mostrar o meu desenho": baixar, compartilhar e (se quiser) mandar para a galeria
 // pega(): devolve o canvas final; galeria: false esconde o envio (o Desenha tem o seu próprio botão)
-export async function abrePartilha({ pega, arq = "desenho-macacu.png", titulo = "Meu desenho", tema = "", jogo = "pinta", galeria = true }) {
+export async function abrePartilha({ pega, arq = "desenho-macacu.png", titulo = "Meu desenho", tema = "", jogo = "pinta", galeria = true, conta = null }) {
   const share = await podeCompartilhar();
   const fundo = el("div", { class: "premio partilha", role: "dialog", "aria-label": "Mostrar o meu desenho" });
   fundo.innerHTML = `<div class="cartao envio">
@@ -95,6 +96,7 @@ export async function abrePartilha({ pega, arq = "desenho-macacu.png", titulo = 
       <button class="grande-btn claro" type="button" data-baixa>${ICO.baixar}<span>Baixar</span></button>
       ${share ? `<button class="grande-btn claro" type="button" data-share>${ICO.partilha}<span>Compartilhar</span></button>` : ""}
       ${galeria ? `<button class="grande-btn claro" type="button" data-gal>${ICO.galeria}<span>Mandar para a galeria</span></button>` : ""}
+      ${conta ? `<button class="grande-btn claro" type="button" data-conta>${ICO.nuvem}<span>Guardar na minha conta</span></button>` : ""}
     </div>
     <form class="pt-form oculto">
       <p>A equipe do Atlas olha cada desenho antes de colocar na <a href="galeria.html" target="_blank" rel="noopener">galeria do site</a>.</p>
@@ -119,6 +121,15 @@ export async function abrePartilha({ pega, arq = "desenho-macacu.png", titulo = 
       const f = new File([await blobDe(cv)], arq, { type: "image/png" });
       await navigator.share({ files: [f], title: titulo, text: `${titulo}, feito no Brincando e Aprendendo em Macacu (Atlas Macacu): atlasmacacu.com.br/brincando` });
     } catch (e) { if (e?.name !== "AbortError") { await baixa(cv, arq); msg.textContent = "Não deu para compartilhar daqui. A imagem foi baixada."; } }
+  };
+  const bc = fundo.querySelector("[data-conta]");
+  if (bc) bc.onclick = async () => {
+    const C = await import("./conta-b.js?v=1"), U = await import("./conta-ui.js?v=1");
+    await C.iniciar();
+    if (!C.usuario()) { fundo.classList.add("oculto"); const u = await U.janelaConta({ motivo: "Para guardar, um adulto precisa entrar com uma conta Google." }); fundo.classList.remove("oculto"); if (!u) return; }
+    bc.disabled = true; msg.textContent = "Guardando...";
+    try { msg.textContent = await conta(); efeito.festa(); } catch (e) { msg.textContent = "Não deu para guardar agora. Confira a internet e tente de novo."; }
+    bc.disabled = false;
   };
   const form = fundo.querySelector(".pt-form"), bg = fundo.querySelector("[data-gal]");
   if (bg) bg.onclick = () => { form.classList.remove("oculto"); bg.classList.add("oculto"); form.nome.focus(); fala("Escreva o seu primeiro nome. Peça ajuda a um adulto!"); };
