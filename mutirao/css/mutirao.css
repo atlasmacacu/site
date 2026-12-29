@@ -425,3 +425,9 @@ body.dirigindo #bacia-mini { display: none !important; }
 body.toque #teclas, body.toque #tc-abrir, body.toque #dica-mouse { display: none !important; }
 @media (max-height: 640px) { #teclas { top: 282px; font-size: 11px; } #teclas ul { gap: 1px; } }
 @media (max-height: 560px) { #teclas { display: none; } }
+
+/* pausa */
+#pausa { position: absolute; inset: 0; background: rgba(20,30,24,.45); display: grid; place-items: center; pointer-events: auto; z-index: 30; }
+#pausa .pausa-caixa { background: #fbf6ea; color: #1d2a22; border: 3px solid #1d2a22; border-radius: 14px; padding: 18px 26px; text-align: center; max-width: 340px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+#pausa b { font-family: "Lilita One"; font-weight: 400; font-size: 34px; display: block; } #pausa p { margin: 6px 0 12px; font-size: 14px; } #pausa small { display: block; margin-top: 6px; opacity: .7; }
+body.toque #pausa small { display: none; }
