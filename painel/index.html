@@ -65,6 +65,17 @@ details.guia summary{cursor:pointer;font:700 15px Montserrat,sans-serif}
 details.guia ol,details.guia ul{margin:8px 0 2px;padding-left:20px}details.guia li{margin:4px 0}
 code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:.92em}
 @media (max-width:600px){.alerta{flex-wrap:wrap}.alerta .mini{margin-left:56px}}
+/* mensagens */
+.filtros-msg{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0 12px}
+.filtros-msg label{display:flex;flex-direction:column;font:700 12px Montserrat,sans-serif;text-transform:uppercase;color:var(--ink2);gap:3px}
+.filtros-msg select{min-height:38px;border:1px solid var(--linha);border-radius:8px;padding:0 8px;font:600 14px 'Nunito Sans',sans-serif}
+.msg{border:1px solid var(--linha);border-left:6px solid var(--c);border-radius:0 12px 12px 0;padding:12px 14px;margin:10px 0;background:#fff}
+.msg header{font-size:14px;color:var(--ink2)}.msg header b{color:var(--c);font-family:Montserrat,sans-serif}
+.msg-t{white-space:pre-wrap;margin:6px 0;font-size:16px}
+.msg textarea{width:100%;box-sizing:border-box;border:1px solid var(--linha);border-radius:8px;padding:8px;font:15px 'Nunito Sans',sans-serif;margin-top:6px}
+.msg-bts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.msg-bts select{min-height:34px;border-radius:8px;border:1px solid var(--linha)}
+.msg-sit{font-weight:800}.msg-sit.s-nova{color:var(--laranja)}
 /* abas */
 .abas-pn{display:flex;gap:6px;border-bottom:2px solid var(--linha);margin:6px 0 4px}
 .abas-pn button{font:800 15px Montserrat,sans-serif;padding:10px 16px;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--ink2);cursor:pointer;margin-bottom:-2px;border-bottom:3px solid transparent}
@@ -104,7 +115,7 @@ label.mini{cursor:pointer}
 <p class="erro" id="erro"></p>
 
 <div id="conteudo" hidden>
-  <nav class="abas-pn" id="abas"><button type="button" data-aba="geral" class="on">Visão geral</button><button type="button" data-aba="divulgacao">Divulgação do projeto</button></nav>
+  <nav class="abas-pn" id="abas"><button type="button" data-aba="geral" class="on">Visão geral</button><button type="button" data-aba="mensagens">Mensagens <span id="msgN"></span></button><button type="button" data-aba="divulgacao">Divulgação do projeto</button></nav>
   <div id="aba-geral">
   <h2>Precisa da sua atenção</h2>
   <div class="alertas" id="alertas"><p class="nota">Verificando…</p></div>
@@ -204,6 +215,15 @@ label.mini{cursor:pointer}
     <li>Sempre <b>www.atlasmacacu.com.br/</b>nome-do-jogo (ex.: <code>atlasmacacu.com.br/ondefica</code>). O endereço do github.io guarda outro login no aparelho.</li>
     <li>App do Atlas: <b>atlasmacacu.com.br/app</b>. Todos os jogos: <b>atlasmacacu.com.br/jogar</b>.</li></ul></details>
   <details class="guia"><summary>Regras do Firebase</summary><p class="nota">As regras ficam no GitHub em <code>firebase/firestore.rules</code>. Sempre que esse arquivo mudar, copie o conteúdo inteiro para o console do Firebase e clique em Publicar. A versão de dez/2026 permite à equipe remover partidas com nomes impróprios (seção “Últimas partidas”).</p></details>
+  </div>
+  <div id="aba-mensagens" hidden>
+    <h2>Fale com o Atlas</h2>
+    <p class="sub">Problemas, ideias, elogios e dúvidas enviados pelo botão de conversa dos jogos e das páginas do Atlas. A resposta escrita aqui aparece para a pessoa em <b>Minhas mensagens</b>, dentro do mesmo botão. Quando ela autorizou, dá para responder também pelo e-mail.</p>
+    <div class="filtros-msg"><label>Situação <select id="mfSit"><option value="abertas">Abertas</option><option value="">Todas</option><option value="nova">Novas</option><option value="vista">Lidas</option><option value="andamento">Em andamento</option><option value="respondida">Respondidas</option><option value="resolvida">Resolvidas</option><option value="arquivada">Encerradas</option></select></label>
+      <label>Tipo <select id="mfTipo"><option value="">Todos</option><option value="erro">Problemas</option><option value="ideia">Ideias</option><option value="elogio">Elogios</option><option value="duvida">Dúvidas</option></select></label>
+      <label>Onde <select id="mfOnde"><option value="">Todos</option></select></label>
+      <button class="bt-sec" type="button" id="mfAtual">Atualizar</button></div>
+    <div id="msgLista"><p class="nota">Carregando…</p></div>
   </div>
   <div id="aba-divulgacao" hidden>
     <h2>Divulgação do projeto <small id="dvData"></small></h2>
@@ -546,6 +566,7 @@ async function carrega() {
     const al = [];
     if (pend) al.push(['var(--lima)', pend, 'fotos esperando aprovação', 'enviadas pelo público na página Patrimônios', '<a class="mini" href="../patrimonios/equipe.html">Ver fotos</a>']);
     if (pmPend) al.push(['var(--verde)', pmPend, 'registros do Participa, Macacu! para moderar', 'enviados por estudantes, professores e moradores', '<a class="mini" href="../participa/equipe.html">Moderar</a>']);
+    try { const sm = await F.getDocs(F.query(F.collection(db, 'atlas_mensagens'), F.where('status', '==', 'nova'), F.limit(200))); if (sm.size) al.push(['var(--laranja)', sm.size, 'mensagens novas no Fale com o Atlas', 'problemas, ideias e dúvidas de quem joga', '<a class="mini" href="#mensagens">Ler e responder</a>']); } catch (e) {}
     if (profsPend) al.push(['var(--azul)', profsPend, 'pedidos de acesso de professor', 'aprovar ou recusar na seção Professores', '<a class="mini" href="#profs">Ver pedidos</a>']);
     if (recSus + rankSus) al.push(['#b4412b', recSus + rankSus, 'nomes suspeitos nos rankings', 'marcados em vermelho nas seções de moderação', '<a class="mini" href="#rank">Conferir</a>']);
     if (nomesRuins.length) al.push(['#b4412b', nomesRuins.length, 'jogadores com nome suspeito', nomesRuins.slice(0, 4).map(j => esc(j.apelido)).join(', ') + (nomesRuins.length > 4 ? '…' : '') + ' (só o dono da conta apaga o jogador; remova dos rankings)', '']);
@@ -589,12 +610,64 @@ document.addEventListener('click', async e => {
 let dvCarregado = false;
 function abrirAba(nome) {
   document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
-  $('#aba-geral').hidden = nome !== 'geral'; $('#aba-divulgacao').hidden = nome !== 'divulgacao';
+  $('#aba-geral').hidden = nome !== 'geral'; $('#aba-divulgacao').hidden = nome !== 'divulgacao'; $('#aba-mensagens').hidden = nome !== 'mensagens';
   if (nome === 'divulgacao' && auth.currentUser && !dvCarregado) divulgacao();
+  if (nome === 'mensagens' && auth.currentUser) mensagens();
 }
-document.querySelectorAll('#abas button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.aba === 'divulgacao' ? '#divulgacao' : location.pathname); abrirAba(b.dataset.aba); });
-addEventListener('hashchange', () => abrirAba(location.hash === '#divulgacao' ? 'divulgacao' : 'geral'));
-A.onAuthStateChanged(auth, u => { if (u) abrirAba(location.hash === '#divulgacao' ? 'divulgacao' : 'geral'); else dvCarregado = false; });
+const abaDoHash = () => location.hash === '#divulgacao' ? 'divulgacao' : location.hash === '#mensagens' ? 'mensagens' : 'geral';
+document.querySelectorAll('#abas button').forEach(b => b.onclick = () => { history.replaceState(null, '', b.dataset.aba === 'geral' ? location.pathname : '#' + b.dataset.aba); abrirAba(b.dataset.aba); });
+addEventListener('hashchange', () => abrirAba(abaDoHash()));
+A.onAuthStateChanged(auth, u => { if (u) { abrirAba(abaDoHash()); contaMensagens(); } else dvCarregado = false; });
+
+/* ---------- Fale com o Atlas: mensagens de quem joga ---------- */
+const MTIPO = {erro: ['Problema', '#b4412b'], ideia: ['Ideia', '#2f7fd0'], elogio: ['Elogio', '#3f8a3a'], duvida: ['Dúvida', '#9a6a1f']};
+const MSIT = {nova: 'Nova', vista: 'Lida', andamento: 'Em andamento', respondida: 'Respondida', resolvida: 'Resolvida', arquivada: 'Encerrada'};
+let MSGS = [];
+async function contaMensagens() {
+  try { const s = await F.getDocs(F.query(F.collection(db, 'atlas_mensagens'), F.where('status', '==', 'nova'), F.limit(200))); $('#msgN').textContent = s.size ? `(${s.size})` : ''; } catch (e) {}
+}
+async function mensagens() {
+  try {
+    const s = await F.getDocs(F.query(F.collection(db, 'atlas_mensagens'), F.orderBy('criado', 'desc'), F.limit(300)));
+    MSGS = s.docs.map(d => ({id: d.id, ...d.data()}));
+    const ondes = [...new Set(MSGS.map(m => m.onde).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+    const so = $('#mfOnde'), v = so.value; so.innerHTML = '<option value="">Todos</option>' + ondes.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('');
+    desenhaMsgs(); contaMensagens();
+  } catch (e) { $('#msgLista').innerHTML = `<p class="erro">${/permiss/i.test(e.message + e.code) ? 'Publique as regras novas do Firebase (coleção atlas_mensagens) para ver as mensagens.' : 'Não foi possível carregar: ' + esc(e.message)}</p>`; }
+}
+function desenhaMsgs() {
+  const sit = $('#mfSit').value, tp = $('#mfTipo').value, on = $('#mfOnde').value;
+  const l = MSGS.filter(m => (sit === 'abertas' ? !['resolvida', 'arquivada'].includes(m.status) : !sit || m.status === sit) && (!tp || m.tipo === tp) && (!on || m.onde === on));
+  $('#msgLista').innerHTML = l.length ? l.map(m => { const [tn, tc] = MTIPO[m.tipo] || ['Mensagem', '#4b5a51']; return `<article class="msg" data-m="${m.id}" style="--c:${tc}">
+    <header><b>${tn}</b> · ${esc(m.onde)} · ${quando(m.criado)} · <span class="msg-sit s-${esc(m.status)}">${esc(MSIT[m.status] || m.status)}</span></header>
+    <p class="msg-t">${esc(m.texto)}</p>
+    <p class="nota">${esc(m.apelido ? m.apelido + ' · ' : '')}${esc(m.email)}${m.podeEmail ? ' (pode responder por e-mail)' : ' (prefere resposta só pelo Atlas)'} · ${esc(m.pagina)} · ${esc(m.aparelho)}</p>
+    <textarea rows="3" maxlength="3000" placeholder="Resposta da equipe (aparece para a pessoa no botão Fale com o Atlas)">${esc(m.resposta || '')}</textarea>
+    <div class="msg-bts"><button class="mini" type="button" data-acao="responder">Salvar resposta</button>
+      <select data-acao="sit">${Object.entries(MSIT).map(([k, n]) => `<option value="${k}" ${k === m.status ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      ${m.podeEmail && m.email ? `<a class="mini" href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Atlas Macacu: sua mensagem sobre ' + (m.onde || 'o Atlas'))}&body=${encodeURIComponent((m.resposta || '') + '\n\n---\nSua mensagem: ' + m.texto)}">Responder por e-mail</a>` : ''}
+      <button class="mini" type="button" data-acao="apagar" title="Apagar de vez (spam ou mensagem imprópria)">Apagar</button></div>
+  </article>`; }).join('') : '<p class="nota">Nenhuma mensagem com esses filtros.</p>';
+}
+['mfSit', 'mfTipo', 'mfOnde'].forEach(id => $('#' + id).onchange = desenhaMsgs);
+$('#mfAtual').onclick = mensagens;
+$('#msgLista').addEventListener('click', async e => {
+  const b = e.target.closest('[data-acao]'); if (!b || b.tagName === 'SELECT') return;
+  const art = b.closest('[data-m]'), id = art.dataset.m, m = MSGS.find(x => x.id === id);
+  try {
+    if (b.dataset.acao === 'responder') {
+      const r = art.querySelector('textarea').value.trim();
+      const novo = {resposta: r, status: r ? (m.status === 'resolvida' ? 'resolvida' : 'respondida') : m.status, respondido: F.serverTimestamp(), respondidoPor: auth.currentUser.email};
+      await F.updateDoc(F.doc(db, 'atlas_mensagens', id), novo); Object.assign(m, novo, {respondido: {seconds: Date.now() / 1000}}); desenhaMsgs(); contaMensagens();
+    }
+    if (b.dataset.acao === 'apagar') { if (!confirm('Apagar esta mensagem de vez? Use só para spam ou conteúdo impróprio.')) return; await F.deleteDoc(F.doc(db, 'atlas_mensagens', id)); MSGS = MSGS.filter(x => x.id !== id); desenhaMsgs(); contaMensagens(); }
+  } catch (err) { $('#erro').textContent = 'Não foi possível salvar: ' + err.message; }
+});
+$('#msgLista').addEventListener('change', async e => {
+  const s = e.target.closest('select[data-acao="sit"]'); if (!s) return;
+  const id = s.closest('[data-m]').dataset.m, m = MSGS.find(x => x.id === id);
+  try { await F.updateDoc(F.doc(db, 'atlas_mensagens', id), {status: s.value}); m.status = s.value; desenhaMsgs(); contaMensagens(); } catch (err) { $('#erro').textContent = 'Não foi possível mudar a situação: ' + err.message; }
+});
 
 /* ---------- divulgação do projeto ----------
    Material-base: painel/divulgacao/kit.json + painel/divulgacao/img/ (no GitHub; o Claude atualiza).
