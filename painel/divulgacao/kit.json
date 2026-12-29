@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-29",
+ "versao": "2026-12-29b",
  "secoes": [
   {
    "id": "instagram",
@@ -146,6 +146,34 @@
     {
      "titulo": "Para professores (saída de campo ou tarefa de casa)",
      "texto": "Colegas, uma ideia para a turma: cada estudante fotografa um patrimônio do município (no caminho da escola, numa saída de campo ou no fim de semana) e envia pela aba Patrimônios do Atlas Macacu, com o próprio nome.\n\nAs fotos aprovadas entram no mapa dos patrimônios e viram quebra-cabeças no jogo Olhares de Macacu, que mostra no fim onde fica o lugar e a página do Atlas que fala dele.\n\nEnviar: https://www.atlasmacacu.com.br/patrimonios/\nJogar: https://www.atlasmacacu.com.br/olhares/"
+    }
+   ]
+  },
+  {
+   "id": "participa",
+   "titulo": "Participa, Macacu!: carrossel (5 imagens, 1080 × 1350) e imagem quadrada para WhatsApp",
+   "canva": null,
+   "sub": "Publique as 5 imagens juntas, nesta ordem; a última tem o QR code. A imagem quadrada serve para WhatsApp e grupos. O Participa pede a conta Google para registrar, e a equipe revisa os registros antes de aparecerem no mapa.",
+   "imagens": [
+    "participa-1.jpg",
+    "participa-2.jpg",
+    "participa-3.jpg",
+    "participa-4.jpg",
+    "participa-5.jpg",
+    "participa-quadrado.jpg"
+   ],
+   "textos": [
+    {
+     "titulo": "Legenda",
+     "texto": "Participa, Macacu! Registre o que você vê nos lugares de Cachoeiras de Macacu: o que é bonito e o que precisa melhorar.\n\nComo registrar:\n1. Fotografe um lugar (lugares, não pessoas).\n2. Marque no mapa onde fica.\n3. Diga o que é: algo positivo ou que precisa melhorar, e o tema (rios, árvores, lixo, ruas, patrimônio, lazer e outros).\n4. Conte o que você sentiu e envie.\n\nA equipe do Atlas revisa cada registro antes de ele aparecer no mapa. Na aba Saber mais, cada tema mostra quem responde por ele e os canais oficiais.\n\nProfessor(a): crie um trabalho de campo, a turma entra com um código e você imprime relatórios, gráficos e mapas para expor na escola.\n\nGratuito, no celular ou no computador: atlasmacacu.com.br/participa\nLink na bio!\n\n#AtlasMacacu #CachoeirasDeMacacu #ParticipaMacacu #Cidadania #Geografia #Educação"
+    },
+    {
+     "titulo": "WhatsApp (comunidade)",
+     "texto": "*Participa, Macacu!*, do Atlas Macacu\nFotografe, marque no mapa e conte o que você sentiu nos lugares de Cachoeiras de Macacu: o que é bonito e o que precisa melhorar.\n\nhttps://www.atlasmacacu.com.br/participa/"
+    },
+    {
+     "titulo": "WhatsApp (professores)",
+     "texto": "Colegas professores: o *Participa, Macacu!* é um mapa colaborativo para trabalhos de campo com a turma.\n\n• você cria o trabalho de campo e a turma entra com um código\n• os estudantes registram com foto, lugar, tema e sentimento\n• você revisa e imprime relatórios, gráficos e mapas para expor na escola\n• a aba Saber mais mostra quem responde por cada tema, com os canais oficiais\n\nServe para Geografia, Ciências, História, Arte, Língua Portuguesa e projetos da escola.\n\nhttps://www.atlasmacacu.com.br/participa/"
     }
    ]
   },

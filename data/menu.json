@@ -36,7 +36,7 @@
   "titulo": "Atividades",
   "link": "#atividades",
   "cor": "ouro",
-  "mostrar": "sim",
+  "mostrar": "nao",
   "ordem": "5"
  },
  {
@@ -52,7 +52,7 @@
   "titulo": "Materiais Históricos",
   "link": "#historicos",
   "cor": "azul",
-  "mostrar": "sim",
+  "mostrar": "nao",
   "ordem": "6"
  },
  {
