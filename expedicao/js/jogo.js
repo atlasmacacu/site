@@ -4270,7 +4270,7 @@ window.__jogo = { P5, S5, E5, R5, B5, M5, PG5, medalhasTxt5, forca5, finalCap5, 
     if (a.length !== b.length) return a.length >= b.length ? x : y;
     for (let i = 0; i < a.length; i++) if (b[i] > a[i]) a[i] = b[i]; return enc(a);
   };
-  import("../../assets/js/progresso.js?v=2").then(({ ligar, junta }) => {
+  import("../../assets/js/progresso.js?v=3").then(({ ligar, junta }) => {
     let prog = null;
     const ler = () => { const d = { herois: encontrados() }; try { const n = localStorage.getItem("expedicao_mapa1"); if (n && n.length < 150000) d.nevoa = n; } catch {} return d; };
     prog = ligar({

@@ -341,7 +341,7 @@ import('./fale.js?v=2').catch(() => {});   // botão Fale com o Atlas (problemas
     q('#acDenovo').onclick = () => location.reload();
     return;
   }
-  import('./progresso.js?v=2').catch(() => {});   // reenvia resultados de ranking que ficaram na fila sem internet
+  import('./progresso.js?v=3').catch(() => {});   // reenvia resultados de ranking que ficaram na fila sem internet
   // limpa um login por redirecionamento que tenha ficado pela metade (versão anterior)
   A.getRedirectResult(auth).catch(() => {});
   A.onAuthStateChanged(auth, async u => {

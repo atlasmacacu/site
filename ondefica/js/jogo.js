@@ -542,7 +542,7 @@ $("btn-rank-jogar").onclick = () => { marcarEscala(abaRanking); mostrar("tela-in
 /* ---------- mesmo baralho no celular e no computador (conta do Atlas) ----------
    os lugares que já saíram em cada escala ficam em contas/{uid}/jogadores/{id}/progresso/ondefica */
 let PROG = null;
-import("../../assets/js/progresso.js?v=2").then(({ ligar }) => {
+import("../../assets/js/progresso.js?v=3").then(({ ligar }) => {
   const PRE = "atlasmacacu_vistos_";
   const ler = () => { const d = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(PRE)) d[k.slice(PRE.length)] = JSON.parse(localStorage.getItem(k) || "[]"); } } catch {} return d; };
   PROG = ligar({

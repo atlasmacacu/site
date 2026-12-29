@@ -25,7 +25,12 @@ function juntar(a, b) {
 async function guardar(p) {
   cache = p; try { localStorage.setItem(chave(), JSON.stringify(p)); } catch {}
   const q = quem(); if (!q) return; const x = await fs(); if (!x) return;
-  try { await x.f.setDoc(x.f.doc(x.db, "contas", q.uid, "jogadores", q.id, "conquista", "passaporte"), { selos: p.selos, partidas: p.partidas, vitorias: p.vitorias, dias: p.dias, atualizado: x.f.serverTimestamp() }); } catch (e) { console.warn("passaporte (nuvem)", e); }
+  // junta com o que já está na conta antes de gravar: um aparelho novo nunca apaga selos de outro
+  try {
+    const ref = x.f.doc(x.db, "contas", q.uid, "jogadores", q.id, "conquista", "passaporte"), s = await x.f.getDoc(ref);
+    if (s.exists()) { p = juntar(p, s.data()); cache = p; try { localStorage.setItem(chave(), JSON.stringify(p)); } catch {} }
+    await x.f.setDoc(ref, { selos: p.selos, partidas: p.partidas, vitorias: p.vitorias, dias: p.dias, atualizado: x.f.serverTimestamp() });
+  } catch (e) { console.warn("passaporte (nuvem)", e); }
 }
 // carimba localidades; devolve as que entraram pela primeira vez
 export async function carimbar(nomes, op = {}) {

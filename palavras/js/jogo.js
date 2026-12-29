@@ -35,7 +35,7 @@ let est = { tentativas: [], fim: false, acertou: false, inicio: 0, tempo: 0, sal
 try { est = { ...est, ...JSON.parse(localStorage.getItem(CHAVE) || "{}") }; } catch {}
 let PROG = null;   // a partida do dia também fica na conta do Atlas (o mesmo tabuleiro em qualquer aparelho)
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch {} PROG && PROG.salvar(); };
-import("../../assets/js/progresso.js?v=2").then(({ ligar }) => { PROG = ligar({ jogo: "palavras",
+import("../../assets/js/progresso.js?v=3").then(({ ligar }) => { PROG = ligar({ jogo: "palavras",
   ler: () => ({ dia: DIA, est }),
   juntar: (a, b) => (b && b.dia === a.dia && b.est && ((b.est.fim && !a.est.fim) || (b.est.tentativas || []).length > (a.est.tentativas || []).length)) ? b : a,
   aplicar: e => { est = { ...est, ...e.est }; try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch {} if (!atual.length) location.reload(); } }); }).catch(() => {});

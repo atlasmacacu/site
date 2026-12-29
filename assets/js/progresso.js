@@ -36,7 +36,12 @@ export function ligar(op) {
   const ref = (x, q) => x.f.doc(x.db, "contas", q.uid, "jogadores", q.id, "progresso", jogo);
   async function enviar() {
     const q = quem(); if (!q || !pronto) return; const x = await fs(); if (!x) return;
-    try { await x.f.setDoc(ref(x, q), { dados: JSON.stringify(ler()), atualizado: x.f.serverTimestamp() }); }
+    try {
+      // junta com o que já está na conta antes de gravar (outro aparelho pode ter jogado enquanto este estava aberto)
+      const s = await x.f.getDoc(ref(x, q)); let estado = ler();
+      if (s.exists()) { let nuvem = null; try { nuvem = JSON.parse(s.data().dados || "null"); } catch {} if (nuvem && typeof nuvem === "object") { const antes = JSON.stringify(estado), junto = juntar(estado, nuvem); if (JSON.stringify(junto) !== antes) { aplicar(junto); estado = ler(); } } }
+      await x.f.setDoc(ref(x, q), { dados: JSON.stringify(estado), atualizado: x.f.serverTimestamp() });
+    }
     catch (e) { console.warn(`progresso ${jogo} (nuvem)`, e); }
   }
   async function puxar() {

@@ -48,10 +48,19 @@ async function fire() {
   fbx = {fs, db: fs.getFirestore(app.getApps().length ? app.getApp() : app.initializeApp(FB))};
   return fbx;
 }
+// Só grava na conta depois de ler o que já está lá (nuvemOk), e sempre juntando com o que está lá:
+// assim um aparelho novo, que ainda está zerado, nunca apaga o progresso feito em outro aparelho.
+let nuvemOk = '', tentaNuvem = 0, pendente = false;
 async function salvaNuvem() {
   const j = jogadorAtual(); if (!j) return;
-  try { const {fs, db} = await fire(); await fs.setDoc(fs.doc(db, 'contas', j.uid), {trilha: {[j.id]: JSON.stringify(prog)}}, {merge: true}); }
-  catch (e) { console.warn('progresso não salvo na conta', e); }
+  if (nuvemOk !== chave) { pendente = true; return; }
+  pendente = false;
+  try {
+    const {fs, db} = await fire(), ref = fs.doc(db, 'contas', j.uid);
+    const s = await fs.getDoc(ref), txt = s.exists() && s.data().trilha && s.data().trilha[j.id];
+    if (txt) { const antes = JSON.stringify(prog); prog = junta(prog, JSON.parse(txt)); if (JSON.stringify(prog) !== antes) { try { localStorage.setItem(chave, JSON.stringify(prog)); } catch (e) {} desenhaTrilha(); } }
+    await fs.setDoc(ref, {trilha: {[j.id]: JSON.stringify(prog)}}, {merge: true});
+  } catch (e) { pendente = true; console.warn('progresso não salvo na conta', e); }
 }
 function junta(a, b) { // junta dois progressos, ficando com o melhor de cada
   const r = Object.assign(NOVO(), a);
@@ -65,14 +74,25 @@ function junta(a, b) { // junta dois progressos, ficando com o melhor de cada
   return r;
 }
 async function carregaNuvem() {
-  const j = jogadorAtual(); if (!j) return;
+  const j = jogadorAtual(); if (!j) return; const k = chave;
   try {
     const {fs, db} = await fire(); const s = await fs.getDoc(fs.doc(db, 'contas', j.uid));
+    if (k !== chave) return;   // trocou de jogador no meio do caminho
     const txt = s.exists() && s.data().trilha && s.data().trilha[j.id];
-    if (txt) { prog = junta(prog, JSON.parse(txt)); salva(); desenhaTrilha(); }
-  } catch (e) { console.warn('progresso da conta indisponível', e); }
+    if (txt) prog = junta(prog, JSON.parse(txt));
+    nuvemOk = chave; tentaNuvem = 0; desenhaTrilha(); salva();
+  } catch (e) {
+    console.warn('progresso da conta indisponível', e);
+    // internet lenta ou conta carregando: tenta de novo; enquanto isso, nada é gravado na conta
+    if (tentaNuvem < 6) { tentaNuvem++; setTimeout(carregaNuvem, 2500 * tentaNuvem); }
+  }
 }
-addEventListener('atlasjogador', () => { carregaLocal(); desenhaTrilha(); carregaNuvem(); });
+addEventListener('atlasjogador', () => { nuvemOk = ''; tentaNuvem = 0; carregaLocal(); desenhaTrilha(); carregaNuvem(); });
+addEventListener('online', () => { if (jogadorAtual()) { if (nuvemOk !== chave) carregaNuvem(); else if (pendente) salvaNuvem(); } });
+addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { if (nuvemOk === chave) { clearTimeout(tSalva); salvaNuvem(); } }
+  else if (jogadorAtual()) carregaNuvem();   // voltou ao jogo: traz o que foi feito em outro aparelho
+});
 
 const estrelasTotal = () => Object.values(prog.fases).reduce((a, f) => a + (f.e || 0), 0);
 const faseAtual = () => { let n = 1; while (prog.fases[n] && prog.fases[n].e > 0) n++; return n; };

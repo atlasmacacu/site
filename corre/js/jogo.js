@@ -698,7 +698,7 @@ function telaAjustes() {
 /* ================================================================= CONTA DO SITE */
 function lerConta() { const j = window.AtlasConta?.jogador?.(); if (j && j.apelido) { SV.nome = String(j.apelido).slice(0, 20); SV.turma = (j.turma ? `${j.turma} – ${j.escola}` : j.escola || "").slice(0, 30); salvar(); } }
 addEventListener("atlasjogador", e => { if ((SESS?.id || "") !== (e.detail?.jogador || "") && $("tela-menu") && !$("tela-menu").hidden) return location.reload(); lerConta(); });
-import("../../assets/js/progresso.js?v=2").then(({ ligar, junta }) => { PROG = ligar({ jogo: "corre",
+import("../../assets/js/progresso.js?v=3").then(({ ligar, junta }) => { PROG = ligar({ jogo: "corre",
   ler: () => { const { nome, turma, ...r } = SV; return r; },
   juntar: (a, b) => { const [n, o] = junta.recente(a, b), r = { ...o, ...n };
     r.recorde = junta.max(a.recorde, b.recorde); r.partidas = junta.max(a.partidas, b.partidas); r.introVista = junta.ou(a.introVista, b.introVista);

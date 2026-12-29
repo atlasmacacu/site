@@ -57,7 +57,11 @@
   }
   async function subir(feitosAgora) {
     const c = contaAtual(); if (!c) return; const x = await fs(); if (!x) return;
-    try { await x.f.setDoc(docRef(x, c), { feitos: feitosAgora, atualizado: x.f.serverTimestamp() }); } catch (e) { console.warn("carreira (nuvem)", e); }
+    // junta com o que já está na conta antes de gravar: um aparelho novo nunca apaga capítulos feitos em outro
+    try {
+      const s = await x.f.getDoc(docRef(x, c)), feitos = s.exists() ? juntar(feitosAgora, s.data().feitos || {}) : feitosAgora;
+      await x.f.setDoc(docRef(x, c), { feitos, atualizado: x.f.serverTimestamp() });
+    } catch (e) { console.warn("carreira (nuvem)", e); }
   }
   let aviso = null;   // o menu passa uma função para redesenhar quando o andamento da conta chega
   function aoMudar(fn) { aviso = fn; }
