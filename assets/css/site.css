@@ -267,3 +267,6 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .botoes{display:flex;flex-wrap:wrap;gap:10px}.fig-txt{margin:18px 0}.fig-txt img{border-radius:var(--r)}.fig-txt figcaption{font-size:14px;color:var(--ink2);margin-top:6px}
+.jogos-aula{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:4px solid var(--verde);margin-top:6px}
+.jogos-aula h2{margin:0 0 6px;font:800 22px Montserrat,sans-serif}
+.jogos-aula p{margin:0;max-width:62ch}

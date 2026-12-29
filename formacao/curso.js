@@ -1003,6 +1003,7 @@ function paginaJogos() {
     <h1 class="ttl" style="margin-top:12px">Os jogos na <b>sala de aula</b></h1>
     <div class="txt" style="max-width:72ch;margin-top:12px">${G.intro || ""}</div>
     <ol class="passos-jg">${(G.passos || []).map(p => `<li><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("")}</ol>
+    <p class="txt" style="max-width:72ch;margin-top:10px">Cada atividade traz os códigos das habilidades da BNCC com que ela conversa. São pistas para o planejamento, não uma lista fechada: clique no código para ler a habilidade e ver como ela aparece no currículo de Cachoeiras de Macacu, na página <a href="../curriculos/" target="_blank" rel="noopener">Atlas e os currículos</a>.</p>
     <nav class="indice-jg">${G.jogos.map(j => `<button data-ir="jg-${j.id}" style="--c:var(--${j.cor})">${esc(j.nome)}</button>`).join("")}</nav>
   </div></section>
   <section class="band"><div class="miolo leitura">
@@ -1020,6 +1021,7 @@ function paginaJogos() {
         <dl>${[["Livro", a.livro], ["Site", a.site], ["Jogo", a.jogo], ["Produto", a.depois]].filter(x => x[1] && x[1] !== "—").map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>
         <p class="tags">${a.comp.map(c => `<span>${esc(c)}</span>`).join("")}</p>
         <p class="ativ-meta">${esc(a.seg)} · ${esc(a.tempo)}</p>
+        ${a.cods && a.cods.length ? `<p class="ativ-cods"><span>Conversa com</span>${a.cods.map(c => `<a href="../curriculos/?q=${encodeURIComponent(c)}" target="_blank" rel="noopener" title="Ver a habilidade na página Atlas e os currículos">${esc(c)}</a>`).join("")}</p>` : ""}
       </div>`).join("")}</div>
     </article>`).join("")}
     <div class="nota dica" style="margin-top:26px"><b>Tem uma ideia nova?</b><div class="txt"><p>Conte para a equipe pelo e-mail atlasmacacu@gmail.com. As melhores atividades entram nesta página, com o seu nome.</p></div></div>

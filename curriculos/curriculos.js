@@ -15,6 +15,17 @@ function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = fals
 const anosTxt = x => x.e === "EI" ? (x.g || "") : x.e === "EM" ? "Ensino Médio" : x.a.length > 1 ? `${x.a[0]}º ao ${x.a[x.a.length - 1]}º ano` : `${x.a[0]}º ano`;
 const etapaDe = x => x.e === "EF" ? (Math.min(...x.a) <= 5 ? "EF1" : "EF2") : x.e;
 const capPorId = id => M.caps.find(c => c.id === id);
+// por que um jogo ou ferramenta conversa com a habilidade: atividade da formação, capítulo do Atlas ou guia do jogo
+const temCod = (j, x) => (j.cods || []).includes(x.c) || (x.base && (j.cods || []).includes(x.base));
+function porque(j, x) {
+  const at = (j.ativ || {})[x.c] || (x.base && (j.ativ || {})[x.base]) || [];
+  const caps = [...(x.ind || []), ...(x.sug || [])].filter(k => (j.caps || []).includes(k)).map(capPorId).filter(Boolean);
+  const r = [];
+  if (at.length) r.push(`Atividade${at.length > 1 ? "s" : ""} da formação: ${at.map(a => `«${esc(a[0])}» (${esc(a[1])})`).join("; ")}`);
+  if (caps.length) r.push(`O ${esc(j.nome)} ${esc(j.porque || "")} A ligação é pelo capítulo ${caps.map(k => `«${esc(k.titulo)}»`).join(" e ")} do Atlas, que o jogo também trabalha: confira se faz sentido para a sua aula.`);
+  if (!at.length && !caps.length && temCod(j, x)) r.push(`O ${esc(j.nome)} ${esc(j.porque || "")} A habilidade está no guia do professor do jogo.`);
+  return r;
+}
 const ID = x => x.id || x.c;
 const fonte = p => String(p || "").replace(/^.*BNCC[^,]*\.pdf, página PDF (\d+).*$/i, "BNCC (MEC, 2018), p. $1 do PDF");
 
@@ -52,9 +63,9 @@ function filtrar() {
     if (cp && x.comp !== cp) continue;
     if (doc === "rede") { if (!x.rede) continue; } else if (doc === "CM") { if (x.doc !== "CM" && !x.cm) continue; } else if (doc && x.doc !== doc) continue;
     const liga = [...(x.ind || []), ...(x.sug || [])];
-    if (soAtlas && !liga.length && !M.jogos.some(j => (j.cods || []).includes(x.c))) continue;
+    if (soAtlas && !liga.length && !M.jogos.some(j => temCod(j, x))) continue;
     if (cap && !liga.includes(cap)) continue;
-    if (capsJogo && !liga.some(c => capsJogo.includes(c)) && !codsJogo.includes(x.c)) continue;
+    if (capsJogo && !liga.some(c => capsJogo.includes(c)) && !temCod(jogoSel, x)) continue;
     let pts = 0;
     if (termos.length) {
       const h = x._h || (x._h = sem([x.c, x.base, x.t, x.comp, x.ut, x.obj, ...(x.bmcc || []).map(b => b.t), ...(x.rede || []).map(r => r.s)].join(" ")));
@@ -83,7 +94,10 @@ function cartao(x) {
   const ind = (x.ind || []).map(id => { const k = capPorId(id); return k ? `<a class="ind" href="${esc(k.url)}" target="_blank" rel="noopener" title="Indicada pelo Atlas na abertura do capítulo">Atlas indica · ${esc(k.titulo)} <small>p. ${k.inicio}</small></a>` : ""; }).join("");
   const sug = (x.sug || []).filter(id => !(x.ind || []).includes(id)).map(id => { const k = capPorId(id); return k ? `<span title="Sugestão encontrada por palavras do texto: confira">Pode conversar com · ${esc(k.titulo)} <small>p. ${k.inicio}</small></span>` : ""; }).join("");
   const caps = [...(x.ind || []), ...(x.sug || [])];
-  const jogos = M.jogos.filter(j => j.caps.some(k => caps.includes(k)) || (j.cods || []).includes(x.c)).map(j => `<a class="jogo" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.nome)}</a>`).join("");
+  const lj = M.jogos.filter(j => j.caps.some(k => caps.includes(k)) || temCod(j, x));
+  const jogos = lj.map(j => `<a class="jogo" href="${esc(j.url)}" target="_blank" rel="noopener" title="${esc(porque(j, x).join(" ").replace(/<[^>]+>/g, ""))}">${esc(j.nome)}</a>`).join("");
+  const jsel = $("#f-jogo").value, jf = jsel && lj.find(j => j.id === jsel);
+  const pq = jf ? `<div class="hab-sub porque"><b>Por que o ${esc(jf.nome)} conversa com esta habilidade</b>${porque(jf, x).map(t => `<p>${t}</p>`).join("")}</div>` : "";
   const bm = (x.bmcc || []).filter(b => b.t).map(b => `<div class="hab-sub"><b>Como está na BMCC de Cachoeiras de Macacu</b>${realcar(b.t)}${b.bim && b.bim.length ? ` <span class="mut">· ${b.bim.map(n => n + "º bim.").join(", ")}</span>` : ""}</div>`).join("");
   const bimB = (x.bmcc || []).find(b => b.bim && b.bim.length && !b.t);
   const cm = (x.cm || []).map(c2 => { const y = D.find(z => ID(z) === c2); return y ? `<div class="hab-sub"><b>Desdobramento no currículo do município · ${esc(y.c)}</b>${realcar(y.t)}</div>` : ""; }).join("");
@@ -96,6 +110,7 @@ function cartao(x) {
     ${x.mun ? `<p class="hab-meta">Também consta na Orientação Curricular Municipal dos anos iniciais (p. ${x.mun.map(m => m.p).join(", ")}).</p>` : ""}
     ${x.ocr ? `<p class="hab-meta">Texto lido automaticamente da versão digitalizada do documento: confira no original antes de copiar para documentos oficiais.</p>` : ""}
     ${bm}${bimB ? `<p class="hab-meta">Na BMCC: ${bimB.bim.map(n => n + "º bimestre").join(", ")}.</p>` : ""}${cm}${rede}
+    ${pq}
     ${ind || sug || jogos ? `<div class="liga">${ind}${sug}${jogos}</div>` : ""}
     <div class="hab-bts"><button type="button" class="bt-sec ${naSel ? "na-sel" : ""}" data-sel="${esc(ID(x))}">${naSel ? "✓ Na seleção" : "+ Minha seleção"}</button><span class="mut" style="align-self:center">${esc(fonte(x.pg))}</span></div>
   </article>`;
@@ -143,7 +158,7 @@ $("#f-etapa").onchange = () => { atualizarAnos(); atualizarComps(); buscar(); };
 for (const k of ["ano", "comp", "doc", "cap", "jogo", "atlas"]) $("#f-" + k).onchange = buscar;
 $("#limpar").onclick = () => { $("#q").value = ""; for (const k of ["etapa", "ano", "comp", "doc", "cap", "jogo"]) $("#f-" + k).value = ""; $("#f-atlas").checked = false; area = ""; document.querySelectorAll(".area").forEach(x => x.setAttribute("aria-pressed", "false")); atualizarAnos(); atualizarComps(); buscar(); };
 
-fetch("dados/curriculos.json?v=2").then(r => r.json()).then(j => {
+fetch("dados/curriculos.json?v=3").then(r => r.json()).then(j => {
   D = j.itens; M = j.meta;
   montarFiltros();
   const p = new URLSearchParams(location.search);

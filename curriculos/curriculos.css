@@ -77,3 +77,5 @@ mark{background:#fff0a8;padding:0 1px}
   .sel-corpo{display:block!important;max-height:none}
   .sel-bts,.sel-cab button,.sel-corpo li button,.sel-corpo .mut{display:none}
 }
+.hab-sub.porque{background:#eef5fb;border-left:4px solid var(--azul)}
+.hab-sub.porque p{margin:3px 0}
