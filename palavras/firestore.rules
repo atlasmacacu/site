@@ -275,22 +275,6 @@ service cloud.firestore {
     match /recordes_ondefica/{rid} { allow read: if true; allow create, update: if recordeOk('ondefica', rid) && request.resource.data.pontos <= (resource == null ? 0 : resource.data.pontos) + 10; allow delete: if equipe(); }
     match /recordes_travessia/{rid} { allow read: if true; allow create, update: if recordeOk('travessia', rid); allow delete: if equipe(); }
     match /recordes_expedicao/{rid} { allow read: if true; allow create, update: if recordeOk('expedicao', rid); allow delete: if equipe(); }
-    // Não me Toque!: um resultado por jogador (pontuação total e nível mais alto), atualizado a cada nível
-    function nmtOk(rid) {
-      return request.auth != null
-        && rid == request.auth.uid + '_' + request.resource.data.jogador
-        && request.resource.data.keys().hasOnly(['jogo','uid','jogador','apelido','avatar','escola','turma','pontos','fase','partidas','atualizado'])
-        && request.resource.data.jogo == 'naometoque' && request.resource.data.uid == request.auth.uid
-        && exists(/databases/$(database)/documents/contas/$(request.auth.uid)/jogadores/$(request.resource.data.jogador))
-        && request.resource.data.apelido is string && request.resource.data.apelido.size() >= 2 && request.resource.data.apelido.size() <= 20
-        && request.resource.data.escola is string && request.resource.data.escola.size() <= 40
-        && request.resource.data.turma is string && request.resource.data.turma.size() <= 30
-        && request.resource.data.pontos is int && request.resource.data.pontos >= 0 && request.resource.data.pontos <= 100000000
-        && request.resource.data.fase is int && request.resource.data.fase >= 0 && request.resource.data.fase <= 100000
-        && request.resource.data.partidas is int && request.resource.data.atualizado == request.time
-        && (resource == null || (request.resource.data.pontos >= resource.data.get('pontos', 0) && request.resource.data.fase >= resource.data.get('fase', 0) && request.resource.data.partidas == resource.data.get('partidas', 0) + 1));
-    }
-    match /recordes_naometoque/{rid} { allow read: if true; allow create, update: if equipe() || nmtOk(rid); allow delete: if equipe(); }
     match /recordes_trilha/{rid} { allow read: if true; allow create, update: if recordeOk('trilha', rid); allow delete: if equipe(); }
  
     // Certificados do curso: qualquer um confere pelo código; só a equipe lista
